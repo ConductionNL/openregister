@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+ * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
  */
 
 declare(strict_types=1);
@@ -39,6 +39,8 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\RateLimiting\ILimiter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -46,24 +48,23 @@ use Psr\Log\LoggerInterface;
 
 /**
  * ObjectsController::reads() over the real batch.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectReadBatch
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectReadControllers
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectReadList
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectReadRateLimit
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectReadResult
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\GeoServices
- * @uses \OCA\OpenRegister\Controller\Support\LinkedDataServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectGovernanceServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectStore
- * @uses \OCA\OpenRegister\Controller\Support\ObjectTransfer
- * @uses \OCA\OpenRegister\Controller\Support\ObjectsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectsExtensions
- * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectReadBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectReadControllers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectReadList::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectReadRateLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectReadResult::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GeoServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LinkedDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectGovernanceServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectsControllerReadsTest extends TestCase {
 
 	/**

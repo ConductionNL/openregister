@@ -39,6 +39,8 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -46,17 +48,15 @@ use RuntimeException;
 
 require_once __DIR__ . '/../Service/Resilience/FakeMemcache.php';
 
-/**
- * @covers \OCA\OpenRegister\Middleware\LoadSheddingMiddleware
- * @uses   \OCA\OpenRegister\Service\Resilience\DatabasePressureMeter
- * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
- * @uses   \OCA\OpenRegister\Service\Resilience\Sheddable
- * @uses   \OCA\OpenRegister\Service\Oas\ProblemDescription
- * @uses   \OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder
- * @uses   \OCA\OpenRegister\Service\Oas\ProblemStatement
- * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\LoadSheddingMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\DatabasePressureMeter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\Sheddable::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LoadSheddingSheddableTest extends TestCase {
 
 	private bool $enabled = true;
@@ -100,6 +100,13 @@ class LoadSheddingSheddableTest extends TestCase {
 		$this->assertTrue($this->meter->underPressure());
 	}
 
+	/**
+	 * Under pressure an export is refused with 503, Retry-After 30 and the database named.
+	 *
+	 * @spec openspec/specs/load-shedding/spec.md#scenario-an-export-waits-while-a-caseworker-keeps-saving
+	 *
+	 * @return void
+	 */
 	public function testAnExportIsRefusedUnderPressureWithRetryAfterThirty(): void {
 		$this->pressure();
 		$middleware = $this->middleware();
@@ -127,6 +134,24 @@ class LoadSheddingSheddableTest extends TestCase {
 
 		$this->assertSame(['ok' => true], $response->getData());
 		$this->assertSame(51, $this->meter->state()['requests']);
+	}
+
+	/**
+	 * Under the same pressure a caseworker's save of one object is served.
+	 *
+	 * @spec openspec/specs/load-shedding/spec.md#scenario-an-export-waits-while-a-caseworker-keeps-saving
+	 *
+	 * @return void
+	 */
+	public function testASingleObjectSavePassesUnderPressure(): void {
+		$this->pressure();
+		$middleware = $this->middleware();
+
+		$middleware->beforeController($this->controller, 'update');
+		$response = $middleware->afterController($this->controller, 'update', new JSONResponse(['saved' => true], 200));
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['saved' => true], $response->getData());
 	}
 
 	public function testAnExportPassesWithoutPressure(): void {

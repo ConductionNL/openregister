@@ -26,31 +26,46 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCP\IDBConnection;
 
 /**
  * The database and the register, schema and magic-table lookups the archival sweep scans rows through.
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 final readonly class ArchivalRetentionSources {
 	/**
+	 * Register repository.
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	public RegisterMapperInterface $registerMapper;
+
+	/**
+	 * Schema repository.
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	public SchemaMapperInterface $schemaMapper;
+
+	/**
 	 * Bundle the services.
 	 *
-	 * @param IDBConnection           $db             Database connection for the native row scan.
-	 * @param RegisterMapperInterface $registerMapper Register repository.
-	 * @param SchemaMapperInterface   $schemaMapper   Schema repository.
-	 * @param ObjectTablesInterface   $tables         Whether a register and schema have their magic table.
-	 * @param ObjectReaderInterface   $objects        Loads a swept row as an object.
+	 * @param IDBConnection                  $db      Database connection for the native row scan.
+	 * @param RegisterSchemaCatalogInterface $catalog The register and schema repositories.
+	 * @param ObjectTablesInterface          $tables  Whether a register and schema have their magic table.
+	 * @param ObjectReaderInterface          $objects Loads a swept row as an object.
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	public function __construct(
 		public IDBConnection $db,
-		public RegisterMapperInterface $registerMapper,
-		public SchemaMapperInterface $schemaMapper,
+		RegisterSchemaCatalogInterface $catalog,
 		public ObjectTablesInterface $tables,
 		public ObjectReaderInterface $objects,
 	) {
+		$this->registerMapper = $catalog->registers();
+		$this->schemaMapper   = $catalog->schemas();
 	}//end __construct()
 }//end class

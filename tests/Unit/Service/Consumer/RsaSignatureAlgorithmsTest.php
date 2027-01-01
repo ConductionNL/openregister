@@ -8,7 +8,7 @@ use OCA\OpenRegister\Service\Consumer\RsaSignatureAlgorithms;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class RsaSignatureAlgorithmsTest extends TestCase {
 

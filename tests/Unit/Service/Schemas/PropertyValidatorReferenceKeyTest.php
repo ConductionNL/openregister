@@ -24,26 +24,27 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 use Exception;
 use OCA\OpenRegister\Service\Object\ReferenceKey;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `referenceSchema` + `referenceKey` + `onDelete: RESTRICT` is a valid property; other actions are not.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler
- * @uses \OCA\OpenRegister\Service\Schemas\CodedChoiceDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\PropertySourceDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationValidator
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory
- * @uses \OCA\OpenRegister\Service\Object\ReferenceKey
- * @uses \OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationRun
- * @uses \OCA\OpenRegister\Service\Schemas\ErrorMessagesDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyTitles
- * @uses \OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\SemanticReferenceDeclaration
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\CodedChoiceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertySourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ReferenceKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ErrorMessagesDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyTitles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SemanticReferenceDeclaration::class)]
 class PropertyValidatorReferenceKeyTest extends TestCase {
 
 	/**

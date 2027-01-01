@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStore;
-use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -46,7 +46,7 @@ final class ExpiredObjectStoreBindingTest extends TestCase {
 
 	public function testCoreBindsTheStoreOnce(): void {
 		$this->assertSame(ExpiredObjectStore::class, CoreServiceBindings::BINDINGS[ExpiredObjectStoreInterface::class] ?? null);
-		$this->assertArrayNotHasKey(ExpiredObjectStoreInterface::class, ContractBindings::BINDINGS);
+		$this->assertArrayNotHasKey(ExpiredObjectStoreInterface::class, ContractBindings::bindings());
 		$this->assertTrue(is_subclass_of(ExpiredObjectStore::class, ExpiredObjectStoreInterface::class));
 	}
 
@@ -54,5 +54,13 @@ final class ExpiredObjectStoreBindingTest extends TestCase {
 		$this->assertSame(AuditTrailMapper::class, ComplianceMapperBindings::BINDINGS[AuditTrailMapperInterface::class] ?? null);
 		$this->assertTrue(is_subclass_of(ObjectFilesInterface::class, StoredFileWriterInterface::class));
 		$this->assertSame(FileService::class, FilesServiceBindings::BINDINGS[FileServiceInterface::class] ?? null);
+	}
+
+	public function testTheStoreContractKeepsItsFormerName(): void {
+		$former = 'OCA\\OpenRegister\\Service\\Retention\\ExpiredObjectStoreInterface';
+
+		$this->assertTrue(interface_exists($former));
+		$this->assertTrue(is_subclass_of(ExpiredObjectStore::class, $former));
+		$this->assertTrue(is_subclass_of(ExpiredObjectStore::class, ExpiredObjectStoreInterface::class));
 	}
 }

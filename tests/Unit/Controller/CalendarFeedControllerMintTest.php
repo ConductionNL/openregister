@@ -22,7 +22,7 @@ use OCA\OpenRegister\Controller\Support\CalendarFeedControllerServices;
 use OCA\OpenRegister\Controller\Support\CalendarFeedDomain;
 use OCA\OpenRegister\Controller\Support\CalendarFeedPlatform;
 use OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle;
-use OCA\OpenRegister\Controller\Support\TrimmedRequestParam;
+use OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam;
 use OCA\OpenRegister\Db\CalendarFeedToken;
 use OCA\OpenRegister\Service\Calendar\AppointmentAttendeeService;
 use OCA\OpenRegister\Service\Calendar\AttendeeResponse;

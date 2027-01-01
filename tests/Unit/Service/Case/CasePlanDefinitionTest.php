@@ -29,28 +29,29 @@ use OCA\OpenRegister\Service\Case\CasePlanPlacement;
 use OCA\OpenRegister\Service\Case\CasePlanProvenance;
 use OCA\OpenRegister\Service\Case\CaseSentryEvaluator;
 use OCA\OpenRegister\Service\Flow\EventCatalogService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Coverage of CasePlanDefinition.
- *
- * @covers \OCA\OpenRegister\Service\Case\CasePlanDefinition
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryEvaluator
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryOnPart
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryMoment
- * @uses \OCA\OpenRegister\Service\Flow\EventCatalogService
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Case\CaseDefinitionNode
- * @uses \OCA\OpenRegister\Service\Case\CasePlanValidation
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
- * @uses \OCA\OpenRegister\Service\Case\CaseAnchor
- * @uses \OCA\OpenRegister\Service\Case\CasePlanInsertion
- * @uses \OCA\OpenRegister\Service\Case\CasePlanPlacement
- * @uses \OCA\OpenRegister\Service\Case\CasePlanProvenance
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionOperators
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryOnPart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\EventCatalogService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseDefinitionNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanValidation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanInsertion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanPlacement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanProvenance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionOperators::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CasePlanDefinitionTest extends TestCase {
 
 	/**

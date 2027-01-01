@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the settings store's retention status getters and its
  * mass validate action: the request, the messages shown, what it returns or
  * throws and the results it leaves.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { createPinia, setActivePinia } from 'pinia'

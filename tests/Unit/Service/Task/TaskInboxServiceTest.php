@@ -40,35 +40,36 @@ use OCA\OpenRegister\Service\Task\TaskInboxPage;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
 use OCA\OpenRegister\Service\Task\TaskInboxSubjectSources;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Pagination, totals, visibility plumbing and display-title synthesis.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskInboxService
- * @covers \OCA\OpenRegister\Service\Task\TaskTemporalProjection
- * @covers \OCA\OpenRegister\Db\TaskInboxCriteria
- * @covers \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Task\TaskSubjectLocator
- * @uses \OCA\OpenRegister\Service\Task\InboxListing
- * @uses \OCA\OpenRegister\Service\Task\TaskInboxPage
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
- * @uses \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses \OCA\OpenRegister\Db\TaskInboxDueWindow
- * @uses \OCA\OpenRegister\Db\TaskInboxFilter
- * @uses \OCA\OpenRegister\Db\TaskInboxOrder
- * @uses \OCA\OpenRegister\Db\TaskInboxSelection
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
- * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskInboxService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskTemporalProjection::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSubjectLocator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\InboxListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxRowFlags::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxSubjectSources::class)]
 class TaskInboxServiceTest extends TestCase {
 
 	/**

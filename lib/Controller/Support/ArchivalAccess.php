@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -41,7 +42,7 @@ final class ArchivalAccess {
 	/**
 	 * The archivist group name for authorization.
 	 */
-	public const ARCHIVIST_GROUP = 'archivaris';
+	public const ARCHIVIST_GROUP = ArchivistRole::GROUP;
 
 	/**
 	 * User session.
@@ -102,6 +103,8 @@ final class ArchivalAccess {
 	 * Refuse a caller who is not signed in, or is neither an archivist nor an admin.
 	 *
 	 * @return JSONResponse|null The refusal, or null when the caller may go on.
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	public function checkArchivistRole(): ?JSONResponse {
 		$user = $this->userSession->getUser();
@@ -109,11 +112,7 @@ final class ArchivalAccess {
 			return self::notAuthenticated();
 		}
 
-		// Check if user is in the archivaris group or is an admin.
-		$isArchivist = $this->groupManager->isInGroup($user->getUID(), self::ARCHIVIST_GROUP);
-		$isAdmin = $this->groupManager->isAdmin($user->getUID());
-
-		if ($isArchivist === false && $isAdmin === false) {
+		if ((new ArchivistRole(groupManager: $this->groupManager))->isArchivistOrAdmin(uid: $user->getUID()) === false) {
 			return new JSONResponse(
 				data: ['error' => 'Insufficient rights: the archivist role is required'],
 				statusCode: Http::STATUS_FORBIDDEN

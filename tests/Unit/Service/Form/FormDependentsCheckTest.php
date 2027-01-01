@@ -27,31 +27,32 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Q9 (Ruben): the check refuses from day one, no report mode. A broken form is unpublished (default) or the save refused, per the owning app.
- *
- * @covers \OCA\OpenRegister\Service\Form\FormDependentsCheck
- * @covers \OCA\OpenRegister\Service\Form\FormDependent
- * @covers \OCA\OpenRegister\Event\FormDestinationDependentsEvent
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
- * @uses \OCA\OpenRegister\Service\Form\FormFieldRules
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\AbstractSchemaEvent
- * @uses \OCA\OpenRegister\Service\Form\FormDependentsSignals
- * @uses \OCA\OpenRegister\Service\Form\FormDestination
- * @uses \OCA\OpenRegister\Service\Form\FormFinding
- * @uses \OCA\OpenRegister\Service\Form\FormUnpublishRun
- * @uses \OCA\OpenRegister\Service\Form\MappedField
- * @uses \OCA\OpenRegister\Service\Form\PublishedForm
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
- * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
- * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
- * @uses \OCA\OpenRegister\Service\Object\ServerFilledProperty
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormDependentsCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormDependent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FormDestinationDependentsEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractSchemaEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDependentsSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestination::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUnpublishRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\MappedField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\PublishedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ServerFilledProperty::class)]
 class FormDependentsCheckTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;

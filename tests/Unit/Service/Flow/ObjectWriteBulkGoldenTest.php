@@ -47,6 +47,8 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -54,48 +56,38 @@ use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteMatcher
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteMatchFilters
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteBulk
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteBulkPage
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteConfigForm
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePayload
- * @uses   \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStepReport
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteConfigValidator
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItem
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOptions
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTypes
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectPatch
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteMatchFilters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteBulk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteBulkPage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteConfigForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteConfigValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTypes::class)]
 final class ObjectWriteBulkGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/object-write-bulk-golden.json';

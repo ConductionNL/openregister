@@ -70,10 +70,8 @@ final class WebhookDurationMetricsProvider implements IMetricsProvider {
 	 */
 	#[\Override]
 	public function metrics(): array {
-		try {
-			$stats = $this->logs->deliveryDurationStats(boundsMs: self::BUCKETS_MS);
-		} catch (Throwable $e) {
-			$this->logger->warning('[Observability] webhook delivery durations unavailable: '.$e->getMessage());
+		$stats = $this->stats();
+		if ($stats === null) {
 			return [];
 		}
 
@@ -86,4 +84,20 @@ final class WebhookDurationMetricsProvider implements IMetricsProvider {
 			),
 		];
 	}//end metrics()
+
+	/**
+	 * The delivery duration statistics, or null when they cannot be read (logged).
+	 *
+	 * @return array{timed: int, sumMs: float, buckets: array<int, int>}|null The statistics.
+	 *
+	 * @spec openspec/specs/production-observability/spec.md
+	 */
+	private function stats(): ?array {
+		try {
+			return $this->logs->deliveryDurationStats(boundsMs: self::BUCKETS_MS);
+		} catch (Throwable $e) {
+			$this->logger->warning('[Observability] webhook delivery durations unavailable: '.$e->getMessage());
+			return null;
+		}
+	}//end stats()
 }//end class

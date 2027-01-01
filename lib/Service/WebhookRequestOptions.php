@@ -41,6 +41,14 @@ use RuntimeException;
 final class WebhookRequestOptions {
 
 	/**
+	 * The headers every delivery carries unless the webhook overrides them.
+	 */
+	private const DEFAULT_HEADERS = [
+		'Content-Type' => 'application/json',
+		'User-Agent' => 'OpenRegister-Webhooks/1.0',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Webhook  $webhook           Webhook configuration.
@@ -67,13 +75,7 @@ final class WebhookRequestOptions {
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function headers(array $payload): array {
-		$headers = array_merge(
-			[
-				'Content-Type' => 'application/json',
-				'User-Agent' => 'OpenRegister-Webhooks/1.0',
-			],
-			$this->webhook->getHeadersArray()
-		);
+		$headers = array_merge(self::DEFAULT_HEADERS, $this->webhook->getHeadersArray());
 
 		$secret = $this->webhook->getSecret();
 		if (SealedSecret::isSealed(value: $secret) === true) {

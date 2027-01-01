@@ -52,10 +52,6 @@ use Throwable;
 /**
  * Finds the hierarchical schemas, and reads one level of children at a time.
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One class answers the
- * declaration, the descent and the ascent of a hierarchy over the same memoised
- * tables, and each question is a short method; splitting them would put the
- * memo in two places, which is how a stale answer reaches an authorization verdict.
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
@@ -124,26 +120,45 @@ class HierarchyDescender {
 			return $this->memoised;
 		}
 
-		$reader = new HierarchyGrantExpander(descender: $this, logger: $this->logger);
-		$resolved = [];
-
 		// `_rbac: false`: this reads the SCHEMA definitions to find out how
 		// authorization works, and running it through the authorization it is
 		// about is how a resolver ends up depending on itself.
-		$schemas = $this->schemaMapper->findAll(_rbac: false, _multitenancy: false);
+		$declarations = $this->declarationsOf(schemas: $this->schemaMapper->findAll(_rbac: false, _multitenancy: false));
 		$registers = $this->registerMapper->findAll(_multitenancy: false);
 
-		foreach ($schemas as $schema) {
-			$resolved = array_merge(
-				$resolved,
-				$this->tablesFor(declaration: $this->declarationOf(reader: $reader, schema: $schema), registers: $registers)
-			);
+		// One catalogue read for every (register, schema) pair below, instead of one
+		// query per pair: on an instance with many registers that is thousands (#19943).
+		$this->tableReader()->primeColumns(columns: array_column($declarations, 'parentColumn'));
+
+		$resolved = [];
+		foreach ($declarations as $declaration) {
+			$resolved = array_merge($resolved, $this->tablesFor(declaration: $declaration, registers: $registers));
 		}
 
 		$this->memoised = $resolved;
 
 		return $resolved;
 	}//end hierarchicalTables()
+
+	/**
+	 * The hierarchy declarations of the schemas that have one.
+	 *
+	 * @param iterable<object> $schemas The schemas.
+	 *
+	 * @return array<int, array> One declaration per hierarchical schema.
+	 */
+	private function declarationsOf(iterable $schemas): array {
+		$reader = new HierarchyGrantExpander(descender: $this, logger: $this->logger);
+		$declarations = [];
+		foreach ($schemas as $schema) {
+			$declaration = $this->declarationOf(reader: $reader, schema: $schema);
+			if ($declaration !== null) {
+				$declarations[] = $declaration;
+			}
+		}
+
+		return $declarations;
+	}//end declarationsOf()
 
 	/**
 	 * One schema's hierarchy declaration, with its schema id and parent column, or null.

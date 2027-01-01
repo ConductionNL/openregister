@@ -54,8 +54,8 @@ final class MagicTombstoneReuse {
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/object-identifier-reuse/spec.md#requirement-a-soft-deleted-object-does-not-block-re-creating-its-identifier-req-fesr-030
 	 */
-	public function rowOver(?array $stored, array $row): array {
-		if ($stored === null || $this->isDeleted(row: $stored) === false || $this->isDeleted(row: $row) === true) {
+	public function rowOver(array|null $stored, array $row): array {
+		if ($this->recreates(stored: $stored, row: $row) === false) {
 			return $row;
 		}
 
@@ -85,6 +85,20 @@ final class MagicTombstoneReuse {
 
 		return $row;
 	}//end withLeftoversCleared()
+
+	/**
+	 * Whether a write re-creates a deleted object: the stored row is deleted and the new row is not.
+	 *
+	 * @param array<string, mixed>|null $stored The stored row, or null when there is none.
+	 * @param array<string, mixed>      $row    The prepared row of the write.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/object-identifier-reuse/spec.md#requirement-a-soft-deleted-object-does-not-block-re-creating-its-identifier-req-fesr-030
+	 */
+	private function recreates(array|null $stored, array $row): bool {
+		return $stored !== null && $this->isDeleted(row: $stored) === true && $this->isDeleted(row: $row) === false;
+	}//end recreates()
 
 	/**
 	 * Whether a stored row is soft-deleted.

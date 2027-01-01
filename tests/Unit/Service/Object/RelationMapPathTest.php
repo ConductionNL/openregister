@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\RelationMap;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A uuid is found on a scalar path, or at an index of a list path; a list that lacks it is passed over.
- *
- * @covers \OCA\OpenRegister\Service\Object\RelationMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationMap::class)]
 class RelationMapPathTest extends TestCase {
 
 	/**

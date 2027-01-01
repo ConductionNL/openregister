@@ -14,7 +14,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
  */
 
 
@@ -34,7 +34,7 @@ use OCP\IAppConfig;
  * @category Service
  * @package  OCA\OpenRegister\Service\Anonymisation
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
  */
 final class DetectorEvaluationStore {
 
@@ -48,7 +48,7 @@ final class DetectorEvaluationStore {
 	 *
 	 * @param IAppConfig $appConfig Where the evaluations are kept.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -62,7 +62,7 @@ final class DetectorEvaluationStore {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	public function save(DetectorEvaluation $evaluation): void {
 		$encoded = (string) json_encode($evaluation, JSON_PRESERVE_ZERO_FRACTION);
@@ -76,7 +76,7 @@ final class DetectorEvaluationStore {
 	 *
 	 * @return DetectorEvaluation|null
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	public function latest(string $method): ?DetectorEvaluation {
 		$stored = $this->appConfig->getValueString('openregister', self::CONFIG_PREFIX . $method, '');
@@ -93,7 +93,7 @@ final class DetectorEvaluationStore {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	public function reportFor(string $method, DetectorVersion $current): ?array {
 		return $this->latest(method: $method)?->reportFor(current: $current);

@@ -26,9 +26,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Nullable columns added once; present columns and absent tables are left alone.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114103700
- * @uses   \OCA\OpenRegister\Migration\TargetedMigrationStep
  */
 class Version1Date20261114103700Test extends TestCase {
 	use SchemaTableMockTrait;

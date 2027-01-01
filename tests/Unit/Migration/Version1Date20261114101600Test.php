@@ -33,11 +33,9 @@ use OCP\DB\Schema\IIndex;
 use OCP\DB\Schema\ITable;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(Version1Date20261114101600::class)]
 #[UsesClass(CalendarLinkDuplicates::class)]
 class Version1Date20261114101600Test extends TestCase {
 

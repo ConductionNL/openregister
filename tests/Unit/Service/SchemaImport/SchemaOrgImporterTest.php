@@ -65,6 +65,7 @@ class SchemaOrgImporterTest extends TestCase {
 
 	/**
 	 * @spec openspec/specs/schema-import/spec.md#requirement-schemaorg-types-must-be-importable-as-register-schemas
+	 * @spec openspec/specs/schema-import/spec.md#scenario-ancestor-properties-are-opt-in
 	 */
 	public function testAncestorPropertiesAreOptIn(): void {
 		// Without ancestors: Thing-level name/description not present.

@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,6 @@ use OCA\OpenRegister\Service\Calculation\ReferenceResolver;
 use OCA\OpenRegister\Service\Calculation\TemporalCalculationSweepService;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\CalculationRecomputer;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\LifecycleTerminals;
-use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalCalculations;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalObjectRefresher;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaScan;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaSweeper;
@@ -121,7 +120,6 @@ class TemporalCalculationSweepServiceTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$this->service = new TemporalCalculationSweepService(
 			scan: new TemporalSchemaScan(catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)), logger: $logger),
-			calculations: new TemporalCalculations(),
 			sweeper: new TemporalSchemaSweeper(
 				terminals: new LifecycleTerminals(),
 				refresher: new TemporalObjectRefresher(
@@ -177,6 +175,7 @@ class TemporalCalculationSweepServiceTest extends TestCase {
 	 * write path; terminal cases and unchanged cases produce no write.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md#scenario-untouched-case-crosses-the-reminder-tier
 	 */
 	public function testSweepRewritesOnlyChangedNonTerminalObjects(): void {
 		$schema = $this->dsarSchema();
@@ -317,6 +316,7 @@ class TemporalCalculationSweepServiceTest extends TestCase {
 	 * the declarative write-once breachedAt stamp on a breach crossing.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md#scenario-breach-notifies-handler-and-privacy-officer
 	 */
 	public function testRecomputeMatrixIncludingBreachStamp(): void {
 		$schema = $this->dsarSchema();
@@ -391,7 +391,7 @@ class TemporalCalculationSweepServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	public function testALargeTableStopsAtThePageBudgetAndStoresTheCursor(): void {
 		$this->schemaMapper->method('findAll')->willReturn([$this->dsarSchema()]);
@@ -419,7 +419,7 @@ class TemporalCalculationSweepServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	public function testTheNextRunContinuesWhereTheLastStopped(): void {
 		$this->schemaMapper->method('findAll')->willReturn([$this->dsarSchema()]);

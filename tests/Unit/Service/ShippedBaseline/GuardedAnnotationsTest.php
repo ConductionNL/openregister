@@ -10,13 +10,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline;
 
 use OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The guarded annotations: vocabulary keys only, nested form wins, maintained keys untouched.
- *
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations
  */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations::class)]
 final class GuardedAnnotationsTest extends TestCase {
 
 	public function testOnlyVocabularyAnnotationsAreReadFromTheStoredConfiguration(): void {

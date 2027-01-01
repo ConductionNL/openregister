@@ -66,6 +66,27 @@ import { NcButton, NcLoadingIcon, NcNoteCard, NcTextField } from '@nextcloud/vue
 import LockOutline from 'vue-material-design-icons/LockOutline.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 
+/**
+ * Where an object lives: its register, schema and id.
+ *
+ * @param {object|null} item The object
+ * @return {{register: string, schema: string, id: string}} Its address
+ * @throws {Error} When the object lacks its register, schema or id
+ * @spec exclude Address lookup for the lock modal; plumbing.
+ */
+function objectAddress(item) {
+	const self = item?.['@self']
+	const address = {
+		register: self?.register,
+		schema: self?.schema,
+		id: item?.id || self?.id,
+	}
+	if (!Object.values(address).every(Boolean)) {
+		throw new Error(t('openregister', 'Failed to lock object'))
+	}
+	return address
+}
+
 export default {
 	name: 'LockObject',
 	components: {
@@ -123,16 +144,25 @@ export default {
 		},
 
 		/**
-		 * Lock the object, for the process and duration given, if any.
+		 * Lock the object, for the process and duration given, if any. The
+		 * object's register-schema type is registered with the store first, as
+		 * the store's `lockObject(type, objectId, options)` expects.
 		 *
 		 * @return {Promise<object>} The store's answer
+		 * @throws {Error} When the object lacks its register, schema or id
+		 * @spec exclude Lock-confirm helper delegating to objectStore.lockObject; modal orchestration plumbing.
 		 */
 		requestLock() {
-			return objectStore.lockObject(
-				objectStore.objectItem.id,
-				this.process || undefined,
-				this.duration || undefined,
-			)
+			const { register, schema, id } = objectAddress(objectStore.objectItem)
+			const type = `${register}-${schema}`
+			if (!objectStore.objectTypes?.includes(type)) {
+				objectStore.registerObjectType(type, schema, register)
+			}
+
+			return objectStore.lockObject(type, id, {
+				process: this.process || undefined,
+				duration: this.duration || undefined,
+			})
 		},
 	},
 }

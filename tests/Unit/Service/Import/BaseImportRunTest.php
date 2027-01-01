@@ -306,6 +306,14 @@ final class BaseImportRunTest extends TestCase {
 		$this->assertSame(['Projecten' => 10, 'Taken' => 11], $done['report']['schemas']);
 	}
 
+	/**
+	 * Each table is previewed in load order; every task points at its imported project, and the task whose project is
+	 * not in the export is imported without the link.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-link-to-a-row-that-was-not-exported
+	 *
+	 * @return void
+	 */
 	public function testEachTableIsPreviewedInOrderAndEveryTaskPointsAtItsProject(): void {
 		$done = $this->queueAndRun();
 
@@ -328,6 +336,13 @@ final class BaseImportRunTest extends TestCase {
 		$this->assertNotFalse(\DateTimeImmutable::createFromFormat(\DateTimeInterface::ATOM, $done['report']['finishedAt']));
 	}
 
+	/**
+	 * The report names the task and the project row the export does not hold.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-link-to-a-row-that-was-not-exported
+	 *
+	 * @return void
+	 */
 	public function testALinkToARowOutsideTheExportIsNamedInTheOutcome(): void {
 		$done = $this->queueAndRun();
 
@@ -426,6 +441,14 @@ final class BaseImportRunTest extends TestCase {
 		$this->assertSame('uuid-1-1', $this->previews[2]['rows'][1]['hoofdproject']);
 	}
 
+	/**
+	 * The attachments of the created rows go to the file writer, the object keeps the file names, and the report counts
+	 * the files stored and the attachments skipped as too large.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-attachments-in-a-base-become-files-on-the-imported-objects
+	 *
+	 * @return void
+	 */
 	public function testTheAttachmentsOfTheCreatedRowsBecomeFilesAndTheReportCountsThem(): void {
 		$document = json_decode((string) file_get_contents(self::FIXTURE), true);
 		$document[0]['tables'][0]['fields'][] = ['id' => 109, 'type' => 'file', 'name' => 'Bijlagen', 'order' => 9, 'primary' => false];

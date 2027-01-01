@@ -19,7 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\BackgroundJob;
 use OCA\OpenRegister\Files\BackgroundJob\CronFileTextExtractionJob;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Service\SettingsService;
-use OCA\OpenRegister\Files\Service\TextExtractionService;
+use OCA\OpenRegister\Files\Service\TextExtractionRunsInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -35,7 +35,7 @@ class CronFileTextExtractionJobTest extends TestCase {
 	use RegistersContainerServices;
 
 	private SettingsService&MockObject $settingsService;
-	private TextExtractionService&MockObject $textExtractor;
+	private TextExtractionRunsInterface&MockObject $textExtractor;
 	private FileMapper&MockObject $fileMapper;
 	private LoggerInterface&MockObject $logger;
 	private CronFileTextExtractionJob $job;
@@ -44,7 +44,7 @@ class CronFileTextExtractionJobTest extends TestCase {
 		parent::setUp();
 
 		$this->settingsService = $this->createMock(SettingsService::class);
-		$this->textExtractor = $this->createMock(TextExtractionService::class);
+		$this->textExtractor = $this->createMock(TextExtractionRunsInterface::class);
 		$this->fileMapper = $this->createMock(FileMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
@@ -52,7 +52,7 @@ class CronFileTextExtractionJobTest extends TestCase {
 		$this->registerService(AppSettingsInterface::class, function () {
 			return $this->settingsService;
 		});
-		$this->registerService(TextExtractionService::class, function () {
+		$this->registerService(TextExtractionRunsInterface::class, function () {
 			return $this->textExtractor;
 		});
 		$this->registerService(FileMapper::class, function () {

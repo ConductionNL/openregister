@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Reads the synonym and stopword concepts an administrator maintains.
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class SearchDictionaryProvider {
 
@@ -125,17 +125,27 @@ class SearchDictionaryProvider {
 	private bool $loading = false;
 
 	/**
+	 * Reads uuids and payloads off search results.
+	 *
+	 * @var SearchResultRows
+	 */
+	private readonly SearchResultRows $rows;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaCatalogInterface $catalog   Resolves the vocabulary register's and concept schemas' ids, and reads the concepts.
 	 * @param IAppConfig             $appConfig Holds the administered caps.
 	 * @param LoggerInterface        $logger    Diagnostics.
+	 * @param SearchResultRows|null  $rows      Reads uuids and payloads off search results.
 	 */
 	public function __construct(
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
+		?SearchResultRows $rows=null,
 	) {
+		$this->rows = ($rows ?? new SearchResultRows());
 	}//end __construct()
 
 	/**
@@ -145,7 +155,7 @@ class SearchDictionaryProvider {
 	 *
 	 * @return SearchDictionary The dictionary, empty when there is none.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function forLanguage(string $language = 'nl'): SearchDictionary {
 		if (isset($this->memo[$language]) === true) {
@@ -209,7 +219,7 @@ class SearchDictionaryProvider {
 	 *
 	 * @return int The cap.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function perGroupCap(): int {
 		return max(0, $this->appConfig->getValueInt('openregister', 'searchDictionaryPerGroup', self::DEFAULT_PER_GROUP));
@@ -220,7 +230,7 @@ class SearchDictionaryProvider {
 	 *
 	 * @return int The cap.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function perQueryCap(): int {
 		return max(0, $this->appConfig->getValueInt('openregister', 'searchDictionaryPerQuery', self::DEFAULT_PER_QUERY));
@@ -343,16 +353,28 @@ class SearchDictionaryProvider {
 			return [];
 		}
 
-		[$registerId, $conceptId, $schemeSchemaId] = $ids;
-
-		$schemes    = new RegisterSchemaRef(register: $registerId, schema: $schemeSchemaId);
+		$schemes    = new RegisterSchemaRef(register: $ids[0], schema: $ids[2]);
 		$schemeUuid = $this->administeredScheme(table: $schemes, schemeUri: $schemeUri);
 		if ($schemeUuid === null) {
 			return [];
 		}
 
-		$concepts = new RegisterSchemaRef(register: $registerId, schema: $conceptId);
-		return $this->rowsOf(
+		return $this->conceptRows(ids: $ids, schemeUuid: $schemeUuid);
+	}//end conceptsIn()
+
+	/**
+	 * The concepts filed under one scheme, at most CONCEPT_LIMIT of them.
+	 *
+	 * @param array{0: int, 1: int, 2: int} $ids        The vocabulary register, concept schema and scheme schema ids.
+	 * @param string                        $schemeUuid The scheme object's uuid, which `inScheme` holds.
+	 *
+	 * @return array<int, array<string, mixed>> The concepts.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function conceptRows(array $ids, string $schemeUuid): array {
+		$concepts = new RegisterSchemaRef(register: $ids[0], schema: $ids[1]);
+		return $this->rows->payloads(
 			result: $this->pageOf(
 				table: $concepts,
 				filters: [
@@ -361,7 +383,7 @@ class SearchDictionaryProvider {
 				]
 			)
 		);
-	}//end conceptsIn()
+	}//end conceptRows()
 
 	/**
 	 * The ids of the vocabulary register, its concept schema and its scheme schema.
@@ -491,84 +513,8 @@ class SearchDictionaryProvider {
 			]
 		);
 
-		return $this->firstUuid(result: $result);
+		return $this->rows->firstUuid(result: $result);
 	}//end schemeUuid()
-
-	/**
-	 * The uuid of the first result row that carries one.
-	 *
-	 * @param array<string, mixed> $result A paginated search result.
-	 *
-	 * @return string|null The uuid, or null when no row carries one.
-	 */
-	private function firstUuid(array $result): ?string {
-		foreach (($result['results'] ?? []) as $row) {
-			$uuid = $this->uuidOf(row: $row);
-			if ($uuid !== null) {
-				return $uuid;
-			}
-		}
-
-		return null;
-	}//end firstUuid()
-
-	/**
-	 * The uuid one search row carries, in either row shape.
-	 *
-	 * @param mixed $row An entity with getUuid(), or a serialised object array.
-	 *
-	 * @return string|null The uuid, or null when the row carries no usable one.
-	 */
-	private function uuidOf(mixed $row): ?string {
-		if (is_object($row) === true && method_exists($row, 'getUuid') === true) {
-			return (string)$row->getUuid();
-		}
-
-		if (is_array($row) === false) {
-			return null;
-		}
-
-		return $this->uuidOfArray(row: $row);
-	}//end uuidOf()
-
-	/**
-	 * The uuid a serialised object array carries, `@self.id` before `id`.
-	 *
-	 * @param array $row The serialised object.
-	 *
-	 * @return string|null The uuid, or null when it is not a non-empty string.
-	 */
-	private function uuidOfArray(array $row): ?string {
-		$uuid = (($row['@self']['id'] ?? null) ?? ($row['id'] ?? null));
-		if (is_string($uuid) === true && $uuid !== '') {
-			return $uuid;
-		}
-
-		return null;
-	}//end uuidOfArray()
-
-	/**
-	 * The object payloads of a search result.
-	 *
-	 * @param array $result The search result.
-	 *
-	 * @return array<int, array<string, mixed>> The payloads.
-	 */
-	private function rowsOf(array $result): array {
-		$rows = [];
-		foreach (($result['results'] ?? []) as $row) {
-			if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-				$rows[] = (array)$row->getObject();
-				continue;
-			}
-
-			if (is_array($row) === true) {
-				$rows[] = $row;
-			}
-		}
-
-		return $rows;
-	}//end rowsOf()
 
 	/**
 	 * The first id a slug resolved to.

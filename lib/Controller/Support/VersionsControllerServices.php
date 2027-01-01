@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 /**
  * What VersionsController does to drafts, wired by DI autowiring.
  *
- * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+ * @spec openspec/specs/content-versioning/spec.md
  */
 final class VersionsControllerServices {
 	/**

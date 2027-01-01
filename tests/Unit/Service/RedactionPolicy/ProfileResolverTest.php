@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md
+ * @spec openspec/specs/redaction-policy/spec.md
  */
 
 declare(strict_types=1);
@@ -27,11 +27,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\RedactionPolicy;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver
- */
+#[CoversClass(\OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver::class)]
 class ProfileResolverTest extends TestCase {
 
 	private function profile(string $slug, array $fields = []): array {

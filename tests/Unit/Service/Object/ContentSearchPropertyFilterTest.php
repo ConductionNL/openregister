@@ -17,14 +17,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
-use OCA\OpenRegister\Service\Object\ContentSearchHandler;
+use OCA\OpenRegister\Service\Object\ContentSearchProbes;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ContentSearchHandler
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ContentSearchProbes::class)]
 final class ContentSearchPropertyFilterTest extends TestCase {
 
 	/**
@@ -56,7 +54,6 @@ final class ContentSearchPropertyFilterTest extends TestCase {
 	 */
 	#[DataProvider('cases')]
 	public function testHasPropertyFilters(array $probe, bool $expected): void {
-		$method = new ReflectionMethod(ContentSearchHandler::class, 'hasPropertyFilters');
-		self::assertSame(expected: $expected, actual: $method->invoke(null, $probe));
+		self::assertSame(expected: $expected, actual: (new ContentSearchProbes())->hasPropertyFilters(probe: $probe));
 	}//end testHasPropertyFilters()
 }//end class

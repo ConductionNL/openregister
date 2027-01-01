@@ -32,31 +32,31 @@ use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IRequest;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A temporary upload file that exists and is readable but whose read fails is
  * refused with its own name, and the rest of the batch is still stored.
- *
- * @covers \OCA\OpenRegister\Files\Controller\FilesController
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\AbstractObjectFileEvent
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileAccessCheck
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileEditing
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileGuards
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileAccessGuards
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTransferGuards
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileObjectRoute
- * @uses \OCA\OpenRegister\Files\Controller\Support\FilePlatform
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileStore
- * @uses \OCA\OpenRegister\Files\Controller\Support\FilesControllerServices
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\File\FileTarget
- * @uses \OCA\OpenRegister\Service\File\FileUpload
- * @uses \OCA\OpenRegister\Service\WriteCause
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FilesController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectFileEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileEditing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTransferGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileObjectRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
 final class FilesControllerUnreadableUploadTest extends TestCase {
 
 	/**
@@ -86,8 +86,8 @@ final class FilesControllerUnreadableUploadTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request     = $this->createMock(originalClassName: IRequest::class);
-		$this->fileService = $this->createMock(originalClassName: FileService::class);
+		$this->request     = $this->createMock(type: IRequest::class);
+		$this->fileService = $this->createMock(type: FileService::class);
 	}//end setUp()
 
 	/**
@@ -125,7 +125,7 @@ final class FilesControllerUnreadableUploadTest extends TestCase {
 			}
 		);
 		$this->uploads(names: ['a.pdf', 'b.pdf'], paths: [$readable, $unreadable]);
-		$stored = $this->createMock(originalClassName: File::class);
+		$stored = $this->createMock(type: File::class);
 		$stored->method('getId')->willReturn(40);
 		$this->fileService->expects($this->once())->method('addFile')->willReturn($stored);
 		$this->fileService->method('formatFiles')->willReturn(['results' => [['id' => 40]]]);
@@ -212,7 +212,7 @@ final class FilesControllerUnreadableUploadTest extends TestCase {
 	 * @return FilesController
 	 */
 	private function controller(PassingUploadMalwareCheck $check): FilesController {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('setSchema')->willReturnSelf();
 		$objectService->method('setRegister')->willReturnSelf();
 		$objectService->method('setObject')->willReturnSelf();
@@ -222,9 +222,9 @@ final class FilesControllerUnreadableUploadTest extends TestCase {
 			request: $this->request,
 			fileService: $this->fileService,
 			objectService: $objectService,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-			userManager: $this->createMock(originalClassName: IUserManager::class),
-			eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			rootFolder: $this->createMock(type: IRootFolder::class),
+			userManager: $this->createMock(type: IUserManager::class),
+			eventDispatcher: $this->createMock(type: IEventDispatcher::class),
 			malwareCheck: $check
 		);
 	}//end controller()

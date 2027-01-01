@@ -54,7 +54,7 @@ class SchemaInlineCompositionTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$this->urls = $this->createMock(type: IURLGenerator::class);
 		$this->urls->method('getBaseUrl')->willReturn('http://localhost:8080');
 	}//end setUp()
 
@@ -98,15 +98,15 @@ class SchemaInlineCompositionTest extends TestCase {
 	private function accepts(Schema $schema, array $record): bool {
 		$handler = new ValidateObject(
 			schemas: new ValidationSchemaSource(
-				config: $this->createMock(originalClassName: IAppConfig::class),
-				schemaMapper: $this->createMock(originalClassName: SchemaMapper::class),
+				config: $this->createMock(type: IAppConfig::class),
+				schemaMapper: $this->createMock(type: SchemaMapper::class),
 				urlGenerator: $this->urls
 			),
 			lookups: new ValidationLookups(
-				objectMapper: $this->createMock(originalClassName: MagicMapper::class),
-				userManager: $this->createMock(originalClassName: IUserManager::class)
+				objectMapper: $this->createMock(type: MagicMapper::class),
+				userManager: $this->createMock(type: IUserManager::class)
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		return $handler->validateObject($record, $schema)->isValid();

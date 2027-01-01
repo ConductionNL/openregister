@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 
 declare(strict_types=1);
@@ -43,17 +43,19 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
-use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppContainerFinderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\RegisterDocumentsInterface;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 
 /**
  * Runs one app's forced register import, through the app where it can.
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 class AppRegisterImportRunner implements AppRegisterImportRunnerInterface {
 	/**
@@ -90,16 +92,16 @@ class AppRegisterImportRunner implements AppRegisterImportRunnerInterface {
 	 *
 	 * @param IAppManager          $appManager           Resolves the app's namespace and path.
 	 * @param AppContainerFinderInterface $containers         Reaches the app's own DI container.
-	 * @param AppConfigurationImporterInterface $configurationService Imports on the fallback path.
-	 * @param RegisterDocumentLoaderInterface $documents Reads the app's register document and fragments.
+	 * @param AppConfigurationImportInterface $configurationService Imports on the fallback path.
+	 * @param RegisterDocumentsInterface $documents Reads the app's register document and fragments.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly IAppManager $appManager,
 		private readonly AppContainerFinderInterface $containers,
-		private readonly AppConfigurationImporterInterface $configurationService,
-		private readonly RegisterDocumentLoaderInterface $documents,
+		private readonly AppConfigurationImportInterface $configurationService,
+		private readonly RegisterDocumentsInterface $documents,
 	) {
 	}//end __construct()
 
@@ -114,7 +116,7 @@ class AppRegisterImportRunner implements AppRegisterImportRunnerInterface {
 	 * @return array{data: array<string, mixed>|null, version: string, fragments: int}
 	 *         `data` is null when the app ships no `<app>_register.json`.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function document(string $appId): array {
 		[$data, $version] = $this->documents->load(appId: $appId);
@@ -140,7 +142,7 @@ class AppRegisterImportRunner implements AppRegisterImportRunnerInterface {
 	 * @return array{success: bool, path: string, via: string, message: string}
 	 *         `via` names the method that ran, so the operator can tell which path it was.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function run(string $appId): array {
 		$entry = $this->appEntryPoint(appId: $appId);

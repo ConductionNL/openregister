@@ -244,6 +244,7 @@ register+schema, or `ObjectService::searchObjectsPaginated()` otherwise. Unless
 `_empty=true` is supplied, empty values MUST be stripped from each result row.
 
 #### Scenario: Single register+schema served via paginated search
+- @e2e exclude controller routing with no screen of its own; asserted by phpunit:Controller\ObjectsControllerTest::testOneRegisterAndSchemaAnswerThePaginatedEnvelopeWithEmptyValuesStripped and phpunit:Controller\ObjectsControllerTest::testObjectsPreservesEmptyValuesWhenRequested
 - **GIVEN** a request to the objects endpoint with `register` and `schema` query parameters and no magic mapping configured
 - **WHEN** `ObjectsController::objects()` processes the request
 - **THEN** the response MUST be the `searchObjectsPaginated()` envelope (`results`, `total`, `pages`, `page`, `limit`)
@@ -753,9 +754,9 @@ derived-field maintenance) belong on `ObjectTransitionedEvent` listeners.
 
 ### Requirement: The delete pipeline MUST honour register/schema scope when both are supplied
 
-When a caller invokes `ObjectService::deleteObject(string $uuid, Register|string|int|null $register, Schema|string|int|null $schema, ...)` with both `$register` and `$schema` non-null, the delete pipeline MUST resolve the UUID using the scoped path that targets exactly one magic table (`MagicMapper::find($identifier, $register, $schema, ...)`). The pipeline MUST NOT fall back to `findAcrossAllSources()` / `findAcrossAllMagicTables()` when the caller has expressed a scope. A UUID that exists in a different `(register,schema)` scope MUST raise `DoesNotExistException`, and the pipeline MUST NOT mutate any row in any magic table.
+When a caller invokes `ObjectService::deleteObject(string $uuid, Register|string|int|null $register, Schema|string|int|null $schema, ...)` with both `$register` and `$schema` non-null, the delete pipeline MUST resolve the UUID using the scoped path that targets exactly one magic table (`MagicMapper::find($identifier, $register, $schema, ...)`). The pipeline MUST NOT fall back to `findAcross()` / `findAcrossAllMagicTables()` when the caller has expressed a scope. A UUID that exists in a different `(register,schema)` scope MUST raise `DoesNotExistException`, and the pipeline MUST NOT mutate any row in any magic table.
 
-When the caller omits one or both of `$register` / `$schema`, the legacy unscoped lookup (`findAcrossAllSources`) MUST remain in force so existing call sites continue to work; the unscoped form is soft-deprecated in the docblock.
+When the caller omits one or both of `$register` / `$schema`, the legacy unscoped lookup (`findAcross`) MUST remain in force so existing call sites continue to work; the unscoped form is soft-deprecated in the docblock.
 
 `ObjectServiceMapperAdapter::delete(array $criteria)` MUST forward the adapter's own bound `(register, schema)` to `ObjectService::deleteObject()`. The array form MUST NOT collapse to an unscoped delete when the adapter itself is scoped.
 
@@ -786,9 +787,10 @@ The audit-trail row recorded by the scoped delete MUST capture both the `registe
 - **AND** the row in the `(A, X)` magic table MUST remain present and unmodified
 
 #### Scenario: Legacy unscoped delete remains unchanged
+- @e2e exclude a PHP service call with no screen of its own; asserted by phpunit:Service\Object\DeleteObjectScopedTest::testLegacyUnscopedPathStillUsesCrossTableScan
 - **GIVEN** a caller invokes `ObjectService::deleteObject(uuid: 'abc-123')` with no register/schema (the pre-existing form)
 - **WHEN** the pipeline runs
-- **THEN** the legacy `findAcrossAllSources()` lookup MUST be used (preserves backward compatibility)
+- **THEN** the legacy `findAcross()` lookup MUST be used (preserves backward compatibility)
 - **AND** the row MUST be deleted if found in any magic table
 - **AND** the docblock `@deprecated` notice MUST point callers at the scoped form
 
@@ -834,6 +836,14 @@ A transition WITHOUT an `authorization` key SHALL behave exactly as before
 - **WHEN** the caller attempts the transition via saveObject
 - **THEN** the update is rejected with code `lifecycle-transition-unauthorized`
 - **AND** the lifecycle field is not changed
+
+#### Scenario: The available actions leave out a move the caller may not make
+@e2e exclude a server-side rule (the available-actions list omits a move the caller's groups do not authorize) with no screen of its own; asserted by PHPUnit tests/Unit/Service/Lifecycle/TransitionEngineAuthorizationListingTest.php
+- **GIVEN** a transition declaring a non-empty `authorization` list
+- **AND** the caller satisfies none of its entries and is not `admin`
+- **WHEN** the caller asks for the object's available actions
+- **THEN** that transition is not in the list
+- **AND** a transition without an `authorization` key is still listed
 
 #### Scenario: Anonymous caller is denied
 @e2e exclude a server-side rule (an anonymous caller's transition is refused with lifecycle-transition-unauthorized) with no screen of its own; asserted by PHPUnit
@@ -1409,7 +1419,6 @@ message where one is given. Schema-save validation SHALL refuse a
 condition naming a property the schema does not declare.
 
 #### Scenario: one rule guards every path into a state
-@e2e exclude a server-side rule (a state entry condition refuses every move into the state) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a state `besloten` whose entry condition requires `besluit` to be present, reachable by three transitions
 - **WHEN** an object without `besluit` is moved into it by any of the three
@@ -4936,3 +4945,47 @@ unlike property `authorization`, an administrator cannot bypass it. Decision
 @e2e exclude a server-side rule (a flow or a caused save may write a systemOwned property) with no screen of its own; asserted by PHPUnit
 - **WHEN** a flow, or a save caused by the client's save, writes `isPublished: true`
 - **THEN** the write MUST succeed
+
+### Requirement: A consuming app asks whether a create keeps its state
+
+OpenRegister SHALL answer `LifecycleStatesQueryInterface::isKeepingStates()`
+with true while an operation runs inside `LifecycleStatesKeeperInterface::keepingStates()` (including the
+administrator's historic register import) and with false otherwise, so a
+consuming app's own create-side listener can leave the state a historic import
+carries. Asking SHALL NOT open a scope or lift any check.
+
+#### Scenario: An app's create stamp leaves a historic row alone
+@e2e exclude a PHP kernel contract with no screen of its own; asserted by PHPUnit (LifecycleStatesKeeperTest)
+
+- **GIVEN** an operation running inside `keepingStates()`
+- **WHEN** an app's create listener asks `isKeepingStates()`
+- **THEN** the answer SHALL be true, and after the operation it SHALL be false
+
+#### Scenario: Asking opens nothing
+@e2e exclude a PHP kernel contract with no screen of its own; asserted by PHPUnit (LifecycleStatesKeeperTest)
+
+- **GIVEN** no operation running inside `keepingStates()`
+- **WHEN** an app asks `isKeepingStates()`
+- **THEN** the answer SHALL be false and no create keeps its state because of the question
+
+### Requirement: An update cannot clear a required property that has a default
+
+A property that is in the schema's `required` list, or carries `required: true` itself, and declares a `default` MUST NOT be cleared by an update. On create, an empty value still means "use the default". On update, a value sent as `null` or as an empty string is refused with a validation error that names the property, and a property left out of the update keeps its stored value.
+
+#### Scenario: An update sends an empty string for a required property with a default
+@e2e exclude a server-side rule with no screen of its own; asserted by phpunit:Service\Object\SaveObject\PropertyDefaultsClearedRequiredTest::testARequiredPropertyWithADefaultSentAsAnEmptyStringIsNamed
+- **GIVEN** a schema whose `required` list names `status` and whose `status` has a `default`
+- **WHEN** an object is updated with `status` sent as an empty string
+- **THEN** the update is refused and the message names `status`
+
+#### Scenario: An update sends null for a required property with a default
+@e2e exclude a server-side rule with no screen of its own; asserted by phpunit:Service\Object\SaveObject\PropertyDefaultsClearedRequiredTest::testARequiredPropertyWithADefaultSentAsNullIsNamed
+- **GIVEN** the same schema
+- **WHEN** an object is updated with `status` sent as null
+- **THEN** the update is refused and the message names `status`
+
+#### Scenario: An update leaves the property out
+@e2e exclude a server-side rule with no screen of its own; asserted by phpunit:Service\Object\SaveObject\PropertyDefaultsClearedRequiredTest::testAPropertyLeftOutIsNotNamed
+- **GIVEN** the same schema
+- **WHEN** an object is updated without `status`
+- **THEN** the update is accepted and `status` keeps its stored value

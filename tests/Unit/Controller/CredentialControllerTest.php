@@ -49,6 +49,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -56,51 +58,69 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
-/**
- * @covers \OCA\OpenRegister\Controller\CredentialController
- * @uses \OCA\OpenRegister\Controller\Support\CredentialVault
- * @covers \OCA\OpenRegister\Controller\Support\CredentialTokens
- * @uses \OCA\OpenRegister\Controller\Support\CredentialPlatform
- * @uses \OCA\OpenRegister\Controller\Support\CredentialControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Credential\CredentialBrokerService
- * @uses \OCA\OpenRegister\Service\Credential\CredentialUpdateRequest
- * @uses \OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver
- * @uses \OCA\OpenRegister\Controller\Support\CredentialUpdateTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Credential\CredentialOutbound
- * @uses \OCA\OpenRegister\Service\Credential\CredentialPrincipals
- * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
- * @uses \OCA\OpenRegister\Service\Credential\CredentialUpdateRequests
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Service\Credential\BrokerTokenBinding
- * @uses   \OCA\OpenRegister\Service\Credential\OutsideCustody
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Event\CredentialReferencesEvent
- * @uses \OCA\OpenRegister\Service\Credential\BrokerSessionNonce
- * @uses \OCA\OpenRegister\Service\Credential\CredentialReferences
- * @uses \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Controller\Support\CredentialCaller
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\CredentialController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialVault::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\CredentialTokens::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialUpdateRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialUpdateTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialOutbound::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialPrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialUpdateRequests::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\BrokerTokenBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
+#[UsesClass(\OCA\OpenRegister\Event\CredentialReferencesEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\BrokerSessionNonce::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialReferences::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialCaller::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\CredentialBrokerCalls::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\CredentialDataWrites::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\CredentialDeletion::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\CredentialManagementGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\CredentialProviderAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\CredentialRequestParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\CredentialRequestValues::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\CredentialServiceParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\CredentialShareRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\CredentialUpdates::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallDispatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerHttpCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmissionRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialGuardParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialKind::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialProviderGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSecretReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialShareAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
 class CredentialControllerTest extends TestCase {
 
 	/** @var integer How many times update() saved the credential object. */
@@ -160,6 +180,7 @@ class CredentialControllerTest extends TestCase {
 		bool $clientThrows,
 		array $params,
 		?\OCA\OpenRegister\Service\Credential\BrokerSessionNonce $nonce = null,
+		?\Psr\Log\LoggerInterface $logger = null,
 	): CredentialController {
 		// Shared session — feeds BOTH the controller's currentUid() and the broker's owner guard.
 		$session = $this->createMock(IUserSession::class);
@@ -239,7 +260,7 @@ class CredentialControllerTest extends TestCase {
 			$this->createMock(CredentialAppTokenService::class),
 			$this->createMock(OrganisationService::class),
 			new SharePrincipalDeriver(),
-			$this->createMock(\Psr\Log\LoggerInterface::class),
+			$logger ?? $this->createMock(\Psr\Log\LoggerInterface::class),
 			nonce: $nonce
 		);
 	}//end makeController()
@@ -1107,6 +1128,52 @@ class CredentialControllerTest extends TestCase {
 		$missing = $this->makeController('alice', 'alice', $cred, $this->githubProvider(), 'SECRET123', false, $base, $nonces);
 		$this->assertSame(Http::STATUS_FORBIDDEN, $missing->sessionBrokerRequest('cred-1')->getStatus());
 	}//end testSessionBrokerNonceBindsTheBootedApp()
+
+	/**
+	 * #17231: a session call whose nonce was minted for another app is refused and the refusal is logged.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-nonce-minted-for-another-app-is-refused
+	 */
+	public function testSessionBrokerNonceRefusalIsAudited(): void {
+		$nonces = $this->hermiqNonce(required: true);
+		$other = (string)$nonces->mint(appId: 'dossiq');
+		$cred = ['provider' => 'github', 'allowedApps' => ['hermiq']];
+		$params = ['id' => 'cred-1', 'appId' => 'hermiq', 'method' => 'GET', 'path' => '/repos/Conduction/openregister', 'appNonce' => $other];
+
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('session request refused'),
+			$this->callback(static fn (array $context): bool => $context['credential'] === 'cred-1'
+				&& $context['app'] === 'hermiq'
+				&& $context['user'] === 'alice'
+				&& in_array($other, $context, true) === false)
+		);
+
+		$controller = $this->makeController('alice', 'alice', $cred, $this->githubProvider(), 'SECRET123', false, $params, $nonces, $logger);
+		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->sessionBrokerRequest('cred-1')->getStatus());
+	}//end testSessionBrokerNonceRefusalIsAudited()
+
+	/**
+	 * #17231: a session call without a nonce, while one is required, is refused and the refusal is logged.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-nonce-minted-for-another-app-is-refused
+	 */
+	public function testSessionBrokerMissingNonceRefusalIsAudited(): void {
+		$nonces = $this->hermiqNonce(required: true);
+		$cred = ['provider' => 'github', 'allowedApps' => ['hermiq']];
+		$params = ['id' => 'cred-1', 'appId' => 'hermiq', 'method' => 'GET', 'path' => '/repos/Conduction/openregister'];
+
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('session request refused'),
+			$this->callback(static fn (array $context): bool => $context['credential'] === 'cred-1'
+				&& $context['app'] === 'hermiq'
+				&& $context['user'] === 'alice')
+		);
+
+		$controller = $this->makeController('alice', 'alice', $cred, $this->githubProvider(), 'SECRET123', false, $params, $nonces, $logger);
+		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->sessionBrokerRequest('cred-1')->getStatus());
+	}//end testSessionBrokerMissingNonceRefusalIsAudited()
 
 	/**
 	 * #2718: while the nonce is not required, a call without one keeps working; a wrong one is still refused.

@@ -17,15 +17,15 @@ use OCA\OpenRegister\Service\TimeTrackerLinkService;
 use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\TimeTrackerLinkService
- * @uses   \OCA\OpenRegister\Service\LinkServiceRuntime
- */
+#[CoversClass(\OCA\OpenRegister\Service\TimeTrackerLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
 final class TimeTrackerLinkServiceResolveMapperTest extends TestCase {
 
 	/**

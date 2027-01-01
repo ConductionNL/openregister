@@ -39,32 +39,30 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Service\Integration\Providers\LeafProviderPlatform;
 
 /**
  * list() of the link-rows providers.
- *
- * @covers \OCA\OpenRegister\Service\Integration\Providers\BookmarksProvider
- * @covers \OCA\OpenRegister\Service\Integration\Providers\FlowProvider
- * @covers \OCA\OpenRegister\Service\Integration\Providers\PollsProvider
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\FlowJsonColumn
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\AppProviderDescription
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\LeafProviderPlatform
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\NcAppLinkRowsProvider
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\NcAppLinkTableProvider
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\LinkTableAppDescriptor
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\FirstRowQuery
- * @uses   \OCA\OpenRegister\Db\BookmarkLink
- * @uses   \OCA\OpenRegister\Db\FlowLink
- * @uses   \OCA\OpenRegister\Db\PollLink
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\FlowJsonColumn
- * @uses \OCA\OpenRegister\Service\Integration\Providers\AppProviderDescription
- * @uses \OCA\OpenRegister\Service\Integration\Providers\LeafProviderPlatform
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\BookmarksProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\FlowProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\PollsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\FlowJsonColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\AppProviderDescription::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\LeafProviderPlatform::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Integration\Providers\NcAppLinkRowsProvider::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Integration\Providers\NcAppLinkTableProvider::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Integration\Providers\LinkTableAppDescriptor::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Integration\Providers\FirstRowQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BookmarkLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PollLink::class)]
 class LinkRowsListGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/link-rows-list-golden.json';

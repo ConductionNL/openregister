@@ -18,7 +18,7 @@
 
 namespace OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator;
 
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCP\IUserSession;
 
 /**

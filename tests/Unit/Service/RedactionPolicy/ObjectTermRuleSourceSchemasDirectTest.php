@@ -94,7 +94,7 @@ final class ObjectTermRuleSourceSchemasDirectTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('readers')]
-	public function testAnEmptySchemaIsOneReadAndNothing(string $method): void {
+	public function testAnEmptySchemaIsOneReadAndNothing(string $method, string $schema): void {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('findAll')->willReturn([]);
 

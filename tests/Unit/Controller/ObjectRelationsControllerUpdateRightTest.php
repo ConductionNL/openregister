@@ -76,12 +76,12 @@ class ObjectRelationsControllerUpdateRightTest extends TestCase {
 	 * @return ObjectRelationsController The controller.
 	 */
 	private function controller(array $params, bool $mayUpdate, ?Schema $schema = new Schema()): ObjectRelationsController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
 
-		$access = $this->createMock(originalClassName: ObjectReadAccess::class);
+		$access = $this->createMock(type: ObjectReadAccess::class);
 		$access->method('readable')->willReturnCallback(
 			static function (string $register, string $schema, string $id): ObjectEntity {
 				$object = new ObjectEntity();
@@ -95,7 +95,7 @@ class ObjectRelationsControllerUpdateRightTest extends TestCase {
 		);
 		$access->method('schemaOf')->willReturn($schema);
 
-		$permissions = $this->createMock(originalClassName: PermissionCheckInterface::class);
+		$permissions = $this->createMock(type: PermissionCheckInterface::class);
 		$permissions->method('hasPermission')->willReturnCallback(
 			function (PermissionAsk $ask) use ($mayUpdate): bool {
 				$this->asked[] = $ask;
@@ -104,21 +104,21 @@ class ObjectRelationsControllerUpdateRightTest extends TestCase {
 			}
 		);
 
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(type: RegisterMapper::class);
 		$registerMapper->method('find')->willReturn(new Register());
 
-		$this->relations = $this->createMock(originalClassName: ObjectRelationService::class);
+		$this->relations = $this->createMock(type: ObjectRelationService::class);
 
 		return ObjectRelationsControllerFactory::create(
 			appName: 'openregister',
 			request: $request,
 			relations: $this->relations,
-			graphs: $this->createMock(originalClassName: RelationGraphService::class),
-			objectService: $this->createMock(originalClassName: ObjectService::class),
-			exportGate: $this->createMock(originalClassName: ExportGate::class),
+			graphs: $this->createMock(type: RelationGraphService::class),
+			objectService: $this->createMock(type: ObjectService::class),
+			exportGate: $this->createMock(type: ExportGate::class),
 			access: $access,
-			trees: $this->createMock(originalClassName: ObjectTreeService::class),
-			purposeGuard: $this->createMock(originalClassName: PurposeGuard::class),
+			trees: $this->createMock(type: ObjectTreeService::class),
+			purposeGuard: $this->createMock(type: PurposeGuard::class),
 			registerMapper: $registerMapper,
 			permissions: $permissions
 		);

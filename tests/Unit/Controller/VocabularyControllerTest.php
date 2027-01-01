@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/skos-concept-registers/specs/skos-concept-registers/spec.md#skos-004
+ * @spec openspec/specs/skos-concept-registers/spec.md#requirement-concept-resolution-api-skos-004
  */
 
 declare(strict_types=1);
@@ -87,7 +87,6 @@ class VocabularyControllerTest extends TestCase {
 				declarationResolver: new \OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolver(
 					tables: new \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables(
 						schemas: $this->schemaMapper,
-						declarations: new \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory(),
 						objects: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)
 					),
 					request: $request

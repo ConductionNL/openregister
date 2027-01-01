@@ -19,20 +19,23 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * find(), findByFileId(), findByEntityId(), findEntityIdsByValueForFile() and findSkippedEntityValuesForFile().
- *
- * @covers \OCA\OpenRegister\Db\EntityRelationMapper
- * @uses   \OCA\OpenRegister\Db\EntityRelation
  */
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelationDecisionNotices::class)]
 final class EntityRelationMapperFileReadsTest extends TestCase {
 	use RecordsQueries;
 
@@ -44,9 +47,8 @@ final class EntityRelationMapperFileReadsTest extends TestCase {
 	private function mapper(): EntityRelationMapper {
 		return new EntityRelationMapper(
 			$this->recordingDb(),
-			$this->createMock(AuditTrailMapperInterface::class),
+			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapperInterface::class), $this->createMock(EntityEventsInterface::class)),
 			$this->createMock(IUserSession::class),
-			$this->createMock(EntityEventsInterface::class),
 			new NullLogger()
 		);
 	}//end mapper()

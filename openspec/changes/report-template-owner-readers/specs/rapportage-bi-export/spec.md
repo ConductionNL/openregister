@@ -2,7 +2,7 @@
 
 ### Requirement: A report template is read only by its owner, its readers and administrators
 
-The `report-templates` schema MUST declare `owner`, `shared` (`private` or `readers`), `readers` and `readerGroups`, and an `authorization` block that admits a reader of a template only when they are its owner, an administrator, or, when `shared` is `readers`, a user named in `readers` or a member of a group named in `readerGroups`. A template without an `owner` MUST stay readable by every signed-in user. Listing, reading, rendering and exporting a template MUST apply the same rule.
+The `report-templates` schema MUST declare `owner`, `shared` (`private` or `readers`), `readers` and `readerGroups`, and an `authorization` block that admits a reader of an owned template only when they are its owner, an administrator, or, when `shared` is `readers`, a user named in `readers` or a member of a group named in `readerGroups`, in each case within the template's organisation. A template without an `owner` MUST keep the organisation and audience rules of the `report-templates` schema (`audience.groups`, `audience.disabledFor`). Every signed-in user MAY create a template; only its owner or an administrator MAY update or delete it, and only an administrator a template without an owner. Listing, reading, rendering and exporting a template MUST apply the same rule.
 
 #### Scenario: A private template is read only by its owner
 
@@ -19,8 +19,8 @@ The `report-templates` schema MUST declare `owner`, `shared` (`private` or `read
 #### Scenario: Templates without an owner keep working
 
 - GIVEN a template an app ships without `owner` (a bundled template such as the woo annual report)
-- WHEN any user with today's access lists templates
-- THEN it is returned as before
+- WHEN a user of its organisation who is in its audience lists templates
+- THEN it is returned as before, and only an administrator may update or delete it
 
 #### Scenario: Unnamed properties survive a save
 

@@ -33,6 +33,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Contracts\FlowTimerControlInterface;
 use OCA\OpenRegister\Kernel\Contracts\TimerChange;
@@ -48,6 +51,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCA\OpenRegister\Service\Object\MoveObject;
+use OCA\OpenRegister\Service\Object\MovedObject;
 use OCA\OpenRegister\Service\Object\RelationAddressRewriteInterface;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
@@ -60,40 +64,29 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\Object\MoveObject
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\MoveAddress
- * @uses \OCA\OpenRegister\Service\Object\ObjectMove
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Exception\ObjectStateMarker
- * @uses \OCA\OpenRegister\Exception\ObjectStateWriteException
- * @uses \OCA\OpenRegister\Service\Object\FileWriteGuard
- * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
- *
  * @spec openspec/specs/objects-crud/spec.md
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Exception\ObjectStateMarker
- * @uses \OCA\OpenRegister\Exception\ObjectStateWriteException
- * @uses \OCA\OpenRegister\Service\Object\FileWriteGuard
- * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
- * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerChange
- * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\MoveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MoveAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectMove::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FileWriteGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectChangeRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class MoveObjectTest extends TestCase {
 
 	private const UUID = 'obj-2026-0042';
@@ -134,8 +127,9 @@ final class MoveObjectTest extends TestCase {
 				return $entity;
 			}
 		);
-		$this->objects->method('deleteObjectEntity')->willReturnCallback(
-			function (ObjectEntity $entity): ObjectEntity {
+		$this->objects->method('deleteObjectIn')->willReturnCallback(
+			function (RegisterSchema $table, MagicObjectDelete $delete): ObjectEntity {
+				$entity = $delete->entity;
 				$this->calls[] = 'remove';
 				return $entity;
 			}
@@ -505,7 +499,13 @@ final class MoveObjectTest extends TestCase {
 	 */
 	public function testTheRelationRowsArePointedAtTheNewAddressAfterTheMove(): void {
 		$this->relations->expects(self::once())->method('rewrite')
-			->with(self::UUID, 2, 20)
+			->with(
+				self::callback(
+					static fn (MovedObject $moved): bool => $moved->uuid === self::UUID
+						&& $moved->to->register === 2
+						&& $moved->to->schema === 20
+				)
+			)
 			->willReturnCallback(
 				function (): int {
 					$this->calls[] = 'relations';
@@ -701,7 +701,7 @@ final class MoveObjectTest extends TestCase {
 	public function testAFailedWriteRollsTheEntityBack(): void {
 		$objects = $this->createMock(MagicMapper::class);
 		$objects->method('update')->willThrowException(new RuntimeException('target table is gone'));
-		$objects->expects(self::never())->method('deleteObjectEntity');
+		$objects->expects(self::never())->method('deleteObjectIn');
 
 		$object = $this->object();
 		$service = new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator, $this->relations);
@@ -734,7 +734,7 @@ final class MoveObjectTest extends TestCase {
 	public function testAFailedRemovalStillReportsTheMoveAndNamesTheStrandedRow(): void {
 		$objects = $this->createMock(MagicMapper::class);
 		$objects->method('update')->willReturnArgument(0);
-		$objects->method('deleteObjectEntity')->willThrowException(new RuntimeException('source table is locked'));
+		$objects->method('deleteObjectIn')->willThrowException(new RuntimeException('source table is locked'));
 
 		$service = new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator, $this->relations);
 
@@ -766,15 +766,12 @@ final class MoveObjectTest extends TestCase {
 		$objects = $this->createMock(MagicMapper::class);
 		$objects->method('update')->willReturnArgument(0);
 		$objects->expects(self::once())
-			->method('deleteObjectEntity')
+			->method('deleteObjectIn')
 			->with(
 				self::anything(),
-				self::anything(),
-				self::anything(),
-				self::isTrue(),
-				self::isFalse()
+				self::callback(fn (MagicObjectDelete $delete): bool => $delete->hardDelete === true && $delete->dispatchEvents === false)
 			)
-			->willReturnArgument(0);
+			->willReturnCallback(fn (RegisterSchema $table, MagicObjectDelete $delete): ObjectEntity => $delete->entity);
 
 		(new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator, $this->relations))->perform(
 			move: new ObjectMove(

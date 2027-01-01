@@ -42,7 +42,7 @@ interface SchemaTableDeletionInterface {
 	 *
 	 * @return bool True when no magic table for this schema remains.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function dropEmptyTablesForSchema(Schema $schema): bool;
 
@@ -57,7 +57,7 @@ interface SchemaTableDeletionInterface {
 	 *
 	 * @return array{deleted_count: int, deleted_uuids: array<int, string>, schema_id: int} The deletion result.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function deleteObjectsBySchema(RegisterSchemaRef $table, TableDeletionOptions $options = new TableDeletionOptions()): array;
 

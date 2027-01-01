@@ -88,5 +88,6 @@ Processes and reaches the client through the Kernel contract
 - **GIVEN** a step naming credential `cred-1`
 - **WHEN** a run whose credential identity is the flow owner calls the tool
 - **THEN** the broker resolves `cred-1` for the owner and the flow document holds only the id
+- @e2e exclude {a flow node with no screen of its own; asserted by phpunit:Service\Flow\Nodes\McpClientNodeTest::testTheCredentialResolvesAsTheRunsCredentialIdentity (the call carries `cred-1` and the owner as acting user, not the run-as user) and phpunit:Service\Flow\Nodes\McpStepConfigTest::testInvalidConfigIsRefused "credential not text" (the step accepts only a credential id)}
 
 catalogue + invoke check

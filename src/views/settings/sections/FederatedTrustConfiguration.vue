@@ -198,6 +198,18 @@ function unverifiedUpdate(saved, allow) {
 	return { field: 'allowUnverifiedBundles', value: allow ? 'true' : '' }
 }
 
+/**
+ * Read the trust settings and this instance's public key, side by side.
+ *
+ * @return {Promise<Array<object>>} The two responses, trust settings first.
+ */
+function fetchTrust() {
+	return Promise.all([
+		axios.get(generateUrl(TRUST_PATH)),
+		axios.get(generateUrl(PUBLIC_KEY_PATH)),
+	])
+}
+
 export default {
 	name: 'FederatedTrustConfiguration',
 	components: {
@@ -247,10 +259,7 @@ export default {
 		async load() {
 			this.loading = true
 			try {
-				const [trust, key] = await Promise.all([
-					axios.get(generateUrl(TRUST_PATH)),
-					axios.get(generateUrl(PUBLIC_KEY_PATH)),
-				])
+				const [trust, key] = await fetchTrust()
 				this.apply(trust.data)
 				this.publicKey = key.data?.publicKey || ''
 			} catch {
@@ -312,9 +321,7 @@ export default {
 			this.saving = true
 			try {
 				const last = await putUpdates(this.changes())
-				if (last !== null) {
-					this.apply(last.data)
-				}
+				if (last !== null) this.apply(last.data)
 				showSuccess(this.t('openregister', 'Trust settings saved'))
 			} catch {
 				showError(

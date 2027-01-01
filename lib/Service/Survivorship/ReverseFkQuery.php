@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Survivorship;
  * running the query and re-filtering its result all read the same four, so
  * {@see SourceRecordResolver} passes them as one.
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  */
 final readonly class ReverseFkQuery {
 
@@ -38,7 +38,7 @@ final readonly class ReverseFkQuery {
 	 * @param string $referenceField Field on a source object holding the master uuid.
 	 * @param string $sourceRegister Register slug/id; empty means unset.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function __construct(
 		public string $masterUuid,

@@ -32,7 +32,6 @@ Schema property definitions MUST accept a `translatable: true` attribute indicat
 - **WHEN** an object is created or rendered
 - **THEN** the `code` property SHALL have a single value regardless of language
 - **AND** `TranslationHandler` SHALL skip this property during normalization and resolution
-- @e2e exclude a backend schema-property rule with no screen of its own; asserted by phpunit:Service\Object\TranslatableFlagTest::testAPlainPropertyIsLeftAloneOnRender (the plain code property keeps both language values while the translatable one resolves to a single value)
 
 #### Scenario: Mark multiple properties as translatable
 
@@ -41,7 +40,6 @@ Schema property definitions MUST accept a `translatable: true` attribute indicat
 - **WHEN** the admin marks `naam` and `omschrijving` as `translatable: true` but leaves `categorie` and `prijs` as non-translatable
 - **THEN** `TranslationHandler::getTranslatableProperties()` SHALL return `["naam", "omschrijving"]`
 - **AND** `categorie` and `prijs` SHALL behave as single-value properties
-- @e2e exclude a backend schema-property rule with no screen of its own; asserted by phpunit:Service\Object\TranslatableFlagTest::testOnlyTheMarkedPropertiesAreReturned (naam and omschrijving returned, categorie and prijs left out) and testATruthyButNonBooleanFlagDoesNotCount
 
 #### Scenario: Translatable flag on nested object properties
 
@@ -175,7 +173,6 @@ Each register MUST define an ordered fallback chain for language resolution. Whe
 - **WHEN** the system validates the language array
 - **THEN** each language code MUST conform to BCP 47 / RFC 5646 pattern (`/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$/`)
 - **AND** invalid codes SHALL be rejected with a `400 Bad Request` response
-- @e2e exclude register update refusal with no screen of its own; asserted by phpunit:Controller\RegistersControllerTest::testUpdateRejectsInvalidLanguageCode, phpunit:Controller\RegistersControllerTest::testCreateRejectsInvalidLanguageCode and phpunit:Controller\Support\RegisterLanguageCodesTest
 
 ### Requirement: Nextcloud IL10N integration MUST translate app UI independently from object content
 
@@ -433,7 +430,6 @@ When a register includes RTL (right-to-left) languages such as Arabic (`ar`) or 
 - **WHEN** the UI renders language tabs
 - **THEN** the system SHALL detect RTL languages from a known list (ar, he, fa, ur, etc.)
 - **AND** apply `dir="rtl"` automatically without manual configuration
-- @e2e exclude {a component contract below the screen; asserted by jest:src/components/i18n/TranslationFieldEditor.mounted.spec.js 'renders one labelled input per language with its direction' (nl, ar, en give ltr, rtl, ltr with no direction configured) and src/store/modules/translations.spec.js 'returns true for known RTL languages' (ar, he, fa, ur)}
 
 ### Requirement: Translation completeness tracking MUST be available per object and per register
 
@@ -520,14 +516,12 @@ The register settings page MUST include a language configuration section where a
 - **GIVEN** register `producten` with languages `["nl", "en"]` where `nl` is the default (first in list)
 - **WHEN** the admin attempts to remove `nl`
 - **THEN** the action SHALL be blocked with message: `t('openregister', 'The default language cannot be removed. Change the default language first.')`
-- @e2e exclude {a component contract below the screen; asserted by jest:src/components/i18n/RegisterLanguagesEditor.spec.js 'refuses to remove the default language and says why' (nothing emitted, the message shown)}
 
 #### Scenario: Reorder languages to change default
 - **GIVEN** register `producten` with languages `["nl", "en"]`
 - **WHEN** the admin reorders to `["en", "nl"]`
 - **THEN** `Register::getDefaultLanguage()` SHALL now return `"en"`
 - **AND** new objects created without explicit language keys SHALL have their simple values stored under `"en"`
-- @e2e exclude register entity behaviour with no screen of its own; asserted by phpunit:Service\Object\RegisterLanguageScenarioTest::testReorderingTheLanguagesChangesTheDefault (default becomes en, simple value stored under en)
 
 #### Scenario: Language selector shows native names
 - **GIVEN** the language configuration UI

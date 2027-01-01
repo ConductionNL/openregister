@@ -48,18 +48,19 @@ final class CredentialNames {
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objectService Searches the brokered credentials.
+	 * @param bool                      $multitenancy  Whether the search stays in the session's organisation.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
+		private readonly bool $multitenancy,
 	) {
 	}//end __construct()
 
 	/**
 	 * The uuid a reference stands for.
 	 *
-	 * @param string                 $ref          A credential uuid or name.
-	 * @param bool                   $multitenancy Whether the search stays in the session's organisation.
-	 * @param callable(string): bool $admits       Whether the caller is admitted to the credential with this uuid.
+	 * @param string                 $ref    A credential uuid or name.
+	 * @param callable(string): bool $admits Whether the caller is admitted to the credential with this uuid.
 	 *
 	 * @return string The uuid of the one admitted credential with that name, or the reference unchanged.
 	 *
@@ -67,13 +68,13 @@ final class CredentialNames {
 	 *
 	 * @spec openspec/changes/credential-broker-ref-by-name/specs/credential-broker/spec.md#requirement-a-credential-reference-may-be-the-credentials-name
 	 */
-	public function uuidOf(string $ref, bool $multitenancy, callable $admits): string {
+	public function uuidOf(string $ref, callable $admits): string {
 		$name = trim($ref);
 		if ($name === '' || preg_match(self::UUID_PATTERN, $name) === 1) {
 			return $ref;
 		}
 
-		$admitted = array_values(array_filter($this->uuidsNamed(name: $name, multitenancy: $multitenancy), $admits));
+		$admitted = array_values(array_filter($this->uuidsNamed(name: $name), $admits));
 		if (count($admitted) > 1) {
 			throw new CredentialAccessDeniedException(message: 'Request not permitted');
 		}
@@ -84,18 +85,34 @@ final class CredentialNames {
 	/**
 	 * The uuids of the credentials whose name is exactly the given one.
 	 *
-	 * @param string $name         The name.
-	 * @param bool   $multitenancy Whether the search stays in the session's organisation.
+	 * @param string $name The name.
 	 *
 	 * @return list<string>
 	 */
-	private function uuidsNamed(string $name, bool $multitenancy): array {
+	private function uuidsNamed(string $name): array {
+		$uuids = [];
+		foreach ($this->foundByName(name: $name) as $object) {
+			$uuid = self::uuidIfNamed(object: $object, name: $name);
+			if ($uuid !== null) {
+				$uuids[] = $uuid;
+			}
+		}
+
+		return array_values(array_unique($uuids));
+	}//end uuidsNamed()
+
+	/**
+	 * The credentials the search finds under a name; none when the search fails or answers something else.
+	 *
+	 * @param string $name The name.
+	 *
+	 * @return array<mixed>
+	 */
+	private function foundByName(string $name): array {
 		try {
 			$found = $this->objectService->searchObjectsBySlug(
 				target: new RegisterSchemaSlugs(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA),
-				filters: ['name' => $name],
-				_rbac: false,
-				_multitenancy: $multitenancy
+				filters: ['name' => $name], _rbac: false, _multitenancy: $this->multitenancy
 			);
 		} catch (Throwable) {
 			return [];
@@ -105,18 +122,27 @@ final class CredentialNames {
 			return [];
 		}
 
-		$uuids = [];
-		foreach ($found as $object) {
-			if ($object instanceof ObjectEntity === false) {
-				continue;
-			}
+		return $found;
+	}//end foundByName()
 
-			$data = $object->getObject();
-			if (($data['name'] ?? null) === $name && (string) $object->getUuid() !== '') {
-				$uuids[] = (string) $object->getUuid();
-			}
+	/**
+	 * The uuid of a found credential whose name is exactly the given one.
+	 *
+	 * @param mixed  $object One search result.
+	 * @param string $name   The name.
+	 *
+	 * @return string|null The uuid, or null for another kind of result, another name or a blank uuid.
+	 */
+	private static function uuidIfNamed(mixed $object, string $name): string|null {
+		if ($object instanceof ObjectEntity === false) {
+			return null;
 		}
 
-		return array_values(array_unique($uuids));
-	}//end uuidsNamed()
+		$uuid = (string) $object->getUuid();
+		if (($object->getObject()['name'] ?? null) !== $name || $uuid === '') {
+			return null;
+		}
+
+		return $uuid;
+	}//end uuidIfNamed()
 }//end class

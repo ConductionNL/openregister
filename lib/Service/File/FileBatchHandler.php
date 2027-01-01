@@ -250,19 +250,12 @@ class FileBatchHandler {
 	 * @spec openspec/specs/file-publication-window/spec.md#requirement-publishing-records-the-window-req-fpw-104
 	 */
 	private function depublicationDate(FileBatchRequest $request): ?DateTime {
-		$value = ($request->params['depublished'] ?? null);
-		if ($request->action !== 'publish' || $value === null || $value === '') {
+		$value = $this->requestedDepublication(request: $request);
+		if ($value === null) {
 			return null;
 		}
 
-		$date = false;
-		if (is_string($value) === true) {
-			$date = DateTime::createFromFormat(DateTimeInterface::ATOM, $value);
-			if ($date === false) {
-				$date = DateTime::createFromFormat('!Y-m-d', $value);
-			}
-		}
-
+		$date = $this->parseDepublication(value: $value);
 		if ($date === false) {
 			throw new Exception('depublished must be an ISO 8601 date or date-time');
 		}
@@ -273,6 +266,46 @@ class FileBatchHandler {
 
 		return $date;
 	}//end depublicationDate()
+
+	/**
+	 * The depublication value a publish request carries, or null when it carries none.
+	 *
+	 * @param FileBatchRequest $request The batch request.
+	 *
+	 * @return mixed The value, or null.
+	 *
+	 * @spec openspec/specs/file-publication-window/spec.md#requirement-publishing-records-the-window-req-fpw-104
+	 */
+	private function requestedDepublication(FileBatchRequest $request): mixed {
+		$value = ($request->params['depublished'] ?? null);
+		if ($request->action !== 'publish' || $value === '') {
+			return null;
+		}
+
+		return $value;
+	}//end requestedDepublication()
+
+	/**
+	 * Parse an ISO 8601 date-time or a plain date.
+	 *
+	 * @param mixed $value The requested value.
+	 *
+	 * @return DateTime|false The date, or false when it is not one.
+	 *
+	 * @spec openspec/specs/file-publication-window/spec.md#requirement-publishing-records-the-window-req-fpw-104
+	 */
+	private function parseDepublication(mixed $value): DateTime|false {
+		if (is_string($value) === false) {
+			return false;
+		}
+
+		$date = DateTime::createFromFormat(DateTimeInterface::ATOM, $value);
+		if ($date === false) {
+			$date = DateTime::createFromFormat('!Y-m-d', $value);
+		}
+
+		return $date;
+	}//end parseDepublication()
 
 	/**
 	 * Delete one file, failing when it is still there.

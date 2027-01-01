@@ -12,7 +12,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+ * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,6 +32,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Webhook\OwnedWebhookValidator;
@@ -104,8 +105,7 @@ class OwnedWebhookValidatorTest extends TestCase {
 		);
 
 		$this->validator = new OwnedWebhookValidator(
-			registers: $this->registers,
-			schemas: $this->schemas,
+			catalog: $this->catalog(schemas: $this->schemas),
 			permissions: new \OCA\OpenRegister\Service\Object\SchemaReadRight(permissions: $this->permissions),
 			webhooks: $this->webhooks,
 			appConfig: $this->appConfig,
@@ -141,7 +141,7 @@ class OwnedWebhookValidatorTest extends TestCase {
 			)
 			->willReturn(true);
 
-		$checked = $this->validator->check(data: $this->good(), owner: 'alice', creating: true);
+		$checked = $this->validator->checkCreate(data: $this->good(), owner: 'alice');
 
 		$this->assertNull($checked['refusal']);
 		$this->assertSame(['register' => '7', 'schema' => ['11']], $checked['data']['filters']);
@@ -154,7 +154,7 @@ class OwnedWebhookValidatorTest extends TestCase {
 		$data['filters']['schema'] = ['task', 12, '11'];
 		$data['events'] = [ObjectDeletedEvent::class];
 
-		$checked = $this->validator->check(data: $data, owner: 'alice', creating: false);
+		$checked = $this->validator->checkUpdate(data: $data, owner: 'alice');
 
 		$this->assertNull($checked['refusal']);
 		$this->assertSame(['11', '12'], $checked['data']['filters']['schema']);
@@ -195,7 +195,7 @@ class OwnedWebhookValidatorTest extends TestCase {
 	public function testARefusalNamesItsField(array $data, string $field): void {
 		$this->permissions->method('hasPermission')->willReturn(true);
 
-		$checked = $this->validator->check(data: $data, owner: 'alice', creating: false);
+		$checked = $this->validator->checkUpdate(data: $data, owner: 'alice');
 
 		$this->assertSame($field, $checked['refusal']['field'] ?? null);
 		$this->assertStringStartsWith($field . ': ', $checked['refusal']['message']);
@@ -206,7 +206,7 @@ class OwnedWebhookValidatorTest extends TestCase {
 		$data = $this->good();
 		$data['configuration'] = json_encode(['interceptRequests' => false, 'allowPrivateTargets' => null, 'timeout' => 5]);
 
-		$this->assertNull($this->validator->check(data: $data, owner: 'alice', creating: false)['refusal']);
+		$this->assertNull($this->validator->checkUpdate(data: $data, owner: 'alice')['refusal']);
 	}//end testExplicitlyOffAdminOnlyConfigurationIsAccepted()
 
 	public function testASchemaThatIsNoIdIsRefusedWithoutAskingTheMapper(): void {
@@ -222,8 +222,7 @@ class OwnedWebhookValidatorTest extends TestCase {
 		);
 		$this->permissions->method('hasPermission')->willReturn(true);
 		$validator = new OwnedWebhookValidator(
-			registers: $this->registers,
-			schemas: $schemas,
+			catalog: $this->catalog(schemas: $schemas),
 			permissions: new \OCA\OpenRegister\Service\Object\SchemaReadRight(permissions: $this->permissions),
 			webhooks: $this->webhooks,
 			appConfig: $this->appConfig,
@@ -231,7 +230,7 @@ class OwnedWebhookValidatorTest extends TestCase {
 		$data = $this->good();
 		$data['filters']['schema'] = ['task', '  '];
 
-		$checked = $validator->check(data: $data, owner: 'alice', creating: false);
+		$checked = $validator->checkUpdate(data: $data, owner: 'alice');
 
 		$this->assertSame('filters.schema', $checked['refusal']['field'] ?? null);
 		$this->assertSame(['task'], $asked);
@@ -240,7 +239,7 @@ class OwnedWebhookValidatorTest extends TestCase {
 	public function testASchemaTheOwnerCannotReadIsRefused(): void {
 		$this->permissions->method('hasPermission')->willReturn(false);
 
-		$checked = $this->validator->check(data: $this->good(), owner: 'alice', creating: false);
+		$checked = $this->validator->checkUpdate(data: $this->good(), owner: 'alice');
 
 		$this->assertSame('filters.schema', $checked['refusal']['field']);
 	}//end testASchemaTheOwnerCannotReadIsRefused()
@@ -248,7 +247,7 @@ class OwnedWebhookValidatorTest extends TestCase {
 	public function testAPermissionCheckThatFailsRefuses(): void {
 		$this->permissions->method('hasPermission')->willThrowException(new \RuntimeException('no session'));
 
-		$checked = $this->validator->check(data: $this->good(), owner: 'alice', creating: false);
+		$checked = $this->validator->checkUpdate(data: $this->good(), owner: 'alice');
 
 		$this->assertSame('filters.schema', $checked['refusal']['field']);
 	}//end testAPermissionCheckThatFailsRefuses()
@@ -258,7 +257,7 @@ class OwnedWebhookValidatorTest extends TestCase {
 		$this->webhooks->expects($this->once())->method('findOwnedBy')->with('alice')
 			->willReturn(array_fill(0, 20, new Webhook()));
 
-		$checked = $this->validator->check(data: $this->good(), owner: 'alice', creating: true);
+		$checked = $this->validator->checkCreate(data: $this->good(), owner: 'alice');
 
 		$this->assertSame('owner', $checked['refusal']['field']);
 		$this->assertStringContainsString('20', $checked['refusal']['message']);
@@ -270,22 +269,35 @@ class OwnedWebhookValidatorTest extends TestCase {
 		$this->webhooks->method('findOwnedBy')->willReturn([new Webhook()]);
 		$this->permissions->method('hasPermission')->willReturn(true);
 		$validator = new OwnedWebhookValidator(
-			registers: $this->registers,
-			schemas: $this->schemas,
+			catalog: $this->catalog(schemas: $this->schemas),
 			permissions: new \OCA\OpenRegister\Service\Object\SchemaReadRight(permissions: $this->permissions),
 			webhooks: $this->webhooks,
 			appConfig: $appConfig,
 		);
 
-		$this->assertSame('owner', $validator->check(data: $this->good(), owner: 'alice', creating: true)['refusal']['field']);
-		$this->assertNull($validator->check(data: $this->good(), owner: 'alice', creating: false)['refusal']);
+		$this->assertSame('owner', $validator->checkCreate(data: $this->good(), owner: 'alice')['refusal']['field']);
+		$this->assertNull($validator->checkUpdate(data: $this->good(), owner: 'alice')['refusal']);
 	}//end testTheCapIsReadFromAppConfigAndNotCountedOnUpdate()
 
 	public function testACountThatFailsRefuses(): void {
 		$this->webhooks->method('findOwnedBy')->willThrowException(new \RuntimeException('db down'));
 
-		$checked = $this->validator->check(data: $this->good(), owner: 'alice', creating: true);
+		$checked = $this->validator->checkCreate(data: $this->good(), owner: 'alice');
 
 		$this->assertSame('owner', $checked['refusal']['field']);
 	}//end testACountThatFailsRefuses()
+
+	/**
+	 * A catalog handing out this test's register mapper and the given schema mapper.
+	 *
+	 * @param SchemaMapperInterface $schemas The schema mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(SchemaMapperInterface $schemas): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($this->registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		return $catalog;
+	}
 }//end class

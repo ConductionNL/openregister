@@ -110,6 +110,11 @@
 						}}
 						<span class="unobservedNames">{{ unobservedNames }}</span>
 					</NcNoteCard>
+
+					<p v-if="flowRunJobs.length > 0" class="flowRunHistory">
+						<a :href="flowRunsUrl">{{ t('openregister', 'Flow run history') }}</a>
+						<span class="unobservedNames">{{ flowRunJobs.map((job) => job.name).join(', ') }}</span>
+					</p>
 				</section>
 
 				<section class="consoleSection">
@@ -178,7 +183,7 @@
 							{{ value }}
 						</template>
 						<template #column-lastErrorAt="{ value }">
-							{{ value }}
+							{{ momentOf(value) }}
 						</template>
 					</CnDataTable>
 				</section>
@@ -244,7 +249,7 @@
 						:rows="runs"
 						:cellClass="cellClass">
 						<template #column-started="{ value }">
-							{{ value }}
+							{{ momentOf(value) }}
 						</template>
 						<template #column-duration="{ row: run }">
 							{{ durationOf(run) }}
@@ -370,6 +375,7 @@ function consoleState() {
 		windowHours: 24,
 		bulkJobs: [],
 		unobserved: [],
+		flowRunJobs: [],
 		rulesHoldingAnError: [],
 	}
 }
@@ -504,6 +510,16 @@ export default {
 			return Object.keys(counts)
 				.map((status) => ({ status, count: counts[status] }))
 				.sort((left, right) => right.count - left.count)
+		},
+
+		/**
+		 * Where the flow workers' runs are listed.
+		 *
+		 * @return {string} The flow run list's URL.
+		 * @spec exclude UI plumbing, builds a link
+		 */
+		flowRunsUrl() {
+			return generateUrl('/apps/openregister/flow-runs')
 		},
 
 		/**
@@ -695,6 +711,7 @@ export default {
 		showJobs(jobs, ruleRuns) {
 			this.bulkJobs = jobs.results || []
 			this.unobserved = jobs.unobserved || []
+			this.flowRunJobs = (jobs.registered || []).filter((job) => job.recordedIn === 'flow-runs')
 			this.rulesHoldingAnError = ruleRuns.holdingAnError || []
 		},
 
@@ -885,6 +902,19 @@ export default {
 					this.maintenance = answer.data
 				},
 			)
+		},
+
+		/**
+		 * A run's start in the reader's locale, or the value as given when it is not a date.
+		 *
+		 * @param {string|null} value The start as the server wrote it.
+		 * @return {string} The start.
+		 * @spec exclude UI plumbing, renders a date
+		 */
+		momentOf(value) {
+			const text = String(value ?? '')
+			const parsed = new Date(text)
+			return text === '' || Number.isNaN(parsed.getTime()) ? text : parsed.toLocaleString()
 		},
 
 		/**
