@@ -5067,6 +5067,7 @@ components:
       - ".*/lib/Notifications/Service/Notification/RateLimiter[.]php"
       - ".*/lib/Notifications/Service/Notification/RateLimiterInterface[.]php"
       - ".*/lib/Notifications/Service/Notification/ReadTarget[.]php"
+      - ".*/lib/Notifications/Service/Notification/ReadableNotificationSchemas[.]php"
       - ".*/lib/Notifications/Service/Notification/ReadableRecipients[.]php"
       - ".*/lib/Notifications/Service/Notification/RecipientAudience[.]php"
       - ".*/lib/Notifications/Service/Notification/RecipientDelivery[.]php"

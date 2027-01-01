@@ -10108,6 +10108,8 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Service/Notification/ReadTarget[.]php$'
         - type: directory
+          value: 'lib/Notifications/Service/Notification/ReadableNotificationSchemas[.]php$'
+        - type: directory
           value: 'lib/Notifications/Service/Notification/ReadableRecipients[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/RecipientAudience[.]php$'
