@@ -1753,4 +1753,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T09:37:12Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T09:42:59Z ag-3 run-end 5m reason:other: auto mode refused review-queue post (APPROVE keepiq#3265); unclaimed stories:none
 2027-01-01T09:44:08Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T09:57:41Z ag-4 run-end 22m reason:other: red main inherited (gate 67, .github#1441 approved, waiting); reviewed portaliq#6130 (APPROVE); review queue empty; portaliq#5264 needs a sandbox render, released with progress comment stories:ConductionNL/portaliq#5264
 2027-01-01T09:51:37Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
