@@ -51,7 +51,7 @@ final class ReportWorkingClockTest extends TestCase {
 	}
 
 	public function testNoDeclarationMeansCalendarTime(): void {
-				$changes = [['value' => 'a', 'at' => self::at('2026-03-06 16:00')], ['value' => 'b', 'at' => self::at('2026-03-09 10:00')]];
+		$changes = [['value' => 'a', 'at' => self::at('2026-03-06 16:00')], ['value' => 'b', 'at' => self::at('2026-03-09 10:00')]];
 		self::assertSame(66 * 3600, ReportStatusHistory::transitions(changes: $changes)[0]['duration']);
 		self::assertSame(7200, ReportStatusHistory::transitions(changes: $changes, clock: self::clock())[0]['duration']);
 	}

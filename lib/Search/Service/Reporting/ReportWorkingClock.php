@@ -97,6 +97,8 @@ final class ReportWorkingClock {
 	 * @param int $end   The end, as a timestamp.
 	 *
 	 * @return int Zero when the end is not after the start.
+	 *
+	 * @spec openspec/changes/report-status-history-working-clock/specs/rapportage-bi-export/spec.md
 	 */
 	public function secondsBetween(int $start, int $end): int {
 		if ($end <= $start) {
