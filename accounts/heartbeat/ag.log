@@ -1704,3 +1704,10 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T07:03:34Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T07:07:08Z ag-8 note ConductionNL/portaliq#6101 merged at 88e885b2 before its phpmd fix; fix in ConductionNL/portaliq#6105 (auto-merge). #6102 and #6104 merged main (version conflicts), #6102 phpmd fixed with RenamedMenuItem
 2027-01-01T07:11:44Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T07:49:49Z ag-8 end ConductionNL/pipelinq#6805 PR pipelinq#6806 (createMock named arg for PHPUnit 13) into feature/refactoring
+2027-01-01T07:49:49Z ag-8 end ConductionNL/shillinq#5465 PR shillinq#5470 (dunning test clock, RegisterSlug target, trial-balance ratchet + @spec; gates green locally); follow-up story shillinq#5471
+2027-01-01T07:49:49Z ag-8 end ConductionNL/humaniq#2248 PR humaniq#2251 (trait coverage target, UsesClass) into feature/test-coverage
+2027-01-01T07:49:49Z ag-8 end ConductionNL/openregister#23519 .github#1441 approved and green, waits for the merge round (no auto-merge on .github)
+2027-01-01T07:49:49Z ag-8 end ConductionNL/openregister#16958 8 slice PRs into feature/refactoring: #23537 #23538 #23539 #23540 #23541 #23542 #23543 #23544
+2027-01-01T07:49:49Z ag-8 end ConductionNL/.github#1332 set to needs-ruben with a QUESTION (all tasks done, waits on tables#100 which is a PR)
+- 2027-01-01T07:49:49Z ag-8 run-end 40m reason:other: 45-minute mark reached after 8 refactoring slices stories:ConductionNL/pipelinq#6805,ConductionNL/shillinq#5465,ConductionNL/humaniq#2248,ConductionNL/openregister#23519,ConductionNL/openregister#16958,ConductionNL/.github#1332
