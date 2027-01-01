@@ -33,11 +33,11 @@ use OCA\OpenRegister\Service\Sync\RegisterSourceFetchersEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\User\Events\BeforeUserDeletedEvent;
 use OCP\User\Events\UserChangedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationListenerWiring
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationListenerWiring::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar::class)]
 final class IntegrationListenerWiringTest extends TestCase {
 
 	public function testTheIntegrationListenersAreRegisteredFirstAndMailLinksAfterMail(): void {

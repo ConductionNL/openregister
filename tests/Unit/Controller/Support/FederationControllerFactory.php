@@ -90,7 +90,7 @@ final class FederationControllerFactory {
 			public function __construct() {
 			}
 
-			public function refuses(\OCA\OpenRegister\Db\FederatedShare $share, \OCA\OpenRegister\Db\ObjectEntity $object, string $verb): bool {
+			public function refuses(\OCA\OpenRegister\Db\FederatedShare $share, \OCA\OpenRegister\Service\Federation\RecipientAct $act): bool {
 				return false;
 			}
 		};

@@ -42,6 +42,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Search\ISearchQuery;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -52,6 +53,8 @@ use Psr\Log\LoggerInterface;
  * Minimal concrete subclass — the only configuration surface a consuming
  * app has: two slug methods, nothing else.
  */
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
 final class TestLeadSearchProvider extends AbstractSchemaSearchProvider {
 	public function getRegisterSlug(): string {
 		return 'pipelinq';
@@ -67,7 +70,7 @@ final class TestLeadSearchProvider extends AbstractSchemaSearchProvider {
  */
 #[CoversClass(\OCA\OpenRegister\AppHost\Search\AbstractSchemaSearchProvider::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\Search\SchemaSearchPage::class)]
-#[UsesClass(\OCA\OpenRegister\AppHost\SchemaScopedProvider::class)]
+#[UsesTrait(\OCA\OpenRegister\AppHost\SchemaScopedProvider::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
@@ -76,9 +79,9 @@ final class TestLeadSearchProvider extends AbstractSchemaSearchProvider {
 #[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLanguage::class)]
 class AbstractSchemaSearchProviderTest extends TestCase {
 
 	/**

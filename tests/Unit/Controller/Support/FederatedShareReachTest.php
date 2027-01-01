@@ -220,15 +220,4 @@ class FederatedShareReachTest extends TestCase {
 		$this->assertNull($this->reach->reachableEntity($this->share('query', null, ['status' => 'open']), 'u-1'));
 		$this->assertNull($this->reach->reachableEntity($this->share('query', null, []), 'u-1'));
 	}
-
-	/**
-	 * The scope config narrows an object share to its uuid and has no filters otherwise.
-	 *
-	 * @return void
-	 */
-	public function testScopeConfig(): void {
-		$this->assertSame(['filters' => ['uuid' => 'u-1']], $this->reach->scopeConfig($this->share('object', 'https://remote/objects/u-1')));
-		$this->assertSame(['filters' => []], $this->reach->scopeConfig($this->share('schema')));
-		$this->assertSame(['filters' => []], $this->reach->scopeConfig($this->share('query')));
-	}
 }

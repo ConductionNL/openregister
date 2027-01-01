@@ -205,6 +205,13 @@ class ScheduledMessageSchedulerTest extends TestCase {
 		);
 	}
 
+	/**
+	 * The author cancels: the message reads cancelled and the object's audit trail records it.
+	 *
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#scenario-a-cancelled-message-never-leaves
+	 *
+	 * @return void
+	 */
 	public function testTheAuthorCancelsAndTheCancellationIsAudited(): void {
 		$id = $this->scheduled(author: 'handler');
 

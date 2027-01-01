@@ -32,15 +32,15 @@ use GuzzleHttp\Psr7\Response;
 use OCA\OpenRegister\Service\Http\OutboundUrlGuard;
 use OCA\OpenRegister\Service\Security\OutboundAddressGuard;
 use OCA\OpenRegister\Service\Sync\HarvestHttpClient;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\HarvestHttpClient
- * @uses \OCA\OpenRegister\Service\Http\OutboundUrlGuard
- * @uses \OCA\OpenRegister\Service\Security\OutboundAddressGuard
- * @uses \OCA\OpenRegister\Service\Security\SafeFetchUrl
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestHttpClient::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Http\OutboundUrlGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
 class HarvestHttpClientTest extends TestCase {
 
 	private MockHandler $handler;

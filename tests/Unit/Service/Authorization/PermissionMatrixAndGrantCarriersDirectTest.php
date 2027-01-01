@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Authorization;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixExport;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixExporter;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixProvenance;
+use OCA\OpenRegister\Service\Authorization\PermissionMatrixScope;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixSubject;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixSubjects;
 use OCA\OpenRegister\Service\Rbac\BreakGlassTake;
@@ -105,7 +106,7 @@ class PermissionMatrixAndGrantCarriersDirectTest extends TestCase
 
     private function export(): PermissionMatrixExport
     {
-        $provenance = new PermissionMatrixProvenance('2026-12-06T14:00:00+00:00', 'admin', 'oc123', 'group', 'enforced');
+        $provenance = new PermissionMatrixProvenance('2026-12-06T14:00:00+00:00', 'admin', 'oc123', new PermissionMatrixScope('group', 'enforced'));
         $seal       = ['rowCount' => 2, 'sha256' => 'abc', 'objectGrantsListed' => false];
         $rows       = static function (): \Generator {
             yield ['subjectType' => 'group', 'subject' => 'admin'];

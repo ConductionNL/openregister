@@ -30,6 +30,9 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Archival\RetentionRowHydrator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class RetentionRowHydratorTest extends TestCase {
 
 	public function testALegacyRowIsHydratedInPlaceWithoutALookup(): void {

@@ -41,7 +41,7 @@ class PartyLinkPresenceTest extends TestCase {
 	 * @return void
 	 */
 	public function testALinkIsThereOnlyWhenTheMapperFindsOne(): void {
-		$links = $this->createMock(originalClassName: ContactLinkMapperInterface::class);
+		$links = $this->createMock(type: ContactLinkMapperInterface::class);
 		$links->expects($this->exactly(count: 2))->method(constraint: 'findByObjectContactAndRole')
 			->with(new PersonLinkRef(objectUuid: 'obj-1', contactUid: ContactLink::partyUid(partyUuid: 'party-1'), role: 'gemachtigde'))
 			->willReturnOnConsecutiveCalls(new ContactLink(), null);

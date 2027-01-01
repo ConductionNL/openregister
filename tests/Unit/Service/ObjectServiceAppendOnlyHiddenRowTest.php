@@ -76,6 +76,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -86,94 +88,92 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
 
 /**
  * The permission handler and the condition matcher here are the REAL ones.
- *
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses   \OCA\OpenRegister\Service\Object\SaveAccessRequest
- * @uses \OCA\OpenRegister\Service\WritePhaseProbe
- * @uses \OCA\OpenRegister\Service\Object\ObjectSaveRun
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses \OCA\OpenRegister\Service\Rbac\GrantConstraints
- * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses \OCA\OpenRegister\Service\Object\DraftCallerRule
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheck
- * @uses \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Object\PermissionHandler
- * @uses \OCA\OpenRegister\Service\ConditionMatcher
- * @uses \OCA\OpenRegister\Service\OperatorEvaluator
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Exception\AppendOnlyException
- * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleEntries
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectAuthorisationServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectMapperServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectRuntimeServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectShapingServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices
- * @uses \OCA\OpenRegister\Service\Object\DenialQuestion
- * @uses \OCA\OpenRegister\Service\Object\DraftCaller
- * @uses \OCA\OpenRegister\Service\Object\DraftSubject
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Service\ObjectAction\ElevatedWrite
- * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
- * @uses \OCA\OpenRegister\Service\Object\DeleteRowRules
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
- * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
- * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionWriteElevation
- * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Service\Object\ReadScope
- * @uses \OCA\OpenRegister\Service\SearchPeriod
- * @uses \OCA\OpenRegister\Service\Object\AccessFlags
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSaveRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantConstraints::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftCallerRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AppendOnlyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectAuthorisationServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRuntimeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectShapingServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DenialQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ElevatedWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeleteRowRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionWriteElevation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\AccessFlags::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\ReadOnlyTypeException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\WriteTarget::class)]
 class ObjectServiceAppendOnlyHiddenRowTest extends TestCase {
 
 	private ObjectService $objectService;
@@ -433,5 +433,74 @@ class ObjectServiceAppendOnlyHiddenRowTest extends TestCase {
 				$this->assertStringStartsNotWith('PASS', $this->answer($auth, $v), $v);
 			}
 		}
+	}
+
+	/**
+	 * How many scoped finds (rbac and multitenancy on, as the caller's own read) one save makes of the row.
+	 */
+	private function lookupsWhenSavedWith(?ObjectEntity $row, bool $rbac = true, bool $multitenancy = true, ?array $source = null): int {
+		$this->visibleTo = 'caller';
+		$this->lookups = [];
+		$register = new Register();
+		$register->setId(10);
+		$schema = $this->schema(self::FULL);
+		if ($source !== null) {
+			$schema->setConfiguration(['x-openregister-object-source' => $source]);
+		}
+		try {
+			$this->objectService->saveObject(
+				object: ['title' => 'overwritten'],
+				options: (new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: $register, schema: $schema),
+					uuid: 'uuid-b'
+				))->withRow(row: $row),
+				_rbac: $rbac,
+				_multitenancy: $multitenancy
+			);
+		} catch (AppendOnlyException) {
+			// The permission check ran on the row; the lookups are what is counted.
+		}
+
+		return count(array_filter($this->lookups, static fn (array $flags): bool => $flags === [true, true]));
+	}
+
+	private function rowOf(string $uuid, string $register, string $schema): ObjectEntity {
+		$row = clone $this->stored;
+		$row->setUuid($uuid);
+		$row->setRegister($register);
+		$row->setSchema($schema);
+
+		return $row;
+	}
+
+	public function testASaveReusesTheRowTheCallerAlreadyRead(): void {
+		$without = $this->lookupsWhenSavedWith(null);
+
+		$this->assertGreaterThanOrEqual(1, $without);
+		$this->assertSame(0, $this->lookupsWhenSavedWith($this->rowOf('uuid-b', '10', '681')));
+	}
+
+	public function testASaveFindsTheRowAgainWhenThePassedRowIsAnotherObject(): void {
+		$this->assertSame($this->lookupsWhenSavedWith(null), $this->lookupsWhenSavedWith($this->rowOf('uuid-other', '10', '681')));
+	}
+
+	public function testASaveFindsTheRowAgainWhenThePassedRowIsOfAnotherSchema(): void {
+		$this->assertSame($this->lookupsWhenSavedWith(null), $this->lookupsWhenSavedWith($this->rowOf('uuid-b', '10', '999')));
+	}
+
+	public function testAnUnscopedSaveFindsTheRowItselfBecauseItsLookupIsScopedDifferently(): void {
+		$this->assertSame(
+			$this->lookupsWhenSavedWith(null, rbac: false, multitenancy: false),
+			$this->lookupsWhenSavedWith($this->rowOf('uuid-b', '10', '681'), rbac: false, multitenancy: false)
+		);
+	}
+
+	public function testASchemaBoundToAnExternalSourceFindsTheRowItself(): void {
+		$source = ['provider' => 'view'];
+
+		$this->assertSame(
+			$this->lookupsWhenSavedWith(null, source: $source),
+			$this->lookupsWhenSavedWith($this->rowOf('uuid-b', '10', '681'), source: $source)
+		);
 	}
 }

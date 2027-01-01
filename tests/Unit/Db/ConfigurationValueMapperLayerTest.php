@@ -35,14 +35,15 @@ use DateTime;
 use OCA\OpenRegister\Db\ConfigurationValue;
 use OCA\OpenRegister\Db\ConfigurationValueMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ConfigurationValueMapper
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Db\ConfigurationValue
- * @uses   \OCA\OpenRegister\Db\HydrationKey
- */
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationValueMapper::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationValue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress::class)]
 final class ConfigurationValueMapperLayerTest extends TestCase {
 
 	private const TABLE = 'openregister_config_values';

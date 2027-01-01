@@ -135,7 +135,7 @@ OpenRegister integrates with Nextcloud's `INotificationManager` for user-facing 
 
 ### Notification Rules
 
-Rules live on the schema under `configuration['x-openregister-notifications']`. Each entry has `trigger`, `recipients`, `channels`, and a `subject` template (supports `{{prop}}` interpolation).
+Rules live on the schema under `configuration['x-openregister-notifications']`. Each entry has `trigger`, `recipients`, `channels`, and a `subject` template (supports `{{prop}}` interpolation). Two names are reserved and always come from the object itself: `{{_uuid}}` is the object's own uuid, and `{{_reference}}` is its first eight hex characters in upper case (`3F2A9C1E`), a reference number a citizen can quote. An object property of the same name never fills them, and every placeholder name that starts with an underscore is reserved.
 
 #### Triggers
 
@@ -408,6 +408,15 @@ notification with an "Open client" button:
       "target": { "kind": "object-detail", "object": { "kind": "relation", "field": "client" } } }
   ]
 }
+```
+
+An `object-detail` target can also name a section of the object page, so the link opens
+there instead of at the top. The section is an id of lowercase letters, digits and dashes,
+such as `pub-tables`. The link carries it as the `section` query parameter, and the page
+scrolls to that section once it has loaded:
+
+```jsonc
+"target": { "kind": "object-detail", "section": "pub-tables" }
 ```
 
 ### Setup (admin)

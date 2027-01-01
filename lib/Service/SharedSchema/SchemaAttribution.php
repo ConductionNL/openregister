@@ -255,26 +255,35 @@ class SchemaAttribution {
 		$perSchema = [];
 		$global    = null;
 
-		foreach ($raw as $value) {
-			$value = trim((string)$value);
-			if ($value === '') {
-				continue;
-			}
-
+		$values = array_filter(array_map(static fn ($value): string => trim((string)$value), $raw), static fn (string $value): bool => $value !== '');
+		foreach ($values as $value) {
 			if (str_contains($value, ':') === false) {
 				$global = $this->positiveId(value: $value, option: $value);
 				continue;
 			}
 
-			[$schemaPart, $registerPart] = explode(':', $value, 2);
-			$perSchema[$this->positiveId(value: $schemaPart, option: $value)] = $this->positiveId(
-				value: $registerPart,
-				option: $value
-			);
+			[$schemaId, $registerId] = $this->schemaRegisterPair(value: $value);
+			$perSchema[$schemaId] = $registerId;
 		}
 
 		return ['perSchema' => $perSchema, 'global' => $global];
 	}//end parseKeep()
+
+	/**
+	 * The schema id and register id of one `schema:register` keep option.
+	 *
+	 * @param string $value The option value.
+	 *
+	 * @return array{0: int, 1: int} The schema id and the register id.
+	 */
+	private function schemaRegisterPair(string $value): array {
+		[$schemaPart, $registerPart] = explode(':', $value, 2);
+
+		return [
+			$this->positiveId(value: $schemaPart, option: $value),
+			$this->positiveId(value: $registerPart, option: $value),
+		];
+	}//end schemaRegisterPair()
 
 	/**
 	 * Apply the `--keep` overrides on top of an attribution verdict.

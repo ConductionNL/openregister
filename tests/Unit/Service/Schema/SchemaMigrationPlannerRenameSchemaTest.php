@@ -42,7 +42,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SchemaRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schema\PropertyRenameDeclarations::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schema\SchemaSlugRenamePlan::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schema\SchemaSlugMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaSlugMove::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schema\SchemaReferencePaths::class)]
 class SchemaMigrationPlannerRenameSchemaTest extends TestCase {
 
 	private SchemaMigrationService $service;

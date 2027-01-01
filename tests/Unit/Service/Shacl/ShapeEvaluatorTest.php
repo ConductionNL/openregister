@@ -28,7 +28,9 @@ use OCA\OpenRegister\Service\Shacl\Constraint\MaxCountConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\MinCountConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\ShippedConstraints;
 use OCA\OpenRegister\Service\Shacl\ConstraintRegistry;
+use OCA\OpenRegister\Service\Shacl\PathCompiler;
 use OCA\OpenRegister\Service\Shacl\PathLimitExceededException;
+use OCA\OpenRegister\Service\Shacl\PathWalker;
 use OCA\OpenRegister\Service\Shacl\PropertyPath;
 use OCA\OpenRegister\Service\Shacl\ShaclReport;
 use OCA\OpenRegister\Service\Shacl\ShaclResult;
@@ -54,6 +56,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(MaxCountConstraint::class)]
 #[CoversClass(TargetResolver::class)]
 #[CoversClass(PropertyPath::class)]
+#[CoversClass(PathCompiler::class)]
+#[CoversClass(PathWalker::class)]
 #[CoversClass(PathLimitExceededException::class)]
 final class ShapeEvaluatorTest extends TestCase {
 

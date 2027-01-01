@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\ArchivalHeldBackServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
 use OCA\OpenRegister\Service\Archival\DestructionDryRun;
 use OCA\OpenRegister\Service\Archival\InheritedAppraisal;
 use OCP\AppFramework\Controller;
@@ -46,11 +47,6 @@ use OCP\IUserSession;
  * @spec openspec/specs/archivering-vernietiging/spec.md
  */
 class ArchivalHeldBackController extends Controller {
-
-	/**
-	 * The group that does the archiving work.
-	 */
-	private const ARCHIVIST_GROUP = 'archivaris';
 
 	/**
 	 * What the next destruction run would do.
@@ -219,8 +215,7 @@ class ArchivalHeldBackController extends Controller {
 	 * @return bool
 	 */
 	private function isArchivistOrAdmin(string $uid): bool {
-		return $this->groupManager->isInGroup($uid, self::ARCHIVIST_GROUP) === true
-			|| $this->groupManager->isAdmin($uid) === true;
+		return (new ArchivistRole(groupManager: $this->groupManager))->isArchivistOrAdmin(uid: $uid);
 	}//end isArchivistOrAdmin()
 
 	/**

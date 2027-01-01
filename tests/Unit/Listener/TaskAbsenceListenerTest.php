@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
  */
 
 declare(strict_types=1);
@@ -40,8 +40,8 @@ use RuntimeException;
 /**
  * Design D-5: the event only queues.
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\TaskAbsenceListener::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TaskAbsenceListenerTest extends TestCase {
 
 	private IJobList&MockObject $jobs;

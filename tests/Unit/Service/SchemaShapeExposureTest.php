@@ -44,38 +44,39 @@ use OCA\OpenRegister\Service\OasService;
 use OCA\OpenRegister\Service\OasSources;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The generated description and the read rule.
- *
- * @covers \OCA\OpenRegister\Service\OasService
- * @uses \OCA\OpenRegister\Service\Oas\NlGovConformance
- * @uses \OCA\OpenRegister\Service\Oas\NlGovDocumentRules
- * @uses \OCA\OpenRegister\Service\Oas\NlGovFindings
- * @uses \OCA\OpenRegister\Service\Oas\NlGovDateTimeRules
- * @uses \OCA\OpenRegister\Service\Oas\NlGovErrorRules
- * @uses \OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules
- * @uses \OCA\OpenRegister\Service\Oas\NlGovMarker
- * @uses \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
- * @uses \OCA\OpenRegister\Formats\SemVerFormat
- * @uses \OCA\OpenRegister\Formats\FormatFactory
- * @uses \OCA\OpenRegister\Service\Oas\OasNames
- * @uses \OCA\OpenRegister\Service\Oas\OasPropertySanitizer
- * @uses \OCA\OpenRegister\Service\Oas\OasReferenceRepair
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Oas\OasRbacAnnotator
- * @uses \OCA\OpenRegister\Service\Rbac\AggregateVisibility
- * @uses \OCA\OpenRegister\Service\Rbac\EffectiveAuthorization
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration
- * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses \OCA\OpenRegister\Service\OasSources
- * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses \OCA\OpenRegister\Service\SchemaProperty
- * @uses \OCA\OpenRegister\Service\Oas\OasExtendedTypes
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
  */
+#[CoversClass(\OCA\OpenRegister\Service\OasService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovConformance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovDocumentRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovDateTimeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovErrorRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\SemVerFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormatFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasNames::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasPropertySanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasReferenceRepair::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasRbacAnnotator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AggregateVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\EffectiveAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OasSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasExtendedTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaCatalogue::class)]
 class SchemaShapeExposureTest extends TestCase {
 
 	/**

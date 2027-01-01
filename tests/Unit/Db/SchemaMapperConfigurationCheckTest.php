@@ -35,6 +35,8 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -43,20 +45,19 @@ use Psr\Log\LoggerInterface;
  * refused configuration fails the write before any access check or query, as
  * the entity's setter did when it validated itself.
  *
- * @covers \OCA\OpenRegister\Db\SchemaMapper
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
- *
  * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
 final class SchemaMapperConfigurationCheckTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

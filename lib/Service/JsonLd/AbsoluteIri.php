@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Service\JsonLd;
  * @category Service
  * @package  OCA\OpenRegister\Service\JsonLd
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
  */
 final class AbsoluteIri {
@@ -47,7 +47,7 @@ final class AbsoluteIri {
 	 *
 	 * @return bool True when the value is a non-empty string with a scheme.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function matches(mixed $value): bool {

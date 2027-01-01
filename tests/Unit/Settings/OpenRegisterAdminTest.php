@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for OpenRegisterAdmin settings.
  */
 #[CoversClass(OpenRegisterAdmin::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Settings\PushStatusSources::class)]
 class OpenRegisterAdminTest extends TestCase {
 
 	private OpenRegisterAdmin $admin;
@@ -81,7 +82,10 @@ class OpenRegisterAdminTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * Test that getForm() returns a TemplateResponse for the settings/admin template.
+	 * Test that getForm() returns a TemplateResponse for the settings/admin template, and that
+	 * without notify_push the push status is `not_installed`, read from the app manager alone.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-push-status-detection-must-use-iappmanager-and-appconfig--never-instantiate-iqueue
 	 *
 	 * @return void
 	 */
@@ -99,6 +103,7 @@ class OpenRegisterAdminTest extends TestCase {
 
 		$this->assertInstanceOf(TemplateResponse::class, $result);
 		$this->assertSame('settings/admin', $result->getTemplateName());
+		$this->assertSame('not_installed', $result->getParams()['pushStatus']);
 	}//end testGetForm()
 
 	/**

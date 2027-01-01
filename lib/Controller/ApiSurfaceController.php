@@ -241,12 +241,12 @@ class ApiSurfaceController extends Controller {
 	/**
 	 * The contract document a builder returns, or 500 when it cannot be generated.
 	 *
-	 * @param string                            $versionId The served version.
-	 * @param \Closure(): array<string, mixed> $build     Generates the document.
+	 * @param string                           $versionId The served version.
+	 * @param callable(): array<string, mixed> $build     Generates the document.
 	 *
 	 * @return JSONResponse
 	 */
-	private function documentOrFailure(string $versionId, \Closure $build): JSONResponse {
+	private function documentOrFailure(string $versionId, callable $build): JSONResponse {
 		try {
 			$document = $build();
 		} catch (Throwable $e) {

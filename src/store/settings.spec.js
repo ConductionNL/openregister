@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden test for the initial state of the settings store.
  *
  * The full state, key order and nesting included, is compared with a

@@ -28,20 +28,21 @@ use OCA\OpenRegister\Db\FlowTriggerMapper;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Answers are held under a generation that every flow or trigger write replaces.
- *
- * @covers \OCA\OpenRegister\Db\FlowReadCache
- * @covers \OCA\OpenRegister\Db\FlowTriggerMapper
- * @covers \OCA\OpenRegister\Db\FlowMapper
- * @uses \OCA\OpenRegister\Db\Flow\FlowTriggerSet
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\FlowReadCache::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTriggerMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowTriggerSet::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowReadCacheTest extends TestCase {
 	use RecordsQueries;
 

@@ -78,8 +78,7 @@ final class DbalRowReader {
 	public function findRow(DbalTarget $target): array|false {
 		return $this->counted(
 			target: $target,
-			operation: 'find',
-			statement: fn (): QueryBuilder => $this->selects->findStatement(target: $target)
+			read: new DbalRead(operation: 'find', statement: fn (): QueryBuilder => $this->selects->findStatement(target: $target))
 		);
 	}//end findRow()
 
@@ -98,8 +97,7 @@ final class DbalRowReader {
 	public function listRows(DbalTarget $target, array $query): array {
 		return $this->counted(
 			target: $target,
-			operation: 'findAll',
-			statement: fn (): QueryBuilder => $this->selects->listStatement(target: $target, query: $query)
+			read: new DbalRead(operation: 'findAll', statement: fn (): QueryBuilder => $this->selects->listStatement(target: $target, query: $query))
 		);
 	}//end listRows()
 
@@ -118,8 +116,7 @@ final class DbalRowReader {
 	public function countRows(DbalTarget $target, array $query): int {
 		return (int)$this->counted(
 			target: $target,
-			operation: 'count',
-			statement: fn (): QueryBuilder => $this->selects->countStatement(target: $target, query: $query)
+			read: new DbalRead(operation: 'count', statement: fn (): QueryBuilder => $this->selects->countStatement(target: $target, query: $query))
 		);
 	}//end countRows()
 
@@ -148,17 +145,17 @@ final class DbalRowReader {
 	 * The statement is built before the read starts, so a query the guard
 	 * refuses never opens a read-only scope.
 	 *
-	 * @param DbalTarget $target    The opened table.
-	 * @param string     $operation The operation named in the log line: `find`, `findAll` or `count`.
-	 * @param callable   $statement Builds the statement.
+	 * @param DbalTarget $target The opened table.
+	 * @param DbalRead   $read   The operation named in the log line, and the builder of its statement.
 	 *
 	 * @return mixed What the fetch returned.
 	 *
 	 * @throws DbalObjectSourceException When the query fails (502).
 	 */
-	private function counted(DbalTarget $target, string $operation, callable $statement): mixed {
+	private function counted(DbalTarget $target, DbalRead $read): mixed {
+		$operation = $read->operation;
 		try {
-			$qb     = $statement();
+			$qb     = ($read->statement)();
 			$result = $this->readThrough(target: $target, read: static fn (): mixed => self::fetched(result: $qb->executeQuery(), operation: $operation));
 		} catch (DbalException $e) {
 			$this->connector->countOutcome(connection: $target->connection, failed: true);

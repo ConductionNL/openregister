@@ -62,7 +62,27 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallDispatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerHttpCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmissionRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialGuardParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialKind::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialProviderGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSecretReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialShareAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
 class CredentialBrokerDeclaredProviderTest extends TestCase {
 
 	private const TOKEN = 'YOUR_TOKEN_HERE';
@@ -265,6 +285,36 @@ class CredentialBrokerDeclaredProviderTest extends TestCase {
 		$this->store->expects($this->never())->method('get');
 
 		$this->assertNull($this->broker()->resolveInjectable(credentialId: self::CREDENTIAL, appId: 'alpha'));
+	}
+
+	/**
+	 * Scenario "The reviewed generic inject_only entries are unchanged": with the
+	 * declaration layer wired, a `generic-bearer` credential still hands its secret
+	 * to its allowed app, and the declarations are never asked.
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#scenario-the-reviewed-generic-inject_only-entries-are-unchanged
+	 */
+	public function testTheReviewedGenericBearerEntryStillInjectsItsSecret(): void {
+		$this->declared->expects($this->never())->method('resolve');
+
+		$secret = $this->broker(provider: 'generic-bearer', allowedApps: ['alpha'])
+			->resolveInjectable(credentialId: self::CREDENTIAL, appId: 'alpha');
+
+		$this->assertSame(self::TOKEN, $secret);
+	}
+
+	/**
+	 * The same reviewed entry still refuses an app the credential does not allow.
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#scenario-the-reviewed-generic-inject_only-entries-are-unchanged
+	 */
+	public function testTheReviewedGenericBearerEntryStillRefusesAnotherApp(): void {
+		$this->declared->expects($this->never())->method('resolve');
+		$this->store->expects($this->never())->method('get');
+		$this->expectException(CredentialAccessDeniedException::class);
+
+		$this->broker(provider: 'generic-bearer', allowedApps: ['alpha'])
+			->resolveInjectable(credentialId: self::CREDENTIAL, appId: 'beta');
 	}
 
 	public function testWithoutTheDeclarationLayerADeclaredIdentifierIsUnknown(): void {

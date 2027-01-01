@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the view edit modal's starting state and of how it loads
  * a view into its form: the fields, the shared groups with their mode, the
  * shared users and the reset of the tab and outcome.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import EditView from './EditView.vue'
 
 jest.mock('../../components/RbacTable.vue', () => ({}))

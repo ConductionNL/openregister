@@ -83,6 +83,13 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 #[UsesClass(\OCA\OpenRegister\Files\Service\NoteLockService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\FilesServiceBindings::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\NoteTimeline::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\FilesMapperRegistrar::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteCommentView::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteMetadata::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NotePoster::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteReplies::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteServiceFactory::class)]
 class FilesRegistrarTest extends TestCase
 {
     public function testEveryInterfaceIsBoundToItsImplementation(): void
@@ -96,7 +103,9 @@ class FilesRegistrarTest extends TestCase
             $expected[] = ['alias' => $contract, 'target' => $service];
         }
 
-        $this->assertCount(59, $expected);
+        $this->assertCount(61, $expected);
+        $this->assertSame(\OCA\OpenRegister\Files\Service\TextExtractionService::class, FilesRegistrar::bindings()[\OCA\OpenRegister\Files\Service\TextExtractionRunsInterface::class]);
+        $this->assertSame(\OCA\OpenRegister\Files\Service\TextExtraction\ObjectTextReextractor::class, FilesRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\ObjectTextReextractorInterface::class]);
         $this->assertSame(ObjectFileAccess::class, FilesRegistrar::bindings()[ObjectFileRightsInterface::class]);
         $this->assertSame(ObjectFileAccess::class, FilesRegistrar::bindings()[ObjectFileAccessInterface::class]);
         // The image burners count to Files, so Files binds the Kernel page-images port (X94).
@@ -216,11 +225,11 @@ class FilesRegistrarTest extends TestCase
             EntryClosureCheckInterface::class,
             AudienceGroupCheckInterface::class,
         ] as $id) {
-            $wanted[$id] = $this->createMock(originalClassName: $id);
+            $wanted[$id] = $this->createMock(type: $id);
         }
 
         $asked = [];
-        $container = $this->createMock(originalClassName: ContainerInterface::class);
+        $container = $this->createMock(type: ContainerInterface::class);
         $container->method('get')->willReturnCallback(
             static function (string $id) use ($wanted, &$asked): object {
                 $asked[] = $id;

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Service\Flow\FlowDocumentEdit;
 use OCA\OpenRegister\Controller\FlowController;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowStateMapper;
@@ -31,29 +32,32 @@ use OCA\OpenRegister\Service\Flow\EventCatalogService;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FlowControllerFactory;
 use OCP\IRequest;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Create, BPMN import, update, draft, publish and adopt each refuse 403.
- *
- * @covers \OCA\OpenRegister\Controller\FlowController
- * @uses   \OCA\OpenRegister\Controller\Support\FlowCatalogue
- * @uses   \OCA\OpenRegister\Controller\Support\FlowControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\FlowDefinitions
- * @uses   \OCA\OpenRegister\Controller\Support\FlowNodeTypes
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeRightRefused
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Service\Flow\FlowPublishOptions
- * @uses   \OCA\OpenRegister\Db\Flow\FlowJson
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Controller\FlowController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowDefinitions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowNodeTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeRightRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDocumentEdit::class)]
 final class FlowControllerNodeRightsTest extends TestCase {
 
 	/**
@@ -125,8 +129,8 @@ final class FlowControllerNodeRightsTest extends TestCase {
 	 */
 	private function refuseTheEmailStep(): void {
 		$this->nodeRights->method('assertMayAuthor')->willReturnCallback(
-			static function (IUser $user, array $document, ?array $stored = null): void {
-				foreach (array_merge(($document['nodes'] ?? []), (($stored ?? [])['nodes'] ?? [])) as $node) {
+			static function (IUser $user, FlowDocumentEdit $edit): void {
+				foreach (array_merge(($edit->document['nodes'] ?? []), (($edit->stored ?? [])['nodes'] ?? [])) as $node) {
 					if (($node['type'] ?? '') === self::EMAIL_STEP) {
 						throw new FlowNodeRightRefused(
 							nodeType: self::EMAIL_STEP,

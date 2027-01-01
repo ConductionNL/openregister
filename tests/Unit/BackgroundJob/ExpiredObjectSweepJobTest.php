@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\BackgroundJob\ExpiredObjectSweepJob;
-use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface;
 use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper;
 use OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes;
@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\BackgroundJob\ExpiredObjectSweepJob::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\TrailRedactionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes::class)]
 final class ExpiredObjectSweepJobTest extends TestCase {
 
 	/**

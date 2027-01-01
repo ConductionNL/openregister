@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Flow\Nodes\DecisionTablePlan;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\DecisionTablePlan
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\DecisionTablePlan::class)]
 class DecisionTablePlanTest extends TestCase {
 
 	public function testReadsTheConfiguredMappingsKeyAndDefaults(): void {

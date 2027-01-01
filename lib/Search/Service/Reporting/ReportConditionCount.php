@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCP\IConfig;
+use OCP\IUserSession;
 use Throwable;
 
 /**
@@ -56,12 +57,14 @@ class ReportConditionCount {
 	 *
 	 * @param ReportRowReader $reader Reads the section's objects with the caller's rights.
 	 * @param IConfig|null    $config Names the instance time zone `TODAY` is read in; UTC without it.
+	 * @param IUserSession|null $userSession The signed-in user `ME` stands for; without it, or without a user, `ME` matches nothing.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(
 		private readonly ReportRowReader $reader,
 		private readonly ?IConfig $config = null,
+		private readonly ?IUserSession $userSession = null,
 	) {
 	}//end __construct()
 
@@ -79,6 +82,15 @@ class ReportConditionCount {
 
 		return $this->today;
 	}//end today()
+
+	/**
+	 * The user id of whoever renders the report; null for a scheduled export.
+	 *
+	 * @return string|null
+	 */
+	private function readerId(): ?string {
+		return $this->userSession?->getUser()?->getUID();
+	}//end readerId()
 
 	/**
 	 * Now, in the instance time zone (`default_timezone`, else UTC).
@@ -123,7 +135,8 @@ class ReportConditionCount {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function groupCounts(ReportReadScope $scope, ReportCondition $condition): array {
-		$counts = [];
+		$condition = $condition->forReader(reader: $this->readerId());
+		$counts    = [];
 		foreach ($this->rowsOf(scope: $scope, fields: $condition->fields()) as $row) {
 			if ($condition->matches(row: $row, today: $scope->today()) === false) {
 				continue;

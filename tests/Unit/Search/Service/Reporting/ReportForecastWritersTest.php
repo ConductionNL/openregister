@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupLabel::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportContent::class)]
 final class ReportForecastWritersTest extends TestCase {
 
 	private const NOTE = 'No forecast: the linear method needs at least 2 periods of history, this series has 1.';

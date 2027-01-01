@@ -198,6 +198,8 @@ class PortalTaskReminderListenerTest extends TestCase {
 	 * even when the timers listed them as a recipient.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#scenario-a-breach-escalates-inward-not-to-the-party
 	 */
 	public function testABreachRungDeliversNothingToTheParty(): void {
 		$this->tasks->method('get')->willReturn($this->externalTask());

@@ -225,6 +225,13 @@ class CaseRealisationServiceDecisionsTest extends TestCase {
 		$this->assertNull($this->service->terminalOutcome($other));
 	}
 
+	/**
+	 * An exited human item terminates its open task as moot, naming the item and the reason.
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#scenario-exiting-an-item-terminates-its-open-task
+	 *
+	 * @return void
+	 */
 	public function testTerminatingATaskRealisationMarksTheTaskMoot(): void {
 		$item = $this->item(CaseItem::TYPE_HUMAN_TASK);
 		$item->setRealisationKind(CaseItem::REALISATION_TASK);

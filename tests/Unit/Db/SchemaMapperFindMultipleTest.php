@@ -32,6 +32,8 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,15 +41,14 @@ use RuntimeException;
 
 /**
  * findMultiple() keeps the order, skips ids that cannot be loaded, and lets other failures through.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SchemaMapperFindMultipleTest extends TestCase {
 

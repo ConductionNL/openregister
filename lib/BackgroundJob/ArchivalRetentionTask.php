@@ -44,13 +44,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -87,7 +88,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 class ArchivalRetentionTask extends TimedJob {
 
@@ -598,7 +599,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 * @return IUser[]
 	 */
 	private function archivists(): array {
-		$group = $this->container->get(IGroupManager::class)->get('archivaris');
+		$group = $this->container->get(IGroupManager::class)->get(ArchivistRole::GROUP);
 		if ($group === null) {
 			return [];
 		}

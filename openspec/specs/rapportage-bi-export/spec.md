@@ -260,8 +260,9 @@ All reporting operations MUST enforce the same RBAC rules as the standard object
 - **GIVEN** user `medewerker-1` has read access to schema `meldingen` but NOT to schema `vertrouwelijk`
 - **WHEN** `medewerker-1` requests a cross-schema aggregate on register `zaken`
 - **THEN** the aggregation MUST include only `meldingen` objects
-- **AND** `vertrouwelijk` objects MUST be excluded from all counts, sums, and averages
+- **AND** `vertrouwelijk` objects MUST be excluded from all counts and sums (an average across registers is refused; the caller asks for sum and count)
 - **AND** no error MUST be returned (transparent RBAC filtering)
+- @e2e exclude an aggregate whose RBAC is decided per register and schema below the endpoint, with no screen of its own; covered by tests/Unit/Search/Service/Aggregation/CrossRegisterReportTest.php::testARegisterTheCallerMayNotReadIsLeftOutSilently (an unreadable schema adds nothing to the count and no error is returned) and ::testASchemaTheCallerMayNotReadIsLeftOutOfASumToo (the same for a sum); an average across registers is refused by design, the caller asks for sum and count (phpunit)
 
 #### Scenario: Property-level RBAC on report columns
 - **GIVEN** schema `personen` has property `bsn` with authorization restricting read access to group `privacy-officers`
@@ -709,16 +710,146 @@ A template MAY declare `parameters` (`name`, `type` of string, integer, number, 
 - GIVEN a template with parameter `caseType` used in its data source filter
 - WHEN it renders with `caseType=X`
 - THEN only objects of case type X are counted
+- @e2e exclude binding happens before the count with no screen of its own, so the bound filter is asserted directly; covered by tests/Unit/Search/Service/Reporting/ReportParametersTest.php::testAParameterIsBoundIntoTheDataSourceAndSectionFilters (the value replaces the marker in the data source and section filters the count runs on) and ::testAValueIsNeverSplicedIntoTheFilterShape (phpunit)
 
 #### Scenario: Missing or invalid parameter
 - GIVEN a required parameter
 - WHEN a render omits it or passes a value of the wrong type
 - THEN the render is refused with a message naming the parameter
+- @e2e exclude a refusal with no screen of its own; covered by tests/Unit/Search/Service/Reporting/ReportParametersTest.php::testABadRenderIsRefusedWithTheParameterNamed (a missing required value and a wrongly typed value are refused, the message naming the parameter) (phpunit)
 
 #### Scenario: Scheduled run with parameters
 - GIVEN a scheduled run of the template
 - WHEN the schedule stores parameter values
 - THEN each run uses them
+- @e2e exclude the scheduled run is a background job with no screen of its own; covered by tests/Unit/Search/Service/Reporting/ScheduledTemplateReportTest.php::testScheduleParametersAreStoredAndBoundIntoEveryRun (the stored values are kept and bound into the template the run renders) (phpunit)
+
+### Requirement: A grouped report section MUST support several metrics
+A grouped section MAY list several metrics (`metrics`) and MUST then answer as a table with the groups as rows and one column per metric. A section that lists a metric the engine does not know, a metric without its field, or an empty list MUST be refused before anything is read.
+
+#### Scenario: Several metrics per group
+- GIVEN a grouped section with COUNT, AVG of a duration and SUM of an amount
+- WHEN it renders
+- THEN each group is one row with one column per metric, in the order configured
+- @e2e exclude {a query and table rule with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportGroupedTableTest::testSeveralMetricsPerGroupAreOneRowWithOneColumnPerMetric and ::testMetricsKeepTheConfiguredOrderAndNameTheirColumns, and by phpunit:Search\Service\Reporting\ReportSectionQueryMetricsTest::testSeveralMetricsAreOneQueryWithAColumnPerMetricInOrder}
+
+#### Scenario: A malformed metric list
+- GIVEN a grouped section that lists an unknown metric or a sum without its field
+- WHEN the template is generated
+- THEN it is refused before anything is read
+- @e2e exclude {a validation rule with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportGroupedTableTest::testAMalformedSectionIsRefused (unknown metric, a sum or avg without its field, an empty list and repeated keys, each refused with an InvalidArgumentException)}
+
+### Requirement: Every report writer renders a pivot section
+
+A grouped section with `groupBy` and `columnBy` MUST render as a cross table in every export format: csv, xlsx, ods, html and pdf. The section answers its pivot as a table with named columns, and every writer renders that table.
+
+#### Scenario: A pivot renders in every writer
+
+- GIVEN a grouped section with `groupBy` and `columnBy`, and its row and column totals
+- WHEN `ReportRenderService` renders csv, xlsx, ods, html and pdf
+- THEN each shows the rows, one column per `columnBy` value and the totals
+- @e2e exclude {report output with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportPivotTableTest::testThePivotIsARowPerGroupAColumnPerColumnValueAndTheTotals (the table), ::testCsvRendersTheCrossTable, ::testHtmlRendersTheCrossTable, ::testPdfRendersTheCrossTable and ::testASpreadsheetRendersTheCrossTable (xlsx and ods)}
+
+#### Scenario: A pair without objects
+
+- GIVEN a pivot where one (row, column) pair has no objects
+- WHEN the section renders
+- THEN that cell is 0 for count and sum, and empty for avg, min and max
+- @e2e exclude {a table rule with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportPivotTableTest::testThePivotIsARowPerGroupAColumnPerColumnValueAndTheTotals (a missing pair is 0 for a count) and ::testAMissingPairIsEmptyForAMetricThatIsNotACountOrASum (empty for an avg)}
+
+### Requirement: Calculated metrics MUST combine aggregations per group and annualise
+A `metric` section MAY name `groupBy`; its expression is then evaluated per value of that field, with every aggregation in it grouped on that field and run once. A group an aggregation has no row for counts as 0, and a division by zero is empty for that group. `ANNUALISE(expr [, period])` multiplies its expression by 12 for `'month'` (the default), 4 for `'quarter'` and 52 for `'week'`. The result rounds to the section's `decimals`. No part of an expression is evaluated as code. A grouped metric returns its figures as the section's ordinary `groups` rows (`key`, `value`), so every writer (csv, xlsx, ods, html, pdf) renders it the way it renders any grouped section, with no writer change.
+
+#### Scenario: Ratio between groups
+- GIVEN counts of won and of all leads
+- WHEN a computed metric `COUNT(status='won') / COUNT(*) * 100` is configured with `groupBy: owner`
+- THEN the ratio appears per group with the configured precision, and a division by zero shows as empty
+- @e2e exclude a report computation, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportComputedMetricsTest::testARatioBetweenGroupsAppearsPerGroupAndADivisionByZeroIsEmpty
+
+#### Scenario: Amount times rate
+- GIVEN a sum of hours and a rate field
+- WHEN a computed metric `SUM(hours) * AVG(rate)` with `decimals: 2` multiplies them
+- THEN the result is correct to the cent
+- @e2e exclude a report computation, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportComputedMetricsTest::testAnAmountTimesARateIsCorrectToTheCent
+
+#### Scenario: Annualise
+- GIVEN a monthly recurring amount
+- WHEN the annualise function is applied
+- THEN the value is twelve times the monthly figure
+- @e2e exclude a report computation, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportComputedMetricsTest::testAnnualiseIsTwelveTimesTheMonthlyFigure
+
+### Requirement: An objects section can count across the whole instance
+
+A report section of source `objects` MAY declare `scope: instance`, on the section or on the template's `dataSource`, instead of a register and a schema. The engine SHALL then run the section's count on every register and schema of the instance with the reader's rights, leave out every pair the reader may not read, and add up the counts, per group key for a grouped section. Filters and the period SHALL apply to every pair exactly as they do on a register-and-schema section. An instance-wide section SHALL only count; any other metric, a series, a status history, `currentValue` and the per-object metrics SHALL be refused. A section of source `objects` with neither a register and a schema nor `scope: instance` SHALL be refused with the existing message when it is read for a report.
+
+#### Scenario: An instance-wide section counts every object the reader may read
+
+- **GIVEN** objects in two registers and three schemas, some of which the reader may not read
+- **WHEN** a template section of source `objects` declares `scope: instance` instead of a register and a schema
+- **THEN** its count is the number of objects across all of them that the reader may read
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportInstanceObjectsTest::testAnInstanceWideTotalCountsEveryObjectTheReaderMayRead
+
+#### Scenario: Filters and periods work as on a scoped section
+
+- **GIVEN** an instance-wide section with a filter on a metadata field (`owner` empty, `organisation` empty, `expires` before the period end, deleted)
+- **WHEN** the template renders
+- **THEN** the count honours the filter and the period exactly as a register-and-schema section does
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportInstanceObjectsTest::testFiltersAndThePeriodReachEveryPairAsOnAScopedSection
+
+#### Scenario: A grouped instance-wide section adds up each group
+
+- **GIVEN** an instance-wide section grouped by a field
+- **WHEN** two schemas each answer a count for the same group key
+- **THEN** the section carries that key once, with the two counts added up
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportInstanceObjectsTest::testAGroupedSectionAddsUpEachKeyAcrossThePairs
+
+#### Scenario: A section without a scope is still refused
+
+- **GIVEN** a section of source `objects` with neither a register and schema nor `scope: instance`
+- **WHEN** the section is read for a report
+- **THEN** it is refused with the existing message
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportSectionSourceTest::testASectionWithoutAScopeIsStillRefused
+
+#### Scenario: A pair that fails for another reason fails the render
+
+- **GIVEN** an instance-wide `objects` section and a pair whose aggregation fails for a reason other than not-authorized or not-found, such as a database error
+- **WHEN** the template renders
+- **THEN** the failure is logged with the register and schema and the render fails, so a low total never passes for a correct one
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportInstanceObjectsTest::testAFailureOtherThanNotFoundIsLoggedAndRethrownNotCountedAsZero
+
+#### Scenario: A schema the runner reports as not found adds nothing
+
+- **GIVEN** an instance-wide `objects` section and a schema the runner reports as not found
+- **WHEN** the template renders
+- **THEN** that pair adds nothing and the render does not fail
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportInstanceObjectsTest::testASchemaNotFoundThroughTheResolverAddsNothingAndLogsNothing
+
+### Requirement: A template keeps its run-time parameters through an import
+
+The `report-templates` schema MUST declare `parameters` so that a template shipped as a seed object keeps the parameters its filters name with `{"$param": "<name>"}`, and a render can bind them.
+
+#### Scenario: A shipped template keeps its parameters
+- **GIVEN** a template seed object with `parameters: [{name: administrationId, type: string, required: true}]` and a filter `{"$param": "administrationId"}`
+- **WHEN** the register is imported and the object is read back
+- **THEN** `parameters` is still on the object
+- **AND** `POST /api/reports/generate` with `parameters: {administrationId: ...}` binds it
+- @e2e exclude an HTTP contract with no screen of its own; asserted end to end by newman:tests/integration/openregister-report-template-parameters.postman_collection.json (import, read back, render bound and refused) and by phpunit:Search\Service\Reporting\ReportTemplatesRegisterTest::testTheSchemaDeclaresRunTimeParameters
+
+### Requirement: Reports MUST offer percentiles and histograms over per-object values
+
+A calculated metric MUST accept `MEDIAN(x)` and `P<n>(x)` for n from 1 to 99, where `x` is a numeric field or a `DATEDIFF`; the value is interpolated linearly between the two nearest ranks. A `histogram` section MUST count objects per bucket of a numeric `field` or of `dates`, with `buckets` as ascending upper bounds, each inclusive, and one more bucket above the last bound. `TODAY` as a date field MUST be the moment of the run. An object without a value MUST NOT be counted. Both MUST read the objects with the caller's rights.
+
+#### Scenario: Median and percentile
+- **GIVEN** a metric section over `DATEDIFF(closedAt, startedAt)`
+- **WHEN** the metrics `MEDIAN` and `P90` are requested
+- **THEN** the values equal a reference calculation on the same data
+- @e2e exclude {a report computation with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportDistributionTest::testMedianAndP90EqualAReferenceCalculation}
+
+#### Scenario: Age buckets
+- **GIVEN** open objects with a `startedAt` date
+- **WHEN** a histogram section buckets `DATEDIFF(TODAY, startedAt)` into 0-7, 8-30, 31-90 and more than 90 days
+- **THEN** every object is counted in exactly one bucket and the buckets add up to the total
+- @e2e exclude {a report computation with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportDistributionTest::testAgeBucketsCountEveryObjectOnceAndAddUpToTheTotal and phpunit:Search\Service\Reporting\ReportDateDifferenceTest::testTodayIsTheRunsMomentAndIsNotReadAsAField}
 
 ## Implementation
 - **Aggregation API**: `AggregationRunner::run` ([`lib/Service/Aggregation/AggregationRunner.php`](../../../lib/Service/Aggregation/AggregationRunner.php)) supports `count / sum / avg / min / max / count_distinct + groupBy`, declared via the `x-openregister-aggregations` schema annotation. HTTP entry point: `GET /api/objects/aggregations/{register}/{schema}/{name}`. Per-aggregation TTL caching via [`AggregationCache`](../../../lib/Service/Aggregation/AggregationCache.php); eviction on object writes via `AggregationCacheInvalidationListener`.

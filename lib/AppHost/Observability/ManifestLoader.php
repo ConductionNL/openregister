@@ -35,7 +35,7 @@ use Throwable;
 /**
  * Loads + decodes an app's manifest and parses its observability config.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.2
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class ManifestLoader {
 	/**
@@ -62,7 +62,7 @@ class ManifestLoader {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.2
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function load(string $appId): ObservabilityManifest {
 		$manifest = $this->loadBundledManifest(appId: $appId);
@@ -108,7 +108,7 @@ class ManifestLoader {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.6
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function appVersion(string $appId): string {
 		try {

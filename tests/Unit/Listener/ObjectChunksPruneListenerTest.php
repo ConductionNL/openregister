@@ -53,9 +53,9 @@ class ObjectChunksPruneListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPermanentDeleteRemovesTheChunksOfThatUuid(): void {
-		$chunks = $this->createMock(ChunkMapperInterface::class);
+		$chunks = $this->createMock(type: ChunkMapperInterface::class);
 		$chunks->expects($this->once())->method('deleteByObjectUuid')->with('uuid-a');
-		$listener = new ObjectChunksPruneListener(chunks: $chunks, logger: $this->createMock(LoggerInterface::class));
+		$listener = new ObjectChunksPruneListener(chunks: $chunks, logger: $this->createMock(type: LoggerInterface::class));
 
 		$listener->handle(new ObjectDeletedEvent(object: $this->object(uuid: 'uuid-a')));
 	}//end testAPermanentDeleteRemovesTheChunksOfThatUuid()
@@ -74,16 +74,16 @@ class ObjectChunksPruneListenerTest extends TestCase {
 		$b->setId(7);
 
 		$deleted = [];
-		$chunks = $this->createMock(ChunkMapperInterface::class);
+		$chunks = $this->createMock(type: ChunkMapperInterface::class);
 		$chunks->method('deleteByObjectUuid')->willReturnCallback(function (string $uuid) use (&$deleted): void {
 			$deleted[] = $uuid;
 		});
-		$listener = new ObjectChunksPruneListener(chunks: $chunks, logger: $this->createMock(LoggerInterface::class));
+		$listener = new ObjectChunksPruneListener(chunks: $chunks, logger: $this->createMock(type: LoggerInterface::class));
 
 		$listener->handle(new ObjectDeletedEvent(object: $a));
 
-		$this->assertSame(['uuid-a'], $deleted);
-		$this->assertNotContains($b->getUuid(), $deleted);
+		$this->assertSame(expected: ['uuid-a'], actual: $deleted);
+		$this->assertNotContains(needle: $b->getUuid(), haystack: $deleted);
 	}//end testAnotherObjectWithTheSameNumericIdKeepsItsChunks()
 
 	/**
@@ -92,9 +92,9 @@ class ObjectChunksPruneListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASoftDeleteKeepsTheChunks(): void {
-		$chunks = $this->createMock(ChunkMapperInterface::class);
+		$chunks = $this->createMock(type: ChunkMapperInterface::class);
 		$chunks->expects($this->never())->method('deleteByObjectUuid');
-		$listener = new ObjectChunksPruneListener(chunks: $chunks, logger: $this->createMock(LoggerInterface::class));
+		$listener = new ObjectChunksPruneListener(chunks: $chunks, logger: $this->createMock(type: LoggerInterface::class));
 
 		$listener->handle((new ObjectDeletedEvent(object: $this->object(uuid: 'uuid-a')))->asSoft());
 	}//end testASoftDeleteKeepsTheChunks()
@@ -105,12 +105,12 @@ class ObjectChunksPruneListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingChunkStoreDoesNotBlockTheDeletion(): void {
-		$chunks = $this->createMock(ChunkMapperInterface::class);
+		$chunks = $this->createMock(type: ChunkMapperInterface::class);
 		$chunks->method('deleteByObjectUuid')->willThrowException(new \RuntimeException('db down'));
-		$listener = new ObjectChunksPruneListener(chunks: $chunks, logger: $this->createMock(LoggerInterface::class));
+		$listener = new ObjectChunksPruneListener(chunks: $chunks, logger: $this->createMock(type: LoggerInterface::class));
 
 		$listener->handle(new ObjectDeletedEvent(object: $this->object(uuid: 'uuid-a')));
 
-		$this->addToAssertionCount(1);
+		$this->addToAssertionCount(count: 1);
 	}//end testAFailingChunkStoreDoesNotBlockTheDeletion()
 }//end class

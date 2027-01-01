@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -25,6 +25,8 @@ use OCA\OpenRegister\Service\Flow\FlowResumeState;
 use OCA\OpenRegister\Service\Flow\FlowRunOrigin;
 use OCA\OpenRegister\Service\Flow\FlowRunStart;
 use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -32,8 +34,8 @@ use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
 
 /**
  * Holds the marking for one walk.
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ErrorBranchSubject {
 	public array $marking = [];
 }//end class
@@ -89,47 +91,45 @@ class ErrorBranchDispatcher implements FlowStepDispatcher {
 	}//end idsAt()
 }//end class
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowEngine
- * @covers \OCA\OpenRegister\Service\Flow\FlowStepFailure
- * @covers \OCA\OpenRegister\Service\Flow\FlowErrorBranch
- * @covers \OCA\OpenRegister\Service\Flow\FlowItemsFailed
- * @covers \OCA\OpenRegister\Service\Flow\FlowTokenRouter
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeDeclarations
- * @uses \OCA\OpenRegister\Service\Flow\EdgeArrival
- * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder
- * @uses \OCA\OpenRegister\Service\Flow\FlowEngineServices
- * @uses \OCA\OpenRegister\Service\Flow\FlowErrorPolicy
- * @uses \OCA\OpenRegister\Service\Flow\FlowExitChoice
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
- * @uses \OCA\OpenRegister\Service\Flow\FlowHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopAdvance
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopPlan
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopRouting
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopAttempts
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemPlacement
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeExits
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeResumeState
- * @uses \OCA\OpenRegister\Service\Flow\FlowResumeState
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunOrigin
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStart
- * @uses \OCA\OpenRegister\Service\Flow\FlowStateDelta
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepAttempts
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepOutput
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepRetry
- * @uses \OCA\OpenRegister\Service\Flow\FlowTokenWithdrawal
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkLimit
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
- * @uses \OCA\OpenRegister\Service\Flow\ItemFiring
- * @uses \OCA\OpenRegister\Service\Flow\ItemSeed
- * @uses \OCA\OpenRegister\Service\Flow\LoweredFlow
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowEngine::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStepFailure::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowErrorBranch::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowItemsFailed::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTokenRouter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\EdgeArrival::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEngineServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowErrorPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExitChoice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAdvance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopRouting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAttempts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemPlacement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeExits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateDelta::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepAttempts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepOutput::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepRetry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTokenWithdrawal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\ItemFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\ItemSeed::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\LoweredFlow::class)]
 class FlowEngineErrorBranchTest extends TestCase {
 
 	private static function flow(string $onError='branch', bool $errorEdge=true): array {

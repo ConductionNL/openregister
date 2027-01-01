@@ -35,14 +35,17 @@ use OCA\OpenRegister\Service\Schema\SchemaObjectReaderInterface;
 use OCA\OpenRegister\Service\Schema\SchemaRevalidatorInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The property conversion answers of the schema migration API.
- *
- * @covers \OCA\OpenRegister\Controller\Support\SchemaConversionPreview
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SchemaConversionPreview::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaMigrationDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class SchemaConversionPreviewTest extends TestCase {
 	/**
 	 * @var PropertyConversionServiceInterface&MockObject The conversion service double.

@@ -32,14 +32,14 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Operations\PublishedDigestProbes
- * @covers \OCA\OpenRegister\Service\Operations\ConsistencyCheckService
- * @covers \OCA\OpenRegister\Service\Operations\ConsistencyRepairService
- * @uses   \OCA\OpenRegister\Exception\RepairRefusedException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Operations\PublishedDigestProbes::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Operations\ConsistencyCheckService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Operations\ConsistencyRepairService::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RepairRefusedException::class)]
 final class PublishedDigestProbesTest extends TestCase {
 
 	/**

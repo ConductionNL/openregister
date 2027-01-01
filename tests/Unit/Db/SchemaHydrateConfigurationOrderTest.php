@@ -25,23 +25,24 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * hydrate() checks a configuration against the properties the same write
  * leaves, whatever order the body lists `configuration` and `properties` in.
  *
- * @covers \OCA\OpenRegister\Db\Schema
- *
  * @spec openspec/specs/row-field-level-security/spec.md
  * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
- * @uses \OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration::class)]
 class SchemaHydrateConfigurationOrderTest extends TestCase {
 	private const CONFIGURATION = ['objectNameField' => 'title', 'x-openregister-writeonly-paths' => ['secret.key']];
 

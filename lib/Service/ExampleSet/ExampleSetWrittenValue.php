@@ -137,7 +137,7 @@ class ExampleSetWrittenValue {
 	 *
 	 * @return mixed
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-change-may-quote-an-access-link-of-its-fragment
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-change-may-quote-an-access-link-of-its-fragment
 	 */
 	public function recorded(array $change, array $row): mixed {
 		$value    = $row['new'];

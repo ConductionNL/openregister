@@ -15,7 +15,7 @@
 		<dl class="schemaSourceList">
 			<dt>{{ t('openregister', 'Provider') }}</dt>
 			<dd data-testid="schema-source-provider">
-				{{ importSource.provider }}
+				{{ providerTitle }}
 			</dd>
 			<dt>{{ t('openregister', 'Upstream version') }}</dt>
 			<dd>
@@ -33,7 +33,7 @@
 			<dt>{{ t('openregister', 'Imported') }}</dt>
 			<dd>{{ importedLine }}</dd>
 			<dt>{{ t('openregister', 'Last check') }}</dt>
-			<dd>{{ importSource.lastCheck?.at || '-' }}</dd>
+			<dd>{{ lastCheckLine }}</dd>
 		</dl>
 		<p v-if="checkError" class="schemaSourceError">
 			{{ checkError }}
@@ -76,6 +76,28 @@ import { useSchemaImportStore } from '../../store/modules/schemaImport.js'
 import { navigationStore } from '../../store/store.js'
 
 /**
+ * A stored ISO timestamp or date in the reader's locale; text that is no date stays as it is.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ * @param {string} value The stored value
+ * @return {string} The localised text, or '-' when there is no value
+ */
+export function localisedWhen(value) {
+	if (!value) {
+		return '-'
+	}
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) {
+		return String(value)
+	}
+	const hasTime = String(value).includes('T')
+	return date.toLocaleString(document.documentElement.lang || undefined, {
+		dateStyle: 'medium',
+		...(hasTime ? { timeStyle: 'short' } : { timeZone: 'UTC' }),
+	})
+}
+
+/**
  * The "Source" panel of an imported schema: provider, upstream version and
  * link, licence, who imported it and when, the last check, and the
  * actions "Check for updates", "Update from source" and "Relink" (only
@@ -115,6 +137,31 @@ export default {
 				...stored,
 				lastCheck: { ...(stored.lastCheck || {}), ...this.checked },
 			}
+		},
+
+		/**
+		 * The provider's title when the provider list knows it, else its id.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		providerTitle() {
+			const id = this.importSource.provider
+			if (!id) {
+				return id
+			}
+			const known = (useSchemaImportStore().providers || []).find(
+				(provider) => provider.id === id,
+			)
+			return known?.title || id
+		},
+
+		/**
+		 * The last check time in the reader's locale.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		lastCheckLine() {
+			return localisedWhen(this.importSource.lastCheck?.at)
 		},
 
 		/**
@@ -176,7 +223,7 @@ export default {
 		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		importedLine() {
-			const at = this.importSource.importedAt || '-'
+			const at = localisedWhen(this.importSource.importedAt)
 			const user = this.importSource.importedBy
 			if (!user) {
 				return at
@@ -186,6 +233,21 @@ export default {
 				escape: false,
 			})
 		},
+	},
+
+	/**
+	 * Load the provider list once, so the panel can name the provider by its title.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+	 */
+	created() {
+		if (!this.importSource.provider) {
+			return
+		}
+		const store = useSchemaImportStore()
+		if (!(store.providers || []).length) {
+			store.loadProviders().catch(() => {})
+		}
 	},
 
 	methods: {

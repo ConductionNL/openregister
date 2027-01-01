@@ -38,7 +38,9 @@ use InvalidArgumentException;
  * empty field. A comparison against `TODAY` compares calendar days in the time
  * zone of the render date. `PERIOD_START` and `PERIOD_END` are the first and last
  * day of the report period, compared as calendar days too; without a period a
- * comparison with them is false. The condition is parsed once and evaluated per row.
+ * comparison with them is false. `ME` is the Nextcloud user id of whoever renders the report, so a section can
+ * count the reader's own objects (`user = ME`); without a signed-in reader (a scheduled export) it matches nothing.
+ * The condition is parsed once and evaluated per row.
  *
  * @category Service
  * @package  OCA\OpenRegister\Search\Service\Reporting
@@ -69,6 +71,7 @@ final class ReportCondition {
 	 */
 	private const NAMED_OPERANDS = [
 		'TODAY'        => ['today' => true],
+		'ME'           => ['reader' => true],
 		'PERIOD_START' => ['period' => 'from'],
 		'PERIOD_END'   => ['period' => 'to'],
 	];
@@ -79,6 +82,13 @@ final class ReportCondition {
 	 * @var ReportPeriod|null
 	 */
 	private ?ReportPeriod $period = null;
+
+	/**
+	 * The Nextcloud user id `ME` stands for; null when nobody is signed in, so a comparison with it is false.
+	 *
+	 * @var string|null
+	 */
+	private ?string $reader = null;
 
 	/**
 	 * The parsed tree.
@@ -156,7 +166,10 @@ final class ReportCondition {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function matches(array $row, DateTimeImmutable $today): bool {
-		return $this->evaluate(node: $this->tree, subject: new ReportConditionSubject(row: $row, today: $today, period: $this->period));
+		return $this->evaluate(
+			node: $this->tree,
+			subject: new ReportConditionSubject(row: $row, today: $today, period: $this->period, reader: $this->reader)
+		);
 	}//end matches()
 
 	/**
@@ -174,6 +187,22 @@ final class ReportCondition {
 
 		return $copy;
 	}//end forPeriod()
+
+	/**
+	 * The same condition for a reader: `ME` becomes the user id.
+	 *
+	 * @param string|null $reader The Nextcloud user id of whoever renders the report; null when nobody is signed in.
+	 *
+	 * @return self A copy; this condition is left as it is.
+	 *
+	 * @spec openspec/changes/report-reader-conditions/specs/rapportage-bi-export/spec.md
+	 */
+	public function forReader(?string $reader): self {
+		$copy         = clone $this;
+		$copy->reader = $reader;
+
+		return $copy;
+	}//end forReader()
 
 	/**
 	 * Evaluate one node.
@@ -406,7 +435,7 @@ final class ReportCondition {
 	}//end parseNullTest()
 
 	/**
-	 * A field, `TODAY`, `PERIOD_START`, `PERIOD_END`, a number or a quoted string.
+	 * A field, `TODAY`, `ME`, `PERIOD_START`, `PERIOD_END`, a number or a quoted string.
 	 *
 	 * @return array<string, mixed>
 	 *

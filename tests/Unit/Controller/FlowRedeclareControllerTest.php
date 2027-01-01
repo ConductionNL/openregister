@@ -34,15 +34,18 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The takeover endpoint answers 401, 403 and 400 itself and one result per distinct flow.
- *
- * @covers \OCA\OpenRegister\Controller\FlowRedeclareController
  */
+#[CoversClass(\OCA\OpenRegister\Controller\FlowRedeclareController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FlowEditRefused::class)]
 class FlowRedeclareControllerTest extends TestCase {
 
 	/**

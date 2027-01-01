@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Db\ProcessingPurpose;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use OCP\IRequest;
 
 /**
@@ -82,9 +82,9 @@ class PurposeContext {
 	 * been archived. An audit row is attributed to the activity that existed
 	 * when the read happened.
 	 *
-	 * @var Verwerkingsactiviteit|null
+	 * @var ProcessingActivity|null
 	 */
-	private ?Verwerkingsactiviteit $activity = null;
+	private ?ProcessingActivity $activity = null;
 
 	/**
 	 * Constructor.
@@ -160,13 +160,13 @@ class PurposeContext {
 	 * Record the purpose the guard accepted.
 	 *
 	 * @param ProcessingPurpose|null      $purpose  The accepted purpose, or null to clear.
-	 * @param Verwerkingsactiviteit|null  $activity The activity it resolved to, live.
+	 * @param ProcessingActivity|null  $activity The activity it resolved to, live.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	public function accept(?ProcessingPurpose $purpose, ?Verwerkingsactiviteit $activity = null): void {
+	public function accept(?ProcessingPurpose $purpose, ?ProcessingActivity $activity = null): void {
 		$this->accepted = $purpose;
 		$this->activity = $activity;
 	}//end accept()
@@ -174,11 +174,11 @@ class PurposeContext {
 	/**
 	 * The processing activity the accepted purpose resolved to.
 	 *
-	 * @return Verwerkingsactiviteit|null The activity, or null when nothing was accepted.
+	 * @return ProcessingActivity|null The activity, or null when nothing was accepted.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	public function acceptedActivity(): ?Verwerkingsactiviteit {
+	public function acceptedActivity(): ?ProcessingActivity {
 		return $this->activity;
 	}//end acceptedActivity()
 

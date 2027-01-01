@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+ * @spec openspec/specs/integration-message-dispatch/spec.md
  */
 
 declare(strict_types=1);
@@ -57,6 +57,8 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 
 /**
  * Outbound-messaging dispatch integration provider — external,
@@ -184,7 +186,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	#[\Override]
 	public function authRequirements(): array {
@@ -207,7 +209,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) register/schema/objectId/
 	 *   filters are mandated by the IntegrationProvider contract; this leaf is
@@ -245,7 +247,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @throws InvalidArgumentException When neither a message nor a path and body is given.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	#[\Override]
 	public function dispatch(
@@ -286,17 +288,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 */
 	#[\Override]
 	public function configurationOf(string $source): array {
-		$result = $this->sendThrough(
-			source: trim($source),
-			send: function (): array {
-				try {
-					return ['configuration' => $this->router->sourceConfiguration(provider: $this)];
-				} catch (ProviderUnavailableException $e) {
-					return [];
-				}
-			}
-		);
-
+		$result        = $this->sendThrough(source: trim($source), send: $this->routedConfiguration(...));
 		$configuration = ($result['configuration'] ?? []);
 		if (is_array($configuration) === false) {
 			return [];
@@ -304,6 +296,19 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 
 		return $configuration;
 	}//end configurationOf()
+
+	/**
+	 * The configuration of the source the router is pinned to, or nothing when it cannot be reached.
+	 *
+	 * @return array{configuration?: array<string, mixed>} The configuration under `configuration`, or an empty array.
+	 */
+	private function routedConfiguration(): array {
+		try {
+			return ['configuration' => $this->router->sourceConfiguration(provider: $this)];
+		} catch (ProviderUnavailableException $e) {
+			return [];
+		}
+	}//end routedConfiguration()
 
 	/**
 	 * Make one call through an allowed messaging source; refuse any other source.

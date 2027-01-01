@@ -26,15 +26,16 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Service\Object\ChunkOwnerResolver;
 use OCA\OpenRegister\Service\Object\ContentSearchGuards;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ChunkOwnerResolver
- * @uses   \OCA\OpenRegister\Service\Object\ContentSearchGuards
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ChunkOwnerResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ContentSearchGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ChunkOwnerResolverTest extends TestCase {
 
 	/**
@@ -66,9 +67,9 @@ class ChunkOwnerResolverTest extends TestCase {
 	private ChunkOwnerResolver $resolver;
 
 	protected function setUp(): void {
-		$this->files    = $this->createMock(originalClassName: ObjectFileRecordsInterface::class);
-		$this->objects  = $this->createMock(originalClassName: MagicMapperInterface::class);
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->files    = $this->createMock(type: ObjectFileRecordsInterface::class);
+		$this->objects  = $this->createMock(type: MagicMapperInterface::class);
+		$this->logger   = $this->createMock(type: LoggerInterface::class);
 		$this->resolver = new ChunkOwnerResolver(fileMapper: $this->files, objectMapper: $this->objects, logger: $this->logger);
 	}
 

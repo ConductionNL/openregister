@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use Exception;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject\BulkObjectSlugs;
@@ -52,8 +53,8 @@ class SaveObjectsObjectSlugTest extends TestCase {
 		$this->slugHandler = $this->createMock(ObjectSlugHandler::class);
 		$this->slugHandler->method('isManaged')->willReturn(true);
 		$this->slugHandler->method('decideBatch')->willReturnCallback(
-			function (array $rows, Register $register, Schema $schema): array {
-				$this->calls[] = ['rows' => $rows, 'register' => $register];
+			function (array $rows, RegisterSchema $table): array {
+				$this->calls[] = ['rows' => $rows, 'register' => $table->register];
 				return array_map(static fn (): string => 'decided', $rows);
 			}
 		);

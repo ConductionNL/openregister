@@ -141,7 +141,7 @@ class NotesProvider extends CoreIntegrationProvider {
 	 *
 	 * @return array<string,mixed> Created note row.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function create(ObjectRef $ref, array $payload): array {
 		$message = (string)($payload['message'] ?? '');

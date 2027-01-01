@@ -31,7 +31,9 @@ use OCA\OpenRegister\Service\Object\SearchTrailServices;
 use OCA\OpenRegister\Service\Object\SearchReferenceResolver;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
 use OCA\OpenRegister\Service\SearchTrailService;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -41,24 +43,23 @@ use Psr\Log\LoggerInterface;
  * Two schemas answer the slug `zaak`: the searched register's own one declares a
  * property called `filter`, the other register's one does not. Which one is read
  * decides whether `filter[x]=v` stays a filter on that property or is lifted to `x=v`.
- *
- * @covers \OCA\OpenRegister\Service\Object\SearchQueryHandler
- * @uses   \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
- * @uses \OCA\OpenRegister\Service\Object\DottedParamTree
- * @uses \OCA\OpenRegister\Service\Object\SearchLenses
- * @uses \OCA\OpenRegister\Service\Object\SearchQueryParts
- * @uses \OCA\OpenRegister\Service\Object\SearchScopeFilters
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses   \OCA\OpenRegister\Support\FilterParams
- * @uses \OCA\OpenRegister\Service\Object\SearchQueryHandlerServices
- * @uses \OCA\OpenRegister\Service\Object\SearchQueryLensServices
- * @uses \OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup
- * @uses \OCA\OpenRegister\Service\Object\SearchQueryTermServices
- * @uses \OCA\OpenRegister\Service\Object\SearchTrailServices
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SearchQueryHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DottedParamTree::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchLenses::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchScopeFilters::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryLensServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryTermServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchTrailServices::class)]
 final class SearchQueryHandlerRegisterScopedSlugTest extends TestCase {
 
 	/**

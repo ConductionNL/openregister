@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The lifecycle and environment columns on organisations.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260322000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260322000000Test extends TestCase {

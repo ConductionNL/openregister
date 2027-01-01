@@ -133,6 +133,54 @@ class SearchDictionaryTest extends TestCase {
 	}//end testAZeroCapStopsExpansionButNotStopwords()
 
 	/**
+	 * A word whose group is larger than the per-group cap is reported as
+	 * capped, so the reader knows synonyms were left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function testAWordCutByThePerGroupCapIsReportedAsCapped(): void {
+		$expansion = $this->dictionary()->expand(term: 'omgevingsvergunning bezwaar', caps: new SynonymCaps(perGroup: 1, perQuery: 20));
+
+		$this->assertSame(expected: '(omgevingsvergunning OR bouwvergunning) (bezwaar OR beroep)', actual: $expansion->term());
+		$this->assertSame(expected: ['omgevingsvergunning'], actual: $expansion->jsonSerialize()['capped']);
+		$this->assertTrue(condition: $expansion->isReportable());
+	}//end testAWordCutByThePerGroupCapIsReportedAsCapped()
+
+	/**
+	 * A word left short by the per-query budget is reported as capped too,
+	 * also when the budget left it no synonym at all.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function testAWordCutByThePerQueryCapIsReportedAsCapped(): void {
+		$expansion = $this->dictionary()->expand(term: 'omgevingsvergunning bezwaar', caps: new SynonymCaps(perGroup: 5, perQuery: 1));
+
+		$this->assertSame(expected: '(omgevingsvergunning OR bouwvergunning) bezwaar', actual: $expansion->term());
+		$this->assertSame(expected: ['omgevingsvergunning', 'bezwaar'], actual: $expansion->jsonSerialize()['capped']);
+	}//end testAWordCutByThePerQueryCapIsReportedAsCapped()
+
+	/**
+	 * Nothing is capped when every synonym fits, and a cap of zero turns
+	 * expansion off rather than capping it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function testNothingIsCappedWhenEverySynonymFitsOrExpansionIsOff(): void {
+		$fits = $this->dictionary()->expand(term: 'omgevingsvergunning bezwaar', caps: new SynonymCaps(perGroup: 2, perQuery: 3));
+		$off = $this->dictionary()->expand(term: 'bezwaar', caps: new SynonymCaps(perGroup: 0, perQuery: 0));
+
+		$this->assertSame(expected: [], actual: $fits->jsonSerialize()['capped']);
+		$this->assertSame(expected: [], actual: $off->jsonSerialize()['capped']);
+		$this->assertFalse(condition: $off->isReportable());
+	}//end testNothingIsCappedWhenEverySynonymFitsOrExpansionIsOff()
+
+	/**
 	 * A group that cannot expand anything is not a group.
 	 *
 	 * A concept with only a preferred label would expand a word to itself and

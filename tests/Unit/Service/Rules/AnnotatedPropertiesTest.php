@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Rules\AnnotatedProperties;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rules\AnnotatedProperties
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\AnnotatedProperties::class)]
 class AnnotatedPropertiesTest extends TestCase {
 
 	public function testCollectsTheAnnotationOfEveryPropertyThatSetsIt(): void {

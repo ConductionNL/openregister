@@ -39,6 +39,7 @@ use OCA\OpenRegister\Files\Service\PendingExtractionWalk;
 use OCA\OpenRegister\Listener\LifecycleDeclaration;
 use OCA\OpenRegister\Listener\LifecycleEdit;
 use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -56,10 +57,11 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowReader::class)]
-#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\WriteVetoState::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowFields::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows::class)]
 final class EditMessageAndAdoptionObjectsTest extends TestCase {
 
 	public function testADateDifferenceInSeconds(): void {

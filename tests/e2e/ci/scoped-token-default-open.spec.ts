@@ -6,7 +6,7 @@ import type { APIRequestContext } from '@playwright/test'
  *
  * SCOPED TOKEN: a personal app password narrowed to `read`, over HTTP.
  *
- * @spec openspec/changes/scoped-api-tokens/tasks.md#4-1
+ * @spec openspec/specs/auth-system/spec.md
  *
  * A non-admin user issues an app password, resolves it to its token id and
  * puts a grant on it: `read` only, on one schema, for thirty days. With the

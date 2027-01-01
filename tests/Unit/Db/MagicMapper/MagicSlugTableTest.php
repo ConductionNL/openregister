@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicSlugTable;
 use OCA\OpenRegister\Tests\Unit\Db\Support\RecordsQueries;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSlugTable
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSlugTable::class)]
 class MagicSlugTableTest extends TestCase {
 	use RecordsQueries;
 

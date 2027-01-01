@@ -79,7 +79,7 @@ interface SourceFetcherInterface {
 	 *
 	 * @return string The type.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function getType(): string;
 
@@ -88,7 +88,7 @@ interface SourceFetcherInterface {
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function getDisplayName(): string;
 
@@ -97,7 +97,7 @@ interface SourceFetcherInterface {
 	 *
 	 * @return array<string, mixed> The schema; `[]` when the fetcher takes no config.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function getConfigSchema(): array;
 }//end interface

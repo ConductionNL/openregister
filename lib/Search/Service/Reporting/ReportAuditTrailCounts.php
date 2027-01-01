@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use InvalidArgumentException;
 use LengthException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
 /**
  * A total, grouped or series section whose template's `dataSource.type` is
@@ -45,7 +46,7 @@ class ReportAuditTrailCounts {
 	 *
 	 * @var array<int, string>
 	 */
-	public const GROUP_FIELDS = ['action', 'user', 'userName', 'register', 'schema', 'object', 'objectUuid', 'cause'];
+	public const GROUP_FIELDS = ['action', 'user', 'userName', 'register', 'schema', 'object', 'objectUuid', 'cause', 'purpose'];
 
 	/**
 	 * Constructor.
@@ -172,8 +173,38 @@ class ReportAuditTrailCounts {
 			);
 		}
 
+		if ($field === 'purpose') {
+			return static fn (array $entry): string => self::purposeOf(entry: $entry);
+		}
+
 		return static fn (array $entry): string => (string)($entry[$field] ?? '');
 	}//end groupKey()
+
+	/**
+	 * The purpose an entry was written under, or `null` when nobody declared one.
+	 *
+	 * The entry carries the sealed copy in its result summary; the purpose column is the indexed
+	 * projection of that value and stays outside the entry's canonical form. An unattributed entry
+	 * counts under the key `null` instead of being left out, so the report cannot say that
+	 * doelbinding is complete when it is not.
+	 *
+	 * @param array<string, mixed> $entry A readable audit trail entry.
+	 *
+	 * @return string The purpose code, or `null`.
+	 */
+	private static function purposeOf(array $entry): string {
+		$purpose = ($entry['purpose'] ?? null);
+		$summary = ($entry['resultSummary'] ?? null);
+		if ($purpose === null && is_array($summary) === true) {
+			$purpose = ($summary['purpose'] ?? null);
+		}
+
+		if (is_string($purpose) === true && $purpose !== '') {
+			return $purpose;
+		}
+
+		return 'null';
+	}//end purposeOf()
 
 	/**
 	 * The groups a section answers with, from the counts per key.
@@ -213,7 +244,8 @@ class ReportAuditTrailCounts {
 	}//end series()
 
 	/**
-	 * A grouped section's rows: largest first, then by key, with the listed rows kept.
+	 * A grouped section's rows: largest first, then by key, with the listed rows kept,
+	 * then ordered and cut as the section asks.
 	 *
 	 * @param ReportSectionRun       $run    The section.
 	 * @param array<int|string, int> $counts The entries per group.
@@ -221,45 +253,31 @@ class ReportAuditTrailCounts {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function ranked(ReportSectionRun $run, array $counts): array {
-		$groups = [];
-		foreach ($counts as $key => $value) {
-			$groups[] = ['key' => (string)$key, 'value' => $value];
-		}
-
 		// Largest first, then by key, so a report reads the same on every render.
-		usort(
-			$groups,
-			static fn (array $left, array $right): int => [$right['value'], $left['key']] <=> [$left['value'], $right['key']]
-		);
+		$groups = (new ReportRankedGroups())->fromCounts(counts: $counts);
 
-		return (new ReportSectionRows())->withListedRows(groups: self::limited(run: $run, groups: $groups), rows: ($run->section['rows'] ?? []));
+		return self::shaped(run: $run, groups: $groups);
 	}//end ranked()
 
 	/**
-	 * The largest groups a section's `limit` keeps; all of them without one.
+	 * The groups with the listed rows kept, then ordered and cut; without `other` the trail keeps only the `limit` largest groups.
 	 *
 	 * @param ReportSectionRun                 $run    The section.
-	 * @param array<int, array<string, mixed>> $groups The groups, largest first.
+	 * @param array<int, array<string, mixed>> $groups The groups, largest first, then by key.
 	 *
-	 * @return array<int, array<string, mixed>> The groups kept.
+	 * @return array<int, array<string, mixed>>
 	 *
-	 * @throws InvalidArgumentException When `limit` is not a positive integer.
+	 * @throws InvalidArgumentException When `limit` or another ordering option is malformed.
 	 *
 	 * @spec openspec/changes/report-audit-trail-entries/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-can-keep-its-largest-groups
 	 */
-	private static function limited(ReportSectionRun $run, array $groups): array {
-		if (array_key_exists('limit', $run->section) === false) {
-			return $groups;
-		}
+	private static function shaped(ReportSectionRun $run, array $groups): array {
+		$section = ['metric' => AggregationQuery::METRIC_COUNT] + $run->section + ['other' => false];
+		$rows    = new ReportSectionRows();
+		$rows->assertRanking(section: $section, index: (string)($run->section['title'] ?? 'audit trail'));
 
-		$limit = $run->section['limit'];
-		if (is_int($limit) === false || $limit < 1) {
-			throw new InvalidArgumentException('The `limit` of a grouped section MUST be a positive integer');
-		}
-
-		return array_slice($groups, 0, $limit);
-	}//end limited()
-
+		return $rows->shaped(groups: $groups, section: $section);
+	}//end shaped()
 
 	/**
 	 * The column filters of the walk: register, schema, the section's filters and the period.

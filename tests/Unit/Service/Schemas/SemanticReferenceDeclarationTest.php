@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -32,28 +32,29 @@ use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
 use OCA\OpenRegister\Service\Schemas\PropertyVocabularyException;
 use OCA\OpenRegister\Service\Schemas\SemanticReferenceDeclaration;
 use OCA\OpenRegister\Service\Schemas\SemanticReferenceException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `referenceSemanticType` and `referenceSemanticApp`.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\SemanticReferenceDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
- * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler
- * @uses \OCA\OpenRegister\Service\Schemas\CodedChoiceDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\ErrorMessagesDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\PropertySourceDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyTitles
- * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationRun
- * @uses \OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationValidator
- * @uses \OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory
- * @uses \OCA\OpenRegister\Service\JsonLd\AbsoluteIri
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\SemanticReferenceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\JsonLd\JsonLdContextService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\CodedChoiceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ErrorMessagesDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertySourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyTitles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\JsonLd\AbsoluteIri::class)]
 class SemanticReferenceDeclarationTest extends TestCase {
 
 	/**

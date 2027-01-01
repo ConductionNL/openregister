@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
+use OCP\IAppConfig;
 
 /**
  * One port over the announcer, the setting registry and the read-event visibility.
@@ -115,4 +116,51 @@ class AuditSettings implements AuditSettingsInterface {
 	public function readEventGroups(string $raw): array {
 		return (new StoredGroupIds())->parse(raw: $raw);
 	}//end readEventGroups()
+
+	/**
+	 * The domain retention floor and its recorded reason.
+	 *
+	 * @param IAppConfig $appConfig Where the floor is stored.
+	 *
+	 * @return array{period: string, reason: string}
+	 *
+	 * @spec openspec/changes/audit-retention-default-floor/specs/audit-trail-immutable/spec.md
+	 */
+	#[\Override]
+	public function domainFloor(IAppConfig $appConfig): array {
+		$floor = new DomainRetentionFloor(appConfig: $appConfig);
+
+		return ['period' => $floor->period(), 'reason' => $floor->reason()];
+	}//end domainFloor()
+
+	/**
+	 * Refuse a domain retention floor that cannot be stored.
+	 *
+	 * @param string $period The floor, an ISO 8601 duration.
+	 * @param string $reason Why the floor is lowered.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/audit-retention-default-floor/specs/audit-trail-immutable/spec.md
+	 */
+	#[\Override]
+	public function assertDomainFloorAllowed(string $period, string $reason): void {
+		(new DomainRetentionFloor())->assertAllowed(period: $period, reason: $reason);
+	}//end assertDomainFloorAllowed()
+
+	/**
+	 * Store a domain retention floor with its reason.
+	 *
+	 * @param IAppConfig $appConfig Where the floor is stored.
+	 * @param string     $period    The floor, an ISO 8601 duration.
+	 * @param string     $reason    Why the floor is lowered.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/audit-retention-default-floor/specs/audit-trail-immutable/spec.md
+	 */
+	#[\Override]
+	public function storeDomainFloor(IAppConfig $appConfig, string $period, string $reason): void {
+		(new DomainRetentionFloor(appConfig: $appConfig))->store(period: $period, reason: $reason);
+	}//end storeDomainFloor()
 }//end class

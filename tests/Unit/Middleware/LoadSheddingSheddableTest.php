@@ -100,6 +100,13 @@ class LoadSheddingSheddableTest extends TestCase {
 		$this->assertTrue($this->meter->underPressure());
 	}
 
+	/**
+	 * Under pressure an export is refused with 503, Retry-After 30 and the database named.
+	 *
+	 * @spec openspec/specs/load-shedding/spec.md#scenario-an-export-waits-while-a-caseworker-keeps-saving
+	 *
+	 * @return void
+	 */
 	public function testAnExportIsRefusedUnderPressureWithRetryAfterThirty(): void {
 		$this->pressure();
 		$middleware = $this->middleware();
@@ -127,6 +134,24 @@ class LoadSheddingSheddableTest extends TestCase {
 
 		$this->assertSame(['ok' => true], $response->getData());
 		$this->assertSame(51, $this->meter->state()['requests']);
+	}
+
+	/**
+	 * Under the same pressure a caseworker's save of one object is served.
+	 *
+	 * @spec openspec/specs/load-shedding/spec.md#scenario-an-export-waits-while-a-caseworker-keeps-saving
+	 *
+	 * @return void
+	 */
+	public function testASingleObjectSavePassesUnderPressure(): void {
+		$this->pressure();
+		$middleware = $this->middleware();
+
+		$middleware->beforeController($this->controller, 'update');
+		$response = $middleware->afterController($this->controller, 'update', new JSONResponse(['saved' => true], 200));
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['saved' => true], $response->getData());
 	}
 
 	public function testAnExportPassesWithoutPressure(): void {

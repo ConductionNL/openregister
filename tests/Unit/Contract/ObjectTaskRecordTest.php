@@ -25,14 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Contract;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectTaskFields;
 use OCA\OpenRegister\Contract\ObjectTaskRecord;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The record copies its fields one to one, defaults an unset field, and is not changed by a later edit of the fields.
  */
-#[CoversClass(\OCA\OpenRegister\Contract\ObjectTaskRecord::class)]
-#[CoversClass(\OCA\OpenRegister\Contract\ObjectTaskFields::class)]
 class ObjectTaskRecordTest extends TestCase {
 
 	/**

@@ -33,7 +33,9 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -43,19 +45,18 @@ use Psr\Log\LoggerInterface;
  * client call, and every warning logged. Install cases pin which bundles are
  * refused and which are installed. Compared with
  * fixtures/federated-config-service-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\Config\FederatedConfigService
- * @uses \OCA\OpenRegister\Service\Config\BrokeredPublishTarget
- * @uses \OCA\OpenRegister\Service\Config\BundleFetchRequest
- * @uses \OCA\OpenRegister\Service\Config\ConfigPublishRequest
- * @uses \OCA\OpenRegister\Service\Config\ConfigPublishTarget
- * @uses \OCA\OpenRegister\Service\Config\FederatedConfigTransport
- * @uses \OCA\OpenRegister\Service\Config\BrokerIdentity
- * @uses \OCA\OpenRegister\Service\Config\GitHubApiBase
- * @uses \OCA\OpenRegister\Service\Config\GitHubReadAccess
- * @covers \OCA\OpenRegister\Service\Config\FederatedConfigRuntime
- * @uses \OCA\OpenRegister\Service\Config\GitHubApiCall
  */
+#[CoversClass(\OCA\OpenRegister\Service\Config\FederatedConfigService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\BrokeredPublishTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\BundleFetchRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\ConfigPublishRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\ConfigPublishTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigTransport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\BrokerIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubApiBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubReadAccess::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubApiCall::class)]
 class FederatedConfigServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/federated-config-service-golden.json';
 

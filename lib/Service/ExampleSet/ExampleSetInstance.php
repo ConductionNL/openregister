@@ -100,6 +100,7 @@ class ExampleSetInstance implements ExampleOrganisationsInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-every-placeholder-resolves-or-the-set-is-refused-req-exs-002
 	 */
+	#[\Override]
 	public function values(): array {
 		$baseUrl = rtrim($this->config->getSystemValueString('overwrite.cli.url', ''), '/');
 		if ($baseUrl === '') {
@@ -120,6 +121,7 @@ class ExampleSetInstance implements ExampleOrganisationsInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-finds-openregister-organisations-and-creates-the-ones-its-cast-needs-req-exs-016
 	 */
+	#[\Override]
 	public function uuids(): array {
 		try {
 			$all = $this->mapper()->findAll(limit: self::LIMIT);
@@ -167,6 +169,7 @@ class ExampleSetInstance implements ExampleOrganisationsInterface {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-organisation-the-set-made-gains-the-quota-it-declares-later
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 */
+	#[\Override]
 	public function ensure(array $declared, array $made, bool $active): array {
 		$found = $this->found(declared: $declared, made: $made);
 		if ($found !== null) {
@@ -303,6 +306,7 @@ class ExampleSetInstance implements ExampleOrganisationsInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
 	 */
+	#[\Override]
 	public function delete(string $uuid, ?callable $ignorable = null): string {
 		$organisation = $this->lookup(uuid: $uuid);
 		if (is_string($organisation) === true) {

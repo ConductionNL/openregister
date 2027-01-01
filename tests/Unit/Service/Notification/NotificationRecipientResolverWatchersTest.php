@@ -37,8 +37,6 @@ use Psr\Log\LoggerInterface;
  * obvious the first time anyone tries it. It is the silent one: a watcher
  * whose group membership changed keeps receiving a sensitive case forever,
  * because the only read check ran when they subscribed.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]

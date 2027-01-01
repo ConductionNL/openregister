@@ -23,12 +23,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Service\MassValidationOutcome;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\MassValidationOutcome
- */
+#[CoversClass(\OCA\OpenRegister\Service\MassValidationOutcome::class)]
 final class MassValidationOutcomeTest extends TestCase {
 
 	private const CONFIG = ['mode' => 'serial', 'max_objects' => 0, 'batch_size' => 100, 'collect_errors' => true];

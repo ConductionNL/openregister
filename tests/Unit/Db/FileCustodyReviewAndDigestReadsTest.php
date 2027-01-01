@@ -37,17 +37,17 @@ use OCA\OpenRegister\Db\OriginalCustody;
 use OCA\OpenRegister\Db\OriginalCustodyMapper;
 use OCA\OpenRegister\Db\RedactionReviewMarkMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\OriginalCustodyMapper
- * @covers \OCA\OpenRegister\Db\RedactionReviewMarkMapper
- * @covers \OCA\OpenRegister\Db\FileDigestMapper
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Db\FileDigest
- * @uses   \OCA\OpenRegister\Db\OriginalCustody
- * @uses   \OCA\OpenRegister\Db\RedactionReviewMark
- */
+#[CoversClass(\OCA\OpenRegister\Db\OriginalCustodyMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RedactionReviewMarkMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FileDigestMapper::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\OriginalCustody::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RedactionReviewMark::class)]
 final class FileCustodyReviewAndDigestReadsTest extends TestCase {
 
 	private const CUSTODY = 'openregister_custody';

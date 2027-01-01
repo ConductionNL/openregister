@@ -1,4 +1,4 @@
-/**
+/*!
  * Every named import the app takes from '@conduction/nextcloud-vue' is a name
  * the library's entry actually exports.
  *
@@ -13,10 +13,11 @@
  * the names the installed library's ESM entry exports (its own, plus the
  * `export * from '@nextcloud/vue'` it re-exports).
  *
- * @spec openspec/changes/archive/2026-12-05-record-tasks-tab/tasks.md#task-2.2
+ * @spec openspec/specs/flow-tasks/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 const fs = require('fs')
 const path = require('path')
 

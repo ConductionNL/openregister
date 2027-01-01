@@ -39,24 +39,26 @@ use OCA\OpenRegister\Service\Flow\FlowStateHandle;
 use OCA\OpenRegister\Service\Flow\FlowStepHistory;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\FlowToken;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The run's own fields win over its stored context, and the live objects a
  * node reads (token, resume slots, guard, report, state) are put in place.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeContext
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStateBinding
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStateHandle
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStepHistory
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStepReport
- * @uses   \OCA\OpenRegister\Service\Flow\FlowResumeState
- * @uses   \OCA\OpenRegister\Service\Flow\FlowToken
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunGuard
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunGuardClock
- * @uses   \OCA\OpenRegister\Db\FlowRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateHandle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowToken::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunGuardClock::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowState::class)]
 final class FlowNodeContextTest extends TestCase {
 
 	/**
