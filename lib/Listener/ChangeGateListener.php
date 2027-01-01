@@ -391,11 +391,24 @@ class ChangeGateListener implements IEventListener {
 			submitter: (string)$this->userSession->getUser()?->getUID()
 		);
 
+		self::stopWithPendingAnswer(change: $change, pending: $pending);
+
+	}//end hold()
+
+	/**
+	 * Answer the held write with its pending change and stop the event, so the write is not stored.
+	 *
+	 * @param HeldChange           $change  The held write and the chain whose gate holds it.
+	 * @param array<string, mixed> $pending The queued pending change: its base, key and template.
+	 *
+	 * @return void
+	 */
+	private static function stopWithPendingAnswer(HeldChange $change, array $pending): void {
 		$event = $change->write->event;
 		$event->setErrors(self::pendingAnswer(pending: $pending, chainKey: $change->chainKey));
 		$event->stopPropagation();
 
-	}//end hold()
+	}//end stopWithPendingAnswer()
 
 	/**
 	 * The compiled chain a held change starts, or false once the write was refused.
