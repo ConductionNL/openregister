@@ -63,6 +63,8 @@ final class ObjectFilterRun
 	 * @return ObjectFieldFilter|null The field filter, or null for an undeclared property.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
 	 */
 	public function fieldFilter(int|string $field): ?ObjectFieldFilter {
 		if (($this->properties[$field] ?? null) === null) {

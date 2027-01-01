@@ -2591,6 +2591,8 @@ class MagicFacetHandler {
 	 * @param TableTermsFacet $facet        The table, schema and base query of the facet.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
 	 */
 	private function applyObjectFieldFilters(IQueryBuilder $queryBuilder, TableTermsFacet $facet): void {
 		$properties = $facet->schema->getProperties();

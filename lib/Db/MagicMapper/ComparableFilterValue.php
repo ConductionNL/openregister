@@ -62,6 +62,8 @@ final class ComparableFilterValue {
 	 * @return mixed The value in its comparable form.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-boolean-filter-value-filters-like-its-string-form
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
 	 */
 	public function of(mixed $value, string $propertyType): mixed {
 		if (is_array($value) === true) {

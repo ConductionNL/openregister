@@ -3444,6 +3444,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @return RawObjectFieldFilter|null The field, or null for an undeclared property
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
 	 */
 	private function rawObjectFieldFilter(ConditionSqlRun $run, int|string $key): ?RawObjectFieldFilter {
 		$properties = $run->schema()->getProperties();
@@ -8001,6 +8003,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @param mixed          $value  The filter value (or list of values).
 	 *
 	 * @return string The (optionally text-cast) column reference.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
 	 */
 	private function buildFilterColumnRef(TypedColumnRef $column, mixed $value): string {
 		$columnRef = $column->ref;
