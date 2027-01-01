@@ -258,3 +258,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T09:31:19Z rc-5 note PR #23548 pushed 8cd943646 (gate 102 nl keys); gate 67 and ratchet are main's
 2027-01-01T09:55:56Z rc-5 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T10:05:22Z rc-5 run-end 22m reason:other: auto mode refused auto-merge on pipelinq#6838; took one coverage slice, review queue had one PR held by another worker stories:ConductionNL/pipelinq#6331
+2027-01-01T10:56:38Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T11:23:45Z rc-5 run-end 35m reason:error: auto mode refused git commit/push and later any Bash call in the pipelinq clone (after PRs #6855 #6856 #6859 opened); unpushed: four with() fixes on feature/6331/phpunit-stubs-trackinglinkservice stories:ConductionNL/pipelinq#6331

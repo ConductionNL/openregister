@@ -2554,3 +2554,18 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T10:49:52Z jc-8 run-end 36m reason:story-done-next-taken stories:ConductionNL/openregister#23557,ConductionNL/openregister#16954,ConductionNL/thematiq#3742,ConductionNL/.github#1185,ConductionNL/pipelinq#5616
 2027-01-01T10:49:11Z jc-3 end ConductionNL/portaliq#5083 slice PlainDates test, portaliq#6146; review pipelinq#6841 approved (auto-merge call refused by auto mode, not retried)
 - 2027-01-01T10:49:11Z jc-3 run-end 22m reason:other: auto mode refused one auto-merge call; review queue empty, stories:ConductionNL/portaliq#5083
+2027-01-01T10:50:40Z jc-8 note: review of ConductionNL/nextcloud-vue#3816 continues next run (progress comment posted, claim kept)
+- 2027-01-01T10:51:01Z jc-8 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#23557,ConductionNL/openregister#16954 (final; review of nextcloud-vue#3816 in progress, claim kept)
+2027-01-01T10:56:41Z jc-5 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T11:03:58Z jc-5 end ConductionNL/openregister#17230 merged main to clear ratchet red
+- 2027-01-01T11:03:58Z jc-5 run-end 20m reason:other: cleared ratchet red on #17230; other own PR #17246 touched by jc-2 minutes ago, left alone stories:ConductionNL/openregister#17230
+2027-01-01T11:00:33Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T11:24:15Z jc-6 end ConductionNL/pipelinq#6854 PRs pipelinq#6858 and #6861 (PHPUnit 13 positional args; gate 66 on CtiService); claim kept
+2027-01-01T11:24:15Z jc-6 end reviews approved pipelinq#6850, #6852, keepiq#3270; changes on nextcloud-vue#3816; decidiq#3481 unclaimed (post refused, review body read as overclaiming)
+- 2027-01-01T11:24:15Z jc-6 run-end 50m reason:other: time used; decidiq#3481 left for a next review, promotion PRs waiting on CI stories:ConductionNL/pipelinq#6854
+2027-01-01T11:07:51Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T11:24:27Z jc-7 end ConductionNL/integriq#6262 reviewed: Dutch names renamed to English and orphaned snapshot removed, FIXED and handed back; promotions approved by parts: keepiq#3271 versioniq#1614 larpinq#1775 hermiq#3277 portaliq#6159
+- 2027-01-01T11:24:27Z jc-7 run-end 43m reason:other: 45 minutes used stories:ConductionNL/integriq#6262,ConductionNL/keepiq#3271,ConductionNL/versioniq#1614,ConductionNL/larpinq#1775,ConductionNL/hermiq#3277,ConductionNL/portaliq#6159
+2027-01-01T11:14:35Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T11:28:25Z jc-6 end promotion reds: pipelinq#6861 #6863, versioniq#1615, learniq#4620; approved larpinq#1775 (promo-check, checks green)
+- 2027-01-01T11:28:25Z jc-6 run-end 35m reason:context-full stories:ConductionNL/pipelinq#6854 (correction: the earlier run-end line was written early; this is the final one; decidiq#3481 review post was refused by auto mode, claim released)
