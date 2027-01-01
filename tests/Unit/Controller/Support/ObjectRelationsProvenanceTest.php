@@ -52,6 +52,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Relation\ProvenanceLink::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Relation\Derivation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Relation\RelationEndpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectRelation::class)]
 class ObjectRelationsProvenanceTest extends TestCase {
 	private function provenance(ObjectRelationServiceInterface $relations): ObjectRelationsProvenance {
 		$request = $this->createMock(IRequest::class);

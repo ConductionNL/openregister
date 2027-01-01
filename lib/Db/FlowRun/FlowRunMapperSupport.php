@@ -151,8 +151,8 @@ class FlowRunMapperSupport extends FlowRunConditions {
 	 * @spec openspec/specs/flow-runs/spec.md
 	 */
 	public function narrowToFilter(IQueryBuilder $qb, FlowRunFilter $filter): void {
-		$this->narrowToFlow(qb: $qb, flowId: $filter->flowId);
-		$this->narrowToFlowSet(qb: $qb, flowIds: $filter->flowIds);
+		$this->narrowToFlow(qb: $qb, flowId: $filter->flows->flowId);
+		$this->narrowToFlowSet(qb: $qb, flowIds: $filter->flows->flowIds);
 		$this->narrowToSince(qb: $qb, since: $filter->since);
 		$this->narrowToStatus(qb: $qb, status: $filter->status);
 		$this->narrowToParent(qb: $qb, parentRunUuid: $filter->parentRunUuid);

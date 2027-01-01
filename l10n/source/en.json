@@ -1,6 +1,8 @@
 {
     "translations": {
         "Chat": "Chat",
+        "Transparency": "Transparency",
+        "Widgets: {count}": "Widgets: {count}",
         "Direct message": "Direct message",
         "Group": "Group",
         "System": "System",
