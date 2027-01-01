@@ -3324,3 +3324,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T04:42:12Z bb-8 end ConductionNL/decidiq#3687 phpmd fix #3695 merged
 2027-01-01T04:33:13Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T04:44:28Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T05:06:51Z bb-1 end ConductionNL/integriq#6248 reviewed and approved; no story built (portaliq#5790 needs a stack; versioniq#1207 and hermiq#2604 have no real coverage gap; decidiq#3649 duplicate of sibling's commit dropped)
+- 2027-01-01T05:06:51Z bb-1 run-end 35m reason:other: review done; remaining stories need a stack or had no real gap; stories:ConductionNL/integriq#6248
