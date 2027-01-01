@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\Schema\ConfigurationCheck;
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationRule;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -48,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\ShaclValuePath::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelConfigurationFold::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ShaclLenientSaveTest extends TestCase
 {
 

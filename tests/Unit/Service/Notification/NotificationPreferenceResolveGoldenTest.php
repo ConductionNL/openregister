@@ -50,6 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\UserGroupServices::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceLayerStack::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceKeys::class)]
 final class NotificationPreferenceResolveGoldenTest extends TestCase {
 
 	/**

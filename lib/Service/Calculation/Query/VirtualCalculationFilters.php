@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Calculation\Query;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Kernel\Contracts\Core\UntranslatableCalculationException;
 
 /**
  * The filters and sorts of one list request on a schema's virtual

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureDestructionSteps;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureRunner;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureSchemaResolver;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,6 +43,11 @@ use RuntimeException;
  * The guard is asked first; then the scope is destroyed, the destruction recorded and the row deleted.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureDestroyer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ErasurePreview::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DestructionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureDestructionSteps::class)]
 final class ErasureDestroyerTest extends TestCase {
 
 	/**

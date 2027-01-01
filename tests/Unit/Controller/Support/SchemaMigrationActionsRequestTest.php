@@ -59,6 +59,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RequestIntParam::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaMigrationInput::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaRunReads::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaRun::class)]
 class SchemaMigrationActionsRequestTest extends TestCase {
 
 	/**

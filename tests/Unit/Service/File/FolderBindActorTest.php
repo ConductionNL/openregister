@@ -38,6 +38,10 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[CoversClass(\OCA\OpenRegister\Service\File\FolderBindActor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderRecordMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderTree::class)]
 final class FolderBindActorTest extends TestCase {
 
 	/** @var IUserSession&MockObject */

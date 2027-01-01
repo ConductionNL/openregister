@@ -23,8 +23,8 @@
 namespace OCA\OpenRegister\Service\Settings;
 
 use Exception;
-use OCA\OpenRegister\BackgroundJob\PhotoGpsSweepJob;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PhotoGpsSweepJobHandle;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCP\IAppConfig;
 use RuntimeException;
@@ -450,7 +450,7 @@ class ConfigurationSettingsHandler {
 		$wasOn = $this->appConfig->getValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, false);
 		$this->appConfig->setValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, $strip);
 		if ($strip === true && $wasOn === false) {
-			$this->support->jobList?->add(PhotoGpsSweepJob::class);
+			$this->support->jobList?->add(PhotoGpsSweepJobHandle::PHOTO_GPS_SWEEP);
 		}
 	}//end storePhotoSettings()
 
