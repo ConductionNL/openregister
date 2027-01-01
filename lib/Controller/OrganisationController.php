@@ -2089,7 +2089,9 @@ class OrganisationController extends Controller {
 	 * @return string
 	 */
 	private static function specialRightsRefusal(array $keys): string {
-		return 'Only an administrator or an administrator of this organisation may change '.implode(separator: ', ', array: $keys).'. Members can read them.';
+		$named = implode(separator: ', ', array: $keys);
+
+		return 'Only an administrator or an administrator of this organisation may change '.$named.'. Members can read them.';
 	}//end specialRightsRefusal()
 
 	/**
