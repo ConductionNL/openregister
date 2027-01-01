@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
@@ -28,7 +29,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -36,6 +37,20 @@ use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupRanking::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupShares::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupedSection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupedTable::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportInstanceRoute::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationPaths::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationRowFilter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionRows::class)]
 final class ReportInstanceObjectsTest extends TestCase {
 
 	/**
@@ -57,7 +72,7 @@ final class ReportInstanceObjectsTest extends TestCase {
 		$this->sent = [];
 		$registers = self::pairsOf([[1, 10], [1, 11], [2, 12]]);
 
-		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner = $this->createMock(AdhocAggregationInterface::class);
 		$runner->method('runAdhocByRef')->willReturnCallback(
 			function (string $registerRef, string $schemaRef, AggregationQuery $query) use ($answers): array {
 				$this->sent[] = [$registerRef, $schemaRef, $query];
@@ -169,7 +184,7 @@ final class ReportInstanceObjectsTest extends TestCase {
 
 	public function testASchemaThatNoLongerResolvesAddsNothing(): void {
 		$registers = self::pairsOf([[1, 10], [1, 99]]);
-		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner = $this->createMock(AdhocAggregationInterface::class);
 		$runner->method('runAdhocByRef')->willReturnCallback(
 			static function (string $registerRef, string $schemaRef): array {
 				if ($schemaRef === '99') {

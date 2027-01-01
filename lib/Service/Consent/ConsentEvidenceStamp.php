@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Consent;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentEvidenceSource;
+
 /**
  * The evidence one consent write stamps on each entry it appends.
  *

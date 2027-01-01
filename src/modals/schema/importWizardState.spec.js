@@ -121,6 +121,19 @@ describe('include and plan', () => {
 		expect(importedReferenceCount(plan)).toBe(1)
 	})
 
+	it('offers an allOf parent as a reference that starts on link and can be inlined', () => {
+		const parent = {
+			kind: 'allOf',
+			property: 'allOf:Problem details',
+			resolvedUrl: 'https://static.example/adr/problem-details',
+			suggested: 'imported',
+		}
+		const plan = initialPlan([parent])
+		expect(plan).toEqual({ 'allOf:Problem details': { mode: 'imported' } })
+		expect(planToSend(plan, true)).toEqual(plan)
+		expect(planToSend(plan, false)).toEqual({ 'allOf:Problem details': { mode: 'inline' } })
+	})
+
 	it('sends imported references as inline when the user does not import them too', () => {
 		const plan = { owner: { mode: 'imported' }, other: { mode: null } }
 		expect(planToSend(plan, true)).toEqual({ owner: { mode: 'imported' } })

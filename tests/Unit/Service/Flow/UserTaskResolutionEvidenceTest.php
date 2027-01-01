@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/flow-typed-principals/tasks.md
+ * @spec openspec/specs/flow-typed-principals/spec.md#requirement-authorisation-to-answer-is-resolver-backed
  */
 
 declare(strict_types=1);
@@ -45,6 +45,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -102,7 +103,7 @@ class EvidenceRoster implements IPrincipalResolver {
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TaskConfigReadingsTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Flow\Nodes\TaskConfigReadingsTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfig::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskHooks::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices::class)]
@@ -123,6 +124,7 @@ class EvidenceRoster implements IPrincipalResolver {
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class UserTaskResolutionEvidenceTest extends TestCase {
 
 	/**

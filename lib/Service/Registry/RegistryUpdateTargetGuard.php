@@ -38,7 +38,7 @@ use Throwable;
  * Decides whether an inbound update's properties may be applied to one
  * subscribed object.
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
  */
 class RegistryUpdateTargetGuard {
 
@@ -62,7 +62,7 @@ class RegistryUpdateTargetGuard {
 	 *
 	 * @return array{allowed: bool, rejected: array<int, string>}
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	public function evaluate(RegistrySubscription $row, array $properties): array {
 		try {

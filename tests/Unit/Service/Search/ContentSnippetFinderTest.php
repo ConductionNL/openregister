@@ -26,6 +26,8 @@ use OCA\OpenRegister\Kernel\Contracts\RedactionVerdictReaderInterface;
 use OCA\OpenRegister\Service\Search\ContentSnippetFinder;
 use OCA\OpenRegister\Service\Search\ContentSnippetSource;
 use OCA\OpenRegister\Service\Search\SnippetBuilder;
+use OCA\OpenRegister\Service\Search\SnippetCopyRecords;
+use OCA\OpenRegister\Service\Search\SnippetCopyText;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +36,8 @@ use RuntimeException;
 
 #[CoversClass(ContentSnippetFinder::class)]
 #[UsesClass(SnippetBuilder::class)]
+#[UsesClass(SnippetCopyRecords::class)]
+#[UsesClass(SnippetCopyText::class)]
 #[UsesClass(ContentSnippetSource::class)]
 #[UsesClass(Chunk::class)]
 class ContentSnippetFinderTest extends TestCase {
@@ -125,10 +129,8 @@ class ContentSnippetFinderTest extends TestCase {
 		});
 
 		return new ContentSnippetFinder(
-			chunks: $chunks,
-			files: $files,
-			verdicts: $verdicts,
-			restrictions: $restrictions,
+			records: new SnippetCopyRecords(files: $files, verdicts: $verdicts),
+			text: new SnippetCopyText(chunks: $chunks, restrictions: $restrictions),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}
@@ -202,10 +204,8 @@ class ContentSnippetFinderTest extends TestCase {
 		$chunks->expects($this->never())->method('findBySource');
 
 		$finder = new ContentSnippetFinder(
-			chunks: $chunks,
-			files: $files,
-			verdicts: $this->createMock(RedactionVerdictReaderInterface::class),
-			restrictions: $this->createMock(FileReadRestrictionInterface::class),
+			records: new SnippetCopyRecords(files: $files, verdicts: $this->createMock(RedactionVerdictReaderInterface::class)),
+			text: new SnippetCopyText(chunks: $chunks, restrictions: $this->createMock(FileReadRestrictionInterface::class)),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 

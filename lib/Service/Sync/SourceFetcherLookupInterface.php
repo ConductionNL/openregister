@@ -43,7 +43,7 @@ interface SourceFetcherLookupInterface {
 	 *
 	 * @return list<array{type: string, displayName: string, application: string, configSchema: array<string, mixed>}>
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function types(): array;
 }//end interface

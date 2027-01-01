@@ -4,7 +4,7 @@
   accents; where it cannot, the switch is off and disabled and the reason the
   server gives is shown.
 
-  @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+  @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   SPDX-License-Identifier: EUPL-1.2
@@ -82,7 +82,7 @@ export default {
 		/**
 		 * Take the accent state from a search backend configuration.
 		 *
-		 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 		 * @param {object} config The configuration the server answered.
 		 * @return {void}
 		 */
@@ -98,7 +98,7 @@ export default {
 		/**
 		 * Switch accent folding on or off; a refusal shows the server's reason.
 		 *
-		 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 		 * @param {boolean} enabled Whether searches are to ignore accents.
 		 * @return {Promise<void>}
 		 */

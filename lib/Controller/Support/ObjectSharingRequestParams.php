@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\IRequest;
 /**
  * Reads the permissions, the principal and the link protection from a sharing request.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 final class ObjectSharingRequestParams {
 	/**
@@ -52,7 +52,7 @@ final class ObjectSharingRequestParams {
 	 *
 	 * @return integer The bitmask.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function permissions(): int {
 		$requested = $this->request->getParam('permissions');
@@ -70,7 +70,7 @@ final class ObjectSharingRequestParams {
 	 *
 	 * @return GrantRequest The grant to store.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function grant(int $permissions): GrantRequest {
 		return new GrantRequest(
@@ -87,7 +87,7 @@ final class ObjectSharingRequestParams {
 	 *
 	 * @return LinkInvitation The invitation.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function invitation(?string $recipient): LinkInvitation {
 		$protection = new LinkProtection(password: $this->optional(name: 'password'), expiration: $this->optional(name: 'expiration'));
