@@ -431,7 +431,12 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	private function resaveRow(Schema $schema, ObjectEntity $row): bool {
 		$service = $this->container->get(ObjectOperationsInterface::class);
 		try {
-			$this->saveStored(service: $service, schema: $schema, row: $row);
+			$service->saveObject(
+				object: $this->storedData(schema: $schema, row: $row),
+				options: self::saveOptions(row: $row),
+				_rbac: false,
+				_multitenancy: false
+			);
 		} catch (Throwable $e) {
 			$this->logger->warning('[ReferencedCalculationRefresher] re-save failed', ['uuid' => $row->getUuid(), 'reason' => $e->getMessage()]);
 			return false;
@@ -441,27 +446,34 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	}//end resaveRow()
 
 	/**
-	 * Save a referring object as the system, with its string-typed values handed back as stored.
+	 * A referring object's data with its string-typed values handed back as stored.
 	 *
-	 * @param ObjectOperationsInterface $service The object service.
-	 * @param Schema                    $schema  The referring object's schema.
-	 * @param ObjectEntity              $row     The referring object.
+	 * The read decodes JSON held in a `type: string` property; the save must get it back as stored.
 	 *
-	 * @return void
+	 * @param Schema       $schema The referring object's schema.
+	 * @param ObjectEntity $row    The referring object.
+	 *
+	 * @return array<string, mixed> The data to save.
 	 */
-	private function saveStored(ObjectOperationsInterface $service, Schema $schema, ObjectEntity $row): void {
+	private function storedData(Schema $schema, ObjectEntity $row): array {
 		$types = $this->container->get(StringTypedValuesRestorerInterface::class);
-		// The read decodes JSON held in a `type: string` property; hand it back as stored.
-		$service->saveObject(
-			object: $types->restoreStringTypedValues(data: $row->getObject(), properties: $schema->getProperties()),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $row->getRegister(), schema: $row->getSchema()),
-				uuid: $row->getUuid()
-			),
-			_rbac: false,
-			_multitenancy: false
+
+		return $types->restoreStringTypedValues(data: $row->getObject(), properties: $schema->getProperties());
+	}//end storedData()
+
+	/**
+	 * The save options that address a referring object where it is stored.
+	 *
+	 * @param ObjectEntity $row The referring object.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private static function saveOptions(ObjectEntity $row): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $row->getRegister(), schema: $row->getSchema()),
+			uuid: $row->getUuid()
 		);
-	}//end saveStored()
+	}//end saveOptions()
 
 	/**
 	 * The top-level fields whose value differs between the old and the new data.
