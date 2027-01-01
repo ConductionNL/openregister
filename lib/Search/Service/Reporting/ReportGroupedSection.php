@@ -97,7 +97,7 @@ final class ReportGroupedSection {
 	public function data(array $section, array $filter): array {
 		$metrics = ReportGroupedTable::metrics(section: $section);
 		if (($section['type'] ?? 'grouped') === 'total') {
-			return $this->totalData(section: $section, filter: $filter, metrics: $metrics);
+			return $this->totalData(section: $section, filter: $filter);
 		}
 
 		$ranked  = ReportGroupedColumns::ranked(
@@ -115,15 +115,15 @@ final class ReportGroupedSection {
 	/**
 	 * A total section's one row: each listed metric answered by its own ungrouped query, the row headed by the section title.
 	 *
-	 * @param array<string, mixed>             $section The total section.
-	 * @param array<string, mixed>             $filter  The source filter, narrowed to the period.
-	 * @param array<int, array<string, mixed>> $metrics The section's checked metrics.
+	 * @param array<string, mixed> $section The total section.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
 	 *
 	 * @return array{groups: array<int, array<string, mixed>>, table: array<string, mixed>, groupCount: int}
 	 *
 	 * @throws \InvalidArgumentException When a metric is calculated, which a total section cannot evaluate.
 	 */
-	private function totalData(array $section, array $filter, array $metrics): array {
+	private function totalData(array $section, array $filter): array {
+		$metrics = ReportGroupedTable::metrics(section: $section);
 		$this->assertTotalMetrics(metrics: $metrics);
 		$values = [];
 		foreach ($metrics as $metric) {
