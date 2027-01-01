@@ -192,10 +192,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 			return [];
 		}
 
-		$register = trim((string)($filters['register'] ?? ''));
-		if ($register === '') {
-			$register = (string)$ref->register;
-		}
+		$register = $this->placementRegister(ref: $ref, filters: $filters);
 
 		$answer = $this->lookup->read(
 			ref: new ExternalRecordRef(register: $register, schema: $schema, key: (string)($filters['key'] ?? '')),
@@ -207,4 +204,21 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 
 		return [array_merge(['id' => $register . '/' . $schema . '/' . trim((string)($filters['key'] ?? ''))], $answer)];
 	}//end list()
+
+	/**
+	 * The register a placement reads from: the placement's own, else the host object's.
+	 *
+	 * @param ObjectRef            $ref     The host object.
+	 * @param array<string, mixed> $filters The placement.
+	 *
+	 * @return string The register.
+	 */
+	private function placementRegister(ObjectRef $ref, array $filters): string {
+		$register = trim((string)($filters['register'] ?? ''));
+		if ($register === '') {
+			return (string)$ref->register;
+		}
+
+		return $register;
+	}//end placementRegister()
 }//end class
