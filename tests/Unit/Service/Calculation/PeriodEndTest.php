@@ -41,7 +41,7 @@ class PeriodEndTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$this->eval = new CalculationEvaluator(placeholders: new PlaceholderResolver(userSession: $session));
 	}//end setUp()
