@@ -198,8 +198,8 @@ class VirtualCalculationFilters
 		[$operator, $number] = $entry;
 		if (isset(self::VALUE_OPERATORS[$operator]) === false || filter_var($number, FILTER_VALIDATE_INT) === false) {
 			throw new UntranslatableCalculationException(
-				$name,
-				'the filter value must be true, false, a whole number or a map of eq, gt, gte, lt, lte to whole numbers.'
+				calculation: $name,
+				reason: 'the filter value must be true, false, a whole number or a map of eq, gt, gte, lt, lte to whole numbers.'
 			);
 		}
 
