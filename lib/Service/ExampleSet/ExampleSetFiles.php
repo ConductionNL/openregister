@@ -335,18 +335,50 @@ class ExampleSetFiles {
 		}
 
 		if ($stored === null) {
-			if (in_array($added->name, $this->names(objectId: $objectId), true) === true) {
-				return;
-			}
-
-			throw new RuntimeException(self::REFUSED.'it was gone right after it was written'.self::HINT);
+			$this->assertStillListed(added: $added, objectId: $objectId);
+			return;
 		}
 
-		$kept = (int) $stored->getSize();
+		self::assertWhole(kept: (int) $stored->getSize(), size: $size);
+	}//end assertKept()
+
+	/**
+	 * Refuse a read-back file that holds fewer or other bytes than were sent.
+	 *
+	 * @param int $kept The size the instance kept.
+	 * @param int $size The number of bytes that were sent.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the sizes differ.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
+	 */
+	private static function assertWhole(int $kept, int $size): void {
 		if ($kept !== $size) {
 			throw new RuntimeException(self::REFUSED.'it holds '.$kept.' of the '.$size.' bytes written'.self::HINT);
 		}
-	}//end assertKept()
+	}//end assertWhole()
+
+	/**
+	 * Refuse a file whose id cannot be read back unless the object's folder still lists it by its name.
+	 *
+	 * @param AttachedFile $added    The id the write returned and the file's name.
+	 * @param string       $objectId The object's id.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the folder no longer lists the file.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
+	 */
+	private function assertStillListed(AttachedFile $added, string $objectId): void {
+		if (in_array($added->name, $this->names(objectId: $objectId), true) === true) {
+			return;
+		}
+
+		throw new RuntimeException(self::REFUSED.'it was gone right after it was written'.self::HINT);
+	}//end assertStillListed()
 
 	/**
 	 * OpenRegister's FileService, as the Core port that reads an object's stored files.
