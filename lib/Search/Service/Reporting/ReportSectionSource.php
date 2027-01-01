@@ -128,9 +128,7 @@ final class ReportSectionSource {
 		$this->dateField = self::firstText(key: 'dateField', sources: [$section, $template, ['dateField' => ReportTemplateGenerator::DEFAULT_DATE_FIELD]]);
 		$history = ($section['statusHistory'] ?? $dataSource['statusHistory'] ?? null);
 
-		$this->statusField          = self::statusFieldOf(value: $history);
-		$this->statusIncludeCurrent = (is_array($history) === true && ($history['includeCurrent'] ?? false) === true);
-		$this->statusEndField       = self::statusEndFieldOf(value: $history);
+		[$this->statusField, $this->statusIncludeCurrent, $this->statusEndField] = self::statusHistoryOf(value: $history);
 	}//end __construct()
 
 	/**
@@ -209,6 +207,25 @@ final class ReportSectionSource {
 
 		return $field;
 	}//end statusFieldOf()
+
+	/**
+	 * A `statusHistory` read as its field, whether it counts the current status, and the date field that ends it.
+	 *
+	 * @param mixed $value The raw `statusHistory`.
+	 *
+	 * @return array{0: string|null, 1: bool, 2: string|null}
+	 *
+	 * @throws InvalidArgumentException When it names no field, or an `endField` that is not a field name.
+	 *
+	 * @spec openspec/changes/report-status-history-current-visit/specs/rapportage-bi-export/spec.md#requirement-a-status-history-can-count-the-current-status
+	 */
+	private static function statusHistoryOf(mixed $value): array {
+		return [
+			self::statusFieldOf(value: $value),
+			(is_array($value) === true && ($value['includeCurrent'] ?? false) === true),
+			self::statusEndFieldOf(value: $value),
+		];
+	}//end statusHistoryOf()
 
 	/**
 	 * The date field a `statusHistory` ends the current status at, null when it names none.

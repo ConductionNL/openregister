@@ -301,11 +301,11 @@ final class ReportStatusHistoryTest extends TestCase {
 	/**
 	 * Scenario: a finished object's last status ends at its end date, an open one's at now.
 	 */
-	public function testAnObjectEndsAtItsEndDateElseAtNow(): void {
-		self::assertSame(strtotime('2026-03-08T09:00:00+00:00'), ReportStatusHistory::endOf(row: ['einddatum' => '2026-03-08T09:00:00+00:00'], field: 'einddatum', now: 999));
-		self::assertSame(999, ReportStatusHistory::endOf(row: ['einddatum' => null], field: 'einddatum', now: 999));
-		self::assertSame(999, ReportStatusHistory::endOf(row: ['einddatum' => 'not a date'], field: 'einddatum', now: 999));
-		self::assertSame(999, ReportStatusHistory::endOf(row: ['einddatum' => '2026-03-08'], field: null, now: 999));
+	public function testAnObjectEndsAtItsEndDateWhenItHasOne(): void {
+		self::assertSame(strtotime('2026-03-08T09:00:00+00:00'), ReportStatusHistory::endOf(row: ['einddatum' => '2026-03-08T09:00:00+00:00'], field: 'einddatum'));
+		self::assertNull(ReportStatusHistory::endOf(row: ['einddatum' => null], field: 'einddatum'));
+		self::assertNull(ReportStatusHistory::endOf(row: ['einddatum' => 'not a date'], field: 'einddatum'));
+		self::assertNull(ReportStatusHistory::endOf(row: ['einddatum' => '2026-03-08'], field: null));
 	}
 
 	/**

@@ -103,17 +103,17 @@ class ReportStatusHistory {
 		$field = (string)$span->source->statusField;
 		[$register, $schema] = $this->reader->pair(registerRef: $span->source->register, schemaRef: $span->source->schema);
 
-		$endField = $span->source->statusEndField;
-		$fields   = array_values(array_filter([$field, $endField], static fn (?string $name): bool => $name !== null));
+		$spec = [
+			'field' => $field,
+			'endField' => $span->source->statusEndField,
+			'current' => $span->source->statusIncludeCurrent,
+		];
+
+		$fields = array_values(array_filter([$field, $spec['endField']]));
 
 		$transitions = [];
 		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $span->narrowedFilter(), fields: $fields) as $row) {
-			$until = null;
-			if ($span->source->statusIncludeCurrent === true) {
-				$until = self::endOf(row: $row, field: $endField, now: time());
-			}
-
-			array_push($transitions, ...$this->transitionsOf(row: $row, field: $field, until: $until));
+			array_push($transitions, ...$this->transitionsOf(row: $row, spec: $spec));
 		}
 
 		return $transitions;
@@ -156,33 +156,38 @@ class ReportStatusHistory {
 	/**
 	 * The transitions of one object's field, oldest first.
 	 *
-	 * @param array<string, mixed> $row   The rendered object.
-	 * @param string               $field The status field.
-	 * @param int|null             $until Where the status the object is in now ends, null to leave it out.
+	 * @param array<string, mixed>                                       $row  The rendered object.
+	 * @param array{field: string, endField: string|null, current: bool} $spec The field, its end date field, and whether the current status counts.
 	 *
 	 * @return list<array{from: string, to: string, duration: int}>
 	 */
-	private function transitionsOf(array $row, string $field, ?int $until): array {
+	private function transitionsOf(array $row, array $spec): array {
 		$uuid = self::uuidOf(row: $row);
 		if ($uuid === '') {
 			return [];
 		}
 
-		return self::transitions(changes: self::changesOf(entries: $this->trail->findChangesForObject(objectUuid: $uuid), field: $field), until: $until);
+		$until = null;
+		if ($spec['current'] === true) {
+			$until = (self::endOf(row: $row, field: $spec['endField']) ?? time());
+		}
+
+		$entries = $this->trail->findChangesForObject(objectUuid: $uuid);
+
+		return self::transitions(changes: self::changesOf(entries: $entries, field: $spec['field']), until: $until);
 	}//end transitionsOf()
 
 	/**
-	 * Where the current status of an object ends: its end date when it has one, else now.
+	 * Where the current status of an object ends: its end date, null when it has none.
 	 *
 	 * @param array<string, mixed> $row   The rendered object.
 	 * @param string|null          $field The end date field the source names, null for none.
-	 * @param int                  $now   The moment the report renders.
 	 *
-	 * @return int
+	 * @return int|null
 	 *
 	 * @spec openspec/changes/report-status-history-current-visit/specs/rapportage-bi-export/spec.md#requirement-a-status-history-can-count-the-current-status
 	 */
-	public static function endOf(array $row, ?string $field, int $now): int {
+	public static function endOf(array $row, ?string $field): ?int {
 		$value = null;
 		if ($field !== null) {
 			$value = ($row[$field] ?? null);
@@ -194,7 +199,7 @@ class ReportStatusHistory {
 		}
 
 		if ($time === false) {
-			return $now;
+			return null;
 		}
 
 		return $time;
