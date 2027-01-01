@@ -4804,6 +4804,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/EmailParentObjectResolver[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/EntityRelationDecisionAnswer[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/EntityRelationPatch[.]php$'
         - type: directory
           value: 'lib/Controller/Support/EntityRelationsControllerServices[.]php$'

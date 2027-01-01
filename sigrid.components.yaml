@@ -2409,6 +2409,7 @@ components:
       - ".*/lib/Controller/Support/CaseTransitionCommand[.]php"
       - ".*/lib/Controller/Support/DsarCasePlatform[.]php"
       - ".*/lib/Controller/Support/EmailParentObjectResolver[.]php"
+      - ".*/lib/Controller/Support/EntityRelationDecisionAnswer[.]php"
       - ".*/lib/Controller/Support/EntityRelationPatch[.]php"
       - ".*/lib/Controller/Support/EntityRelationsControllerServices[.]php"
       - ".*/lib/Controller/Support/EntityRelationsDomain[.]php"
