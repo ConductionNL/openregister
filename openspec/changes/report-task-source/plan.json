@@ -1,0 +1,14 @@
+{
+  "change": "report-task-source",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 23815,
+  "feature_branch": "feature/23815/report-task-source",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "1. Write the OpenSpec change report-task-source", "status": "done"},
+    {"id": 2, "title": "2. A tasks data source reader behind a Kernel contract, accepted by ReportTemplateGenerator", "status": "todo"},
+    {"id": 3, "title": "3. Tests with a faked task store", "status": "todo"}
+  ]
+}
