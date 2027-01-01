@@ -137,3 +137,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T12:50:24Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T13:03:03Z bb-2 end ConductionNL/dossiq#11020 two coverage slices, PRs dossiq#11255 #11256; ConductionNL/shillinq#5112 one slice, PR shillinq#5510
 - 2027-01-01T13:03:03Z bb-2 run-end 15m reason:other: claimed 2 reviews, both already taken or approved by siblings; built 3 coverage slices (annotations with mutation checks); the run clock here ran slow, stopping on context rather than time stories:ConductionNL/dossiq#11020,ConductionNL/shillinq#5112
+2027-01-01T16:51:42Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T17:05:22Z bb-2 end ConductionNL/openregister#23618 PR #23629 opened (working clock); pipelinq#6331 slice PR #7008
+- 2027-01-01T17:05:22Z bb-2 run-end 28m reason:other: stopped early, time used on review/PR hygiene and no budget signal; next run continues stories:ConductionNL/openregister#23618,ConductionNL/pipelinq#6331
