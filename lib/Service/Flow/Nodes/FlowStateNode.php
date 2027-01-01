@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
+use OCA\OpenRegister\Support\NameList;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 
@@ -115,24 +116,10 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	];
 
 	/**
-	 * The config vocabulary, across all five operations.
-	 *
-	 * @var string[]
+	 * The config vocabulary, across all five operations: the names are in
+	 * flow-state-config-keys.json, beside this class, read through NameList.
 	 */
-	private const CONFIG_KEYS = [
-		'operation',
-		'key',
-		'as',
-		'default',
-		'value',
-		'from',
-		'record',
-		'slots',
-		'capacity',
-		'leaseSeconds',
-		'holder',
-		'slot',
-	];
+	private const CONFIG_KEYS_FILE = __DIR__ . '/flow-state-config-keys.json';
 
 	/**
 	 * The slot-pool half of the node: `claim` and `release`.
@@ -211,7 +198,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 */
 	#[\Override]
 	public function configKeys(): array {
-		return self::CONFIG_KEYS;
+		return NameList::read(file: self::CONFIG_KEYS_FILE);
 
 	}//end configKeys()
 
@@ -224,7 +211,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-node-config-forms/tasks.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
 	#[\Override]

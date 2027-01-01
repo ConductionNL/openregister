@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Consumer;
 /**
  * The compact token and its decoded header.
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 final class DecodedJwt {
 

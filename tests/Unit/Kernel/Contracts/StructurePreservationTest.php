@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\StructurePreservation::class)]
 class StructurePreservationTest extends TestCase {
 
 	public function testJsonSerializeCarriesEveryFieldInOrder(): void {

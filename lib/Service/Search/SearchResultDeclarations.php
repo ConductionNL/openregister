@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Throwable;
  * A schema that cannot be loaded reads as declaring none, so its results are
  * built the way they were before any schema could declare one.
  *
- * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
  */
 class SearchResultDeclarations implements SearchResultOrderDateInterface {
 
@@ -66,7 +66,7 @@ class SearchResultDeclarations implements SearchResultOrderDateInterface {
 	 *
 	 * @return SearchResultDeclaration|null The declaration.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
 	 */
 	public function forSchema(int $schemaId): ?SearchResultDeclaration {
 		$schema = $this->schemaOf(schemaId: $schemaId);
@@ -85,7 +85,7 @@ class SearchResultDeclarations implements SearchResultOrderDateInterface {
 	 *
 	 * @return int|null The timestamp, or null when the schema declares none or the object has none.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
 	 */
 	#[\Override]
 	public function orderDate(int $schemaId, array $object): ?int {

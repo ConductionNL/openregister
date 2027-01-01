@@ -12,7 +12,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
  */
 
 declare(strict_types=1);
@@ -33,8 +33,6 @@ use OCA\OpenRegister\Service\RunningNumbers;
 use OCA\OpenRegister\Service\SequenceService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,16 +45,7 @@ use Psr\Log\LoggerInterface;
  * take none either. Both return the same object to the caller whether a number
  * was burnt or not, so the call count is the only thing that separates a
  * working guard from a counter quietly running away.
- *
  */
-#[CoversClass(\OCA\OpenRegister\Listener\GeneratedIdentifierListener::class)]
-#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
-#[UsesClass(\OCA\OpenRegister\Service\RunningNumbers::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Schemas\IdentityRewriteScope::class)]
 class GeneratedIdentifierListenerTest extends TestCase {
 
 	/**
@@ -89,13 +78,7 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		parent::setUp();
 		$this->sequences = $this->createMock(SequenceService::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
-		$this->listener = new GeneratedIdentifierListener(
-			$this->schemaMapper,
-			new RunningNumbers($this->sequences),
-			$this->createMock(LoggerInterface::class),
-			// The real gate: it decides what a draft is held from, here as after a write.
-			new ObjectEventGate($this->createMock(IEventDispatcher::class))
-		);
+		$this->listener = new GeneratedIdentifierListener(new \OCA\OpenRegister\Listener\GeneratedIdentifierIssuer(new \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations($this->schemaMapper, $this->createMock(LoggerInterface::class)), new RunningNumbers($this->sequences), $this->createMock(LoggerInterface::class)), new ObjectEventGate($this->createMock(IEventDispatcher::class)));
 
 	}//end setUp()
 
@@ -215,12 +198,7 @@ class GeneratedIdentifierListenerTest extends TestCase {
 			->with('[GeneratedIdentifierListener] schema 777 not readable: schema gone');
 		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('schema gone'));
 		$this->sequences->expects($this->never())->method('reserveNext');
-		$listener = new GeneratedIdentifierListener(
-			$this->schemaMapper,
-			new RunningNumbers($this->sequences),
-			$logger,
-			new ObjectEventGate($this->createMock(IEventDispatcher::class))
-		);
+		$listener = new GeneratedIdentifierListener(new \OCA\OpenRegister\Listener\GeneratedIdentifierIssuer(new \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations($this->schemaMapper, $logger), new RunningNumbers($this->sequences), $logger), new ObjectEventGate($this->createMock(IEventDispatcher::class)));
 
 		$unreadable = $this->objectWith(body: ['title' => 'A case']);
 		$listener->handle(new ObjectCreatingEvent($unreadable));

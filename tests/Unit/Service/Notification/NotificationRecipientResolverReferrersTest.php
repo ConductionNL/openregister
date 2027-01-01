@@ -24,8 +24,10 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Notifications\Service\Notification\ReadableRecipients;
+use OCA\OpenRegister\Notifications\Service\Notification\ReadTarget;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
 use OCA\OpenRegister\Notifications\Service\Notification\ReferrerRecipients;
 use OCA\OpenRegister\Service\Object\ObjectReadRights;
@@ -40,10 +42,13 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 #[CoversClass(ReferrerRecipients::class)]
 #[CoversClass(NotificationRecipientResolver::class)]
 #[UsesClass(ReadableRecipients::class)]
+#[UsesClass(ReadTarget::class)]
 #[UsesClass(RecipientSource::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(Schema::class)]
@@ -106,10 +111,10 @@ class NotificationRecipientResolverReferrersTest extends TestCase {
 		});
 
 		$relations = $this->createMock(MagicRelationReaderInterface::class);
-		$relations->method('findByRelationBatchInSchema')->willReturnCallback(
-			function (array $uuids, int $schemaId, int $registerId, string $fieldName) use ($rowsByUuid): array {
-				$this->asked[] = [$uuids, $schemaId, $registerId, $fieldName];
-				return ($rowsByUuid[$uuids[0]] ?? []);
+		$relations->method('findByRelationBatchIn')->willReturnCallback(
+			function (RegisterSchemaRef $ref, RelationBatchLookup $lookup) use ($rowsByUuid): array {
+				$this->asked[] = [$lookup->uuids, $ref->schema, $ref->register, $lookup->fieldName];
+				return ($rowsByUuid[$lookup->uuids[0]] ?? []);
 			}
 		);
 
@@ -121,8 +126,7 @@ class NotificationRecipientResolverReferrersTest extends TestCase {
 		);
 
 		$referrers = new ReferrerRecipients(
-			registers: $registers,
-			schemas: $schemas,
+			catalog: $this->catalog(registers: $registers, schemas: $schemas),
 			relations: new ReferringObjects($relations),
 			readable: new ReadableRecipients(logger: new NullLogger(), permissions: new ObjectReadRights($permissions)),
 			logger: new NullLogger()
@@ -244,5 +248,20 @@ class NotificationRecipientResolverReferrersTest extends TestCase {
 
 		$this->assertSame([], $resolved['uids']);
 		$this->assertSame('referrers lookup unavailable', $resolved['unresolved'][0]['reason']);
+	}
+
+	/**
+	 * A catalog handing out the given register and schema mappers.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param SchemaMapperInterface   $schemas   The schema mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		return $catalog;
 	}
 }//end class

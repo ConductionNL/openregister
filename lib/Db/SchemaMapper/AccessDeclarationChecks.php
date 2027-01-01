@@ -22,15 +22,11 @@ namespace OCA\OpenRegister\Db\SchemaMapper;
 
 use Exception;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\Schema\DeclaredActions;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator;
 use OCA\OpenRegister\Service\Organisation\OrganisationAnnotation;
 use OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
 use OCA\OpenRegister\Service\Rbac\ClassificationDeclarationValidator;
-use OCA\OpenRegister\Service\Rbac\ClassificationScale;
-use OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler;
-use OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator;
 use OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration;
 use Psr\Log\LoggerInterface;
 
@@ -69,7 +65,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When a property audits a reveal it cannot restrict.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function checkRevealAudit(Schema $schema): void {
 		$offenders = array_filter($schema->getProperties(), fn (mixed $config): bool => $this->auditsWithoutRead(config: $config));
@@ -102,19 +98,7 @@ final class AccessDeclarationChecks {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function checkDepartmentMatrix(Schema $schema): void {
-		$authorization = $schema->getAuthorization();
-		if (is_array($authorization) === false || array_key_exists(DepartmentMatrixCompiler::KEY, $authorization) === false) {
-			return;
-		}
-
-		$findings = (new DepartmentMatrixValidator(declaredActions: (new DeclaredActions())->names(configuration: $schema->getConfiguration())))->validate(
-			properties: $schema->getProperties(),
-			authorization: $authorization
-		);
-		if (count($findings) > 0) {
-			$messages = array_map(static fn (array $finding) => $finding['message'], $findings);
-			throw new Exception('authorization.matrix: ' . implode(' ', $messages));
-		}
+		(new DepartmentMatrixSaveCheck())->check(schema: $schema);
 	}//end checkDepartmentMatrix()
 
 	/**
@@ -172,7 +156,7 @@ final class AccessDeclarationChecks {
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
 	 */
 	public function checkClassification(Schema $schema): void {
-		$annotation = new SchemaAnnotation(schema: $schema, key: ClassificationScale::ANNOTATION);
+		$annotation = new SchemaAnnotation(schema: $schema, key: ClassificationDeclarationValidator::ANNOTATION);
 		if ($annotation->hasValue() === false) {
 			return;
 		}
@@ -182,7 +166,7 @@ final class AccessDeclarationChecks {
 			properties: $schema->getProperties()
 		);
 		if ($errors !== []) {
-			throw new Exception(ClassificationScale::ANNOTATION . ': ' . implode('; ', $errors));
+			throw new Exception(ClassificationDeclarationValidator::ANNOTATION . ': ' . implode('; ', $errors));
 		}
 	}//end checkClassification()
 
@@ -204,7 +188,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When the declaration names no usable property.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	public function checkOrganisation(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: OrganisationAnnotation::ANNOTATION);
@@ -233,7 +217,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When the declaration cannot be honoured.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public function checkBreakGlass(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: BreakGlassDeclaration::ANNOTATION);
@@ -260,7 +244,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When the declaration cannot be honoured.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function checkRelationshipGrants(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: RelationshipGrantDeclaration::ANNOTATION);
@@ -294,14 +278,23 @@ final class AccessDeclarationChecks {
 			return;
 		}
 
-		$errors = (new ConfidentialityAnnotationValidator())->validate(
-			block: $annotation->value(),
-			properties: $schema->getProperties()
-		);
+		$errors = (new ConfidentialityAnnotationValidator())->validate(block: $annotation->value(), properties: $schema->getProperties());
 		if ($errors === []) {
 			return;
 		}
 
+		$this->logConfidentialityFaults(schema: $schema, errors: $errors);
+	}//end checkConfidentiality()
+
+	/**
+	 * The error-level line for a faulty confidentiality block, naming the schema and each fault.
+	 *
+	 * @param Schema       $schema The schema being saved.
+	 * @param list<string> $errors The validator's faults.
+	 *
+	 * @return void
+	 */
+	private function logConfidentialityFaults(Schema $schema, array $errors): void {
 		$this->logger->error(
 			sprintf(
 				'[OpenRegister.SchemaMapper] %s on schema "%s" is invalid and fails closed (objects with a tier are hidden until fixed): %s.',
@@ -310,7 +303,7 @@ final class AccessDeclarationChecks {
 				implode('; ', $errors)
 			)
 		);
-	}//end checkConfidentiality()
+	}//end logConfidentialityFaults()
 
 	/**
 	 * The hierarchy with the schema's identities, as the validator reads it.

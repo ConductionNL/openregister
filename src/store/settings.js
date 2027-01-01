@@ -364,6 +364,56 @@ async function dataOf(request) {
 }
 
 /**
+ * Save the settings the data holds: a section's own action when the data names
+ * one, else the general settings PUT.
+ *
+ * @param {object} store - The settings store
+ * @param {object} data - The data to save
+ * @return {Promise<object>} What the section's action or the PUT answers
+ * @spec exclude dispatcher over update*Settings passthroughs + legacy PUT /api/settings
+ */
+async function saveSectionOrAll(store, data) {
+	if (data.rbac) {
+		return store.updateRbacSettings(data.rbac)
+	} else if (data.multitenancy) {
+		return store.updateMultitenancySettings(data.multitenancy)
+	} else if (data.retention) {
+		return store.updateRetentionSettings(data.retention)
+	}
+	const response = await axios.put(api('settings'), data)
+	showSuccess(t('openregister', 'Settings updated successfully'))
+	return response.data
+}
+
+/**
+ * Clear one type of cache and reload the cache figures.
+ *
+ * A refusal used to end silently, and a success said nothing either: the
+ * dialog just closed. The clear report (type, results, totalCleared) carries
+ * no success flag; a failure comes back as an HTTP error, so only an explicit
+ * success: false is a refusal.
+ *
+ * @param {object} store - The settings store
+ * @param {string} type - The type of cache to clear
+ * @return {Promise<void>}
+ * @spec exclude API passthrough to DELETE /api/settings/cache
+ */
+async function clearCacheOfType(store, type) {
+	const response = await axios.delete(api('settings/cache'), {
+		data: { type },
+	})
+	if (response.data?.success === false) {
+		throw new Error(
+			response.data.message
+				|| response.data.error
+				|| t('openregister', 'Unknown error'),
+		)
+	}
+	showSuccess(t('openregister', 'Cache cleared successfully'))
+	await store.loadCacheStats()
+}
+
+/**
  * The URL of an OpenRegister API path.
  *
  * @param {string} path The path below `/apps/openregister/api/v1/`.
@@ -1001,6 +1051,10 @@ export const useSettingsStore = defineStore('settings', {
 					)
 						? data.audit.readEventsVisibleTo
 						: [],
+					domainRetentionFloor:
+						data.audit?.domainRetentionFloor || 'P10Y',
+					domainRetentionFloorReason:
+						data.audit?.domainRetentionFloorReason || '',
 					groups: idLabelOptions(data.availableGroups, []),
 				}),
 				log: 'Failed to load the read entry setting:',
@@ -1010,15 +1064,18 @@ export const useSettingsStore = defineStore('settings', {
 		/**
 		 * Store which groups see who read a record.
 		 *
-		 * @param {{readEventsVisibleTo: Array<string>}} auditData The group ids.
+		 * @param {object} auditData The audit keys to store, such as the group ids or the domain retention floor and its reason.
+		 * @param {{done?: string}} [options] The message shown once stored; the read entry one by default.
 		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 		 * @return {Promise<object>} The stored settings.
 		 */
-		async updateAuditSettings(auditData) {
+		async updateAuditSettings(auditData, options = {}) {
 			return writeSettings(this, {
 				flag: 'saving',
 				send: () => axios.put(api('settings'), { audit: auditData }),
-				done: t('openregister', 'Read entry visibility updated'),
+				done:
+					options.done
+					|| t('openregister', 'Read entry visibility updated'),
 				log: 'Failed to update the read entry setting:',
 				failed: (error) =>
 					t(
@@ -1685,34 +1742,13 @@ export const useSettingsStore = defineStore('settings', {
 			return flagged(this, {
 				flag: 'saving',
 				run: () =>
-					attempt(
-						async () => {
-							// Route to the save action of the section the data holds.
-							if (data.rbac) {
-								return this.updateRbacSettings(data.rbac)
-							} else if (data.multitenancy) {
-								return this.updateMultitenancySettings(
-									data.multitenancy,
-								)
-							} else if (data.retention) {
-								return this.updateRetentionSettings(data.retention)
-							}
-							const response = await axios.put(api('settings'), data)
-							showSuccess(
-								t('openregister', 'Settings updated successfully'),
-							)
-							return response.data
-						},
-						{
-							log: 'Failed to save settings:',
-							failed: (error) =>
-								t(
-									'openregister',
-									'Failed to save settings: {error}',
-									{ error: error.message },
-								),
-						},
-					),
+					attempt(() => saveSectionOrAll(this, data), {
+						log: 'Failed to save settings:',
+						failed: (error) =>
+							t('openregister', 'Failed to save settings: {error}', {
+								error: error.message,
+							}),
+					}),
 			})
 		},
 
@@ -1754,38 +1790,14 @@ export const useSettingsStore = defineStore('settings', {
 			return flagged(this, {
 				flag: 'clearingCache',
 				run: () =>
-					attempt(
-						async () => {
-							const response = await axios.delete(
-								api('settings/cache'),
-								{ data: { type } },
-							)
-							// A refusal used to end here silently, and a success
-							// said nothing either: the dialog just closed. The
-							// clear report (type, results, totalCleared) carries no
-							// success flag; a failure comes back as an HTTP error,
-							// so only an explicit success: false is a refusal.
-							if (response.data?.success === false) {
-								throw new Error(
-									response.data.message
-										|| response.data.error
-										|| t('openregister', 'Unknown error'),
-								)
-							}
-							showSuccess(
-								t('openregister', 'Cache cleared successfully'),
-							)
-							await this.loadCacheStats()
-						},
-						{
-							log: 'Failed to clear cache:',
-							failed: (error) =>
-								t('openregister', 'Failed to clear cache: {error}', {
-									error: error.message,
-								}),
-							fallback: () => undefined,
-						},
-					),
+					attempt(() => clearCacheOfType(this, type), {
+						log: 'Failed to clear cache:',
+						failed: (error) =>
+							t('openregister', 'Failed to clear cache: {error}', {
+								error: error.message,
+							}),
+						fallback: () => undefined,
+					}),
 			})
 		},
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * The table picker of a database source: it lists the tables and views of a
  * saved source and picks which ones become schemas of its virtual register.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import DatabaseTablePicker from './DatabaseTablePicker.vue'
 import { authConfigOf, connectionOf } from './sourceForm.js'

@@ -106,26 +106,53 @@ class Version1Date20261205100000 extends TargetedMigrationStep {
 		 */
 		$schema = $schemaClosure();
 
-		if ($schema->hasTable('openregister_flows') === true) {
-			$flows = $schema->getTable('openregister_flows');
-			foreach (self::FLOW_COLUMNS as $column => [$type, $spec]) {
-				if ($flows->hasColumn($column) === false) {
-					$flows->addColumn($column, $type, $spec);
-					$output->info('Added ' . $column . ' to openregister_flows');
-				}
-			}
-		}
-
-		if ($schema->hasTable('openregister_flow_runs') === true) {
-			$runs = $schema->getTable('openregister_flow_runs');
-			if ($runs->hasColumn('credential_identity') === false) {
-				$runs->addColumn('credential_identity', Types::STRING, ['notnull' => false, 'length' => 64]);
-				$output->info('Added credential_identity to openregister_flow_runs');
-			}
-		}
+		$this->addFlowColumns(schema: $schema, output: $output);
+		$this->addRunCredentialIdentity(schema: $schema, output: $output);
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Add the sharing and credential identity columns the flow table is missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param IOutput        $output Output for the migration process.
+	 *
+	 * @return void
+	 */
+	private function addFlowColumns(ISchemaWrapper $schema, IOutput $output): void {
+		if ($schema->hasTable('openregister_flows') === false) {
+			return;
+		}
+
+		$flows = $schema->getTable('openregister_flows');
+		foreach (self::FLOW_COLUMNS as $column => [$type, $spec]) {
+			if ($flows->hasColumn($column) === false) {
+				$flows->addColumn($column, $type, $spec);
+				$output->info('Added ' . $column . ' to openregister_flows');
+			}
+		}
+	}//end addFlowColumns()
+
+	/**
+	 * Add credential_identity to the flow runs table when it is missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param IOutput        $output Output for the migration process.
+	 *
+	 * @return void
+	 */
+	private function addRunCredentialIdentity(ISchemaWrapper $schema, IOutput $output): void {
+		if ($schema->hasTable('openregister_flow_runs') === false) {
+			return;
+		}
+
+		$runs = $schema->getTable('openregister_flow_runs');
+		if ($runs->hasColumn('credential_identity') === false) {
+			$runs->addColumn('credential_identity', Types::STRING, ['notnull' => false, 'length' => 64]);
+			$output->info('Added credential_identity to openregister_flow_runs');
+		}
+	}//end addRunCredentialIdentity()
 
 	/**
 	 * Share every existing owned flow with whoever could read or run it before.
@@ -149,6 +176,18 @@ class Version1Date20261205100000 extends TargetedMigrationStep {
 			return;
 		}
 
+		$count = $this->shareUnsharedFlows(entries: $entries);
+		$output->info(sprintf('Shared %d existing flow(s) with the groups that could read or run them before.', $count));
+	}//end afterTargetedSchemaChange()
+
+	/**
+	 * Give every owned flow that has no share list yet the given one.
+	 *
+	 * @param array<int, array{type: string, id: string, permission: string}> $entries The share list.
+	 *
+	 * @return int The number of flows shared.
+	 */
+	private function shareUnsharedFlows(array $entries): int {
 		$qb = $this->connection->getQueryBuilder();
 		$qb->update('openregister_flows')
 			->set('shared_with', $qb->createNamedParameter(json_encode($entries, JSON_THROW_ON_ERROR)))
@@ -158,9 +197,8 @@ class Version1Date20261205100000 extends TargetedMigrationStep {
 			->andWhere($qb->expr()->isNotNull('owner'))
 			->andWhere($qb->expr()->neq('owner', $qb->createNamedParameter('')));
 
-		$count = $qb->executeStatement();
-		$output->info(sprintf('Shared %d existing flow(s) with the groups that could read or run them before.', $count));
-	}//end afterTargetedSchemaChange()
+		return $qb->executeStatement();
+	}//end shareUnsharedFlows()
 
 	/**
 	 * The share list that reproduces who could read and run a flow before.
@@ -172,14 +210,7 @@ class Version1Date20261205100000 extends TargetedMigrationStep {
 	private function sharesAsBefore(IOutput $output): array {
 		$entries = [];
 		foreach (self::RIGHT_TO_PERMISSION as $right => $permission) {
-			try {
-				$groups = $this->rights->getAllowedGroups($right);
-			} catch (Throwable $e) {
-				$output->warning('Could not read ' . $right . ': ' . $e->getMessage());
-				continue;
-			}
-
-			foreach ($groups as $group) {
+			foreach ($this->groupsWithRight(right: $right, output: $output) as $group) {
 				$id = self::principal(group: (string)$group);
 				if ($id !== null) {
 					$entries[] = ['type' => FlowShares::TYPE_GROUP, 'id' => $id, 'permission' => $permission];
@@ -189,6 +220,23 @@ class Version1Date20261205100000 extends TargetedMigrationStep {
 
 		return FlowShares::normalise(entries: $entries);
 	}//end sharesAsBefore()
+
+	/**
+	 * The matrix entries that hold one right; none, with a warning, when the right cannot be read.
+	 *
+	 * @param string  $right  The flow right.
+	 * @param IOutput $output Output for the migration process.
+	 *
+	 * @return array<int, mixed> The matrix entries.
+	 */
+	private function groupsWithRight(string $right, IOutput $output): array {
+		try {
+			return $this->rights->getAllowedGroups($right);
+		} catch (Throwable $e) {
+			$output->warning('Could not read ' . $right . ': ' . $e->getMessage());
+			return [];
+		}
+	}//end groupsWithRight()
 
 	/**
 	 * The share group for one matrix entry, or null when it needs none.
@@ -202,12 +250,29 @@ class Version1Date20261205100000 extends TargetedMigrationStep {
 			return FlowShares::EVERYONE;
 		}
 
-		// Administrators keep access to every flow; a group id with a comma
-		// cannot be matched by the `,a,b,` column, so it is not shared to.
-		if ($group === '' || $group === 'admin' || str_contains($group, ',') === true || str_starts_with($group, '@') === true) {
+		if (self::isShareable(group: $group) === false) {
 			return null;
 		}
 
 		return $group;
 	}//end principal()
+
+	/**
+	 * Whether a matrix entry names a group a flow can be shared with.
+	 *
+	 * Administrators keep access to every flow; a group id with a comma
+	 * cannot be matched by the `,a,b,` column, so it is not shared to; and
+	 * any other `@` entry is not a group.
+	 *
+	 * @param string $group The matrix entry.
+	 *
+	 * @return bool True when the entry is a plain, shareable group id.
+	 */
+	private static function isShareable(string $group): bool {
+		if (in_array($group, ['', 'admin'], true) === true) {
+			return false;
+		}
+
+		return str_contains($group, ',') === false && str_starts_with($group, '@') === false;
+	}//end isShareable()
 }//end class

@@ -81,7 +81,7 @@ class ObjectPreviewText {
 	 *
 	 * @return string The object title
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function extractTitle(array $objectData, array $selfData): string {
 		// Try @self.name first, then the title property, then the name property.
@@ -107,7 +107,7 @@ class ObjectPreviewText {
 	 *
 	 * @return string Truncated description (max 200 chars)
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function extractDescription(array $objectData): string {
 		// Try summary first.
@@ -154,7 +154,7 @@ class ObjectPreviewText {
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function extractPreviewProperties(array $objectData): array {
 		$properties = [];

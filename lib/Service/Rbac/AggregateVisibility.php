@@ -26,7 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -65,13 +65,13 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @param PropertyRbacHandlerInterface|null $rbac   The one thing that decides property reads.
 	 * @param LoggerInterface|null     $logger The logger.
-	 * @param ExplicitReveal|null      $reveal The request's trusted-code state; without it only a system operation is trusted.
+	 * @param ExplicitRevealInterface|null $reveal The request's trusted-code state; without it only a system operation is trusted.
 	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly ?PropertyRbacHandlerInterface $rbac = null,
 		private readonly ?LoggerInterface $logger = null,
-		private readonly ?ExplicitReveal $reveal = null,
+		private readonly ?ExplicitRevealInterface $reveal = null,
 		?SystemOperationContextInterface $systemScope = null,
 	) {
 		$this->systemScope = $systemScope;

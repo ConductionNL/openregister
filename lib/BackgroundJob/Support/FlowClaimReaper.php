@@ -70,7 +70,7 @@ final class FlowClaimReaper {
 	 * Release one abandoned claim and fail the branch it held, logging (never
 	 * throwing) a failure.
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
 	 *
 	 * @return void
@@ -94,7 +94,7 @@ final class FlowClaimReaper {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function settle(AbandonedFlowClaim $abandoned): void {
 		if ($this->recovered(abandoned: $abandoned) === true) {
@@ -117,7 +117,7 @@ final class FlowClaimReaper {
 	 *
 	 * @return bool True when it resumed or failed it itself.
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function recovered(AbandonedFlowClaim $abandoned): bool {
 		if ($this->flows === null) {
@@ -150,6 +150,10 @@ final class FlowClaimReaper {
 	 * Fail the claimed run, or re-arm it when the step's policy lets a live
 	 * sibling continue.
 	 *
+	 * The abandoned step's policy decides the siblings' fate: the default
+	 * fails the run; `continue` with a live sibling re-arms the run for the
+	 * next pass instead.
+	 *
 	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
 	 *
 	 * @return void
@@ -158,9 +162,6 @@ final class FlowClaimReaper {
 	 */
 	private function failOrRearmClaimedRun(AbandonedFlowClaim $abandoned): void {
 		$run = $this->runs->findByUuid(uuid: $abandoned->runUuid);
-		// The abandoned step's policy decides the siblings' fate: the
-		// default fails the run; `continue` with a live sibling re-arms
-		// the run for the next pass instead.
 		$run->setStatus(FlowRun::STATUS_FAILED);
 		$run->setError($abandoned->error);
 		$run->setResumeAt(null);
@@ -213,12 +214,7 @@ final class FlowClaimReaper {
 			return false;
 		}
 
-		try {
-			$flow = $this->flows->resolveFlow((string)$run->getFlowId());
-		} catch (Throwable $e) {
-			return false;
-		}
-
+		$flow = $this->flowOf(run: $run);
 		if ($flow === null) {
 			return false;
 		}
@@ -227,6 +223,21 @@ final class FlowClaimReaper {
 
 		return FlowErrorPolicy::continues(step: $step);
 	}//end abandonedStepContinues()
+
+	/**
+	 * The run's flow, or null when it cannot be read.
+	 *
+	 * @param FlowRun $run The run.
+	 *
+	 * @return mixed The flow, or null.
+	 */
+	private function flowOf(FlowRun $run): mixed {
+		try {
+			return $this->flows?->resolveFlow((string)$run->getFlowId());
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end flowOf()
 
 	/**
 	 * Whether any stream of the run other than the failed one is still live.

@@ -46,4 +46,16 @@ interface NoteAuditInterface {
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function auditEdit(ObjectEntityInterface $object, array $note): bool;
+
+	/**
+	 * Record on the object that a note was created on it, with the note's text.
+	 *
+	 * @param ObjectEntityInterface $object The object the note hangs on
+	 * @param array<string, mixed>  $note   The created note as createNote() returned it (its id and message)
+	 *
+	 * @return bool True when an audit entry was written
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function auditCreate(ObjectEntityInterface $object, array $note): bool;
 }//end interface

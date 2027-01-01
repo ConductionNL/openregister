@@ -25,7 +25,7 @@ use DateTimeImmutable;
 /**
  * Where one source record's values come from and how fresh they are.
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 final readonly class SurvivorshipSource {
 
@@ -35,7 +35,7 @@ final readonly class SurvivorshipSource {
 	 * @param string                 $sourceSystem The source system.
 	 * @param DateTimeImmutable|null $anchor       The record's freshness anchor, null when absent.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	public function __construct(
 		public string $sourceSystem,

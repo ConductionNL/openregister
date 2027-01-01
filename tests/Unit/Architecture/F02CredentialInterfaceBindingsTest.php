@@ -32,14 +32,13 @@ use OCA\OpenRegister\Service\Credential\CredentialUpdateRequests;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogueInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F02CredentialInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -120,7 +119,7 @@ final class F02CredentialInterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
 		$this->assertSame(explode('\\', $class)[2], explode('\\', (string) $registrar)[2], 'Bound in its own component');
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

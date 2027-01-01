@@ -15,6 +15,7 @@ use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Event\AddedNote;
 use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Listener\AnnotationNotificationListener;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
@@ -33,6 +34,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Event\ObjectNoteAddedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\NotificationTrigger::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AddedNote::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 class AnnotationNotificationListenerNoteAddedTest extends TestCase {
 	private NotificationRulesInterface&MockObject $dispatcher;
 	private SchemaMapper&MockObject $schemaMapper;
@@ -103,7 +107,7 @@ class AnnotationNotificationListenerNoteAddedTest extends TestCase {
 	}
 
 	private function event(): ObjectNoteAddedEvent {
-		return new ObjectNoteAddedEvent(objectUuid: 'task-1', noteId: '42', actorType: 'users', actorId: 'bob', visibility: 'internal');
+		return new ObjectNoteAddedEvent(objectUuid: 'task-1', note: new AddedNote(noteId: '42', visibility: 'internal'), actorType: 'users', actorId: 'bob');
 	}
 
 	private function objectFound(): void {

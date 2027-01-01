@@ -44,6 +44,8 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -53,32 +55,33 @@ use RuntimeException;
 
 /**
  * Decision 216: the owner's action on the object API.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectDraftController
- * @uses \OCA\OpenRegister\Controller\Support\ObjectDraftDomain
- * @uses \OCA\OpenRegister\Controller\Support\ObjectDraftPlatform
- * @uses \OCA\OpenRegister\Controller\Support\ObjectDraftControllerServices
- * @uses \OCA\OpenRegister\Exception\DraftActivationRefusedException
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\ObjectLinkRoute
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\Object\DraftAddress
- * @uses \OCA\OpenRegister\Service\Object\UserDraftActivation
- * @uses \OCA\OpenRegister\Middleware\Support\ApiPathAliases
- * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectDraftController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectDraftDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectDraftPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectDraftControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DraftActivationRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectLinkRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\UserDraftActivation::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class ObjectDraftControllerTest extends TestCase {
 
 	private IRequest&MockObject $request;

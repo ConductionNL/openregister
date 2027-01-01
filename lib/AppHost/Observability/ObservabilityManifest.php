@@ -29,7 +29,9 @@ namespace OCA\OpenRegister\AppHost\Observability;
 /**
  * Validated observability configuration for a single host app.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.2
+ * @spec openspec/specs/apphost-observability/spec.md
+ *
+ * @psalm-type ParsedHealth = array{statusCodePolicy: string, cors: bool, upFollowsHealth: bool, checks: HealthCheckDescriptor[], valid: bool}
  */
 final class ObservabilityManifest {
 	/**
@@ -136,7 +138,7 @@ final class ObservabilityManifest {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.2
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public static function fromManifest(string $appId, array $manifest): self {
 		$block = $manifest['observability'] ?? null;
@@ -146,26 +148,51 @@ final class ObservabilityManifest {
 
 		$diagnostics = [];
 		$health = self::parseHealth(health: ($block['health'] ?? null), diagnostics: $diagnostics);
-
-		// If the health block was malformed enough to lose checks, fall back to default health.
-		$checks = $health['checks'];
-		if ($health['valid'] === false || $checks === []) {
-			$checks = self::defaultChecks(manifest: $manifest);
-		}
-
 		$metrics = self::parseMetrics(rawMetrics: ($block['metrics'] ?? []), diagnostics: $diagnostics);
 
 		return new self(
 			appId: $appId,
-			probes: new ObservabilityProbes(checks: $checks, metrics: $metrics),
-			response: new HealthResponsePolicy(
-				statusCodePolicy: $health['statusCodePolicy'],
-				cors: $health['cors'],
-				upFollowsHealth: $health['upFollowsHealth']
-			),
+			probes: new ObservabilityProbes(checks: self::checksOf(health: $health, manifest: $manifest), metrics: $metrics),
+			response: self::responsePolicy(health: $health),
 			diagnostics: $diagnostics
 		);
 	}//end fromManifest()
+
+	/**
+	 * The declared health checks, or the default ones when the health block was malformed
+	 * enough to lose its checks.
+	 *
+	 * @param ParsedHealth         $health   The parsed health block.
+	 * @param array<string, mixed> $manifest The app manifest.
+	 *
+	 * @return HealthCheckDescriptor[]
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
+	 */
+	private static function checksOf(array $health, array $manifest): array {
+		if ($health['valid'] === false || $health['checks'] === []) {
+			return self::defaultChecks(manifest: $manifest);
+		}
+
+		return $health['checks'];
+	}//end checksOf()
+
+	/**
+	 * How the health answer is shaped: its status code policy, CORS and whether `up` follows health.
+	 *
+	 * @param ParsedHealth $health The parsed health block.
+	 *
+	 * @return HealthResponsePolicy
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
+	 */
+	private static function responsePolicy(array $health): HealthResponsePolicy {
+		return new HealthResponsePolicy(
+			statusCodePolicy: $health['statusCodePolicy'],
+			cors: $health['cors'],
+			upFollowsHealth: $health['upFollowsHealth']
+		);
+	}//end responsePolicy()
 
 	/**
 	 * Read the health section: status code policy, CORS flag and checks.
@@ -279,8 +306,6 @@ final class ObservabilityManifest {
 	 * @param string[] $diagnostics Diagnostics collected so far; appended to.
 	 *
 	 * @return MetricDescriptor[]
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) MetricDescriptor is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private static function parseMetrics(mixed $rawMetrics, array &$diagnostics): array {
 		if (is_array($rawMetrics) === false) {
@@ -288,22 +313,55 @@ final class ObservabilityManifest {
 			return [];
 		}
 
+		return self::descriptorsOf(rawMetrics: $rawMetrics, diagnostics: $diagnostics);
+	}//end parseMetrics()
+
+	/**
+	 * Every metric of the metrics array that parses, with a diagnostic for each one that does not
+	 * (a metric that is not an object is named by its position).
+	 *
+	 * @param array<int|string, mixed> $rawMetrics  The `observability.metrics` array.
+	 * @param string[]                 $diagnostics Diagnostics collected so far; appended to.
+	 *
+	 * @return MetricDescriptor[]
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MetricDescriptor is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private static function descriptorsOf(array $rawMetrics, array &$diagnostics): array {
 		$metrics = [];
 		foreach ($rawMetrics as $index => $rawMetric) {
 			if (is_array($rawMetric) === false) {
-				$diagnostics[] = sprintf('Metric #%d is not an object.', $index);
+				$diagnostics[] = sprintf('Metric #%d is not an object.', (int)$index);
 				continue;
 			}
 
-			try {
-				$metrics[] = MetricDescriptor::fromArray(raw: $rawMetric);
-			} catch (ObservabilityValidationException $e) {
-				$diagnostics[] = $e->getMessage();
+			$metric = self::parseMetric(rawMetric: $rawMetric, diagnostics: $diagnostics);
+			if ($metric !== null) {
+				$metrics[] = $metric;
 			}
 		}
 
 		return $metrics;
-	}//end parseMetrics()
+	}//end descriptorsOf()
+
+	/**
+	 * One declared metric object, or null with a diagnostic when it is not valid.
+	 *
+	 * @param array<string, mixed> $rawMetric   The declared metric object.
+	 * @param array<string>        $diagnostics Collected diagnostics (by reference).
+	 *
+	 * @return MetricDescriptor|null
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
+	 */
+	private static function parseMetric(array $rawMetric, array &$diagnostics): ?MetricDescriptor {
+		try {
+			return MetricDescriptor::fromArray(raw: $rawMetric);
+		} catch (ObservabilityValidationException $e) {
+			$diagnostics[] = $e->getMessage();
+			return null;
+		}
+	}//end parseMetric()
 
 	/**
 	 * Build the default config for an app with no (or an unusable)
@@ -315,7 +373,7 @@ final class ObservabilityManifest {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.2
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public static function defaults(string $appId, array $manifest): self {
 		return new self(
@@ -358,16 +416,18 @@ final class ObservabilityManifest {
 			return true;
 		}
 
-		$openregister = $manifest['openregister'] ?? null;
-		if (is_array($openregister) === true && empty($openregister['registers']) === false) {
-			return true;
-		}
-
-		$config = $manifest['config'] ?? null;
-		if (is_array($config) === true && empty($config['registers']) === false) {
-			return true;
-		}
-
-		return false;
+		return self::sectionDeclaresRegisters(section: $manifest['openregister'] ?? null) === true
+			|| self::sectionDeclaresRegisters(section: $manifest['config'] ?? null) === true;
 	}//end declaresOpenRegisterRegisters()
+
+	/**
+	 * Whether a nested manifest section (`openregister` or `config`) lists registers.
+	 *
+	 * @param mixed $section The section, or null when absent.
+	 *
+	 * @return bool True when it is an array with a non-empty `registers`.
+	 */
+	private static function sectionDeclaresRegisters(mixed $section): bool {
+		return is_array($section) === true && empty($section['registers']) === false;
+	}//end sectionDeclaresRegisters()
 }//end class

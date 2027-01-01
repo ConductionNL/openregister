@@ -28,12 +28,11 @@ use OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineRowsInte
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewRowsInterface;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
 use OCA\OpenRegister\Service\ContractBindings;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class K07InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -65,8 +64,8 @@ final class K07InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('bindings')]
 	public function testBindingIsPresentAndImplemented(string $contract, string $service): void {
-		$this->assertArrayHasKey($contract, ContractBindings::BINDINGS);
-		$this->assertSame($service, ContractBindings::BINDINGS[$contract]);
+		$this->assertArrayHasKey($contract, ContractBindings::bindings());
+		$this->assertSame($service, ContractBindings::bindings()[$contract]);
 		$this->assertTrue(is_subclass_of($service, $contract), $service . ' must implement ' . $contract);
 	}//end testBindingIsPresentAndImplemented()
 

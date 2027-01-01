@@ -36,9 +36,8 @@ use OCA\OpenRegister\Kernel\Contracts\ScheduledReportUpdate;
 use OCA\OpenRegister\Notifications\Db\ScheduledReport;
 use OCA\OpenRegister\Notifications\Db\ScheduledReportMapper;
 use OCA\OpenRegister\Service\AdminRecipientExpander;
-use OCA\OpenRegister\Service\Connection\ConnectionHealthReport;
-use OCA\OpenRegister\Service\Connection\ConnectionHealthReportBuilder;
-use OCA\OpenRegister\Service\Connection\ConnectionRegistryMissingException;
+use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
+use OCA\OpenRegister\Service\Connection\ConnectionHealthTemplateMail;
 use OCA\OpenRegister\Service\Connection\ConnectionReportForbiddenException;
 use OCA\OpenRegister\Service\Connection\ConnectionReportKind;
 use OCA\OpenRegister\Service\ExportService;
@@ -72,9 +71,11 @@ final class ScheduledReportConnectionHealthRunTest extends TestCase {
 
 	private IMailer&MockObject $mailer;
 
+	private IMessage&MockObject $message;
+
 	private IRootFolder&MockObject $rootFolder;
 
-	private ConnectionHealthReportBuilder&MockObject $builder;
+	private ScheduledTemplateReportInterface&MockObject $templates;
 
 	private IGroupManager&MockObject $groups;
 
@@ -88,7 +89,7 @@ final class ScheduledReportConnectionHealthRunTest extends TestCase {
 	private ScheduledReportService $service;
 
 	/**
-	 * Build the service with a mocked builder, mailer and admin group.
+	 * Build the service with a mocked template render, mailer and admin group.
 	 *
 	 * @return void
 	 */
@@ -98,9 +99,10 @@ final class ScheduledReportConnectionHealthRunTest extends TestCase {
 		$this->mapper = $this->createMock(ScheduledReportMapper::class);
 		$this->mapper->method('update')->willReturnArgument(0);
 		$this->mapper->method('insert')->willReturnArgument(0);
+		$this->mapper->method('newReport')->willReturnCallback(static fn (): ScheduledReport => new ScheduledReport());
 		$this->mailer = $this->createMock(IMailer::class);
 		$this->rootFolder = $this->createMock(IRootFolder::class);
-		$this->builder = $this->createMock(ConnectionHealthReportBuilder::class);
+		$this->templates = $this->createMock(ScheduledTemplateReportInterface::class);
 		$this->groups = $this->createMock(IGroupManager::class);
 
 		$owner = $this->createMock(IUser::class);
@@ -114,7 +116,8 @@ final class ScheduledReportConnectionHealthRunTest extends TestCase {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValue')->willReturnCallback(static fn ($key, $default = null) => $default);
 
-		$this->mailer->method('createMessage')->willReturn($this->createMock(IMessage::class));
+		$this->message = $this->createMock(IMessage::class);
+		$this->mailer->method('createMessage')->willReturn($this->message);
 		$this->mailer->method('createEMailTemplate')->willReturn($this->createMock(IEMailTemplate::class));
 		$this->mailer->method('createAttachment')->willReturnCallback(
 			function (?string $data, ?string $name, ?string $type): IAttachment {
@@ -132,7 +135,7 @@ final class ScheduledReportConnectionHealthRunTest extends TestCase {
 					tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)
 				)
 			),
-			new ScheduledReportExporters($this->createMock(ExportService::class), null, null, new ConnectionReportKind(builder: $this->builder)),
+			new ScheduledReportExporters($this->createMock(ExportService::class), null, null, new ConnectionReportKind(templates: $this->templates, mail: new ConnectionHealthTemplateMail(l10n: $this->createMock(\OCP\IL10N::class)))),
 			new ScheduledReportDelivery(
 				new ScheduledReportOwnerServices($users, $this->createMock(IUserSession::class), $this->rootFolder, $notifications),
 				$this->mailer,
@@ -167,20 +170,26 @@ final class ScheduledReportConnectionHealthRunTest extends TestCase {
 	}//end report()
 
 	/**
-	 * A built report.
+	 * The engine's render of the template: json with `$attention` failed synchronizations, or the csv.
 	 *
 	 * @param int $attention How many rows need attention.
 	 *
-	 * @return ConnectionHealthReport
+	 * @return callable(array<string, mixed>): array{bytes: string, rowCount: int, extension: string}
 	 */
-	private function built(int $attention): ConnectionHealthReport {
-		return new ConnectionHealthReport(
-			attention: $attention,
-			subject: 'Connection report 2026-11-13: ' . $attention . ' need attention',
-			lines: ['Needs attention', 'openregister / LLM: unavailable.'],
-			csv: "\xEF\xBB\xBFsection\nattention\n",
-			rowCount: 1
-		);
+	private function built(int $attention): callable {
+		return static function (array $options) use ($attention): array {
+			if ($options['format'] === 'csv') {
+				return ['bytes' => "\xEF\xBB\xBFsection\nattention\n", 'rowCount' => 0, 'extension' => 'csv'];
+			}
+
+			$groups = [];
+			for ($i = 1; $i <= $attention; $i++) {
+				$groups[] = ['key' => 'sync-' . $i, 'value' => 1];
+			}
+
+			$json = json_encode(['sections' => [['key' => 'attention-failed', 'title' => 'Failed', 'type' => 'grouped', 'groups' => $groups]]]);
+			return ['bytes' => (string)$json, 'rowCount' => 0, 'extension' => 'json'];
+		};
 	}//end built()
 
 	/**
@@ -189,9 +198,9 @@ final class ScheduledReportConnectionHealthRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAttentionDayMailsTheReport(): void {
-		$this->builder->expects($this->once())->method('build')
-			->with(24, $this->isInstanceOf(\DateTimeImmutable::class))
-			->willReturn($this->built(attention: 2));
+		$this->templates->expects($this->exactly(2))->method('run')
+			->with($this->callback(static fn (array $options): bool => $options['templateId'] === 'connection-health-report' && $options['hours'] === 24))
+			->willReturnCallback($this->built(attention: 2));
 		$this->mailer->expects($this->once())->method('send');
 		$this->rootFolder->expects($this->never())->method('getUserFolder');
 		$report = $this->report();
@@ -213,7 +222,7 @@ final class ScheduledReportConnectionHealthRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testAQuietDaySendsNothing(): void {
-		$this->builder->method('build')->willReturn($this->built(attention: 0));
+		$this->templates->method('run')->willReturnCallback($this->built(attention: 0));
 		$this->mailer->expects($this->never())->method('send');
 		$report = $this->report(options: ['onlyWhenAttention' => true, 'lookbackHours' => 24]);
 
@@ -224,19 +233,19 @@ final class ScheduledReportConnectionHealthRunTest extends TestCase {
 	}//end testAQuietDaySendsNothing()
 
 	/**
-	 * Without integriq the run fails with that reason and no mail goes out.
+	 * When the engine cannot render the template (no integriq register) the run fails with its reason and no mail goes out.
 	 *
 	 * @return void
 	 */
 	public function testNoIntegriqFailsWithoutAMail(): void {
-		$this->builder->method('build')->willThrowException(new ConnectionRegistryMissingException());
+		$this->templates->method('run')->willThrowException(new \RuntimeException('Register integriq does not exist.'));
 		$this->mailer->expects($this->never())->method('send');
 		$report = $this->report();
 
 		$this->service->runOne(report: $report);
 
 		$this->assertSame('failed', $report->getLastStatus());
-		$this->assertSame('integriq is not installed, so there are no connection rows to report on', $report->getLastError());
+		$this->assertSame('Register integriq does not exist.', $report->getLastError());
 	}//end testNoIntegriqFailsWithoutAMail()
 
 	/**
@@ -255,8 +264,10 @@ final class ScheduledReportConnectionHealthRunTest extends TestCase {
 		$group = $this->createMock(\OCP\IGroup::class);
 		$group->method('getUsers')->willReturn([$withAddress, $without]);
 		$this->groups->method('get')->with('admin')->willReturn($group);
-		$this->builder->method('build')->willReturn($this->built(attention: 1));
+		$this->templates->method('run')->willReturnCallback($this->built(attention: 1));
 		$this->mailer->expects($this->once())->method('send');
+		// The administrators are read when the report runs, so whoever is in the group today receives it.
+		$this->message->expects($this->once())->method('setTo')->with(['anna@example.nl' => 'Anna']);
 		$report = $this->report(recipients: ['@admins']);
 
 		$this->service->runOne(report: $report);

@@ -108,7 +108,7 @@ class ViewAlertSweepThousandViewsTest extends TestCase {
 
 		return new ViewAlertSweepJob(
 			$this->createMock(ITimeFactory::class),
-			new ViewAlertSweepSources($views, $objects, new ViewObjectQuery()),
+			new ViewAlertSweepSources($views, $objects, new ViewObjectQuery(), new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()),
 			new ViewAlertSweepPlatform($users, $this->createMock(IEventDispatcher::class), new NullLogger())
 		);
 	}//end job()

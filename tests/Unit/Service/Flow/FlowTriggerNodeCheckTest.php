@@ -29,6 +29,8 @@ use OCA\OpenRegister\Service\Flow\FlowTriggerValidationRun;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowTriggerNode;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWhileDisabledInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
@@ -44,10 +46,8 @@ interface NodeCheckTriggerNode extends IFlowTriggerNode, IFlowNode {
 interface NodeCheckDisabledTriggerNode extends IFlowTriggerNode, TriggerWhileDisabledInterface {
 }
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerNodeCheck
- * @uses   \OCA\OpenRegister\Service\Flow\FlowTriggerValidationRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerNodeCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerValidationRun::class)]
 class FlowTriggerNodeCheckTest extends TestCase {
 
 	/**

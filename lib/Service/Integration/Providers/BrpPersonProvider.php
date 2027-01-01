@@ -52,7 +52,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-10-05-integration-brp-haalcentraal/tasks.md
+ * @spec openspec/specs/integration-person-lookup/spec.md
  */
 
 declare(strict_types=1);
@@ -134,7 +134,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	/**
 	 * Length of a family reference: a truncated hex HMAC (design D3).
 	 */
-	private const REFERENCE_LENGTH = 32;
+	private const REFERENCE_LENGTH = BrpFamilyReferenceKey::LENGTH;
 
 	/**
 	 * Fields of the resident call: the address and the relations (design D1).
@@ -244,7 +244,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-integration-brp-haalcentraal/tasks.md
+	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
 	#[\Override]
 	public function authRequirements(): array {
@@ -272,7 +272,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 * @throws ProviderUnavailableException When the source is missing/down —
 	 *                                      the controller maps the cause.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-integration-brp-haalcentraal/tasks.md
+	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) register/schema/objectId
 	 *   are mandated by the IntegrationProvider contract; this leaf is
@@ -324,7 +324,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 *                             `{ unavailable, cause, results, total }`
 	 *                             when the source is unconfigured/down.
 	 *
-	 * @spec openspec/changes/integration-brp-audit-metadata/tasks.md
+	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
 	#[\Override]
 	public function lookupByBsn(string $bsn): array {
@@ -569,7 +569,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 * @return string|null The relative's BSN, or null.
 	 */
 	private function relativeOfReference(string $bsn, string $reference): ?string {
-		$secret = $this->instanceSecret();
+		$key = new BrpFamilyReferenceKey(secret: $this->instanceSecret());
 		try {
 			$residentCall = $this->familyCall(bsns: [$bsn], fields: self::FAMILY_RESIDENT_FIELDS);
 		} catch (Throwable $e) {
@@ -578,7 +578,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 		}
 
 		foreach ($this->relativeBsnsOf(residentCall: $residentCall) as $relativeBsn) {
-			if (hash_equals($this->familyReference(residentBsn: $bsn, relativeBsn: (string)$relativeBsn, secret: $secret), $reference) === true) {
+			if (hash_equals($key->referenceFor(residentBsn: $bsn, relativeBsn: (string)$relativeBsn), $reference) === true) {
 				return (string)$relativeBsn;
 			}
 		}
@@ -655,7 +655,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-brp-family-members-lookup/tasks.md
+	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
 	private function runsOnMock(): bool {
 		try {
@@ -722,7 +722,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 * @return array<int,array{reference: string, name: string, relation: string, birthYear: int|null, sameAddress: bool}>
 	 */
 	private function familyResults(BrpResidentScope $resident, array $calls): array {
-		$secret  = $this->instanceSecret();
+		$key     = new BrpFamilyReferenceKey(secret: $this->instanceSecret());
 		$results = [];
 		foreach (self::livingRelatives(relatives: $calls['relatives'], relationOf: $calls['relationOf']) as $relative) {
 			$relativeBsn = (new BrpPersonFacts())->bsnOf(person: $relative);
@@ -731,7 +731,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 				continue;
 			}
 
-			$reference = $this->familyReference(residentBsn: $resident->bsn, relativeBsn: $relativeBsn, secret: $secret);
+			$reference = $key->referenceFor(residentBsn: $resident->bsn, relativeBsn: $relativeBsn);
 			$facts     = ['reference' => $reference, 'relation' => $calls['relationOf'][$relativeBsn], 'sameAddress' => $sameAddress];
 			$results[] = self::familyRow(person: $relative, facts: $facts);
 		}//end foreach
@@ -775,18 +775,6 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 		);
 	}//end livingRelatives()
 
-	/**
-	 * The reference of one relative: HMAC-SHA256 over resident and relative, truncated (design D3).
-	 *
-	 * @param string $residentBsn The resident's BSN.
-	 * @param string $relativeBsn The relative's BSN.
-	 * @param string $secret      The instance secret.
-	 *
-	 * @return string 32 hex characters.
-	 */
-	private function familyReference(string $residentBsn, string $relativeBsn, string $secret): string {
-		return substr(hash_hmac('sha256', $residentBsn . ':' . $relativeBsn, $secret), 0, self::REFERENCE_LENGTH);
-	}//end familyReference()
 
 	/**
 	 * The instance secret that keys the family references, or '' without one.

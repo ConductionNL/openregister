@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(EntrySearch::class)]
 #[UsesClass(TimelineEntry::class)]
 #[UsesClass(ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class TimelineEntriesProviderTest extends TestCase {
 
 	private TimelineEntrySearchService&MockObject $entries;
@@ -188,6 +189,13 @@ final class TimelineEntriesProviderTest extends TestCase {
 		$this->provider()->search($this->createMock(IUser::class), $this->query(['term' => 'boiler', 'kind' => 'phone-call']));
 		$this->assertSame('phone-call', $this->asked->kind);
 	}//end testATermSearchesAllKindsUnlessAKindIsGiven()
+
+	public function testTheTermGoesOutUntrimmedAndAKindThatIsNotTextIsIgnored(): void {
+		$this->answers([]);
+
+		$this->provider()->search($this->createMock(IUser::class), $this->query(['term' => '  boiler ', 'kind' => 5]));
+		$this->assertSame(['  boiler ', null], [$this->asked->term, $this->asked->kind]);
+	}//end testTheTermGoesOutUntrimmedAndAKindThatIsNotTextIsIgnored()
 
 	public function testAHitIsListedUnderItsObjectWithKindExcerptAndEntryAnchor(): void {
 		$this->answers([self::hit("Called about\n the   boiler.", 'phone-call', 'Lindelaan 4')]);

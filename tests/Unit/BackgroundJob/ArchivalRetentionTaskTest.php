@@ -10,7 +10,7 @@ declare(strict_types=1);
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5-7
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
@@ -20,8 +20,11 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\RetentionService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -82,7 +85,7 @@ class ArchivalRetentionTaskTest extends TestCase {
 
 		$this->task = new ArchivalRetentionTask(
 			$timeFactory,
-			new ArchivalRetentionSources($this->db, $this->registerMapper, $this->schemaMapper, $this->magicMapper, $this->magicMapper),
+			new ArchivalRetentionSources($this->db, $this->catalog(registers: $this->registerMapper, schemas: $this->schemaMapper), $this->magicMapper, $this->magicMapper),
 			new ArchivalRetentionPlatform($this->objectService, $this->retentionService, $this->container, $this->logger)
 		);
 	}
@@ -522,5 +525,20 @@ class ArchivalRetentionTaskTest extends TestCase {
 		$this->assertSame(1, $loggedSummary['scanned']);
 		$this->assertSame(0, $loggedSummary['expired']);
 		$this->assertSame(0, $loggedSummary['deleted']);
+	}
+
+	/**
+	 * A catalog handing out the given register and schema mappers.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param SchemaMapperInterface   $schemas   The schema mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		return $catalog;
 	}
 }

@@ -22,8 +22,6 @@ use PHPUnit\Framework\TestCase;
  * Pins the new columns and their types, the copy from each old column, the legal-basis value
  * remap with its unchanged fallback for unknown values, and the raw drop of the old columns.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260818230000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260818230000Test extends TestCase {

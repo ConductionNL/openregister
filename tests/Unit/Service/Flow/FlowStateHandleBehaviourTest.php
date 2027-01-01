@@ -19,11 +19,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowStateHandle;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowStateHandle
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStateHandle::class)]
 class FlowStateHandleBehaviourTest extends TestCase {
 	/**
 	 * Written keys list only keys set in this run that still exist, as strings.

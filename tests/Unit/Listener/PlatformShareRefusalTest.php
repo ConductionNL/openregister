@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Listener\PlatformShareRoutingListener;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
 use OCA\OpenRegister\Service\Sharing\PlatformShareGate;
+use OCA\OpenRegister\Service\Sharing\PlatformShareObjects;
 use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCP\Constants;
 use OCP\IRequest;
@@ -51,6 +52,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\PlatformShareGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\PlatformShareObjects::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\PlatformSharePermissions::class)]
 class PlatformShareRefusalTest extends TestCase {
 	private function listener(?Schema $schema, bool $fails = false): PlatformShareRoutingListener {
@@ -62,8 +64,7 @@ class PlatformShareRefusalTest extends TestCase {
 		}
 		return new PlatformShareRoutingListener(
 			request: $this->createMock(IRequest::class),
-			objects: $this->createMock(MagicMapperInterface::class),
-			schemas: $schemas,
+			shareObjects: new PlatformShareObjects(objects: $this->createMock(MagicMapperInterface::class), schemas: $schemas),
 			container: new OneServiceContainer(PlatformShareGate::class, new PlatformShareGate(sharing: $this->createMock(ObjectSharingServiceInterface::class))),
 			logger: $this->createMock(LoggerInterface::class)
 		);

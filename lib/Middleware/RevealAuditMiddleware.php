@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware;
 
 use Exception;
-use OCA\OpenRegister\Service\Rbac\RevealFlusherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Middleware;
 use Psr\Log\LoggerInterface;
@@ -52,7 +52,7 @@ use Throwable;
 /**
  * Writes the reveals collected during one request.
  *
- * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 class RevealAuditMiddleware extends Middleware {
 
@@ -80,7 +80,7 @@ class RevealAuditMiddleware extends Middleware {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is the
 	 * Middleware contract; the flush is about the request, not the verb.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
@@ -106,7 +106,7 @@ class RevealAuditMiddleware extends Middleware {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is the
 	 * Middleware contract; the flush is about the request, not the verb.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	#[\Override]
 	public function afterException($controller, $methodName, Exception $exception): Response {

@@ -41,28 +41,29 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A hold needs its object and a reason, carries the owner key when one is named, and is audited.
- *
- * @covers \OCA\OpenRegister\Controller\RetentionController
- * @uses \OCA\OpenRegister\Controller\Support\RetentionControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\DestructionListReview
- * @uses \OCA\OpenRegister\Controller\Support\RetentionDomain
- * @uses \OCA\OpenRegister\Controller\Support\RetentionMappers
- * @uses \OCA\OpenRegister\Controller\Support\RetentionPlatform
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\HoldOrder
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\RetentionController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RetentionControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DestructionListReview::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RetentionDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RetentionMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RetentionPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\HoldOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RetentionControllerLegalHoldTest extends TestCase {
 
 	private MagicMapper&MockObject $objectMapper;

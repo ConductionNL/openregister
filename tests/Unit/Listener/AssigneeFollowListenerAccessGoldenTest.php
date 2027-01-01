@@ -30,21 +30,12 @@ use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Schemas\SemanticRoleHandler;
 use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\IUserManager;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins the exact read question asked, for an allowed and a refused assignee.
- *
  */
-#[CoversClass(\OCA\OpenRegister\Listener\AssigneeFollowListener::class)]
-#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Listener\Support\AssigneeFollowServices::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Schemas\SemanticRoleHandler::class)]
 class AssigneeFollowListenerAccessGoldenTest extends TestCase {
 
 	/**

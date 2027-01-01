@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/universal-shared-integration-registry/tasks.md
+ * @spec openspec/specs/generic-integrations/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use OCP\Util;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/universal-shared-integration-registry/tasks.md
+ * @spec openspec/specs/generic-integrations/spec.md
  */
 class IntegrationGlobalScriptListener implements IEventListener {
 	/**
@@ -66,7 +66,7 @@ class IntegrationGlobalScriptListener implements IEventListener {
 	 *     Nextcloud framework static helper with no injectable DI equivalent;
 	 *     the NC AppFramework does not expose addInitScript via any interface.
 	 *
-	 * @spec openspec/changes/universal-shared-integration-registry/tasks.md
+	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
 	#[\Override]
 	public function handle(Event $event): void {

@@ -42,7 +42,7 @@ final class LeanPreflight {
 	public const SUPPORTED_MAJORS = [34];
 
 	/**
-	 * The last statement of `lib/base.php`, the one LeanBoot leaves out.
+	 * The last statement of `lib/base.php`, the one LeanBaseCopy leaves out.
 	 */
 	public const INIT_CALL = 'OC::init();';
 
@@ -244,7 +244,7 @@ final class LeanPreflight {
 			try {
 				$merged = array_merge($merged, self::configFile(file: $file));
 			} catch (\Throwable $exception) {
-				$merged = array_merge($merged, self::secondChance(unreadable: $unreadable, file: $file, config: $merged));
+				$merged = array_merge($merged, self::secondChance(unreadable: $unreadable, failed: ['file' => $file, 'config' => $merged]));
 			}
 		}
 
@@ -255,16 +255,18 @@ final class LeanPreflight {
 	 * The values of a file the plain read failed on, from the caller's reader, else the unreadable mark.
 	 *
 	 * @param \Closure|null        $unreadable See {@see self::readConfig()}; null when there is no second reader.
-	 * @param string               $file       The file.
-	 * @param array<string, mixed> $config     The config read so far.
+	 * @param array<string, mixed> $failed     The file the plain read failed on (`file`) and the config read so far (`config`).
+	 *
+	 * @psalm-param array{file: string, config: array<string, mixed>} $failed
 	 *
 	 * @return array<string, mixed> The file's values, or {@see self::CONFIG_UNREADABLE} set to its name.
 	 */
-	private static function secondChance(?\Closure $unreadable, string $file, array $config): array {
+	private static function secondChance(?\Closure $unreadable, array $failed): array {
+		$file   = $failed['file'];
 		$values = null;
 		if ($unreadable !== null) {
 			try {
-				$values = $unreadable($file, $config);
+				$values = $unreadable($file, $failed['config']);
 			} catch (\Throwable $exception) {
 				$values = null;
 			}

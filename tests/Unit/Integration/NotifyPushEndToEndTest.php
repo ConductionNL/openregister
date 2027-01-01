@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Integration;
 
+use OCA\OpenRegister\Tests\Support\Doubles\PushQueue;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -37,6 +38,7 @@ use OCA\OpenRegister\Listener\NotifyPushListener;
 use OCA\OpenRegister\Listener\Support\PushSlugResolver;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -47,9 +49,8 @@ use OCA\OpenRegister\Listener\Support\NotifyPushPlatform;
  * End-to-end integration test for notify_push delivery.
  *
  * Skipped automatically when notify_push is not installed.
- *
- * @coversNothing This is an integration test, not a unit test
  */
+#[CoversNothing]
 class NotifyPushEndToEndTest extends TestCase {
 	/**
 	 * Test that creating an object results in a queued notify_custom event
@@ -74,9 +75,7 @@ class NotifyPushEndToEndTest extends TestCase {
 
 		// Build a recording queue mock that stores pushed payloads.
 		$pushedPayloads = [];
-		$queue = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['push'])
-			->getMock();
+		$queue = $this->createMock(PushQueue::class);
 		$queue->method('push')
 			->willReturnCallback(
 				function (string $type, array $payload) use (&$pushedPayloads): void {

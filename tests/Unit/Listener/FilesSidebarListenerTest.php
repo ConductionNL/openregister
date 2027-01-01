@@ -36,8 +36,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\OpenRegister\Listener\FilesSidebarListener::class)]
 #[RunTestsInSeparateProcesses]
+#[CoversClass(\OCA\OpenRegister\Listener\FilesSidebarListener::class)]
 class FilesSidebarListenerTest extends TestCase {
 
 	private const FILES_EVENT = 'OCA\Files\Event\LoadAdditionalScriptsEvent';

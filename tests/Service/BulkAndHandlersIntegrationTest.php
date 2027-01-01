@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -24,6 +25,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Service\Object\SaveObject\TemplateSource;
@@ -34,9 +36,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\TemplateSource;
  * Tests MagicMapper's bulk save into a register+schema table (real DB),
  * MetadataHydrationHandler (metadata extraction, twig templates, slugs),
  * and FilePropertyHandler (file detection, validation, parsing paths).
- *
- * @group DB
  */
+#[Group('DB')]
 class BulkAndHandlersIntegrationTest extends TestCase {
 	private MetadataHydrationHandler $metadataHandler;
 	private FilePropertyHandler $fileHandler;
@@ -224,10 +225,9 @@ class BulkAndHandlersIntegrationTest extends TestCase {
 			[['uuid' => $uuid, 'naam' => 'DB Verify Test', 'title' => 'Check DB']]
 		);
 
-		$stored = $this->objectMapper->findInRegisterSchemaTable(
-			identifier: $uuid,
-			register: $this->testRegister,
-			schema: $this->testSchema,
+		$stored = $this->objectMapper->findInTable(
+			new RegisterSchema(register: $this->testRegister, schema: $this->testSchema),
+			new MagicIdentifierFind(identifier: $uuid),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -265,10 +265,9 @@ class BulkAndHandlersIntegrationTest extends TestCase {
 			'the update MUST land on the existing row, not beside it'
 		);
 
-		$updated = $this->objectMapper->findInRegisterSchemaTable(
-			identifier: $existing,
-			register: $this->testRegister,
-			schema: $this->testSchema,
+		$updated = $this->objectMapper->findInTable(
+			new RegisterSchema(register: $this->testRegister, schema: $this->testSchema),
+			new MagicIdentifierFind(identifier: $existing),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -326,17 +325,15 @@ class BulkAndHandlersIntegrationTest extends TestCase {
 		);
 		$this->objectMapper->insert($nonBulkEntity, $this->testRegister, $this->testSchema);
 
-		$bulkStored = $this->objectMapper->findInRegisterSchemaTable(
-			identifier: $bulkUuid,
-			register: $this->testRegister,
-			schema: $this->testSchema,
+		$bulkStored = $this->objectMapper->findInTable(
+			new RegisterSchema(register: $this->testRegister, schema: $this->testSchema),
+			new MagicIdentifierFind(identifier: $bulkUuid),
 			_rbac: false,
 			_multitenancy: false
 		);
-		$nonBulkStored = $this->objectMapper->findInRegisterSchemaTable(
-			identifier: $nonBulkUuid,
-			register: $this->testRegister,
-			schema: $this->testSchema,
+		$nonBulkStored = $this->objectMapper->findInTable(
+			new RegisterSchema(register: $this->testRegister, schema: $this->testSchema),
+			new MagicIdentifierFind(identifier: $nonBulkUuid),
 			_rbac: false,
 			_multitenancy: false
 		);

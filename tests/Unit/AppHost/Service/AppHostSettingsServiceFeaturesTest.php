@@ -39,6 +39,9 @@ use RuntimeException;
  */
 #[CoversClass(AppHostSettingsService::class)]
 #[UsesClass(AppHostSettingsServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport::class)]
 class AppHostSettingsServiceFeaturesTest extends TestCase {
 
 	/**
@@ -249,7 +252,7 @@ class AppHostSettingsServiceFeaturesTest extends TestCase {
 				return [];
 			}
 		};
-		$this->container->method('get')->with('OCA\OpenRegister\Service\AppConfigurationImporterInterface')
+		$this->container->method('get')->with('OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface')
 			->willReturn($configuration);
 
 		$result = $this->service([['info' => ['title' => 'x']], '2.0.0', true])->loadConfiguration(force: true);

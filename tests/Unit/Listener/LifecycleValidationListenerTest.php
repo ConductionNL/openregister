@@ -48,7 +48,6 @@ use OCP\IL10N;
 use OCP\IServerContainer;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -57,31 +56,10 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Listener\Support\LifecycleTransitionAccess;
 use OCA\OpenRegister\Listener\Support\LifecycleTransitionChecks;
 
-#[CoversClass(\OCA\OpenRegister\Listener\LifecycleValidationListener::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleAttempt::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleEdit::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleEditReader::class)]
-#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Listener\Support\LifecycleTransitionAccess::class)]
-#[UsesClass(\OCA\OpenRegister\Listener\Support\LifecycleTransitionChecks::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\ContainerLookup::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleConditionEvaluator::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleConditionReporting::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGuardRegistry::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCaller::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCheck::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\SchemaReading::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionDialect::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionTracer::class)]
-#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 class LifecycleValidationListenerTest extends TestCase {
 
 	/**

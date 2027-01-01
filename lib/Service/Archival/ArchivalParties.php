@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.2
+ * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-mdto-export-carries-the-parties-and-the-containment-between-records
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ namespace OCA\OpenRegister\Service\Archival;
  * list holds several parties. Anything else names no party, so the export
  * leaves `betrokkene` out rather than writing an empty one.
  *
- * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.2
+ * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-mdto-export-carries-the-parties-and-the-containment-between-records
  */
 final class ArchivalParties {
 
@@ -58,7 +58,7 @@ final class ArchivalParties {
 	 *
 	 * @return list<array{role: string, name: string, id?: string}>|null The parties, or null when the row names none.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.2
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-mdto-export-carries-the-parties-and-the-containment-between-records
 	 */
 	public static function forRow(mixed $declared, array $row): ?array {
 		$parties = [];
@@ -115,13 +115,25 @@ final class ArchivalParties {
 			return self::partiesInList(items: $value, role: $role);
 		}
 
+		return self::objectParties(value: $value, role: $role);
+	}//end partiesIn()
+
+	/**
+	 * The party an object stands for, as a list of at most one.
+	 *
+	 * @param array<string, mixed> $value The object.
+	 * @param string               $role  The role the party plays.
+	 *
+	 * @return list<array{role: string, name: string, id?: string}> The party, or none when the object names nobody.
+	 */
+	private static function objectParties(array $value, string $role): array {
 		$party = self::partyObject(value: $value, role: $role);
 		if ($party === null) {
 			return [];
 		}
 
 		return [$party];
-	}//end partiesIn()
+	}//end objectParties()
 
 	/**
 	 * The party a plain name stands for, or none for a blank name.

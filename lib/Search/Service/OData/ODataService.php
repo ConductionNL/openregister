@@ -33,11 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\OData;
 
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
-use Throwable;
 
 /**
  * Serves OData v4 documents and entity set pages.
@@ -53,16 +49,14 @@ class ODataService {
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface   $registers Finds and lists registers, with the caller's rights.
-	 * @param SchemaMapperInterface     $schemas   Finds schemas, with the caller's rights.
-	 * @param ODataPageSearch           $pages     Translates the query options and runs the page search.
-	 * @param ODataEntityReads          $reads     Applies the read rules and shapes the rows.
+	 * @param ODataReadablePairs $pairs The register/schema pairs the caller may read.
+	 * @param ODataPageSearch    $pages Translates the query options and runs the page search.
+	 * @param ODataEntityReads   $reads Applies the read rules and shapes the rows.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function __construct(
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
+		private readonly ODataReadablePairs $pairs,
 		private readonly ODataPageSearch $pages,
 		private readonly ODataEntityReads $reads,
 	) {
@@ -79,7 +73,7 @@ class ODataService {
 	 */
 	public function serviceDocument(string $serviceRoot): array {
 		$value = [];
-		foreach ($this->readablePairs() as [$register, $schema]) {
+		foreach ($this->pairs->readablePairs() as [$register, $schema]) {
 			$value[] = [
 				'name' => self::entitySetName(register: $register, schema: $schema),
 				'kind' => 'EntitySet',
@@ -104,7 +98,7 @@ class ODataService {
 	public function metadata(): string {
 		$types = '';
 		$sets = '';
-		foreach ($this->readablePairs() as [$register, $schema]) {
+		foreach ($this->pairs->readablePairs() as [$register, $schema]) {
 			$name = self::entitySetName(register: $register, schema: $schema);
 			$types .= $this->reads->entityType(name: $name, schema: $schema);
 			$sets .= '<EntitySet Name="'.$name.'" EntityType="'.self::NAMESPACE.'.'.$name.'"/>';
@@ -121,10 +115,10 @@ class ODataService {
 	/**
 	 * One page of an entity set.
 	 *
-	 * @param string               $registerRef The register's slug or id.
-	 * @param string               $schemaRef   The schema's slug or id.
-	 * @param array<string, mixed> $params      The request parameters (`$filter`, `$top`, ...).
-	 * @param string               $serviceRoot The service root URL, ending in `/`.
+	 * @param array{root: string, register: string, schema: string} $address The entity set's address: the service
+	 *                                                                       root URL (ending in `/`) and the register's
+	 *                                                                       and schema's slug or id.
+	 * @param array<string, mixed>                                  $params  The request parameters (`$filter`, `$top`, ...).
 	 *
 	 * @return array<string, mixed> The OData collection: `@odata.context`, `@odata.count`, `value`, and
 	 *                              `@odata.nextLink` when the server cut the page.
@@ -133,8 +127,9 @@ class ODataService {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
-	public function entitySet(string $registerRef, string $schemaRef, array $params, string $serviceRoot): array {
-		[$register, $schema] = $this->readablePair(registerRef: $registerRef, schemaRef: $schemaRef);
+	public function entitySet(array $address, array $params): array {
+		$serviceRoot         = $address['root'];
+		[$register, $schema] = $this->pairs->readablePair(registerRef: $address['register'], schemaRef: $address['schema']);
 
 		$properties = array_values(array_map('strval', array_keys(($schema->getProperties() ?? []))));
 		$translator = new ODataQueryTranslator(properties: $properties);
@@ -151,7 +146,7 @@ class ODataService {
 		$total   = (int)($result['total'] ?? count($rows));
 		$page    = ['@odata.context' => $context, '@odata.count' => $total, 'value' => $rows];
 
-		$next = self::nextLink(options: $options, total: $total, params: $params);
+		$next = self::nextLink(options: ['total' => $total] + $options, params: $params);
 		if ($next !== null) {
 			$page['@odata.nextLink'] = $serviceRoot.self::ref(register: $register).'/'.self::schemaRef(schema: $schema).'?'.$next;
 		}
@@ -180,17 +175,16 @@ class ODataService {
 	 * Without `$top` the server pages through everything; with a `$top` above
 	 * the largest page, it pages through that many.
 	 *
-	 * @param array{top: int|null, skip: int, limit: int} $options The translated options.
-	 * @param int                                         $total   The matching row count.
-	 * @param array<string, mixed>                        $params  The request parameters.
+	 * @param array{top: int|null, skip: int, limit: int, total: int} $options The translated options and the matching row count.
+	 * @param array<string, mixed>                                    $params  The request parameters.
 	 *
 	 * @return string|null
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
-	public static function nextLink(array $options, int $total, array $params): ?string {
+	public static function nextLink(array $options, array $params): ?string {
 		$nextSkip = ($options['skip'] + $options['limit']);
-		if ($nextSkip >= $total) {
+		if ($nextSkip >= $options['total']) {
 			return null;
 		}
 
@@ -286,93 +280,6 @@ class ODataService {
 
 		return $this->reads->selected(entity: $entity, select: $select);
 	}//end entity()
-
-	/**
-	 * Resolve a pair the caller may read.
-	 *
-	 * @param string $registerRef The register's slug or id.
-	 * @param string $schemaRef   The schema's slug or id.
-	 *
-	 * @return array{0: Register, 1: Schema}
-	 *
-	 * @throws ODataRefusal 404 when either is unknown or not readable; the purpose guard's own refusal.
-	 */
-	private function readablePair(string $registerRef, string $schemaRef): array {
-		try {
-			$register = $this->registers->find($registerRef);
-			$schema = (new SchemaRefInRegister(schemas: $this->schemas, registers: $this->registers))
-				->find(schemaRef: $schemaRef, register: $register);
-		} catch (Throwable $e) {
-			throw ODataRefusal::notFound();
-		}
-
-		if (in_array($schema->getId(), array_map('intval', $register->getSchemas()), true) === false
-			|| $this->reads->mayRead(schema: $schema) === false
-		) {
-			throw ODataRefusal::notFound();
-		}
-
-		$this->reads->enforcePurpose(register: $register, schema: $schema);
-
-		return [$register, $schema];
-	}//end readablePair()
-
-	/**
-	 * Every register/schema pair the caller may read and needs no refused purpose for.
-	 *
-	 * The schemas are preloaded in one query (with the caller's organisation filter, as find()
-	 * reads them), so each find() below is answered from the request's find cache.
-	 *
-	 * @return list<array{0: Register, 1: Schema}>
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
-	 */
-	private function readablePairs(): array {
-		$pairs     = [];
-		$registers = $this->registers->findAll();
-		$this->schemas->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
-		foreach ($registers as $register) {
-			foreach (($register->getSchemas() ?? []) as $schemaId) {
-				try {
-					$schema = $this->schemas->find((int)$schemaId);
-				} catch (Throwable $e) {
-					continue;
-				}
-
-				if ($this->reads->mayRead(schema: $schema) === false
-					|| $this->reads->allowsPurpose(register: $register, schema: $schema) === false
-				) {
-					continue;
-				}
-
-				$pairs[] = [$register, $schema];
-			}
-		}
-
-		return $pairs;
-	}//end readablePairs()
-
-	/**
-	 * The schema ids the registers name, each once.
-	 *
-	 * @param array<int, Register> $registers The registers.
-	 *
-	 * @return array<int, int> The ids.
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
-	 */
-	private static function schemaIdsOf(array $registers): array {
-		$ids = [];
-		foreach ($registers as $register) {
-			foreach (($register->getSchemas() ?? []) as $schemaId) {
-				if (is_numeric($schemaId) === true) {
-					$ids[(int)$schemaId] = (int)$schemaId;
-				}
-			}
-		}
-
-		return array_values($ids);
-	}//end schemaIdsOf()
 
 	/**
 	 * A register's reference in a URL: its slug, else its id.

@@ -37,23 +37,23 @@ use OCP\App\IAppManager;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
  * list() of the Talk provider.
- *
- * @covers \OCA\OpenRegister\Service\Integration\Providers\TalkProvider
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\AppProviderDescription
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\NcAppLinkTableProvider
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\LinkTableAppDescriptor
- * @uses   \OCA\OpenRegister\Db\TalkLink
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\TalkRoomScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\Integration\Providers\AppProviderDescription
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\TalkProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\AppProviderDescription::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Integration\Providers\NcAppLinkTableProvider::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Integration\Providers\LinkTableAppDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TalkLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\TalkRoomScope::class)]
 class TalkListGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/talk-list-golden.json';

@@ -29,6 +29,7 @@ use DateTime;
 use OCA\OpenRegister\Db\HydrateKnownFieldsTrait;
 use OCA\OpenRegister\Db\IsoTimestampsTrait;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -77,10 +78,8 @@ class HydratableTimestampedEntity extends Entity {
 	}
 }
 
-/**
- * @covers \OCA\OpenRegister\Db\HydrateKnownFieldsTrait
- * @covers \OCA\OpenRegister\Db\IsoTimestampsTrait
- */
+#[CoversTrait(\OCA\OpenRegister\Db\HydrateKnownFieldsTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\IsoTimestampsTrait::class)]
 class EntityTraitsTest extends TestCase {
 
 	public function testHydrateSetsDeclaredFieldsAndSkipsIdAndUnknownKeys(): void {

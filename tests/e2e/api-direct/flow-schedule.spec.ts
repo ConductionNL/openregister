@@ -14,7 +14,7 @@ import type { APIRequestContext } from '@playwright/test'
  * `nextcloud`). A run whose occ trigger is unavailable is skipped rather than
  * failed, so the spec degrades cleanly off the dev host.
  *
- * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+ * @spec openspec/specs/flow-scheduled-trigger/spec.md
  */
 import { expect, test } from '@playwright/test'
 import { execSync } from 'node:child_process'

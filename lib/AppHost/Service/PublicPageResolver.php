@@ -36,7 +36,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md
+ * @spec openspec/specs/apphost-public-pages/spec.md
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use Throwable;
 /**
  * Decides whether a leaf app declared a path public, and serves the shell.
  *
- * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+ * @spec openspec/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
  */
 class PublicPageResolver {
 
@@ -113,7 +113,7 @@ class PublicPageResolver {
 	 *
 	 * @return bool True when a public page's route matches the path.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+	 * @spec openspec/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
 	 */
 	public function isDeclared(string $appId, string $path): bool {
 		if (isset($this->declared[$appId]) === false) {
@@ -143,7 +143,7 @@ class PublicPageResolver {
 	 *
 	 * @return Response|null The response, or null when the caller serves its own shell.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-an-undeclared-path-keeps-the-login-req-pub-002
+	 * @spec openspec/specs/apphost-public-pages/spec.md#requirement-an-undeclared-path-keeps-the-login-req-pub-002
 	 */
 	public function respond(string $appId, string $path): ?Response {
 		if ($this->isDeclared(appId: $appId, path: $path) === true) {
@@ -169,7 +169,7 @@ class PublicPageResolver {
 	 *
 	 * @return TemplateResponse The shell.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+	 * @spec openspec/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
 	 */
 	public function publicShell(string $appId): TemplateResponse {
 		$response = new PublicTemplateResponse($appId, 'index');
@@ -190,7 +190,7 @@ class PublicPageResolver {
 	 *
 	 * @return array<int, string> The declared routes.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+	 * @spec openspec/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
 	 */
 	public static function declaredRoutes(array $manifest): array {
 		$pages = ($manifest['pages'] ?? []);
@@ -219,22 +219,28 @@ class PublicPageResolver {
 	 *
 	 * @return string|null
 	 */
-	private static function publicRouteOf(mixed $page): ?string {
+	private static function publicRouteOf(mixed $page): string|null {
 		if (is_array($page) === false || is_string($page['route'] ?? null) === false) {
 			return null;
 		}
 
-		$config = ($page['config'] ?? []);
-		if (is_array($config) === false || ($config['mode'] ?? null) !== self::PUBLIC_MODE) {
-			return null;
-		}
-
-		if (str_starts_with($page['route'], self::PUBLIC_PREFIX) === false) {
+		if (self::isPublicMode(config: ($page['config'] ?? [])) === false || str_starts_with($page['route'], self::PUBLIC_PREFIX) === false) {
 			return null;
 		}
 
 		return $page['route'];
 	}//end publicRouteOf()
+
+	/**
+	 * Whether a page's config sets the public mode.
+	 *
+	 * @param mixed $config The page's config.
+	 *
+	 * @return bool True when it is an array whose mode is the public mode.
+	 */
+	private static function isPublicMode(mixed $config): bool {
+		return is_array($config) === true && ($config['mode'] ?? null) === self::PUBLIC_MODE;
+	}//end isPublicMode()
 
 	/**
 	 * Whether a manifest route pattern matches a concrete path.
@@ -248,7 +254,7 @@ class PublicPageResolver {
 	 *
 	 * @return bool True on a match.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+	 * @spec openspec/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
 	 */
 	public static function routeMatches(string $route, string $path): bool {
 		$routeParts = explode('/', trim($route, '/'));
@@ -297,16 +303,23 @@ class PublicPageResolver {
 	 * @return array<string, mixed> The decoded manifest.
 	 */
 	private function loadManifest(string $appId): array {
-		$file = $this->manifestFile(appId: $appId);
-		if ($file === null) {
+		$raw = $this->manifestSource(appId: $appId);
+		if ($raw === null) {
 			return [];
 		}
 
-		$raw = file_get_contents($file);
-		if ($raw === false) {
-			return [];
-		}
+		return $this->decodeManifest(appId: $appId, raw: $raw);
+	}//end loadManifest()
 
+	/**
+	 * The decoded manifest, or [] with a warning when it is not valid JSON.
+	 *
+	 * @param string $appId The app the manifest belongs to.
+	 * @param string $raw   The manifest file's contents.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function decodeManifest(string $appId, string $raw): array {
 		$decoded = json_decode($raw, associative: true);
 		if (is_array($decoded) === false) {
 			$this->manifests->logger->warning('[PublicPageResolver] The manifest of ' . $appId . ' is not valid JSON');
@@ -314,7 +327,28 @@ class PublicPageResolver {
 		}
 
 		return $decoded;
-	}//end loadManifest()
+	}//end decodeManifest()
+
+	/**
+	 * The text of the app's bundled manifest; null when there is none or it cannot be read.
+	 *
+	 * @param string $appId The leaf app id.
+	 *
+	 * @return string|null
+	 */
+	private function manifestSource(string $appId): ?string {
+		$file = $this->manifestFile(appId: $appId);
+		if ($file === null) {
+			return null;
+		}
+
+		$raw = file_get_contents($file);
+		if ($raw === false) {
+			return null;
+		}
+
+		return $raw;
+	}//end manifestSource()
 
 	/**
 	 * The path of the app's readable bundled manifest; null when there is none.

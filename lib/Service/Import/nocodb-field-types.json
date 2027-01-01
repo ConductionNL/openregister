@@ -1,0 +1,34 @@
+{
+    "computed": [
+        "ID",
+        "ForeignKey",
+        "Formula",
+        "Rollup",
+        "Lookup",
+        "Count",
+        "CreatedTime",
+        "LastModifiedTime",
+        "CreatedBy",
+        "LastModifiedBy",
+        "AutoNumber",
+        "Button"
+    ],
+    "types": {
+        "LongText": "text",
+        "RichText": "text",
+        "Number": "integer",
+        "Rating": "integer",
+        "Year": "integer",
+        "Decimal": "number",
+        "Currency": "number",
+        "Percent": "number",
+        "Duration": "number",
+        "Checkbox": "boolean",
+        "Date": "date",
+        "DateTime": "datetime",
+        "Email": "email",
+        "URL": "url",
+        "MultiSelect": "list",
+        "Attachment": "file"
+    }
+}

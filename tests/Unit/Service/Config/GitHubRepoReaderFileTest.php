@@ -26,6 +26,9 @@ use OCA\OpenRegister\Service\Config\FederatedConfigTransport;
 use OCA\OpenRegister\Service\Config\GitHubApiBase;
 use OCA\OpenRegister\Service\Config\GitHubArchiveExtractor;
 use OCA\OpenRegister\Service\Config\GitHubRepoRead;
+use OCA\OpenRegister\Service\Config\GitHubRepoPaths;
+use OCA\OpenRegister\Service\Config\GitHubFileBudget;
+use OCA\OpenRegister\Service\Config\GitHubFileSelection;
 use OCA\OpenRegister\Service\Config\GitHubRepoReader;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCP\Http\Client\IClient;
@@ -39,11 +42,14 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 #[CoversClass(GitHubRepoReader::class)]
+#[UsesClass(GitHubRepoPaths::class)]
 #[UsesClass(BrokerIdentity::class)]
 #[UsesClass(FederatedConfigTransport::class)]
 #[UsesClass(GitHubApiBase::class)]
 #[UsesClass(GitHubArchiveExtractor::class)]
 #[UsesClass(GitHubRepoRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubFileBudget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubFileSelection::class)]
 final class GitHubRepoReaderFileTest extends TestCase {
 
 	/**
@@ -191,7 +197,10 @@ final class GitHubRepoReaderFileTest extends TestCase {
 			$base . 'contents/README.md'              => [200, self::contents(base64_encode('R'))],
 		]);
 
-		$answer = $reader->files(read: GitHubRepoRead::of(repo: 'acme/pack'), paths: [' /README.md ', 'schemas/', ''], maxBytes: 1024, maxFiles: 10);
+		$answer = $reader->files(
+			read: GitHubRepoRead::of(repo: 'acme/pack'),
+			selection: new GitHubFileSelection(paths: [' /README.md ', 'schemas/', ''], budget: new GitHubFileBudget(maxBytes: 1024, maxFiles: 10))
+		);
 
 		$this->assertSame(['files' => ['README.md' => 'R', 'schemas/zaak.json' => 'Z'], 'truncated' => false, 'source' => 'tree'], $answer);
 		$this->assertSame(
@@ -216,13 +225,19 @@ final class GitHubRepoReaderFileTest extends TestCase {
 
 		$quiet = $this->createMock(LoggerInterface::class);
 		$quiet->expects($this->never())->method('warning');
-		$this->reader($answers, $quiet)->files(read: GitHubRepoRead::of(repo: 'acme/pack'), paths: [], maxBytes: 1024, maxFiles: 10);
+		$this->reader($answers, $quiet)->files(
+			read: GitHubRepoRead::of(repo: 'acme/pack'),
+			selection: new GitHubFileSelection(paths: [], budget: new GitHubFileBudget(maxBytes: 1024, maxFiles: 10))
+		);
 
 		$loud = $this->createMock(LoggerInterface::class);
 		$loud->expects($this->once())->method('warning')->with(
 			$this->stringContains('stopped at its bound'),
 			$this->callback(static fn (array $context): bool => $context['repo'] === 'acme/pack')
 		);
-		$this->reader($answers, $loud)->files(read: GitHubRepoRead::of(repo: 'acme/pack'), paths: [], maxBytes: 1, maxFiles: 10);
+		$this->reader($answers, $loud)->files(
+			read: GitHubRepoRead::of(repo: 'acme/pack'),
+			selection: new GitHubFileSelection(paths: [], budget: new GitHubFileBudget(maxBytes: 1, maxFiles: 10))
+		);
 	}//end testOnlyATruncatedReadWarns()
 }//end class

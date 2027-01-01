@@ -130,7 +130,7 @@ use Psr\Container\ContainerInterface;
 /**
  * Declarative one-call bootstrap for AppHost leaf apps.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-3.1
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  * @spec openspec/specs/apphost-boilerplate/spec.md — Requirement: One-Call Bootstrap
  */
 class Bootstrap {
@@ -178,7 +178,7 @@ class Bootstrap {
 		array $options = [],
 		?LeafAdoption $adoption = null,
 	): void {
-		$adoption = self::adoptionOf(appId: $appId, options: $options, adoption: $adoption);
+		$adoption = ($adoption ?? self::adoptionOf(appId: $appId, options: $options));
 		self::registerPlanes(leaf: new LeafRegistration(context: $context, appId: $adoption->appId), adoption: $adoption);
 		self::registerExtras(context: $context, adoption: $adoption);
 	}//end register()
@@ -226,18 +226,32 @@ class Bootstrap {
 
 		$mcpProvider = $adoption->mcpProvider();
 		if ($mcpProvider !== null) {
-			// A service id under the provider's own namespace resolves in the
-			// leaf's container, so the provider is built with its dependencies.
-			$listenerId = $mcpProvider . '::mcpProviderListener';
-			$context->registerService(
-				$listenerId,
-				static fn (ContainerInterface $container): LeafMcpProviderListener => new LeafMcpProviderListener(
-					provider: $container->get($mcpProvider)
-				)
-			);
-			$context->registerEventListener('OCA\\OpenRegister\\Mcp\\RegisterMcpToolProvidersEvent', $listenerId);
+			self::registerMcpProvider(context: $context, mcpProvider: $mcpProvider);
 		}
 	}//end registerExtras()
+
+	/**
+	 * Register the listener that adds a leaf's MCP tool provider.
+	 *
+	 * @param IRegistrationContext $context     The registration context.
+	 * @param string               $mcpProvider The provider's service id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-boilerplate/spec.md — Requirement: One-Call Bootstrap
+	 */
+	private static function registerMcpProvider(IRegistrationContext $context, string $mcpProvider): void {
+		// A service id under the provider's own namespace resolves in the
+		// leaf's container, so the provider is built with its dependencies.
+		$listenerId = $mcpProvider . '::mcpProviderListener';
+		$context->registerService(
+			$listenerId,
+			static fn (ContainerInterface $container): LeafMcpProviderListener => new LeafMcpProviderListener(
+				provider: $container->get($mcpProvider)
+			)
+		);
+		$context->registerEventListener('OCA\\OpenRegister\\Mcp\\RegisterMcpToolProvidersEvent', $listenerId);
+	}//end registerMcpProvider()
 
 	/**
 	 * Bind the store controller for one leaf app.
@@ -280,30 +294,27 @@ class Bootstrap {
 		?string $controllerNs = null,
 		?LeafAdoption $adoption = null,
 	): void {
-		$adoption = self::adoptionOf(appId: $appId, options: [], adoption: $adoption);
+		$adoption = ($adoption ?? self::adoptionOf(appId: $appId, options: []));
 		(new LeafRegistration(context: $context, appId: $adoption->appId))->aliasStoreController(
 			controllerNs: ($controllerNs ?? $adoption->namespace(option: 'controllerNamespace', suffix: 'Controller'))
 		);
 	}//end aliasStoreController()
 
 	/**
-	 * The adoption a call names, built from the app id and options when it names none.
+	 * The adoption an app id names: the adoption itself, or one built from the app id and options.
 	 *
-	 * @param string|LeafAdoption|null $appId    The app id, or the adoption.
-	 * @param array<string, mixed>     $options  The overrides.
-	 * @param LeafAdoption|null        $adoption The adoption.
+	 * A call that passes an explicit adoption uses that one; its callers check it first.
+	 *
+	 * @param string|LeafAdoption|null $appId   The app id, or the adoption.
+	 * @param array<string, mixed>     $options The overrides.
 	 *
 	 * @return LeafAdoption The adoption.
 	 *
 	 * @throws \InvalidArgumentException When neither an app id nor an adoption is given.
 	 */
-	private static function adoptionOf(string|LeafAdoption|null $appId, array $options, ?LeafAdoption $adoption): LeafAdoption {
+	private static function adoptionOf(string|LeafAdoption|null $appId, array $options): LeafAdoption {
 		if ($appId instanceof LeafAdoption) {
-			return ($adoption ?? $appId);
-		}
-
-		if ($adoption !== null) {
-			return $adoption;
+			return $appId;
 		}
 
 		if ($appId === null) {

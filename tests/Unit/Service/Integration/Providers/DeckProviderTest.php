@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/integration-deck/tasks.md
+ * @spec openspec/specs/integration-deck/spec.md
  */
 
 declare(strict_types=1);
@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\LinkTarget;
 use OCA\OpenRegister\Service\Integration\Providers\DeckProvider;
 use OCP\App\IAppManager;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -52,8 +53,8 @@ use RuntimeException;
  * Unit tests for DeckProvider.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) Many small AAA tests, one per behaviour.
- * @uses \OCA\OpenRegister\Service\LinkTarget
  */
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 class DeckProviderTest extends TestCase {
 
 	private function buildL10n(): IL10N {
@@ -93,6 +94,13 @@ class DeckProviderTest extends TestCase {
 		$this->assertNull($provider->requiresPermission());
 	}//end testMetadataGetters()
 
+	/**
+	 * Without Deck the provider is not enabled, so IntegrationRegistry::getEnabled(), which keeps only enabled providers, leaves it out.
+	 *
+	 * @spec openspec/specs/integration-deck/spec.md#scenario-hidden-when-deck-missing
+	 *
+	 * @return void
+	 */
 	public function testIsEnabledFalseWhenDeckUnavailable(): void {
 		$linkService = $this->createMock(DeckLinkService::class);
 		$linkService->method('isDeckAvailable')->willReturn(false);

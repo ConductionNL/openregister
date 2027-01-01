@@ -17,18 +17,21 @@ use OCA\OpenRegister\Event\MdtoInformatieobjectSupplementEvent;
 use OCA\OpenRegister\Service\Edepot\MdtoDocumentWriter;
 use OCA\OpenRegister\Service\Edepot\MdtoSupplements;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A failing listener, a single element the record already has, and placement past text nodes.
- *
- * @covers \OCA\OpenRegister\Service\Edepot\MdtoSupplements
- * @uses   \OCA\OpenRegister\Service\Edepot\MdtoDocumentWriter
- * @uses   \OCA\OpenRegister\Event\MdtoInformatieobjectSupplementEvent
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\MdtoSupplements::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoDocumentWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Event\MdtoInformatieobjectSupplementEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoSchemaCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoSequencePlacement::class)]
 class MdtoSupplementsTest extends TestCase {
 
 	/**
@@ -63,7 +66,7 @@ class MdtoSupplementsTest extends TestCase {
 			}
 		);
 
-		return new MdtoSupplements(dispatcher: $dispatcher, writer: $this->writer, logger: $logger);
+		return new MdtoSupplements(dispatcher: $dispatcher, logger: $logger);
 	}//end supplements()
 
 	/**
@@ -147,7 +150,8 @@ class MdtoSupplementsTest extends TestCase {
 		$logger->expects($this->once())->method('warning')->with(
 			'[MdtoSupplements] Dropped the {element} supplement from {source}: the MDTO document would not validate ({errors})',
 			$this->callback(
-				static fn (array $context): bool => $context['element'] === 'activiteit' && $context['source'] === 'app' && $context['errors'] !== ''
+				static fn (array $context): bool => $context['element'] === 'activiteit' && $context['source'] === 'app'
+					&& $context['uuid'] === 'rec-1' && $context['errors'] !== ''
 			)
 		);
 

@@ -46,6 +46,8 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -53,27 +55,26 @@ use RuntimeException;
 
 /**
  * Unit tests for {@see ActingHumanGuard}, driven through the real {@see DelegationResolver}.
- *
- * @covers \OCA\OpenRegister\Service\Authorization\ActingHumanGuard
- * @covers \OCA\OpenRegister\Service\Authorization\ActingHumanContext
- * @covers \OCA\OpenRegister\Exception\ActingHumanRefusedException
- * @covers \OCA\OpenRegister\Service\Audit\TokenAttribution
- * @covers \OCA\OpenRegister\Service\Audit\TokenContext
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity
- * @uses \OCA\OpenRegister\Service\Delegation\DelegationRequest
- * @uses \OCA\OpenRegister\Service\Delegation\DelegationResolver
- * @uses \OCA\OpenRegister\Service\Delegation\DelegationVerdict
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
- * @uses \OCA\OpenRegister\Db\DelegationGrant
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @covers \OCA\OpenRegister\Service\Authorization\ActingHumanCallerServices
- * @covers \OCA\OpenRegister\Service\Authorization\ActingHumanDelegationServices
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\ActingHumanGuard::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\ActingHumanContext::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\ActingHumanRefusedException::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\TokenAttribution::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\TokenContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Delegation\DelegationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Delegation\DelegationResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Delegation\DelegationVerdict::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditRowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DelegationGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\ActingHumanCallerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\ActingHumanDelegationServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ActingHumanGuardTest extends TestCase {
 
 	/**

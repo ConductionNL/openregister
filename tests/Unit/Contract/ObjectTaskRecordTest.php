@@ -29,9 +29,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The record copies its fields one to one, defaults an unset field, and is not changed by a later edit of the fields.
- *
- * @covers \OCA\OpenRegister\Contract\ObjectTaskRecord
- * @covers \OCA\OpenRegister\Contract\ObjectTaskFields
  */
 class ObjectTaskRecordTest extends TestCase {
 

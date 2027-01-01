@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of one row of the Uses / Used by tabs of the object detail
  * view: the list item's props, the cube icon and the relation label.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import ObjectRelationItem from './ObjectRelationItem.vue'
 

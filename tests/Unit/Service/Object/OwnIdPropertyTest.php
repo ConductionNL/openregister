@@ -22,13 +22,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\OwnIdProperty;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Object\OwnIdProperty
- *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\OwnIdProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class OwnIdPropertyTest extends TestCase {
 
 	/**
@@ -56,15 +58,15 @@ class OwnIdPropertyTest extends TestCase {
 	public function testSplitKeepsAnOwnedIdInTheData(): void {
 		$split = fn (array $d): array => [($d['@self']['id'] ?? null), [], array_diff_key($d, ['@self' => 1])];
 
-		[$uuid, , $data] = OwnIdProperty::split(['id' => 7, 'name' => 'x'], $this->schema(true), $split);
+		[$uuid, , $data] = OwnIdProperty::splitFor($this->schema(true))(['id' => 7, 'name' => 'x'], $split);
 		$this->assertNull($uuid);
 		$this->assertSame(['name' => 'x', 'id' => 7], $data);
 
-		[$uuid, , $data] = OwnIdProperty::split(['id' => 7, '@self' => ['id' => 'abc']], $this->schema(true), $split);
+		[$uuid, , $data] = OwnIdProperty::splitFor($this->schema(true))(['id' => 7, '@self' => ['id' => 'abc']], $split);
 		$this->assertSame('abc', $uuid);
 		$this->assertSame(7, $data['id']);
 
-		[, , $data] = OwnIdProperty::split(['id' => 'abc', 'name' => 'x'], $this->schema(false), fn (array $d): array => [null, [], $d]);
+		[, , $data] = OwnIdProperty::splitFor($this->schema(false))(['id' => 'abc', 'name' => 'x'], fn (array $d): array => [null, [], $d]);
 		$this->assertSame(['id' => 'abc', 'name' => 'x'], $data, 'without an own id the split sees the id');
 	}//end testSplitKeepsAnOwnedIdInTheData()
 

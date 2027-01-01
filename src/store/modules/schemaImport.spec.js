@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema import store: provider list, browse query, preview and import
  * requests, and the server's error model kept on the thrown error.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import {
 	decisionComplete,
@@ -134,6 +135,37 @@ describe('useSchemaImportStore', () => {
 			422,
 		)
 		expect(parseErrorText(error)).toBe("Line 3: expected '.' after <x>")
+	})
+
+	it('shows a parse error without a line as the parser message alone', () => {
+		const error = new SchemaImportError(
+			{
+				error: 'rdf_parse_failed',
+				detail: { message: 'unexpected end of input' },
+			},
+			422,
+		)
+		expect(parseErrorText(error)).toBe('unexpected end of input')
+	})
+
+	it('says the function is not available on a 404, not that the file was unreadable', () => {
+		const error = new SchemaImportError({ message: 'The file could not be read.' }, 404)
+		expect(parseErrorText(error)).toBe('Not available')
+	})
+
+	it('says an unresolved host could not be looked up, not that it is unsafe', () => {
+		const error = new SchemaImportError(
+			{
+				error: 'host_unresolved',
+				message: 'This address could not be looked up. Try again in a moment.',
+				detail: { url: 'https://static.example.org/a.json' },
+			},
+			502,
+		)
+		expect(parseErrorText(error)).toBe(
+			'This address could not be looked up. Try again in a moment.',
+		)
+		expect(parseErrorText(error)).not.toContain('public')
 	})
 
 	it('falls back to its own message when the body is not JSON', async () => {

@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 
 /**
@@ -51,6 +52,8 @@ interface MagicObjectFinderInterface {
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple objects found.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
+	 *
+	 * @deprecated Since this release; removed in the next major. Call findObject() with a MagicIdentifierFind instead.
 	 */
 	public function find(
 		string|int $identifier, ?Register $register = null, ?Schema $schema = null, bool $includeDeleted = false, bool $_rbac = true,
@@ -58,31 +61,39 @@ interface MagicObjectFinderInterface {
 	): ObjectEntity;
 
 	/**
-	 * Find an object across all storage sources (all magic tables).
+	 * Find an object by identifier, as one timed select: in its register+schema table when given, else across the magic tables.
 	 *
-	 * Searches all magic tables to find an object by its identifier without
-	 * requiring register/schema context.
+	 * @param MagicIdentifierFind $find          The identifier, whether deleted objects count and, without a table, the register to narrow to.
+	 * @param RegisterSchema|null $table         The register and schema whose table to search, or null to scan.
+	 * @param bool                $_rbac         Whether to apply RBAC checks.
+	 * @param bool                $_multitenancy Whether to apply multitenancy filtering.
 	 *
-	 * @param string|int $identifier Object identifier (ID, UUID, slug, or URI).
-	 * @param bool $includeDeleted Whether to include deleted objects.
-	 * @param bool $_rbac Whether to apply RBAC checks.
-	 * @param bool $_multitenancy Whether to apply multitenancy filtering.
-	 * @param int|null $registerIdScope Restrict the scan to one register's tables.
+	 * @return ObjectEntity The found object.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException If object not found.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy), passed by name.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	public function findObject(MagicIdentifierFind $find, ?RegisterSchema $table=null, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity;
+
+	/**
+	 * Find an object by identifier in any magic table.
+	 *
+	 * @param MagicIdentifierFind $find          The identifier, whether deleted objects count, and the register to scan.
+	 * @param bool                $_rbac         Whether to apply RBAC checks.
+	 * @param bool                $_multitenancy Whether to apply multitenancy filtering.
 	 *
 	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If object not found in any source.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy), passed by name.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
-	public function findAcrossAllSources(
-		string|int $identifier, bool $includeDeleted = false,
-		// phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps -- named arg convention.
-		bool $_rbac = true,
-		// phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps -- named arg convention.
-		bool $_multitenancy = true,
-		?int $registerIdScope = null
-	): array;
+	public function findAcross(MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): array;
 
 	/**
 	 * Find all ObjectEntities of one register+schema table with filtering, pagination, ids, search and relation narrowing.
@@ -107,6 +118,32 @@ interface MagicObjectFinderInterface {
 	 * @psalm-return list<ObjectEntity>
 	 */
 	public function findMultiple(array $ids): array;
+
+	/**
+	 * Find one live object by id, uuid or slug, in its table when given, else across the tables.
+	 *
+	 * With the RBAC and multitenancy filters: the mapper's own timed find().
+	 *
+	 * @param string|int          $identifier The id, uuid or slug.
+	 * @param RegisterSchema|null $table      The register and schema whose table to search, or null to scan.
+	 *
+	 * @return ObjectEntity
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findOne(string|int $identifier, ?RegisterSchema $table=null): ObjectEntity;
+
+	/**
+	 * The same lookup as findOne() without the RBAC and multitenancy filters, for system work (sweeps, jobs, review outcomes).
+	 *
+	 * @param string|int          $identifier The id, uuid or slug.
+	 * @param RegisterSchema|null $table      The register and schema whose table to search, or null to scan.
+	 *
+	 * @return ObjectEntity
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findUnscoped(string|int $identifier, ?RegisterSchema $table=null): ObjectEntity;
 
 	/**
 	 * Find all objects for a given schema.

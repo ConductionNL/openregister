@@ -521,7 +521,7 @@ import { getCurrentUser } from '@nextcloud/auth'
  * the product, read the base, see what each table becomes, choose the
  * options and follow the import task per table.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-006
  * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 import axios from '@nextcloud/axios'
@@ -880,23 +880,33 @@ export default {
 		 */
 		async confirmBase() {
 			await this.call(async () => {
-				const form = this.baseForm()
-				form.append('policy', policyFor(this.updateExisting))
-				form.append(
-					'views',
-					this.takeViews && this.viewCount > 0 ? 'true' : 'false',
-				)
-				form.append('trial', this.scope === 'trial' ? 'true' : 'false')
 				const response = await axios.post(
 					generateUrl(
 						'/apps/openregister/api/import-previews/base/confirm',
 					),
-					form,
+					this.confirmForm(),
 				)
 				this.job = response.data
 				this.startedAt = new Date()
 				this.startPolling()
 			})
+		},
+
+		/**
+		 * The confirm request: the base form with the chosen policy, whether
+		 * the views come along, and whether this is a trial.
+		 *
+		 * @return {FormData} The form.
+		 */
+		confirmForm() {
+			const form = this.baseForm()
+			form.append('policy', policyFor(this.updateExisting))
+			form.append(
+				'views',
+				this.takeViews && this.viewCount > 0 ? 'true' : 'false',
+			)
+			form.append('trial', this.scope === 'trial' ? 'true' : 'false')
+			return form
 		},
 
 		/**

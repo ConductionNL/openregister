@@ -1,4 +1,4 @@
-/**
+/*!
  * The fixed choices of the LLM configuration modal: providers, the models each
  * provider offers before any are fetched, and the AI features.
  *

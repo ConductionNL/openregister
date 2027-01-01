@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -50,7 +51,7 @@ final class AuditRowWriter {
 	}//end __construct()
 
 	/**
-	 * Write the rows, in sealed windows of RevealFlusher::CHUNK rows.
+	 * Write the rows, in sealed windows of RevealFlusherInterface::CHUNK rows.
 	 *
 	 * @param array<int, AuditTrail> $rows    The rows, unsealed; the mapper seals them.
 	 * @param string                 $failure The error message logged when the write fails.
@@ -61,7 +62,7 @@ final class AuditRowWriter {
 	 */
 	public function write(array $rows, string $failure): int {
 		try {
-			$this->mapper->insertAuditTrails(entries: $rows, chunkSize: RevealFlusher::CHUNK);
+			$this->mapper->insertAuditTrails(entries: $rows, chunkSize: RevealFlusherInterface::CHUNK);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: $failure,

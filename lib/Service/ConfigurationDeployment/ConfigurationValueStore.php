@@ -76,20 +76,18 @@ class ConfigurationValueStore {
 	}//end __construct()
 
 	/**
-	 * Read one address.
+	 * Read an instance-wide on/off setting, off when it was never set.
 	 *
-	 * @param string      $layer     The layer.
-	 * @param string|null $layerRef  The layer reference, null at instance level.
-	 * @param string      $configKey The configuration key.
+	 * @param string $configKey The app configuration key.
 	 *
-	 * @return ConfigurationSnapshot What the address holds, and where it came from.
+	 * @return boolean True when the setting is on.
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
-	public function read(string $layer, ?string $layerRef, string $configKey): ConfigurationSnapshot {
-		return $this->readAt(address: new ConfigurationAddress(layer: $layer, layerRef: $layerRef, configKey: $configKey));
+	public function instanceFlag(string $configKey): bool {
+		return $this->appConfig->getValueBool($this->appName, $configKey, false);
 
-	}//end read()
+	}//end instanceFlag()
 
 	/**
 	 * Read one address.
@@ -221,29 +219,9 @@ class ConfigurationValueStore {
 	 * @return ConfigurationValue|null The row, or null.
 	 */
 	private function rowAt(ConfigurationAddress $address): ?ConfigurationValue {
-		return $this->values->findAtAddress(
-			layer: $address->layer,
-			layerRef: $address->layerRef,
-			configKey: $address->configKey
-		);
+		return $this->values->findAtAddress(address: $address);
 
 	}//end rowAt()
-
-	/**
-	 * Remove one address, returning what it takes to put it back.
-	 *
-	 * @param string      $layer     The layer.
-	 * @param string|null $layerRef  The layer reference.
-	 * @param string      $configKey The configuration key.
-	 *
-	 * @return array<string, mixed> The undo entry for this removal.
-	 *
-	 * @spec openspec/specs/configuration-deployment/spec.md
-	 */
-	public function remove(string $layer, ?string $layerRef, string $configKey): array {
-		return $this->removeAt(address: new ConfigurationAddress(layer: $layer, layerRef: $layerRef, configKey: $configKey));
-
-	}//end remove()
 
 	/**
 	 * Remove one address, returning what it takes to put it back.

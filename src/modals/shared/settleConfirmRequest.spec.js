@@ -1,4 +1,4 @@
-/**
+/*!
  * settleConfirmRequest shows a confirm dialog's outcome the way the delete
  * dialogs' own promise chains did.
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of client-side dialog plumbing.
  */
+
 import { settleConfirmRequest } from './confirmDialogState.js'
 
 jest.mock('../../store/store.js', () => ({

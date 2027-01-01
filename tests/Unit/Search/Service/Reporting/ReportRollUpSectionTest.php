@@ -30,9 +30,11 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRollUp;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRollUpSection;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
+use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +52,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(AggregationQuery::class)]
 #[UsesClass(ReportPeriod::class)]
 #[UsesClass(ReportSectionSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowSections::class)]
 final class ReportRollUpSectionTest extends TestCase {
 
 	/**
@@ -68,13 +71,13 @@ final class ReportRollUpSectionTest extends TestCase {
 	 * @return ReportTemplateGenerator
 	 */
 	private function generator(array $groups, array $nodes): ReportTemplateGenerator {
-		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner = $this->createMock(type: AggregationRunnerInterface::class);
 		$runner->method('runAdhocByRef')->willReturn(['groups' => $groups]);
 
-		$reader = $this->createMock(ReportRowReader::class);
+		$reader = $this->createMock(type: ReportRowReader::class);
 		$reader->method('pair')->willReturnCallback(function (string $registerRef, string $schemaRef): array {
 			$this->read = [$registerRef, $schemaRef];
-			return [$this->createMock(Register::class), $this->createMock(Schema::class)];
+			return [$this->createMock(type: Register::class), $this->createMock(type: Schema::class)];
 		});
 		$reader->method('rows')->willReturnCallback(function ($register, $schema, array $filter, array $fields) use ($nodes): \Generator {
 			$this->read[] = $filter;
@@ -83,11 +86,23 @@ final class ReportRollUpSectionTest extends TestCase {
 		});
 
 		return new ReportTemplateGenerator(
-			new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))),
-			$this->render(),
-			grouped: new ReportGroupedExtras(rollUps: new ReportRollUpSection($reader))
+			sectionQuery: new ReportRowSections(sections: new ReportSectionQuery(services: new AggregationControllerServices(runner: $runner, validator: $this->createMock(type: TimeseriesRequestValidator::class)))),
+			renderService: $this->render(),
+			grouped: new ReportGroupedExtras(rollUps: new ReportRollUpSection(reader: $reader, l10n: $this->translator()))
 		);
 	}//end generator()
+
+	/**
+	 * A translator that marks every string it translates, so a test sees what went through it.
+	 *
+	 * @return IL10N
+	 */
+	private function translator(): IL10N {
+		$l10n = $this->createMock(type: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:'.$text);
+
+		return $l10n;
+	}//end translator()
 
 	/**
 	 * A render service that answers the first section's groups as JSON.
@@ -95,7 +110,7 @@ final class ReportRollUpSectionTest extends TestCase {
 	 * @return ReportRenderService
 	 */
 	private function render(): ReportRenderService {
-		$render = $this->createMock(ReportRenderService::class);
+		$render = $this->createMock(type: ReportRenderService::class);
 		$render->method('renderContent')->willReturnCallback(
 			static fn (ReportContent $content, string $format): array => ['bytes' => json_encode($content->resolvedWidgets[0]['data']['groups'])]
 		);
@@ -113,7 +128,7 @@ final class ReportRollUpSectionTest extends TestCase {
 	 */
 	private static function rolledGroups(ReportTemplateGenerator $generator, array $section): array {
 		$template = ['name' => 'Balance', 'dataSource' => ['register' => 'finance', 'schema' => 'booking'], 'sections' => [$section]];
-		$bytes    = $generator->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv')['bytes'];
+		$bytes    = $generator->generate($template, new ReportPeriod(from: '2026-01-01', to: '2026-12-31'), 'csv')['bytes'];
 
 		return json_decode($bytes, true);
 	}//end rolledGroups()
@@ -131,61 +146,118 @@ final class ReportRollUpSectionTest extends TestCase {
 			'rollUp' => ['schema' => 'account', 'key' => 'code', 'label' => 'name', 'signs' => ['2' => -1], 'filters' => ['active' => true]],
 		];
 
-		$groups = self::rolledGroups($this->generator([['key' => '100', 'value' => 400], ['key' => '200', 'value' => 150]], $nodes), $section);
+		$groups = self::rolledGroups(generator: $this->generator(groups: [['key' => '100', 'value' => 400], ['key' => '200', 'value' => 150]], nodes: $nodes), section: $section);
 
-		$this->assertSame(['finance', 'account', ['active' => true], ['code', 'parent', 'name']], $this->read, 'the tree is read from its own schema in the section register, with its filter and only its fields');
-		$this->assertSame(['1', '10', '100', '2', '200', 'Total'], array_column($groups, 'key'));
-		$this->assertEquals([400.0, 400.0, 400.0, -150.0, -150.0, 250.0], array_column($groups, 'value'));
-		$this->assertSame([1, 2, 3, 1, 2, 0], array_column($groups, 'level'));
-		$this->assertSame('Fixed assets', $groups[1]['label']);
+		$this->assertSame(expected: ['finance', 'account', ['active' => true], ['code', 'parent', 'name']], actual: $this->read, message: 'the tree is read from its own schema in the section register, with its filter and only its fields');
+		$this->assertSame(expected: ['1', '10', '100', '2', '200', 'Total'], actual: array_column($groups, 'key'));
+		$this->assertEquals(expected: [400.0, 400.0, 400.0, -150.0, -150.0, 250.0], actual: array_column($groups, 'value'));
+		$this->assertSame(expected: [1, 2, 3, 1, 2, 0], actual: array_column($groups, 'level'));
+		$this->assertSame(expected: 'Fixed assets', actual: $groups[1]['label']);
 	}//end testTheSectionRollsItsAmountsUpAlongTheTreeItReadsFromAnotherSchema()
 
 	public function testWithoutALabelTheKeyIsTheLabelAndABadSignsValueIsIgnored(): void {
-		$groups = self::rolledGroups($this->generator([['key' => 'a', 'value' => 3]], [['id' => 'a', 'up' => null]]), ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'signs' => 'credit']]);
+		$groups = self::rolledGroups(generator: $this->generator(groups: [['key' => 'a', 'value' => 3]], nodes: [['id' => 'a', 'up' => null]]), section: ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'signs' => 'credit']]);
 
-		$this->assertSame(['id', 'up'], $this->read[3]);
-		$this->assertEquals([['key' => 'a', 'label' => 'a', 'level' => 1, 'value' => 3.0], ['key' => 'Total', 'label' => 'Total', 'level' => 0, 'value' => 3.0]], $groups);
+		$this->assertSame(expected: ['id', 'up'], actual: $this->read[3]);
+		$this->assertEquals(expected: [['key' => 'a', 'label' => 'a', 'level' => 1, 'value' => 3.0], ['key' => 'Total', 'label' => 'nl:Total', 'level' => 0, 'value' => 3.0]], actual: $groups);
 	}//end testWithoutALabelTheKeyIsTheLabelAndABadSignsValueIsIgnored()
 
-	public function testAMalformedRollUpIsRefused(): void {
-		$this->assertNull(ReportRollUpSection::config(['groupBy' => 'x']));
+	public function testSiblingsComeInNaturalKeyOrderDepthFirst(): void {
+		$nodes  = [
+			['id' => '10', 'up' => 'p', 'name' => 'Ten'],
+			['id' => '2', 'up' => 'p', 'name' => 'Two'],
+			['id' => 'p', 'up' => null, 'name' => 'Parent'],
+			['id' => '1', 'up' => 'p', 'name' => 'One'],
+		];
+		$groups = self::rolledGroups(generator: $this->generator(groups: [['key' => '1', 'value' => 1], ['key' => '2', 'value' => 2], ['key' => '10', 'value' => 10]], nodes: $nodes), section: ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'label' => 'name']]);
 
-		foreach ([['rollUp' => 'tree'], ['rollUp' => ['parent' => 'p']], ['rollUp' => ['key' => 'k'], 'columnBy' => 'y'], ['rollUp' => ['key' => 'k'], 'minGroupSize' => 5]] as $section) {
+		$this->assertSame(expected: ['p', '1', '2', '10', 'Total'], actual: array_column($groups, 'key'));
+		$this->assertEquals(expected: [13.0, 1.0, 2.0, 10.0, 13.0], actual: array_column($groups, 'value'));
+	}//end testSiblingsComeInNaturalKeyOrderDepthFirst()
+
+	public function testAnEmptyLabelFallsBackToTheKey(): void {
+		$groups = self::rolledGroups(generator: $this->generator(groups: [['key' => 'a', 'value' => 3]], nodes: [['id' => 'a', 'up' => null, 'name' => '']]), section: ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'label' => 'name']]);
+
+		$this->assertSame(expected: 'a', actual: $groups[0]['label']);
+	}//end testAnEmptyLabelFallsBackToTheKey()
+
+	public function testTheGroupWithoutAValueHasATranslatedCaption(): void {
+		$groups = self::rolledGroups(generator: $this->generator(groups: [['key' => '', 'value' => 5], ['key' => 'a', 'value' => 3]], nodes: [['id' => 'a', 'up' => null, 'name' => 'A']]), section: ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'label' => 'name']]);
+
+		$this->assertSame(expected: ['', 'a', 'Total'], actual: array_column($groups, 'key'));
+		$this->assertSame(expected: 'nl:(no value)', actual: $groups[0]['label']);
+		$this->assertSame(expected: 'A', actual: $groups[1]['label']);
+	}//end testTheGroupWithoutAValueHasATranslatedCaption()
+
+	public function testTheTotalRowIsCaptionedThroughL10nOrByTheTemplate(): void {
+		$nodes = [['id' => 'a', 'up' => null, 'name' => 'A']];
+		$base  = ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'label' => 'name']];
+
+		$default = self::rolledGroups(generator: $this->generator(groups: [['key' => 'a', 'value' => 3]], nodes: $nodes), section: $base);
+		$this->assertSame(expected: 'nl:Total', actual: $default[1]['label']);
+
+		$base['rollUp']['totalLabel'] = 'Grand total';
+		$own = self::rolledGroups(generator: $this->generator(groups: [['key' => 'a', 'value' => 3]], nodes: $nodes), section: $base);
+		$this->assertSame(expected: 'Grand total', actual: $own[1]['label']);
+		$this->assertSame(expected: 'Total', actual: $own[1]['key'], message: 'the key stays stable for consumers');
+	}//end testTheTotalRowIsCaptionedThroughL10nOrByTheTemplate()
+
+	public function testAFieldNameThatIsNotTextIsRefusedNamingTheOption(): void {
+		foreach (['parent', 'label', 'totalLabel'] as $option) {
+			try {
+				ReportRollUpSection::config(['rollUp' => ['key' => 'k', $option => ['x']]]);
+				$this->fail(message: 'refused: '.$option);
+			} catch (InvalidArgumentException $e) {
+				$this->assertStringContainsString(needle: '`'.$option.'`', haystack: $e->getMessage());
+			}
+		}
+	}//end testAFieldNameThatIsNotTextIsRefusedNamingTheOption()
+
+	public function testAMalformedRollUpIsRefused(): void {
+		$this->assertNull(actual: ReportRollUpSection::config(['groupBy' => 'x']));
+
+		foreach ([['rollUp' => 'tree'], ['rollUp' => ['parent' => 'p']], ['rollUp' => ['key' => 'k'], 'columnBy' => 'y'], ['rollUp' => ['key' => 'k'], 'minGroupSize' => 5], ['rollUp' => ['key' => 'k', 'sign' => 2]], ['rollUp' => ['key' => 'k', 'sign' => '-1']]] as $section) {
 			try {
 				ReportRollUpSection::config($section);
-				$this->fail('refused: '.json_encode($section));
+				$this->fail(message: 'refused: '.json_encode($section));
 			} catch (InvalidArgumentException $e) {
-				$this->assertStringContainsString('rollUp', $e->getMessage());
+				$this->assertStringContainsString(needle: 'rollUp', haystack: $e->getMessage());
 			}
 		}
 	}//end testAMalformedRollUpIsRefused()
 
-	public function testARollUpWithoutTheTreeReaderIsRefused(): void {
-		$runner = $this->createMock(AggregationRunnerInterface::class);
-		$runner->method('runAdhocByRef')->willReturn(['groups' => []]);
-		$generator = new ReportTemplateGenerator(new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))), $this->render());
+	public function testTheSectionPassesItsWholeSignToTheRollUp(): void {
+		$groups = self::rolledGroups(generator: $this->generator(groups: [['key' => 'a', 'value' => 3]], nodes: [['id' => 'a', 'up' => null]]), section: ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'sign' => -1]]);
 
-		$this->expectException(InvalidArgumentException::class);
-		self::rolledGroups($generator, ['groupBy' => 'node', 'rollUp' => ['key' => 'id']]);
+		$this->assertEquals(expected: [['key' => 'a', 'label' => 'a', 'level' => 1, 'value' => -3.0], ['key' => 'Total', 'label' => 'nl:Total', 'level' => 0, 'value' => -3.0]], actual: $groups);
+	}//end testTheSectionPassesItsWholeSignToTheRollUp()
+
+	public function testARollUpWithoutTheTreeReaderIsRefused(): void {
+		$runner = $this->createMock(type: AggregationRunnerInterface::class);
+		$runner->method('runAdhocByRef')->willReturn(['groups' => []]);
+		$generator = new ReportTemplateGenerator(sectionQuery: new ReportRowSections(sections: new ReportSectionQuery(services: new AggregationControllerServices(runner: $runner, validator: $this->createMock(type: TimeseriesRequestValidator::class)))), renderService: $this->render());
+
+		$this->expectException(exception: InvalidArgumentException::class);
+		self::rolledGroups(generator: $generator, section: ['groupBy' => 'node', 'rollUp' => ['key' => 'id']]);
 	}//end testARollUpWithoutTheTreeReaderIsRefused()
 
 	public function testAMalformedRollUpIsRefusedBeforeAnythingIsRead(): void {
-		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner = $this->createMock(type: AggregationRunnerInterface::class);
 		$runner->expects($this->never())->method('runAdhocByRef');
-		$generator = new ReportTemplateGenerator(new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))), $this->render());
+		$generator = new ReportTemplateGenerator(sectionQuery: new ReportRowSections(sections: new ReportSectionQuery(services: new AggregationControllerServices(runner: $runner, validator: $this->createMock(type: TimeseriesRequestValidator::class)))), renderService: $this->render());
 
-		$this->expectException(InvalidArgumentException::class);
-		self::rolledGroups($generator, ['groupBy' => 'node', 'rollUp' => ['parent' => 'up']]);
+		$this->expectException(exception: InvalidArgumentException::class);
+		self::rolledGroups(generator: $generator, section: ['groupBy' => 'node', 'rollUp' => ['parent' => 'up']]);
 	}//end testAMalformedRollUpIsRefusedBeforeAnythingIsRead()
 
 	public function testTheCaptionIndentsARollUpRowAndLeavesAPlainGroupAlone(): void {
-		$this->assertSame('    Buildings', ReportRollUp::caption(['key' => '100', 'label' => 'Buildings', 'level' => 3]));
-		$this->assertSame('Total', ReportRollUp::caption(['key' => 'Total', 'label' => 'Total', 'level' => 0]));
-		$this->assertSame('open', ReportRollUp::caption(['key' => 'open', 'value' => 2]));
+		$this->assertSame(expected: '    Buildings', actual: ReportRollUp::caption(['key' => '100', 'label' => 'Buildings', 'level' => 3]));
+		$this->assertSame(expected: 'Total', actual: ReportRollUp::caption(['key' => 'Total', 'label' => 'Total', 'level' => 0]));
+		$this->assertSame(expected: 'open', actual: ReportRollUp::caption(['key' => 'open', 'value' => 2]));
 	}//end testTheCaptionIndentsARollUpRowAndLeavesAPlainGroupAlone()
 
 	public function testTheCaptionMarksAForecastGroupWithoutALevel(): void {
-		$this->assertSame('2027 (forecast)', ReportRollUp::caption(['key' => '2027', 'value' => 4, 'forecast' => true]));
+		$this->assertSame(expected: '2027 (forecast)', actual: ReportRollUp::caption(['key' => '2027', 'value' => 4, 'forecast' => true]));
 	}//end testTheCaptionMarksAForecastGroupWithoutALevel()
 
 	public function testTheHtmlIndentsEachLevelAndBoldsTheTotal(): void {
@@ -196,8 +268,8 @@ final class ReportRollUpSectionTest extends TestCase {
 		];
 		$html = (new HtmlReportWriter())->write(['widgets' => []], [['widget' => ['title' => 'Balance', 'type' => 'grouped'], 'data' => ['groups' => $groups]]]);
 
-		$this->assertStringContainsString('<td style="padding-left: 0.0em">Assets</td>', $html);
-		$this->assertStringContainsString('<td style="padding-left: 1.5em">Fixed &lt;assets&gt;</td>', $html);
-		$this->assertStringContainsString('<tr class="total"><td><strong>Total</strong></td>', $html);
+		$this->assertStringContainsString(needle: '<td style="padding-left: 0.0em">Assets</td>', haystack: $html);
+		$this->assertStringContainsString(needle: '<td style="padding-left: 1.5em">Fixed &lt;assets&gt;</td>', haystack: $html);
+		$this->assertStringContainsString(needle: '<tr class="total"><td><strong>Total</strong></td>', haystack: $html);
 	}//end testTheHtmlIndentsEachLevelAndBoldsTheTotal()
 }//end class

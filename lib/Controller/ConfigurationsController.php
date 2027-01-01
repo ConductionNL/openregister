@@ -23,6 +23,7 @@
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ResourceWrite;
 use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use Exception;
 use OCA\OpenRegister\Controller\Support\ConfigurationsControllerServices;
@@ -181,15 +182,23 @@ class ConfigurationsController extends Controller {
 			return $missing;
 		}
 
-		try {
-			return new JSONResponse(
-				data: $this->configurationMapper->createFromArray($data),
-				statusCode: 201
-			);
-		} catch (Exception $e) {
-			return $this->writeFailed(error: $e, noun: 'Configuration', verb: 'create');
-		}
+		return $this->stored(data: $data);
 	}//end create()
+
+	/**
+	 * Store the new configuration and answer 201, or answer the failure.
+	 *
+	 * @param array<string, mixed> $data The configuration data, with its title.
+	 *
+	 * @return JSONResponse The created configuration, or the refusal.
+	 */
+	private function stored(array $data): JSONResponse {
+		try {
+			return new JSONResponse(data: $this->configurationMapper->createFromArray($data), statusCode: 201);
+		} catch (Exception $e) {
+			return $this->writeFailed(error: $e, write: new ResourceWrite(noun: 'Configuration', verb: 'create'));
+		}
+	}//end stored()
 
 	/**
 	 * Update an existing configuration
@@ -218,7 +227,7 @@ class ConfigurationsController extends Controller {
 				data: $this->configurationMapper->updateFromArray(id: $id, data: $data)
 			);
 		} catch (Exception $e) {
-			return $this->writeFailed(error: $e, noun: 'Configuration', verb: 'update');
+			return $this->writeFailed(error: $e, write: new ResourceWrite(noun: 'Configuration', verb: 'update'));
 		}
 	}//end update()
 
@@ -268,7 +277,7 @@ class ConfigurationsController extends Controller {
 			$this->configurationMapper->delete($configuration);
 			return new JSONResponse(data: null, statusCode: 204);
 		} catch (Exception $e) {
-			return $this->writeFailed(error: $e, noun: 'Configuration', verb: 'delete');
+			return $this->writeFailed(error: $e, write: new ResourceWrite(noun: 'Configuration', verb: 'delete'));
 		}
 	}//end destroy()
 

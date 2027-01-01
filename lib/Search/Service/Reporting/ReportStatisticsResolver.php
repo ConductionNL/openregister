@@ -86,26 +86,27 @@ class ReportStatisticsResolver {
 			return null;
 		}
 
-		$scope = new DashboardScope(
-			registerId: self::idOrNull(value: ($dataSource['register'] ?? null)),
-			schemaId: self::idOrNull(value: ($dataSource['schema'] ?? null))
-		);
-		$hours = self::idOrNull(value: ($dataSource['hours'] ?? null));
-		$key   = implode(':', [$endpoint, (string)$scope->registerId, (string)$scope->schemaId, (string)$hours]);
+		$ids = array_map(static fn (string $part): string => (string)self::idOrNull(value: ($dataSource[$part] ?? null)), ['register', 'schema', 'hours']);
+		$key = implode(':', [$endpoint, ...$ids]);
 
-		return $this->memo[$key] ??= $this->read(endpoint: $endpoint, scope: $scope, hours: $hours);
+		return $this->memo[$key] ??= $this->read(endpoint: $endpoint, dataSource: $dataSource);
 	}//end resolve()
 
 	/**
 	 * Make the read an endpoint stands for.
 	 *
-	 * @param string         $endpoint One of ENDPOINTS.
-	 * @param DashboardScope $scope    Register and schema.
-	 * @param int|null       $hours    Window in hours; null for all time.
+	 * @param string               $endpoint   One of ENDPOINTS.
+	 * @param array<string, mixed> $dataSource The widget's data source: optional `register`, `schema` and `hours` (null for all time).
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function read(string $endpoint, DashboardScope $scope, ?int $hours): array {
+	private function read(string $endpoint, array $dataSource): array {
+		$scope = new DashboardScope(
+			registerId: self::idOrNull(value: ($dataSource['register'] ?? null)),
+			schemaId: self::idOrNull(value: ($dataSource['schema'] ?? null))
+		);
+		$hours = self::idOrNull(value: ($dataSource['hours'] ?? null));
+
 		return match ($endpoint) {
 			'audit-trail/statistics' => $this->auditReads->getAuditTrailStatistics(scope: $scope, hours: $hours),
 			'audit-trail/action-chart-data' => $this->auditReads->getAuditTrailActionChartData(period: $scope->during(from: null, till: null)),
@@ -134,7 +135,7 @@ class ReportStatisticsResolver {
 	 *
 	 * @return int|null
 	 */
-	private static function idOrNull(mixed $value): ?int {
+	private static function idOrNull(mixed $value): int|null {
 		if (is_int($value) === true || (is_string($value) === true && ctype_digit($value) === true)) {
 			$id = (int)$value;
 			if ($id > 0) {

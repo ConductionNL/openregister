@@ -1,4 +1,4 @@
-/**
+/*!
  * What the merge and migration dialogs share about a transfer's outcome.
  *
  * @spec exclude Client-side result shape of the object transfer dialogs.

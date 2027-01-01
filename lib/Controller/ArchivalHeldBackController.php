@@ -27,6 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ArchivalHeldBackServices;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
 use OCA\OpenRegister\Service\Archival\DestructionDryRun;
 use OCA\OpenRegister\Service\Archival\InheritedAppraisal;
 use OCP\AppFramework\Controller;
@@ -46,29 +49,45 @@ use OCP\IUserSession;
 class ArchivalHeldBackController extends Controller {
 
 	/**
-	 * The group that does the archiving work.
+	 * What the next destruction run would do.
+	 *
+	 * @var DestructionDryRun
 	 */
-	private const ARCHIVIST_GROUP = 'archivaris';
+	private readonly DestructionDryRun $dryRun;
+
+	/**
+	 * Who is asking.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Whether they may.
+	 *
+	 * @var IGroupManager
+	 */
+	private readonly IGroupManager $groupManager;
+
+	/**
+	 * Translates the reasons.
+	 *
+	 * @var IL10N
+	 */
+	private readonly IL10N $l10n;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param string            $appName      The app name.
-	 * @param IRequest          $request      The request.
-	 * @param DestructionDryRun $dryRun       What the next destruction run would do.
-	 * @param IUserSession      $userSession  Who is asking.
-	 * @param IGroupManager     $groupManager Whether they may.
-	 * @param IL10N             $l10n         Translates the reasons.
+	 * @param IRequest                 $request  The HTTP request.
+	 * @param ArchivalHeldBackServices $services The controller's services.
 	 */
-	public function __construct(
-		string $appName,
-		IRequest $request,
-		private readonly DestructionDryRun $dryRun,
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groupManager,
-		private readonly IL10N $l10n,
-	) {
-		parent::__construct(appName: $appName, request: $request);
+	public function __construct(IRequest $request, ArchivalHeldBackServices $services) {
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->dryRun       = $services->dryRun;
+		$this->userSession  = $services->userSession;
+		$this->groupManager = $services->groupManager;
+		$this->l10n         = $services->l10n;
 	}//end __construct()
 
 	/**
@@ -178,22 +197,36 @@ class ArchivalHeldBackController extends Controller {
 	private function refuseNonArchivist(): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(
-				data: ['error' => 'Not authenticated'],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
+			return self::refusal(error: 'Not authenticated', status: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$uid = $user->getUID();
-		if ($this->groupManager->isInGroup($uid, self::ARCHIVIST_GROUP) === false
-			&& $this->groupManager->isAdmin($uid) === false
-		) {
-			return new JSONResponse(
-				data: ['error' => 'Insufficient rights: the archivist role is required'],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
+		if ($this->isArchivistOrAdmin(uid: $user->getUID()) === false) {
+			return self::refusal(error: 'Insufficient rights: the archivist role is required', status: Http::STATUS_FORBIDDEN);
 		}
 
 		return null;
 	}//end refuseNonArchivist()
+
+	/**
+	 * Whether the user is in the archivist group or is an admin.
+	 *
+	 * @param string $uid The user id.
+	 *
+	 * @return bool
+	 */
+	private function isArchivistOrAdmin(string $uid): bool {
+		return (new ArchivistRole(groupManager: $this->groupManager))->isArchivistOrAdmin(uid: $uid);
+	}//end isArchivistOrAdmin()
+
+	/**
+	 * A refusal response carrying its reason.
+	 *
+	 * @param string $error  The reason.
+	 * @param int    $status The HTTP status.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function refusal(string $error, int $status): JSONResponse {
+		return new JSONResponse(data: ['error' => $error], statusCode: $status);
+	}//end refusal()
 }//end class

@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-runs-honour-their-declaration/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -122,6 +122,19 @@ class FlowRunAuthorizationTest extends TestCase {
 			'the control: a flow answers to its owner, which is what the declaration always implied'
 		);
 	}//end testTheOwnerMayRunTheirOwnFlow()
+
+	/**
+	 * The owner is compared trimmed: stray whitespace around a stored owner uid does not lock its owner out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-running-a-flow-is-decided-per-flow-in-one-place-req-frh-001
+	 */
+	public function testTheOwnerIsComparedTrimmed(): void {
+		$authorization = new FlowRunAuthorization(access: $this->access(uid: 'anja'));
+
+		$this->assertTrue($authorization->mayRun(flow: $this->flow(owner: ' anja ')));
+	}//end testTheOwnerIsComparedTrimmed()
 
 	/**
 	 * 🔴 Holding `flow.update` no longer runs somebody else's flow (Ruben,

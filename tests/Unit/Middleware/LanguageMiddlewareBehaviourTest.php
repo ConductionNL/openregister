@@ -19,17 +19,16 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware;
 
 use OCA\OpenRegister\Db\TranslationMapperInterface;
 use OCA\OpenRegister\Middleware\LanguageMiddleware;
-use OCA\OpenRegister\Service\LanguageServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\LanguageMiddleware
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\LanguageMiddleware::class)]
 class LanguageMiddlewareBehaviourTest extends TestCase {
 
 	private LanguageServiceInterface&MockObject $language;

@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
 use OCA\OpenRegister\Service\Search\ContentSnippetSource;
+use OCA\OpenRegister\Service\Search\SnippetCopyState;
 use OCA\OpenRegister\Service\Search\SnippetBuilder;
 use OCA\OpenRegister\Service\Search\StemmedHeadline;
 use OCP\DB\IResult;
@@ -33,6 +34,7 @@ use RuntimeException;
 #[CoversClass(SnippetBuilder::class)]
 #[CoversClass(StemmedHeadline::class)]
 #[UsesClass(ContentSnippetSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SnippetCopyState::class)]
 class StemmedPassageTest extends TestCase {
 
 	private const S = StemmedHeadline::START;
@@ -94,7 +96,7 @@ class StemmedPassageTest extends TestCase {
 	public function testTheHeadlineTextIsEscapedExceptTheMarks(): void {
 		$builder = new SnippetBuilder(headline: $this->headline('<b>kap</b> & ' . self::S . 'bomen' . self::E));
 
-		$snippet = $builder->forContent(search: 'boom', source: new ContentSnippetSource(fileId: 3, text: '<b>kap</b> & bomen', anonymisedCopy: true, verdict: 'clean', published: true, readableByCaller: true));
+		$snippet = $builder->forContent(search: 'boom', source: new ContentSnippetSource(fileId: 3, text: '<b>kap</b> & bomen', copy: new SnippetCopyState(anonymisedCopy: true, verdict: 'clean', published: true), readableByCaller: true));
 
 		$this->assertSame('&lt;b&gt;kap&lt;/b&gt; &amp; <mark>bomen</mark>', $snippet['text']);
 	}

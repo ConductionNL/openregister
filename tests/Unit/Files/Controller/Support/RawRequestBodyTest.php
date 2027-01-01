@@ -25,11 +25,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Controller\Support;
 
 use OCA\OpenRegister\Files\Controller\Support\RawRequestBody;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Controller\Support\RawRequestBody
- */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Support\RawRequestBody::class)]
 class RawRequestBodyTest extends TestCase {
 
 	/**

@@ -32,14 +32,13 @@ use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
 use OCA\OpenRegister\Service\Object\UpsertOnKeyHandler;
 use OCA\OpenRegister\Service\Object\UpsertOnKeyHandlerInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F07InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -89,7 +88,7 @@ final class F07InterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsImplementedAndBound(string $class, string $contract, string $registrar, string $component): void {
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertSame($class, ($bindings[$contract] ?? null), $contract . ' is bound in ' . $registrar);
 	}//end testTheInterfaceIsImplementedAndBound()
 

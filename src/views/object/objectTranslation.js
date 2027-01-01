@@ -1,11 +1,11 @@
-/**
+/*!
  * The object page's Translate action (ai-translation-with-a-glossary task
  * 3.2): whether an object can be translated, and how a bulk-translate result
  * lands on the object before it is saved.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
- * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ * @spec openspec/specs/register-i18n/spec.md
  */
 
 /** The reason prefix BulkTranslationService gives a field it stored as a draft. */
@@ -36,7 +36,7 @@ function isBlank(value) {
  *
  * @param {object|null} schema The schema, as `GET /api/schemas/{id}` answers it.
  * @return {string[]} The property names.
- * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ * @spec openspec/specs/register-i18n/spec.md
  */
 export function translatableProperties(schema) {
 	const properties = schema?.properties
@@ -53,7 +53,7 @@ export function translatableProperties(schema) {
  *
  * @param {object|null} register The register, as `GET /api/registers/{id}` answers it.
  * @return {string[]} The language codes, the default first.
- * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ * @spec openspec/specs/register-i18n/spec.md
  */
 export function registerLanguages(register) {
 	const languages = Array.isArray(register?.languages) ? register.languages : []
@@ -73,7 +73,7 @@ export function registerLanguages(register) {
  * @param {string[]} facts.languages The register's languages.
  * @param {string[]} facts.translatable The schema's translatable properties.
  * @return {boolean} True when the action is shown.
- * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ * @spec openspec/specs/register-i18n/spec.md
  */
 export function canTranslate({ isAdmin, languages, translatable }) {
 	return isAdmin === true && languages.length > 1 && translatable.length > 0
@@ -124,7 +124,7 @@ function languageMaps(source, properties) {
  * @param {object} object The object as the page holds it.
  * @param {{to: string, translated: Object<string, string>}} result The bulk-translate answer.
  * @return {object|null} The object to save, or null when nothing was translated.
- * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ * @spec openspec/specs/register-i18n/spec.md
  */
 export function withTranslations(object, result) {
 	const to = result?.to
@@ -173,7 +173,7 @@ function languageSlots(existing) {
 /**
  * A field stored as a draft, with the glossary terms that are missing.
  *
- * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ * @spec openspec/specs/register-i18n/spec.md
  * @param {string} property The field
  * @param {string} text The skip reason, starting with GLOSSARY_MISS
  * @return {{property: string, terms: string}} The entry
@@ -189,7 +189,7 @@ function draftedEntry(property, text) {
  *
  * @param {{translated?: object, skipped?: Object<string, string>}} result The answer.
  * @return {{drafted: Array<{property: string, terms: string}>, skipped: Array<{property: string, reason: string}>}} The two lists.
- * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ * @spec openspec/specs/register-i18n/spec.md
  */
 export function draftedAndSkipped(result) {
 	const drafted = []
@@ -214,7 +214,7 @@ export function draftedAndSkipped(result) {
  * @param {object|null} item The store's active register or schema.
  * @param {string|number} reference The record address's register or schema.
  * @return {object|null} The item, or null when it is another one or missing.
- * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ * @spec openspec/specs/register-i18n/spec.md
  */
 export function sameRecord(item, reference) {
 	if (!item || isBlank(reference)) {

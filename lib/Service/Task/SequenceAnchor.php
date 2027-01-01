@@ -42,4 +42,22 @@ final readonly class SequenceAnchor {
 		public ?SequenceProvenance $provenance = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The same anchor, started in the given register.
+	 *
+	 * @param int|null $registerId The anchor's register, null when it is not known as a number.
+	 *
+	 * @return self The anchor with that register; requester and provenance kept.
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
+	 */
+	public function inRegister(?int $registerId): self {
+		return new self(
+			objectUuid: $this->objectUuid,
+			requesterId: $this->requesterId,
+			registerId: $registerId,
+			provenance: $this->provenance
+		);
+	}//end inRegister()
 }//end class

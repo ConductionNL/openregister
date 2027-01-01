@@ -30,9 +30,6 @@ use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Migration\Version1Date20261024120000
- */
 final class Version1Date20261024120000SharedKeysTest extends TestCase {
 
 	/**

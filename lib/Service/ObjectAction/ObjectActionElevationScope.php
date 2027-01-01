@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+ * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ namespace OCA\OpenRegister\Service\ObjectAction;
 /**
  * Holds the elevation of the action run in progress.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+ * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
  */
 final class ObjectActionElevationScope {
 
@@ -58,7 +58,7 @@ final class ObjectActionElevationScope {
 	 *
 	 * @return mixed Whatever the body returned.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	public static function run(ActionElevation $elevation, callable $operation): mixed {
 		self::$frames[] = ['action' => $elevation->action, 'person' => $elevation->person, 'entries' => $elevation->entries, 'used' => []];
@@ -77,7 +77,7 @@ final class ObjectActionElevationScope {
 	 *
 	 * @return bool True when the open elevation lists it.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	public static function permits(ElevatedWrite $write): bool {
 		$frame = array_key_last(self::$frames);
@@ -110,7 +110,7 @@ final class ObjectActionElevationScope {
 	private static function permitsInFrame(int $frame, ElevatedWrite $write): bool {
 		foreach (self::$frames[$frame]['entries'] as $entry) {
 			if (self::matches(entry: $entry, write: $write) === true) {
-				self::$frames[$frame]['used'][self::usedKey(registerId: $write->registerId, schemaId: $write->schemaId, verb: $write->verb)] = true;
+				self::$frames[$frame]['used'][self::usedKey(write: $write)] = true;
 				return true;
 			}
 		}
@@ -121,17 +121,15 @@ final class ObjectActionElevationScope {
 	/**
 	 * The attribution an audit row of an elevated write carries, or null.
 	 *
-	 * @param string|int|null $registerId The register of the audited object.
-	 * @param string|int|null $schemaId   The schema of the audited object.
-	 * @param string          $verb       The audited action.
+	 * @param ElevatedWrite $write The audited object's schema and register, and the audited action.
 	 *
 	 * @return array{elevatedBy: string, triggeredBy: string|null, runAs: string}|null The attribution.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
-	public static function attributionFor(string|int|null $registerId, string|int|null $schemaId, string $verb): ?array {
+	public static function attributionFor(ElevatedWrite $write): ?array {
 		$frame = array_key_last(self::$frames);
-		if ($frame === null || isset(self::$frames[$frame]['used'][self::usedKey(registerId: $registerId, schemaId: $schemaId, verb: $verb)]) === false) {
+		if ($frame === null || isset(self::$frames[$frame]['used'][self::usedKey(write: $write)]) === false) {
 			return null;
 		}
 
@@ -145,14 +143,12 @@ final class ObjectActionElevationScope {
 	/**
 	 * The key under which a frame records an elevated write it permitted.
 	 *
-	 * @param string|int|null $registerId The register written to.
-	 * @param string|int|null $schemaId   The schema written to.
-	 * @param string          $verb       The action.
+	 * @param ElevatedWrite $write The schema and register written to, and the action.
 	 *
 	 * @return string The key.
 	 */
-	private static function usedKey(string|int|null $registerId, string|int|null $schemaId, string $verb): string {
-		return $registerId . ':' . $schemaId . ':' . $verb;
+	private static function usedKey(ElevatedWrite $write): string {
+		return $write->registerId . ':' . $write->schemaId . ':' . $write->verb;
 	}//end usedKey()
 
 	/**

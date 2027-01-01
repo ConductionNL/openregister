@@ -1,4 +1,4 @@
-/**
+/*!
  * The property editor's two index switches: a new property asks for neither
  * index, and the text-search switch is only offered where the instance can
  * build that index.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import EditSchemaProperty from './EditSchemaProperty.vue'
 import { fetchSchemaIndexes } from '../../services/schemaIndexes.js'
 

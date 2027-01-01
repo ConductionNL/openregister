@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\RetentionClock;
 use OCA\OpenRegister\Service\Archival\ActionDateFollower;
 use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -118,7 +119,9 @@ class ActionDateFollowerGoldenTest extends TestCase {
 	public function testAnUnchangedDateChangesNothing(): void {
 		$block  = ['archiefstatus' => 'nog_te_archiveren', 'bewaartermijn' => 'P5Y', 'archiefactiedatum' => '2031-01-01'];
 		$object = $this->record($block);
-		$this->calculator->expects($this->once())->method('calculate')->with($object, $this->anything(), 'P5Y')->willReturn('2031-01-01');
+		$this->calculator->expects($this->once())->method('calculate')->with(
+			$this->callback(static fn (RetentionClock $clock): bool => $clock->object === $object && $clock->retentionPeriod === 'P5Y')
+		)->willReturn('2031-01-01');
 
 		$this->assertFalse($this->follower->follow($object, new Schema()));
 		$this->assertSame($block, $object->getRetention());

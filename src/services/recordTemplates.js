@@ -1,4 +1,4 @@
-/**
+/*!
  * Record templates on the create dialog: the templates a user may start a
  * record from, and a template's values as they still fit the schema.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 
@@ -55,12 +56,79 @@ export function valueType(value) {
  * Whether a value still fits a property's declared type. A property without a
  * type takes anything; null fits any property; an integer fits a number; a
  * file property takes what the file input stores (an id, an object or a list).
+ * A value that is not one of the property's `enum` values, or not equal to its
+ * `const`, no longer fits either.
  *
+ * @param {*} value The template value.
+ * @param {object} property The schema property.
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-value-that-no-longer-fits-is-left-out
+ * @return {boolean}
+ */
+export function fitsProperty(value, property) {
+	return fitsType(value, property) && isAllowedValue(value, property)
+}
+
+/**
+ * Whether a value is one the property allows: listed in its `enum` or equal to
+ * its `const`. A property with neither, and null, allow anything.
+ *
+ * @param {*} value The template value.
+ * @param {object} property The schema property.
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-value-that-no-longer-fits-is-left-out
+ * @return {boolean}
+ */
+export function isAllowedValue(value, property) {
+	if (value === null) return true
+	return inEnum(value, property) && matchesConst(value, property)
+}
+
+/**
+ * Whether two values are equal as JSON.
+ *
+ * @param {*} left One value.
+ * @param {*} right The other value.
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-value-that-no-longer-fits-is-left-out
+ * @return {boolean}
+ */
+function sameValue(left, right) {
+	return JSON.stringify(left) === JSON.stringify(right)
+}
+
+/**
+ * Whether a value is listed in the property's `enum`; true without one.
+ *
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-value-that-no-longer-fits-is-left-out
  * @param {*} value The template value.
  * @param {object} property The schema property.
  * @return {boolean}
  */
-export function fitsProperty(value, property) {
+function inEnum(value, property) {
+	if (!Array.isArray(property?.enum)) return true
+	return property.enum.some((allowed) => sameValue(allowed, value))
+}
+
+/**
+ * Whether a value equals the property's `const`; true without one.
+ *
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-value-that-no-longer-fits-is-left-out
+ * @param {*} value The template value.
+ * @param {object} property The schema property.
+ * @return {boolean}
+ */
+function matchesConst(value, property) {
+	if (!property || !Object.hasOwn(property, 'const')) return true
+	return sameValue(property.const, value)
+}
+
+/**
+ * Whether a value still has a type its property declares.
+ *
+ * @param {*} value The template value.
+ * @param {object} property The schema property.
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-value-that-no-longer-fits-is-left-out
+ * @return {boolean}
+ */
+function fitsType(value, property) {
 	const declared = property?.type
 	if (!declared || value === null) return true
 	const types = Array.isArray(declared) ? declared : [declared]
@@ -76,13 +144,15 @@ export function fitsProperty(value, property) {
 
 /**
  * A template's values as they apply to a schema today: values whose property
- * no longer exists, or whose type no longer matches, are dropped and named.
+ * no longer exists, whose type no longer matches or that is no longer one of
+ * its allowed values are dropped and named.
  * The record is still saved through the normal save, so validation and RBAC
  * apply to what is kept.
  *
  * @param {object} template The template (`values` keyed by property name).
  * @param {object} schema The schema the record is created in.
  * @return {{values: object, dropped: Array<{field: string, reason: string}>}}
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-value-that-no-longer-fits-is-left-out
  */
 export function applyTemplate(template, schema) {
 	const properties = schema?.properties || {}
@@ -100,16 +170,19 @@ export function applyTemplate(template, schema) {
 
 /**
  * Why a template value no longer applies to a schema: its property is gone
- * (`missing`) or no longer takes its type (`type`). Empty when it applies.
+ * (`missing`), no longer takes its type (`type`) or is no longer one of its
+ * allowed values (`enum`). Empty when it applies.
  *
  * @param {Array} entry The template's `[field, value]`.
  * @param {object} properties The schema's properties.
- * @return {''|'missing'|'type'} The reason, or ''.
+ * @return {''|'missing'|'type'|'enum'} The reason, or ''.
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-value-that-no-longer-fits-is-left-out
  */
 function dropReason(entry, properties) {
 	const [field, value] = entry
 	if (!Object.hasOwn(properties, field)) return 'missing'
-	return fitsProperty(value, properties[field]) ? '' : 'type'
+	if (!fitsType(value, properties[field])) return 'type'
+	return isAllowedValue(value, properties[field]) ? '' : 'enum'
 }
 
 /** Property formats whose value belongs to one record: its identity and its dates. */

@@ -159,7 +159,7 @@ final class DeclaredRuleDescriptors {
 				'key' => $state,
 				'label' => $state,
 				'source' => ('x-openregister-lifecycle.states.' . $state . '.fields'),
-				'actions' => RuleVocabulary::KINDS[RuleVocabulary::KIND_STATE_FIELD_RULE]['actions'],
+				'actions' => RuleVocabularyTable::kinds()[RuleVocabulary::KIND_STATE_FIELD_RULE]['actions'],
 				'condition' => ($block['condition'] ?? null),
 			],
 			declaration: $block

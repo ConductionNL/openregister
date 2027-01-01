@@ -28,15 +28,17 @@ The section first sums `amount` per `account`, as any grouped section does. `rol
 | --- | --- |
 | `key` | The node property that holds the key the amounts are grouped on. Required. |
 | `parent` | The node property that holds the parent's key. Default `parent`. A relation object counts by its `id` or `uuid`. |
+| `totalLabel` | The caption of the total row. Default: "Total", translated. |
 | `label` | The node property shown as the row's caption. Default: the key. |
 | `register`, `schema` | Where the nodes live. Default: the section's own. |
-| `filters` | Narrow the nodes read, in the object-collection filter vocabulary. |
+| `filters` | Narrow the nodes read, in the object-collection filter vocabulary. A `{"$param": "<name>"}` value takes the template's parameter, as a section filter does. |
+| `sign` | `1` (default) or `-1`: the sign every node starts with, so a whole section can read debit positive. A node in `signs` still wins for itself and everything below it. Any other value is refused before anything is read. |
 | `signs` | A node key mapped to `1` or `-1`. The sign applies to that node and every node below it, unless a deeper node sets its own. |
 | `depth` | The number of levels shown. An amount below that level is counted in its ancestor at the last level shown. |
 
 ## What a roll-up section returns
 
-The groups come in tree order, depth first. Each row has `key`, `label`, `level` (1 for a root) and `value`: its own signed amount plus the values of its children. The last row is the total, at level 0, the sum of every signed amount.
+The groups come in tree order, depth first. Siblings are listed in natural key order, so account 2 comes before account 10. Each row has `key`, `label`, `level` (1 for a root) and `value`: its own signed amount plus the values of its children. The last row is the total, at level 0, the sum of every signed amount.
 
 ```json
 "groups": [
@@ -58,3 +60,7 @@ The amounts and the nodes are each read with the caller's rights. A node or an a
 ## Refused templates
 
 A template is refused before anything is read when `rollUp` is not an object, names no `key`, or sits on a section that also has `columnBy` or `minGroupSize` (a subtotal would add a hidden small group back up).
+
+## Captions
+
+Every row has a caption. A node without a `label` value is captioned with its key. Amounts booked on objects without a value for the section's `groupBy` form a root captioned "(no value)", translated. A `parent`, `label` or `totalLabel` that is not a string is refused before anything is read, and the error names the option.

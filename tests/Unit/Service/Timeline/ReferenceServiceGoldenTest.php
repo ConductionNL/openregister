@@ -33,30 +33,22 @@ use OCA\OpenRegister\Notifications\Service\Timeline\ReferenceService;
 use OCA\OpenRegister\Notifications\Service\Timeline\ReferenceSource;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Timeline\ReferenceService
- * @uses   \OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException
- * @uses   \OCA\OpenRegister\Notifications\Service\Timeline\OptionalPayloadString
- * @uses   \OCA\OpenRegister\Notifications\Service\Timeline\ReferenceSource
- * @uses   \OCA\OpenRegister\Notifications\Db\EntryReference
- * @uses   \OCA\OpenRegister\Notifications\Db\ReferencePattern
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Notifications\Db\AdministeredDeclaration
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Timeline\ReferenceService::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException::class)]
+#[UsesTrait(\OCA\OpenRegister\Notifications\Service\Timeline\OptionalPayloadString::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\ReferenceSource::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\EntryReference::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\ReferencePattern::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\AdministeredDeclaration::class)]
 class ReferenceServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/reference-service-golden.json';
 

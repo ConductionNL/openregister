@@ -44,8 +44,6 @@ use RuntimeException;
  * provisions folders and magic tables for, what it logs, and what it returns
  * or throws. Expected calls live in `fixtures/import-from-app-golden.json`;
  * set `OR_GOLDEN_WRITE=1` to regenerate it.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Configuration\ImportHandler
  */
 class ImportHandlerImportFromAppCharacterizationTest extends TestCase {
 

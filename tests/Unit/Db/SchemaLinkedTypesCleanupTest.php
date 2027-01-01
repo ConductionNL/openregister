@@ -25,26 +25,26 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\LinkedTypesRule;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests confirming Schema::VALID_LINKED_TYPES has been removed and
  * validateLinkedTypesValue() works through the registry path.
- *
- * @coversDefaultClass \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\RegisterLeafProvidersEvent
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationRegistry
- * @uses \OCA\OpenRegister\Service\Integration\LeafBundle
- * @uses \OCA\OpenRegister\Service\Integration\LeafRegistry
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationRegistrar
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\LinkedTypesRule
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterLeafProvidersEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\LeafBundle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\LeafRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SchemaLinkedTypesCleanupTest extends TestCase {
 
 	private Schema $schema;
@@ -55,8 +55,6 @@ class SchemaLinkedTypesCleanupTest extends TestCase {
 
 	/**
 	 * VALID_LINKED_TYPES constant must no longer exist on Schema.
-	 *
-	 * @covers \OCA\OpenRegister\Db\Schema
 	 *
 	 * @spec openspec/changes/cleanup-linked-entity-type-map/tasks.md#task-3
 	 */
@@ -75,8 +73,6 @@ class SchemaLinkedTypesCleanupTest extends TestCase {
 	 * This preserves backward compatibility for unit tests that build
 	 * Schema instances outside a booted NC container.
 	 *
-	 * @covers \OCA\OpenRegister\Db\Schema::setConfiguration
-	 *
 	 * @spec openspec/changes/cleanup-linked-entity-type-map/tasks.md#task-3
 	 */
 	public function testLinkedTypesAcceptedWhenRegistryUnavailable(): void {
@@ -92,8 +88,6 @@ class SchemaLinkedTypesCleanupTest extends TestCase {
 
 	/**
 	 * setConfiguration with null linkedTypes succeeds (no validation needed).
-	 *
-	 * @covers \OCA\OpenRegister\Db\Schema::setConfiguration
 	 *
 	 * @spec openspec/changes/cleanup-linked-entity-type-map/tasks.md#task-3
 	 */
@@ -117,8 +111,6 @@ class SchemaLinkedTypesCleanupTest extends TestCase {
 	 * test exercises the validator directly via reflection so the rejection
 	 * itself stays covered.
 	 *
-	 * @covers \OCA\OpenRegister\Db\Schema\LinkedTypesRule::validateLinkedTypesValue
-	 *
 	 * @spec openspec/changes/cleanup-linked-entity-type-map/tasks.md#task-3
 	 */
 	public function testLinkedTypesThrowsWhenNotArray(): void {
@@ -132,8 +124,6 @@ class SchemaLinkedTypesCleanupTest extends TestCase {
 	 * setConfiguration() drops (rather than throws for) a non-array
 	 * linkedTypes value — public-surface counterpart to
 	 * {@see testLinkedTypesThrowsWhenNotArray()}.
-	 *
-	 * @covers \OCA\OpenRegister\Db\Schema::setConfiguration
 	 *
 	 * @spec openspec/changes/cleanup-linked-entity-type-map/tasks.md#task-3
 	 */
@@ -156,8 +146,6 @@ class SchemaLinkedTypesCleanupTest extends TestCase {
 	 * `setConfiguration()` no longer lets this exception escape — see
 	 * {@see testLinkedTypesThrowsWhenNotArray()} for the rationale.
 	 *
-	 * @covers \OCA\OpenRegister\Db\Schema\LinkedTypesRule::validateLinkedTypesValue
-	 *
 	 * @spec openspec/changes/cleanup-linked-entity-type-map/tasks.md#task-3
 	 */
 	public function testLinkedTypesThrowsWhenContainsNonString(): void {
@@ -170,8 +158,6 @@ class SchemaLinkedTypesCleanupTest extends TestCase {
 	/**
 	 * getLinkedTypes returns the configuration linkedTypes array.
 	 *
-	 * @covers \OCA\OpenRegister\Db\Schema::getLinkedTypes
-	 *
 	 * @spec openspec/changes/cleanup-linked-entity-type-map/tasks.md#task-3
 	 */
 	public function testGetLinkedTypesReturnsConfigurationArray(): void {
@@ -182,8 +168,6 @@ class SchemaLinkedTypesCleanupTest extends TestCase {
 
 	/**
 	 * getLinkedTypes returns empty array when no configuration is set.
-	 *
-	 * @covers \OCA\OpenRegister\Db\Schema::getLinkedTypes
 	 *
 	 * @spec openspec/changes/cleanup-linked-entity-type-map/tasks.md#task-3
 	 */

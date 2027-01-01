@@ -18,18 +18,18 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Webhook;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Webhook
- * @covers \OCA\OpenRegister\Db\FlowRun
- * @covers \OCA\OpenRegister\Db\Organisation
- * @covers \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- */
+#[CoversClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
 final class EntityPredicatesDirectTest extends TestCase {
 
 	/**

@@ -23,12 +23,11 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Service\Flow\FlowConsentParking;
 use OCA\OpenRegister\Service\Flow\FlowConsentSweepInterface;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class M25InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -56,7 +55,7 @@ final class M25InterfaceBindingsTest extends TestCase {
 
 	#[DataProvider('bindings')]
 	public function testTheInterfaceIsBoundToTheClass(string $interface, string $class): void {
-		$this->assertSame($class, (FlowWiring::BINDINGS[$interface] ?? null));
+		$this->assertSame($class, (FlowWiring::bindings()[$interface] ?? null));
 	}
 
 	#[DataProvider('bindings')]

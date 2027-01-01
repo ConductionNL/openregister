@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of client-side RBAC table rendering.
  */
+
 import { mount } from '@vue/test-utils'
 import { h, nextTick, reactive } from 'vue'
 import RbacTable from './RbacTable.vue'

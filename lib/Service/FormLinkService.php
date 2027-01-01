@@ -47,7 +47,6 @@ use Throwable;
  * @category Service
  * @package  OCA\OpenRegister\Service
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class FormLinkService implements FormLinkServiceInterface {
@@ -95,34 +94,12 @@ class FormLinkService implements FormLinkServiceInterface {
 	];
 
 	/**
-	 * The parent row synthesised for a submission whose form is not linked itself.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const SYNTHETIC_PARENT = [
-		'id' => null,
-		'objectUuid' => null,
-		'registerId' => null,
-		'schemaId' => null,
-		'formId' => null,
-		'formHash' => null,
-		'submissionId' => null,
-		'title' => null,
-		'status' => null,
-		'expiresAt' => null,
-		'linkedBy' => null,
-		'linkedAt' => null,
-		'submissions' => [],
-		'synthetic' => true,
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param FormLinkMapperInterface $formLinkMapper Form-link mapper.
 	 * @param ContainerInterface      $container      DI container for late-bound NC Forms classes.
 	 * @param IDBConnection           $db             DB connection.
-	 * @param LinkServiceRuntime      $runtime        App manager, user session and logger.
+	 * @param LinkServiceRuntimeInterface      $runtime        App manager, user session and logger.
 	 *
 	 * @return void
 	 */
@@ -130,7 +107,7 @@ class FormLinkService implements FormLinkServiceInterface {
 		private readonly FormLinkMapperInterface $formLinkMapper,
 		private readonly ContainerInterface $container,
 		private readonly IDBConnection $db,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 	}//end __construct()
 
@@ -166,49 +143,8 @@ class FormLinkService implements FormLinkServiceInterface {
 			$byForm[$link->getFormId()] = $link->jsonSerialize() + ['submissions' => []];
 		}
 
-		return $this->nestSubmissions(byForm: $byForm, submissions: $submissions);
+		return (new FormLinkNesting())->nested(byForm: $byForm, submissions: $submissions);
 	}//end getLinkedForms()
-
-	/**
-	 * Nest submission rows under their form row, synthesising a parent when the form itself is not linked.
-	 *
-	 * @param array<int, array<string, mixed>> $byForm      Form-level rows keyed by form id.
-	 * @param list<array<string, mixed>>       $submissions Submission-level rows.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function nestSubmissions(array $byForm, array $submissions): array {
-		foreach ($submissions as $sub) {
-			$formId = $sub['formId'];
-			// Synthesize a minimal parent row so the submission has a home in the response
-			// even when only the submission was explicitly linked.
-			$byForm[$formId] ??= $this->syntheticParent(submission: $sub);
-			$byForm[$formId]['submissions'][] = $sub;
-		}
-
-		return array_values($byForm);
-	}//end nestSubmissions()
-
-	/**
-	 * The parent row shown for a submission whose form has no form-level link.
-	 *
-	 * @param array<string, mixed> $submission The serialised submission link.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function syntheticParent(array $submission): array {
-		return array_replace(
-			self::SYNTHETIC_PARENT,
-			[
-				'objectUuid' => $submission['objectUuid'],
-				'registerId' => $submission['registerId'],
-				'schemaId' => $submission['schemaId'] ?? null,
-				'formId' => $submission['formId'],
-				'formHash' => $submission['formHash'] ?? null,
-				'title' => $submission['title'] ?? null,
-			]
-		);
-	}//end syntheticParent()
 
 	/**
 	 * Link an existing NC Forms form to an OR object.
@@ -237,20 +173,18 @@ class FormLinkService implements FormLinkServiceInterface {
 
 		$this->requireOwnedForm(formId: $formId, uid: $uid);
 
-		return $this->insertFormLink(scope: $scope, formId: $formId, uid: $uid);
+		return $this->insertFormLink(link: $scope->newLink(uid: $uid), formId: $formId);
 	}//end linkFormTo()
 
 	/**
 	 * Insert the form-level link row for a form the caller may link.
 	 *
-	 * @param FormLinkScope $scope  The object, register and schema.
-	 * @param integer       $formId The NC Forms form id.
-	 * @param string        $uid    The acting user.
+	 * @param FormLink $link   The new link for the object, register, schema and acting user.
+	 * @param integer  $formId The NC Forms form id.
 	 *
 	 * @return FormLink The created link row.
 	 */
-	private function insertFormLink(FormLinkScope $scope, int $formId, string $uid): FormLink {
-		$link = $scope->newLink(uid: $uid);
+	private function insertFormLink(FormLink $link, int $formId): FormLink {
 		$link->setSubmissionId(null);
 		return $this->insertLink(link: $link, formId: $formId);
 	}//end insertFormLink()
@@ -382,7 +316,7 @@ class FormLinkService implements FormLinkServiceInterface {
 			return $existing;
 		}
 
-		return $this->insertFormLink(scope: $scope, formId: (int)$entity->getId(), uid: $uid);
+		return $this->insertFormLink(link: $scope->newLink(uid: $uid), formId: (int)$entity->getId());
 	}//end createAndLinkForm()
 
 	/**

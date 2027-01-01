@@ -27,21 +27,22 @@ use OCA\OpenRegister\Service\Object\InverseRelationCache;
 use OCA\OpenRegister\Service\Object\InverseRelationPreload;
 use OCA\OpenRegister\Service\Object\InverseRenderSupport;
 use OCA\OpenRegister\Service\Object\InverseSchemaLookups;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * An items-level `inversedBy: []` wins over the property's own and names no field: nothing is queried,
  * and every entity still gets an empty cache entry so the render does not fall back to the slow lookup.
- *
- * @covers \OCA\OpenRegister\Service\Object\InverseRelationPreload
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\InverseObjectHooks
- * @uses \OCA\OpenRegister\Service\Object\InverseRenderSupport
- * @uses \OCA\OpenRegister\Service\Object\InverseSchemaLookups
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\InverseRelationPreload::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseObjectHooks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRenderSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseSchemaLookups::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class InverseRelationPreloadEmptyFieldsTest extends TestCase {
 
 	/**
@@ -55,7 +56,7 @@ class InverseRelationPreloadEmptyFieldsTest extends TestCase {
 		$target = new Schema();
 
 		$mapper = $this->createMock(MagicMapperInterface::class);
-		$mapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$mapper->expects($this->never())->method('findByRelationBatchIn');
 
 		$cache = $this->createMock(InverseRelationCache::class);
 		$cache->expects($this->once())

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1.3
+ * @spec openspec/specs/person-aware-detection/spec.md
  */
 
 declare(strict_types=1);
@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsDirectory;
+use OCA\OpenRegister\Service\Anonymisation\OfficialsReader;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IGroup;
 use OCP\IGroupManager;
@@ -51,7 +52,10 @@ class OfficialsDirectoryTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
-		$this->assertSame([], (new OfficialsDirectory($groups, $container, $this->createMock(LoggerInterface::class)))->officials(source: null));
+		$this->assertSame([], (new OfficialsDirectory(
+			new OfficialsReader($groups, $container),
+			$this->createMock(LoggerInterface::class)
+		))->officials(source: null));
 	}//end testNoSourceListsNoOfficials()
 
 	public function testAGroupsSourceListsEachMemberUnderTheGroupsCapacity(): void {
@@ -62,7 +66,10 @@ class OfficialsDirectoryTest extends TestCase {
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('get')->willReturnMap([['college', $college], ['staff', $staff], ['gone', null]]);
 
-		$officials = (new OfficialsDirectory($groups, $this->createMock(ContainerInterface::class), $this->createMock(LoggerInterface::class)))->officials(
+		$officials = (new OfficialsDirectory(
+			new OfficialsReader($groups, $this->createMock(ContainerInterface::class)),
+			$this->createMock(LoggerInterface::class)
+		))->officials(
 			source: ['type' => 'groups', 'groups' => ['college' => 'public-office', 'gone' => 'private', 'staff' => 'professional']]
 		);
 
@@ -98,7 +105,10 @@ class OfficialsDirectoryTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($objectService);
 
-		$officials = (new OfficialsDirectory($this->createMock(IGroupManager::class), $container, $this->createMock(LoggerInterface::class)))->officials(
+		$officials = (new OfficialsDirectory(
+			new OfficialsReader($this->createMock(IGroupManager::class), $container),
+			$this->createMock(LoggerInterface::class)
+		))->officials(
 			source: ['type' => 'schema', 'register' => '5', 'schema' => 'functionarissen', 'nameProperty' => 'naam', 'capacityProperty' => 'rol']
 		);
 
@@ -117,7 +127,10 @@ class OfficialsDirectoryTest extends TestCase {
 			['type' => 'schema', 'error' => 'register gone']
 		);
 
-		$officials = (new OfficialsDirectory($this->createMock(IGroupManager::class), $container, $logger))->officials(
+		$officials = (new OfficialsDirectory(
+			new OfficialsReader($this->createMock(IGroupManager::class), $container),
+			$logger
+		))->officials(
 			source: ['type' => 'schema', 'register' => '5', 'schema' => '9', 'nameProperty' => 'name', 'capacityProperty' => 'capacity']
 		);
 

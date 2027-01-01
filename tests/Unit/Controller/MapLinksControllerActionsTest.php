@@ -36,39 +36,29 @@ use OCA\OpenRegister\Service\MapLinkServiceInterface;
 use OCA\OpenRegister\Service\PoiDraft;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Every action answers 501 without NC Maps, 404 for a missing object, and otherwise does what it says.
- *
- * @covers \OCA\OpenRegister\Controller\MapLinksController
- * @uses \OCA\OpenRegister\Controller\Support\LinkedSourceResponses
- * @uses \OCA\OpenRegister\Controller\Support\MapLinksControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectLinkRoute
- * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
- * @uses \OCA\OpenRegister\Db\MapLink
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Db\XwikiLink
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Service\PoiDraft
- * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
- * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
- * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
- * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Controller\Trait\ResolvesLinkedObjectTrait
  */
+#[CoversClass(\OCA\OpenRegister\Controller\MapLinksController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LinkedSourceResponses::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\MapLinksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectLinkRoute::class)]
+#[UsesTrait(\OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MapLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\XwikiLink::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PoiDraft::class)]
+#[UsesTrait(\OCA\OpenRegister\Controller\Trait\ResolvesLinkedObjectTrait::class)]
 class MapLinksControllerActionsTest extends TestCase {
 	/**
 	 * The NC Maps link service double.

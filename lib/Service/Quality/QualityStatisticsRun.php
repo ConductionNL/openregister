@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Quality;
  * Built by statisticsFor() and never handed out of the service: the reading is
  * fixed for the pass, the counters move as objects are tallied.
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 final class QualityStatisticsRun {
 

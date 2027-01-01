@@ -33,15 +33,18 @@ All notification delivery to Nextcloud users MUST go through Nextcloud's native 
   - `app` = `openregister`
   - `user` = `behandelaar-1`
   - `subject` = `object_created` with parameters including register, schema, object UUID, and object title
-  - `object` type = `register_object`, id = the object's database ID
+  - `object` type = `object`, id = the object's uuid
 - AND the notification MUST appear in the Nextcloud notification bell within 2 seconds
 - AND clicking the notification MUST navigate to OpenRegister's object view `/apps/openregister/objects/{registerId}/{schemaId}/{objectUuid}` (no hash fragment), or the owning app's registered deep link when an app claimed the schema
 
 #### Scenario: Dismiss notifications when object is deleted
 - GIVEN user `behandelaar-1` has 3 unread notifications for object `melding-5`
 - WHEN `melding-5` is deleted
-- THEN the system MUST call `IManager::markProcessed()` for all notifications with object type `register_object` and id matching `melding-5`
+- THEN the system MUST call `IManager::markProcessed()` for all notifications of app `openregister` with object type `object` and id the uuid of `melding-5`, for every user
 - AND those notifications MUST disappear from the user's notification panel
+- AND notifications about other objects MUST stay
+- AND a soft delete dismisses them as well, and restoring the object does not bring them back
+- @e2e exclude a background event listener with no screen of its own; asserted by phpunit:Notifications\Listener\ObjectNotificationDismissListenerTest::testDeletingAnObjectDismissesItsNotificationsForEveryUser and Notifications\Listener\ObjectNotificationDismissListenerTest::testASoftDeleteDismissesToo
 
 #### Scenario: AnnotationNotifier renders object_created with nl i18n and action link
 - GIVEN `AnnotationNotifier` receives an `INotification` with subject `object_created` and `languageCode` = `nl`

@@ -43,7 +43,7 @@ use OCP\Settings\IDelegatedSettings;
 /**
  * Generic admin settings form for AppHost-adopting apps.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.4
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 class GenericAdminSettings implements IDelegatedSettings {
 	/**

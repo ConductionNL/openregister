@@ -21,13 +21,12 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\ContractBindingsRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F08ContractBindingsEntryTest extends TestCase {
 
 	/**
@@ -46,7 +45,7 @@ final class F08ContractBindingsEntryTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		ContractBindingsRegistrar::register(context: $context);
 		$aliases = array_column($context->aliases, 'target', 'alias');
-		$this->assertSame(ContractBindings::BINDINGS, $aliases);
+		$this->assertSame(ContractBindings::bindings(), $aliases);
 	}//end testTheRegistrarRegistersEveryBinding()
 
 	/**

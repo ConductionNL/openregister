@@ -12,7 +12,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
  */
 
 declare(strict_types=1);
@@ -30,23 +30,13 @@ use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\RunningNumbers;
 use OCA\OpenRegister\Service\SequenceService;
 use OCP\EventDispatcher\IEventDispatcher;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins the exact refusal payloads and log lines, not only the error code.
- *
  */
-#[CoversClass(\OCA\OpenRegister\Listener\GeneratedIdentifierListener::class)]
-#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
-#[UsesClass(\OCA\OpenRegister\Service\RunningNumbers::class)]
 class GeneratedIdentifierListenerRefusalGoldenTest extends TestCase {
 
 	/**
@@ -87,12 +77,7 @@ class GeneratedIdentifierListenerRefusalGoldenTest extends TestCase {
 		$this->sequences = $this->createMock(SequenceService::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->listener = new GeneratedIdentifierListener(
-			$this->schemaMapper,
-			new RunningNumbers($this->sequences),
-			$this->logger,
-			new ObjectEventGate($this->createMock(IEventDispatcher::class))
-		);
+		$this->listener = new GeneratedIdentifierListener(new \OCA\OpenRegister\Listener\GeneratedIdentifierIssuer(new \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations($this->schemaMapper, $this->logger), new RunningNumbers($this->sequences), $this->logger), new ObjectEventGate($this->createMock(IEventDispatcher::class)));
 
 	}//end setUp()
 

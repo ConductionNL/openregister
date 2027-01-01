@@ -29,24 +29,15 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Listener\LifecycleInitialStateListener;
 use OCA\OpenRegister\Service\Calculation\ReferenceResolver;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-#[CoversClass(\OCA\OpenRegister\Listener\LifecycleInitialStateListener::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleCreate::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleEditReader::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleInitialReference::class)]
-#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\SchemaReading::class)]
-#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 class LifecycleInitialStateListenerTest extends TestCase {
 
 	/** @var SchemaMapper&MockObject */

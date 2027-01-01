@@ -31,6 +31,9 @@ use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCA\OpenRegister\Event\ObjectLockedEvent;
 use OCA\OpenRegister\Event\ObjectReadStatePropertiesEvent;
+use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectEnteredGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectExitedGeoFenceEvent;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
 use OCA\OpenRegister\Event\ObjectsMergedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
@@ -174,6 +177,9 @@ class ObjectEventProxyEveryEventTest extends TestCase {
 			'locked'       => [ObjectLockedEvent::class, fn (ObjectEntity $o): Event => new ObjectLockedEvent($o)],
 			'unlocked'     => [ObjectUnlockedEvent::class, fn (ObjectEntity $o): Event => new ObjectUnlockedEvent($o)],
 			'reverted'     => [ObjectRevertedEvent::class, fn (ObjectEntity $o): Event => new ObjectRevertedEvent($o)],
+			'createdInGeoFence' => [ObjectCreatedInGeoFenceEvent::class, fn (ObjectEntity $o): Event => new ObjectCreatedInGeoFenceEvent($o, ['name' => 'district-north', 'boundaryId' => 'district-north'])],
+			'enteredGeoFence' => [ObjectEnteredGeoFenceEvent::class, fn (ObjectEntity $o): Event => new ObjectEnteredGeoFenceEvent($o, ['name' => 'district-north', 'boundaryId' => 'district-north'])],
+			'exitedGeoFence' => [ObjectExitedGeoFenceEvent::class, fn (ObjectEntity $o): Event => new ObjectExitedGeoFenceEvent($o, ['name' => 'district-north', 'boundaryId' => 'district-north'])],
 			'transitioned' => [
 				ObjectTransitionedEvent::class,
 				fn (ObjectEntity $o): Event => new ObjectTransitionedEvent(object: $o, move: new TransitionMove(action: 'approve', from: 'draft', to: 'approved'), scope: new RegisterSchemaRef(register: (string)$o->getRegister(), schema: (string)$o->getSchema()), actor: new TransitionActor(userId: 'u1')),
@@ -291,7 +297,7 @@ class ObjectEventProxyEveryEventTest extends TestCase {
 		}
 
 		$this->assertSame([], $missing, 'object event classes not covered by the filter tests');
-		$this->assertCount(13, $listed);
+		$this->assertCount(16, $listed);
 
 	}//end testProviderCoversEveryObjectEventClass()
 

@@ -31,7 +31,7 @@ use Exception;
  * Built only for a rule that can match now: active, inside its time bounds,
  * with a uuid and at least one well-formed match rule of a known type.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
  *
  * @psalm-type TermRuleFields = array{uuid: string, list: string, entityType?: string|null,
  *     matchRules?: array<int, array{type: string, value: string}>, bases?: array<int, string>,
@@ -117,7 +117,7 @@ final class TermRule {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function __construct(array $rule) {
 		$this->uuid       = $rule['uuid'];
@@ -138,13 +138,11 @@ final class TermRule {
 	 *
 	 * @return self|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public static function fromObject(array $object, DateTimeImmutable $now): ?self {
-		$uuid       = self::identity(object: $object, key: 'uuid');
-		$list       = ($object['list'] ?? null);
 		$matchRules = self::wellFormed(matchRules: ($object['matchRules'] ?? null));
-		if (self::isComplete(uuid: $uuid, list: $list, matchRules: $matchRules) === false
+		if (self::isComplete(object: $object, matchRules: $matchRules) === false
 			|| self::isLive(object: $object, now: $now) === false
 		) {
 			return null;
@@ -156,31 +154,40 @@ final class TermRule {
 			return null;
 		}
 
-		return new self(
-			[
-				'uuid'       => $uuid,
-				'list'       => $list,
-				'entityType' => self::entityType(object: $object),
-				'matchRules' => $matchRules,
-				'bases'      => self::bases(object: $object),
-				'requestRef' => $requestRef,
-				'slug'       => self::identity(object: $object, key: 'slug'),
-				'layer'      => (string) ($object['layer'] ?? 'local'),
-			]
-		);
+		return new self(self::fields(object: $object, resolved: ['matchRules' => $matchRules, 'requestRef' => $requestRef]));
 	}//end fromObject()
+
+	/**
+	 * The constructor fields of a complete, live rule: read from the object, plus those already resolved.
+	 *
+	 * @param array<string, mixed> $object   The object.
+	 * @param array<string, mixed> $resolved The well-formed `matchRules` and the `requestRef`.
+	 *
+	 * @return TermRuleFields
+	 */
+	private static function fields(array $object, array $resolved): array {
+		return [
+			'uuid'       => self::identity(object: $object, key: 'uuid'),
+			'list'       => ($object['list'] ?? null),
+			'entityType' => self::entityType(object: $object),
+			'bases'      => self::bases(object: $object),
+			'slug'       => self::identity(object: $object, key: 'slug'),
+			'layer'      => (string) ($object['layer'] ?? 'local'),
+		] + $resolved;
+	}//end fields()
 
 	/**
 	 * Whether a rule names an identity, a known list and at least one usable match rule.
 	 *
-	 * @param string|null                                    $uuid       The rule's uuid.
-	 * @param mixed                                          $list       The stored list.
+	 * @param array<string, mixed>                           $object     The object, for its uuid and stored list.
 	 * @param array<int, array{type: string, value: string}> $matchRules The well-formed match rules.
 	 *
 	 * @return bool
 	 */
-	private static function isComplete(?string $uuid, mixed $list, array $matchRules): bool {
-		return $uuid !== null && in_array($list, [self::LIST_ALWAYS, self::LIST_NEVER], true) === true && $matchRules !== [];
+	private static function isComplete(array $object, array $matchRules): bool {
+		return self::identity(object: $object, key: 'uuid') !== null
+			&& in_array(($object['list'] ?? null), [self::LIST_ALWAYS, self::LIST_NEVER], true) === true
+			&& $matchRules !== [];
 	}//end isComplete()
 
 	/**
@@ -213,7 +220,7 @@ final class TermRule {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-002
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-002
 	 */
 	public function appliesTo(?string $requestRef): bool {
 		return $this->requestRef === null || $this->requestRef === $requestRef;
@@ -226,7 +233,7 @@ final class TermRule {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function covers(string $entityType): bool {
 		return $this->entityType === null || strcasecmp($this->entityType, $entityType) === 0;

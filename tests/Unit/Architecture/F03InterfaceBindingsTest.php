@@ -27,12 +27,11 @@ use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Lifecycle\Action\SetFieldsAction;
 use OCA\OpenRegister\Lifecycle\BuiltinLifecycleActionsInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F03InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -48,7 +47,7 @@ final class F03InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testMagicObjectFinderIsBoundToMagicMapper(): void {
-		$bindings = (new ReflectionClass(DbRegistrar::class))->getConstant('BINDINGS');
+		$bindings = DbRegistrar::bindings();
 
 		self::assertIsArray($bindings);
 		self::assertSame(MagicMapper::class, $bindings[MagicObjectFinderInterface::class] ?? null);

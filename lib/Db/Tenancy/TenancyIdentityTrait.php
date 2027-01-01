@@ -20,11 +20,13 @@
 
 namespace OCA\OpenRegister\Db\Tenancy;
 
-use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
 use OCA\OpenRegister\Service\TenancyCollaborators;
 use OCA\OpenRegister\Service\TenantLogRedactorInterface;
 use OCP\IAppConfig;
+use OCP\IGroupManager;
 use OCP\IUser;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -53,7 +55,7 @@ trait TenancyIdentityTrait {
 	 *
 	 * @var SharedMasterDataServiceInterface|null
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md
+	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
 	private ?SharedMasterDataServiceInterface $sharedMasterData = null;
 
@@ -101,7 +103,7 @@ trait TenancyIdentityTrait {
 	 *
 	 * @return array<int, int> Row ids readable through a share.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	private function sharedMasterDataIds(array $activeOrgUuids): array {
 		if ($activeOrgUuids === []) {
@@ -121,7 +123,7 @@ trait TenancyIdentityTrait {
 	 *
 	 * @return TenantLogRedactorInterface The redactor, with the app config when there is one.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function tenantLogRedactor(): TenantLogRedactorInterface {
 		return TenancyCollaborators::tenantLogRedactor(appConfig: $this->tenancyAppConfig());
@@ -140,7 +142,7 @@ trait TenancyIdentityTrait {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function warnRedacted(string $message, array $context): void {
 		$line = $this->redactedLine(context: $context);
@@ -158,7 +160,7 @@ trait TenancyIdentityTrait {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function infoRedacted(string $message, array $context): void {
 		$line = $this->redactedLine(context: $context);
@@ -175,7 +177,7 @@ trait TenancyIdentityTrait {
 	 *
 	 * @return array|null The line's context, or null to write nothing.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function redactedLine(array $context): ?array {
 		if ($this->tenancyLogger() === null) {
@@ -199,7 +201,7 @@ trait TenancyIdentityTrait {
 	 *
 	 * @return IAppConfig|null The app config, or null.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function tenancyAppConfig(): ?IAppConfig {
 		// Dynamic name on purpose: the property is declared by only some hosts.
@@ -246,6 +248,38 @@ trait TenancyIdentityTrait {
 	}//end tenancyLogger()
 
 	/**
+	 * The user session of the host mapper, or null when it has none.
+	 *
+	 * Same probe as tenancyLogger(): a mapper built without its constructor has none.
+	 *
+	 * @return IUserSession|null The user session, or null.
+	 */
+	private function tenancyUserSession(): ?IUserSession {
+		$userSession = $this->optionalHostProperty(name: 'userSession');
+		if ($userSession instanceof IUserSession) {
+			return $userSession;
+		}
+
+		return null;
+	}//end tenancyUserSession()
+
+	/**
+	 * The group manager of the host mapper, or null when it has none.
+	 *
+	 * Same probe as tenancyLogger(), for the same reason.
+	 *
+	 * @return IGroupManager|null The group manager, or null.
+	 */
+	private function tenancyGroupManager(): ?IGroupManager {
+		$groupManager = $this->optionalHostProperty(name: 'groupManager');
+		if ($groupManager instanceof IGroupManager) {
+			return $groupManager;
+		}
+
+		return null;
+	}//end tenancyGroupManager()
+
+	/**
 	 * Get the active organisation UUID from the session.
 	 *
 	 * Falls back to the default organisation from config if no active organisation is set.
@@ -257,11 +291,12 @@ trait TenancyIdentityTrait {
 		$this->debugTenancy(message: '[MultiTenancyTrait] getActiveOrganisationUuid called');
 
 		// Get current user.
-		if (isset($this->userSession) === false) {
+		$userSession = $this->tenancyUserSession();
+		if ($userSession === null) {
 			return null;
 		}
 
-		$user = $this->userSession->getUser();
+		$user = $userSession->getUser();
 		if ($user === null || isset($this->organisationMapper) === false) {
 			// No user, or no OrganisationMapper to ask: the configured default.
 			return $this->getDefaultOrganisationUuid();
@@ -419,11 +454,12 @@ trait TenancyIdentityTrait {
 	 * @return string|null The current user ID or null if no user is logged in
 	 */
 	protected function getCurrentUserId(): ?string {
-		if (isset($this->userSession) === false) {
+		$userSession = $this->tenancyUserSession();
+		if ($userSession === null) {
 			return null;
 		}
 
-		$user = $this->userSession->getUser();
+		$user = $userSession->getUser();
 		if (($user !== null) === false) {
 			return null;
 		}
@@ -442,10 +478,11 @@ trait TenancyIdentityTrait {
 			return false;
 		}
 
-		if (isset($this->groupManager) === false) {
+		$groupManager = $this->tenancyGroupManager();
+		if ($groupManager === null) {
 			return false;
 		}
 
-		return $this->groupManager->isAdmin($userId);
+		return $groupManager->isAdmin($userId);
 	}//end isCurrentUserAdmin()
 }//end trait

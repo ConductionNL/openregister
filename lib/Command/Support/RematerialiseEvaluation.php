@@ -26,9 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command\Support;
 
-use OCA\OpenRegister\Service\Calculation\AggregateReferenceResolverInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
-use OCA\OpenRegister\Service\Calculation\ReferenceResolverInterface;
 
 /**
  * The evaluator and reference pre-resolvers the rematerialise-calculations command computes with.
@@ -39,16 +37,14 @@ final class RematerialiseEvaluation {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param CalculationEvaluatorInterface       $evaluator  Expression evaluator.
-	 * @param ReferenceResolverInterface          $references Cross-object reference pre-resolver.
-	 * @param AggregateReferenceResolverInterface $aggregates Aggregate-reference pre-resolver.
+	 * @param CalculationEvaluatorInterface $evaluator    Expression evaluator.
+	 * @param RematerialisePreResolvers     $preResolvers The cross-object and aggregate reference pre-resolvers.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function __construct(
 		public readonly CalculationEvaluatorInterface $evaluator,
-		public readonly ReferenceResolverInterface $references,
-		public readonly AggregateReferenceResolverInterface $aggregates,
+		public readonly RematerialisePreResolvers $preResolvers,
 	) {
 	}//end __construct()
 }//end class

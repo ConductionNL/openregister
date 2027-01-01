@@ -25,17 +25,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import\RecordImport;
 use Generator;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Files are written to a temporary directory; nothing is mocked.
- *
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\RowRangeFilter
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\RowRangeFilter::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RecordFileReaderTest extends TestCase {
 
 	/**

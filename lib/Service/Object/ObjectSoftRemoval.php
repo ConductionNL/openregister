@@ -73,27 +73,35 @@ final class ObjectSoftRemoval {
 	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	public function softDelete(DeletionTarget $target, ?array $cascadeContext): void {
-		$objectEntity = $target->object;
 		$this->markDeleted(target: $target);
-
 		(new WritePhaseProbe())->stamp('del.update');
-
 		$this->invalidateAfterSoftDelete(target: $target);
-
 		(new WritePhaseProbe())->stamp('del.cache');
+		$this->auditAndAnnounce(objectEntity: $target->object, cascadeContext: $cascadeContext);
+	}//end softDelete()
 
+	/**
+	 * Audit a soft delete when audit trails are on, then announce it as a soft ObjectDeletedEvent.
+	 *
+	 * @param ObjectEntity              $objectEntity   The object marked deleted.
+	 * @param array<string, mixed>|null $cascadeContext Referential-integrity cascade metadata, if any.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
+	 */
+	private function auditAndAnnounce(ObjectEntity $objectEntity, ?array $cascadeContext): void {
 		if ($this->isAuditTrailsEnabled() === true) {
 			$this->auditSoftDelete(objectEntity: $objectEntity, cascadeContext: $cascadeContext);
 		}
 
 		(new WritePhaseProbe())->stamp('del.audit');
 
-		// The update above announced a change; the delete is announced too, marked soft,
-		// so flows, webhooks and notifications on a delete run for the normal delete (#4299).
+		// The update announced a change; the delete is announced too, marked soft (#4299).
 		if ($this->delegates->eventDispatcher !== null) {
 			(new ObjectEventGate(events: $this->delegates->eventDispatcher))->softDeleted(object: $objectEntity);
 		}
-	}//end softDelete()
+	}//end auditAndAnnounce()
 
 	/**
 	 * Stamp the session user's deletion metadata on the object and persist it.
@@ -105,21 +113,30 @@ final class ObjectSoftRemoval {
 	 * @spec openspec/specs/incremental-sync/spec.md
 	 */
 	private function markDeleted(DeletionTarget $target): void {
-		$objectEntity = $target->object;
-		$deletionData = $this->recording->attribution->deletedMetadata(target: $target);
-
-		// PERF: the pre-delete snapshot is the update's old entity, which skips the
-		// mapper's internal pre-update re-find.
-		$preDeleteState = clone $objectEntity;
-
-		$objectEntity->setDeleted($deletionData);
-		// A deletion is a change: `updated` moves to the deletion moment, so a
-		// consumer reading "changed since" with deleted objects included sees it.
-		$objectEntity->setUpdated(new DateTime((string)$deletionData['deletedAt']));
+		$preDeleteState = $this->stampDeletion(target: $target);
 
 		// @psalm-suppress InvalidArgument - ObjectEntity extends Entity.
-		$this->store->objectEntityMapper->update(entity: $objectEntity, register: $target->register, schema: $target->schema, oldEntity: $preDeleteState);
+		$this->store->objectEntityMapper->update(entity: $target->object, register: $target->register, schema: $target->schema, oldEntity: $preDeleteState);
 	}//end markDeleted()
+
+	/**
+	 * Set the deletion metadata on the object and return its state from before.
+	 *
+	 * @param DeletionTarget $target The object to mark deleted.
+	 *
+	 * @return ObjectEntity The pre-delete snapshot, the update's old entity.
+	 */
+	private function stampDeletion(DeletionTarget $target): ObjectEntity {
+		$objectEntity = $target->object;
+		$deletionData = $this->recording->attribution->deletedMetadata(target: $target);
+		// PERF: the snapshot skips the mapper's internal pre-update re-find.
+		$preDeleteState = clone $objectEntity;
+		$objectEntity->setDeleted($deletionData);
+		// A deletion is a change: `updated` moves to the deletion moment.
+		$objectEntity->setUpdated(new DateTime((string)$deletionData['deletedAt']));
+
+		return $preDeleteState;
+	}//end stampDeletion()
 
 	/**
 	 * Invalidate the caches a soft delete touches; a failure leaves the deletion standing.
@@ -150,30 +167,49 @@ final class ObjectSoftRemoval {
 	 * @return void
 	 */
 	private function auditSoftDelete(ObjectEntity $objectEntity, ?array $cascadeContext): void {
-		$auditAction = 'delete';
-		if ($cascadeContext !== null) {
-			$auditAction = $cascadeContext['action_type'] ?? 'referential_integrity.cascade_delete';
-		}
-
-		// The folder stays so a restore brings the files back; the entry names it (#4299).
-		$marks = [];
-		if (in_array($objectEntity->getFolder(), [null, ''], true) === false) {
-			$marks['keptFolder'] = (string)$objectEntity->getFolder();
-		}
-
 		// The cascade context is folded into the audit trail's initial INSERT by the mapper.
 		$log = $this->recording->audit->trail->recordChange(
 			change: new AuditedChange(
 				old: $objectEntity,
 				new: null,
-				action: $auditAction,
-				details: new AuditedChangeDetails(cascadeContext: $cascadeContext, marks: $marks)
+				action: $this->auditAction(cascadeContext: $cascadeContext),
+				details: new AuditedChangeDetails(cascadeContext: $cascadeContext, marks: $this->keptFolderMarks(objectEntity: $objectEntity))
 			)
 		);
 
 		// The caller can reference the audit row from the entity it passed in.
 		$objectEntity->setLastLog($log->jsonSerialize());
 	}//end auditSoftDelete()
+
+	/**
+	 * The audit action of a soft delete: a plain delete, or the cascade's own action type.
+	 *
+	 * @param array<string, mixed>|null $cascadeContext Referential-integrity cascade metadata, if any.
+	 *
+	 * @return string The audit action.
+	 */
+	private function auditAction(?array $cascadeContext): string {
+		if ($cascadeContext === null) {
+			return 'delete';
+		}
+
+		return ($cascadeContext['action_type'] ?? 'referential_integrity.cascade_delete');
+	}//end auditAction()
+
+	/**
+	 * The audit marks naming the folder a soft delete keeps, so a restore brings the files back (#4299).
+	 *
+	 * @param ObjectEntity $objectEntity The object marked deleted.
+	 *
+	 * @return array<string, string> The marks, empty when the object has no folder.
+	 */
+	private function keptFolderMarks(ObjectEntity $objectEntity): array {
+		if (in_array($objectEntity->getFolder(), [null, ''], true) === true) {
+			return [];
+		}
+
+		return ['keptFolder' => (string)$objectEntity->getFolder()];
+	}//end keptFolderMarks()
 
 	/**
 	 * Invalidate caches per soft-deleted object (parity with delete()).

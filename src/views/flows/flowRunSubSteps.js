@@ -1,4 +1,4 @@
-/**
+/*!
  * The sub-steps a run's steps recorded, per step, for the run page.
  *
  * @license EUPL-1.2

@@ -61,6 +61,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\ViewAlertCrossedListener::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\ViewAlertMailer::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\ViewAlertNotifier::class)]
@@ -85,8 +87,7 @@ use Psr\Log\AbstractLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\CallerContext::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
 #[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertLine::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ViewAlertCrossedListenerTest extends TestCase {
 
 	/**

@@ -102,49 +102,61 @@ class Version1Date20260901000000 extends SimpleMigrationStep {
 	 * @return void
 	 */
 	private function ensurePgTrgmExtension(IOutput $output): void {
+		// A probe that fails (e.g. permissions on pg_extension) reads as "not
+		// installed"; the CREATE EXTENSION attempt is idempotent regardless.
+		$wasAlreadyInstalled = $this->pgTrgmInstalled();
+
 		try {
-			$wasAlreadyInstalled = false;
-			try {
-				$result = $this->connection->executeQuery(
-					"SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm'"
-				);
-				$wasAlreadyInstalled = ($result->fetchOne() !== false);
-			} catch (Exception $probeException) {
-				// Probe failed (e.g. permissions on pg_extension); fall through to
-				// the CREATE EXTENSION attempt, which is idempotent regardless.
-			}
-
 			$this->connection->executeStatement('CREATE EXTENSION IF NOT EXISTS pg_trgm');
-			if ($wasAlreadyInstalled === true) {
-				$output->info('pg_trgm extension already installed (no-op re-run)');
-
-				return;
-			}
-
-			$output->info('pg_trgm extension installed by re-run (fuzzy/substring search indexes can now be created)');
-
-			return;
 		} catch (Exception $e) {
-			// Creation failed (usually privileges); check whether it already exists.
-			try {
-				$result = $this->connection->executeQuery(
-					"SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm'"
-				);
-				if ($result->fetchOne() !== false) {
-					$output->info('pg_trgm extension already installed');
-					return;
-				}
-			} catch (Exception $inner) {
-				// Fall through to the warning below.
-			}
+			$this->reportCreateRefused(output: $output, refusal: $e);
+			return;
+		}
 
-			$output->warning(
-				'pg_trgm extension is not installed and could not be created ('
-				. $e->getMessage()
-				. '). Fuzzy/substring search (_fuzzy=true, @self.relevance) stays on '
-				. 'the unindexed ILIKE path. '
-				. 'Run CREATE EXTENSION pg_trgm; as a superuser and re-run this migration to enable it.'
-			);
-		}//end try
+		if ($wasAlreadyInstalled === true) {
+			$output->info('pg_trgm extension already installed (no-op re-run)');
+			return;
+		}
+
+		$output->info('pg_trgm extension installed by re-run (fuzzy/substring search indexes can now be created)');
 	}//end ensurePgTrgmExtension()
+
+	/**
+	 * Whether pg_extension lists pg_trgm; a probe that fails reads as not installed.
+	 *
+	 * @return boolean True when the extension is installed.
+	 */
+	private function pgTrgmInstalled(): bool {
+		try {
+			$result = $this->connection->executeQuery(
+				"SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm'"
+			);
+			return ($result->fetchOne() !== false);
+		} catch (Exception $probeException) {
+			return false;
+		}
+	}//end pgTrgmInstalled()
+
+	/**
+	 * Report a refused CREATE EXTENSION: fine when the extension exists anyway, else a warning.
+	 *
+	 * @param IOutput   $output  Migration output
+	 * @param Exception $refusal Why the creation failed, usually privileges.
+	 *
+	 * @return void
+	 */
+	private function reportCreateRefused(IOutput $output, Exception $refusal): void {
+		if ($this->pgTrgmInstalled() === true) {
+			$output->info('pg_trgm extension already installed');
+			return;
+		}
+
+		$output->warning(
+			'pg_trgm extension is not installed and could not be created ('
+			. $refusal->getMessage()
+			. '). Fuzzy/substring search (_fuzzy=true, @self.relevance) stays on '
+			. 'the unindexed ILIKE path. '
+			. 'Run CREATE EXTENSION pg_trgm; as a superuser and re-run this migration to enable it.'
+		);
+	}//end reportCreateRefused()
 }//end class

@@ -29,14 +29,15 @@ use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Controller\Support\ObjectReadRateLimit;
 use OCP\IUser;
 use OCP\Security\RateLimiting\ILimiter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Anonymous callers are not counted here; a signed-in caller is counted with the index route's own limit and period,
  * and not at all while index() declares no user limit (it declares one again since 23 Dec 2026, gate 82).
- *
- * @covers \OCA\OpenRegister\Controller\Support\ObjectReadRateLimit
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectReadRateLimit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectReadRateLimitTest extends TestCase {
 	public function testAnAnonymousCallerIsNotCounted(): void {
 		$limiter = $this->createMock(ILimiter::class);

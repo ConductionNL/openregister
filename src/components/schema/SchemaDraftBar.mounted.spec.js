@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of the client-side schema draft bar.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SchemaDraftBar from './SchemaDraftBar.vue'
 import { schemaStore } from '../../store/store.js'

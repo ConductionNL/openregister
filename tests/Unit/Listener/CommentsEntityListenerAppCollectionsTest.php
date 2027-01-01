@@ -12,7 +12,7 @@
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Listener
  *
- * @spec openspec/changes/platform-comments-entity/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -33,10 +33,10 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\CommentsEntityListener::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CommentsEntityListenerAppCollectionsTest extends TestCase {
 
 	private ObjectReaderInterface&MockObject $mapper;
@@ -98,7 +98,7 @@ class CommentsEntityListenerAppCollectionsTest extends TestCase {
 			]
 		);
 		$this->catalog->expects($this->exactly(2))->method('accepts')->willReturnCallback(
-			static fn (string $collection, int $registerId, int $schemaId): bool => ($collection === 'dossiq' && $registerId === 3 && $schemaId === 7)
+			static fn (string $collection, ObjectEntity $object): bool => ($collection === 'dossiq' && $object->getRegister() === '3' && $object->getSchema() === '7')
 		);
 
 		$this->handle();

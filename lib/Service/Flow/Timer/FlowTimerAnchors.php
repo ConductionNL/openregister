@@ -36,11 +36,11 @@ final class FlowTimerAnchors {
 	 * Constructor.
 	 *
 	 * @param SlaCalculatorInterface $calculator Business-time arithmetic.
-	 * @param WorkingCalendarService $calendars  Resolves the timer's working calendar.
+	 * @param WorkingCalendarServiceInterface $calendars  Resolves the timer's working calendar.
 	 */
 	public function __construct(
 		private readonly SlaCalculatorInterface $calculator,
-		private readonly WorkingCalendarService $calendars,
+		private readonly WorkingCalendarServiceInterface $calendars,
 	) {
 	}//end __construct()
 

@@ -93,20 +93,20 @@ class ReportTemplateAudienceListingTest extends TestCase {
 	 * @return PermissionHandler
 	 */
 	private function handlerFor(array $groups, string $organisation): PermissionHandler {
-		$user = $this->createStub(IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createStub(IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$users = $this->createStub(IUserManager::class);
+		$users = $this->createStub(type: IUserManager::class);
 		$users->method('get')->willReturn($user);
-		$groupManager = $this->createStub(IGroupManager::class);
+		$groupManager = $this->createStub(type: IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
 		$groupManager->method('isAdmin')->willReturn(in_array('admin', $groups, true));
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $who, string $group): bool => in_array($group, $groups, true)
 		);
 
-		$appConfig = $this->createStub(IAppConfig::class);
+		$appConfig = $this->createStub(type: IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturnCallback(
 			static fn (string $app, string $key, bool $default=false): bool => $default
 		);
@@ -114,16 +114,16 @@ class ReportTemplateAudienceListingTest extends TestCase {
 			static fn (string $app, string $key, string $default=''): string => ($key === 'deny_enforcement' ? 'enforcing' : $default)
 		);
 
-		$schemas   = $this->createStub(SchemaMapper::class);
-		$registers = $this->createStub(RegisterMapper::class);
-		$objects   = $this->createStub(MagicMapper::class);
-		$evaluator = new OperatorEvaluator(new NullLogger());
-		$container = $this->createStub(ContainerInterface::class);
+		$schemas   = $this->createStub(type: SchemaMapper::class);
+		$registers = $this->createStub(type: RegisterMapper::class);
+		$objects   = $this->createStub(type: MagicMapper::class);
+		$evaluator = new OperatorEvaluator(logger: new NullLogger());
+		$container = $this->createStub(type: ContainerInterface::class);
 		$matcher   = new ConditionMatcher(
-			new ConditionUserResolvers($session, $groupManager, new MemberOfResolver(new SchemaRegisterLookup($schemas, $registers), $container, $evaluator, new NullLogger())),
-			$container,
-			$evaluator,
-			new NullLogger()
+			users: new ConditionUserResolvers(userSession: $session, groupManager: $groupManager, memberOfResolver: new MemberOfResolver(lookup: new SchemaRegisterLookup(schemas: $schemas, registers: $registers), container: $container, operators: $evaluator, logger: new NullLogger())),
+			container: $container,
+			operatorEvaluator: $evaluator,
+			logger: new NullLogger()
 		);
 
 		$handler = PermissionHandlerFactory::create(
@@ -140,7 +140,7 @@ class ReportTemplateAudienceListingTest extends TestCase {
 
 		$active = new Organisation();
 		$active->setUuid($organisation);
-		$organisations = $this->createStub(OrganisationServiceInterface::class);
+		$organisations = $this->createStub(type: OrganisationServiceInterface::class);
 		$organisations->method('getActiveOrganisation')->willReturn($active);
 
 		$container->method('get')->willReturnCallback(
@@ -201,7 +201,7 @@ class ReportTemplateAudienceListingTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUserOutsideTheAudienceGroupIsNotOfferedTheTemplate(): void {
-		$this->assertFalse($this->allows(groups: ['users'], audience: ['groups' => ['controllers']], organisation: 'org-a'));
+		$this->assertFalse(condition: $this->allows(groups: ['users'], audience: ['groups' => ['controllers']], organisation: 'org-a'));
 	}//end testAUserOutsideTheAudienceGroupIsNotOfferedTheTemplate()
 
 	/**
@@ -210,7 +210,7 @@ class ReportTemplateAudienceListingTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMemberOfTheAudienceGroupIsOfferedTheTemplate(): void {
-		$this->assertTrue($this->allows(groups: ['users', 'controllers'], audience: ['groups' => ['controllers']], organisation: 'org-a'));
+		$this->assertTrue(condition: $this->allows(groups: ['users', 'controllers'], audience: ['groups' => ['controllers']], organisation: 'org-a'));
 	}//end testAMemberOfTheAudienceGroupIsOfferedTheTemplate()
 
 	/**
@@ -219,8 +219,8 @@ class ReportTemplateAudienceListingTest extends TestCase {
 	 * @return void
 	 */
 	public function testATemplateWithoutAudienceIsOfferedWithinItsOrganisation(): void {
-		$this->assertTrue($this->allows(groups: ['users'], audience: null, organisation: 'org-a'));
-		$this->assertFalse($this->allows(groups: ['users'], audience: null, organisation: 'org-b'));
+		$this->assertTrue(condition: $this->allows(groups: ['users'], audience: null, organisation: 'org-a'));
+		$this->assertFalse(condition: $this->allows(groups: ['users'], audience: null, organisation: 'org-b'));
 	}//end testATemplateWithoutAudienceIsOfferedWithinItsOrganisation()
 
 	/**
@@ -229,9 +229,9 @@ class ReportTemplateAudienceListingTest extends TestCase {
 	 * @return void
 	 */
 	public function testATemplateSwitchedOffForTheOrganisationIsNotOffered(): void {
-		$this->assertFalse($this->allows(groups: ['controllers'], audience: ['groups' => ['controllers'], 'disabledFor' => ['org-a']], organisation: 'org-a'));
-		$this->assertFalse($this->allows(groups: ['users'], audience: ['disabledFor' => ['org-a']], organisation: 'org-a'));
-		$this->assertTrue($this->allows(groups: ['users'], audience: ['disabledFor' => ['org-z']], organisation: 'org-a'));
+		$this->assertFalse(condition: $this->allows(groups: ['controllers'], audience: ['groups' => ['controllers'], 'disabledFor' => ['org-a']], organisation: 'org-a'));
+		$this->assertFalse(condition: $this->allows(groups: ['users'], audience: ['disabledFor' => ['org-a']], organisation: 'org-a'));
+		$this->assertTrue(condition: $this->allows(groups: ['users'], audience: ['disabledFor' => ['org-z']], organisation: 'org-a'));
 	}//end testATemplateSwitchedOffForTheOrganisationIsNotOffered()
 
 	/**
@@ -241,10 +241,10 @@ class ReportTemplateAudienceListingTest extends TestCase {
 	 */
 	public function testOnlyAnAdministratorMayWriteSomeoneElsesTemplate(): void {
 		foreach (['update', 'delete'] as $action) {
-			$this->assertFalse($this->allows(groups: ['controllers'], audience: null, organisation: 'org-a', action: $action), $action);
-			$this->assertTrue($this->allows(groups: ['admin'], audience: null, organisation: 'org-a', action: $action), $action);
+			$this->assertFalse(condition: $this->allows(groups: ['controllers'], audience: null, organisation: 'org-a', action: $action), message: $action);
+			$this->assertTrue(condition: $this->allows(groups: ['admin'], audience: null, organisation: 'org-a', action: $action), message: $action);
 		}
 
-		$this->assertSame(['admin'], self::authorization()['create']);
+		$this->assertSame(expected: ['admin'], actual: self::authorization()['create']);
 	}//end testOnlyAnAdministratorMayWriteSomeoneElsesTemplate()
 }//end class

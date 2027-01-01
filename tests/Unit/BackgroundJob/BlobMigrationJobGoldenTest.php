@@ -22,7 +22,9 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,16 +39,15 @@ use RuntimeException;
  * register and schema mappers, the magic mapper and the database. Log file,
  * line and duration and the last-run time are masked. Compared with
  * fixtures/blob-migration-job-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\BlobMigrationJob
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\BackgroundJob\BlobMigrationRun
- * @uses   \OCA\OpenRegister\BackgroundJob\BlobGroup
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\BlobMigrationJob::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\BlobMigrationRun::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\BlobGroup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class BlobMigrationJobGoldenTest extends TestCase
 {
 

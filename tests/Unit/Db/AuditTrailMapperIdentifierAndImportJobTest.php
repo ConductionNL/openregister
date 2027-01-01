@@ -23,16 +23,17 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * findByIdentifier() and findByImportJobId().
- *
- * @covers \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
  */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
 final class AuditTrailMapperIdentifierAndImportJobTest extends TestCase {
 	use RecordsQueries;
 

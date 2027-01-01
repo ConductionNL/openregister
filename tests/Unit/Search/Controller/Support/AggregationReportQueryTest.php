@@ -32,7 +32,7 @@ use OCA\OpenRegister\Search\Controller\Support\AggregationReportQuery;
 use OCA\OpenRegister\Search\Controller\Support\AggregationRun;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -131,9 +131,9 @@ class AggregationReportQueryTest extends TestCase {
 	public function testWithCreatedRange(): void {
 		$this->assertSame(
 			['status' => 'open', '_created' => ['gte' => '2026-01-01', 'lt' => '2026-02-01']],
-			$this->reports->withCreatedRange(['status' => 'open'], '2026-01-01', '2026-01-31')
+			$this->reports->withCreatedRange(['status' => 'open'], ['from' => '2026-01-01', 'to' => '2026-01-31'])
 		);
-		$this->assertSame(['a' => 1], $this->reports->withCreatedRange(['a' => 1], '', ''));
+		$this->assertSame(['a' => 1], $this->reports->withCreatedRange(['a' => 1], ['from' => '', 'to' => '']));
 	}
 
 	/**
@@ -144,11 +144,11 @@ class AggregationReportQueryTest extends TestCase {
 	public function testWithCreatedRangeKeepsAnExistingBound(): void {
 		$this->assertSame(
 			['_created' => ['eq' => '2026-01-05', 'gte' => '2026-01-01']],
-			$this->reports->withCreatedRange(['_created' => '2026-01-05'], '2026-01-01', '')
+			$this->reports->withCreatedRange(['_created' => '2026-01-05'], ['from' => '2026-01-01', 'to' => ''])
 		);
 		$this->assertSame(
 			['_created' => ['ne' => 'x', 'lte' => '2026-01-31T12:00:00Z']],
-			$this->reports->withCreatedRange(['_created' => ['ne' => 'x']], '', '2026-01-31T12:00:00Z')
+			$this->reports->withCreatedRange(['_created' => ['ne' => 'x']], ['from' => '', 'to' => '2026-01-31T12:00:00Z'])
 		);
 	}
 
@@ -200,8 +200,7 @@ class AggregationReportQueryTest extends TestCase {
 		);
 		$result = $this->reports->periodResult(
 			run: $this->aggregationRun(['status' => 'open']),
-			entry: ['metric' => 'sum', 'field' => 'amount'],
-			period: ['from' => '2026-01-01', 'to' => '2026-03-31']
+			metric: ['metric' => 'sum', 'field' => 'amount', 'from' => '2026-01-01', 'to' => '2026-03-31']
 		);
 		$this->assertSame(['value' => 10], $result);
 	}
@@ -215,14 +214,12 @@ class AggregationReportQueryTest extends TestCase {
 		$this->runner->expects($this->never())->method('runAdhocByRef');
 		$metric = $this->reports->periodResult(
 			run: $this->aggregationRun(),
-			entry: ['metric' => 'median', 'field' => 'x'],
-			period: ['from' => '', 'to' => '']
+			metric: ['metric' => 'median', 'field' => 'x', 'from' => '', 'to' => '']
 		);
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $metric->getStatus());
 		$bound = $this->reports->periodResult(
 			run: $this->aggregationRun(),
-			entry: ['metric' => 'count', 'field' => null],
-			period: ['from' => 'yesterday-ish', 'to' => '']
+			metric: ['metric' => 'count', 'field' => null, 'from' => 'yesterday-ish', 'to' => '']
 		);
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $bound->getStatus());
 	}

@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the two transfer actions: MergeObject::performMerge and
  * MigrationObject::performMigration. Each is driven on a bare context through
  * success, a refused answer and a thrown failure, and the request it sends,
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import MergeObject from './MergeObject.vue'
 import MigrationObject from './MigrationObject.vue'
 import { objectStore, registerStore, schemaStore } from '../../store/store.js'

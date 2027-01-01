@@ -47,6 +47,9 @@ use Psr\Log\NullLogger;
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(StatisticsScope::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ContentSearchGuards::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ChunkOwnerResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ContentSearchProbes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ContentSearchReach::class)]
 final class ContentSearchHandlerOwnerlessHitsTest extends TestCase {
 
 	public function testAHitWithoutAnOwnerIsSkippedAndATablelessOwnerIsNotGrouped(): void {

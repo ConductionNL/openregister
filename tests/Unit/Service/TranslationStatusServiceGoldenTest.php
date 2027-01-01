@@ -20,7 +20,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Db\Translation\LanguageCoverageCheck;
-use OCA\OpenRegister\Db\TranslationEdit;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit;
 use OCA\OpenRegister\Db\TranslationFilter;
 use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Db\Translation;
@@ -110,6 +110,7 @@ class TranslationStatusServiceGoldenTest extends TestCase {
 
 	/**
 	 * @spec openspec/specs/register-i18n/spec.md#scenario-promote-a-translation-slot-s-status
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-mark-translation-as-approved
 	 */
 	public function testSetStatusUpsertsExistingValueWithSessionTranslator(): void {
 		$existing = $this->row('u1', 'title', 'en', 'Hello');
