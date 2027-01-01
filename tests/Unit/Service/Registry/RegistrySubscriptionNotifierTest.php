@@ -52,6 +52,7 @@ class RegistrySubscriptionNotifierTest extends TestCase {
 		$this->notifier->requested($object, new RegistryIdentity('brp', '999990019'));
 
 		$this->assertInstanceOf(RegistrySubscriptionRequestedEvent::class, $dispatched);
+		$this->assertSame('obj-uuid-1', $dispatched->getObjectUuid());
 		$this->assertSame('999990019', $dispatched->getIdentityValue());
 		$this->assertSame('brp', $dispatched->getRegistry());
 		$this->assertSame('dossiq', $dispatched->getRegister());

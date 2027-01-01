@@ -514,6 +514,31 @@ class FormSubmitServiceTest extends TestCase {
 	}//end testACustomValidationRefusalIsAFinding()
 
 	/**
+	 * Scenario "A rejected value never reaches the target register": a value failing its property's named format is refused, and nothing is written.
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#scenario-a-rejected-value-never-reaches-the-target-register
+	 *
+	 * @return void
+	 */
+	public function testAValueFailingANamedFormatIsNeverWritten(): void {
+		$submission = new FormSubmission(
+			writes: [['register' => 'crm', 'schema' => 'contact', 'mapping' => null]],
+			payload: ['email' => 'a@example.org', 'organisation' => 'not-a-uuid'],
+			submitter: new FormSubmitter()
+		);
+
+		try {
+			$this->service->submit(submission: $submission);
+			$this->fail(message: 'A value failing its uuid format was accepted.');
+		} catch (FormSubmitRefusedException $refused) {
+			$this->assertSame(expected: 422, actual: $refused->getStatus());
+			$this->assertSame(expected: 'organisation', actual: $refused->getFindings()[0]['property']);
+		}
+
+		$this->assertSame(expected: [], actual: $this->saves);
+	}//end testAValueFailingANamedFormatIsNeverWritten()
+
+	/**
 	 * A field the schema does not declare lands as an entry of its extending array.
 	 */
 	public function testAnExtendingSchemaFoldsUndeclaredFieldsIntoItsArray(): void {

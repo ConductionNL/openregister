@@ -37,6 +37,7 @@ The Organisation entity MUST include a `status` field representing the tenant li
 - **AND** a `suspendedAt` timestamp MUST be set
 - **AND** all API requests scoped to this Organisation MUST return HTTP 403 with message "Organisation is suspended"
 - **AND** an `OrganisationSuspendedEvent` MUST be dispatched
+- @e2e exclude covered in part by tests/Unit/Service/TenantLifecycleServiceTest.php::testSuspendSetsStatusAndTimestamp (phpunit; status suspended, suspendedAt set), tests/Unit/Controller/OrganisationControllerLifecycleDispatchTest.php::testSuspendAnswersTheSuspendedOrganisation (phpunit; the suspend route hands the organisation to the suspend step and answers it) and tests/Unit/Middleware/AccessMiddlewareGoldenTest.php::testTenantRefusesTheseStatuses (phpunit; case 'suspended': a request is refused with "Organisation is suspended"). Not asserted: an `OrganisationSuspendedEvent`, which the code does not dispatch (the suspension is recorded through the status auditor instead)
 
 #### Scenario: Suspended organisation can be reactivated
 - **WHEN** an administrator reactivates a suspended Organisation via `PUT /api/organisations/{uuid}/activate`
@@ -51,6 +52,7 @@ The Organisation entity MUST include a `status` field representing the tenant li
 - **AND** an automatic configuration export MUST be created as a backup
 - **AND** all API requests MUST return HTTP 403 with message "Organisation is being deprovisioned"
 - **AND** an `OrganisationDeprovisioningEvent` MUST be dispatched
+- @e2e exclude covered in part by tests/Unit/Service/TenantLifecycleServiceTest.php::testDeprovisionSetsStatusAndTimestamp (phpunit; status deprovisioning, deprovisionedAt set), tests/Unit/Controller/OrganisationControllerLifecycleDispatchTest.php::testDeprovisionAnswersTheDeprovisioningOrganisation (phpunit; the deprovision route hands the organisation to the deprovision step and answers it) and tests/Unit/Middleware/AccessMiddlewareGoldenTest.php::testTenantRefusesTheseStatuses (phpunit; case 'deprovisioning': a request is refused with "Organisation is being deprovisioned"). Not asserted: the automatic configuration export and an `OrganisationDeprovisioningEvent`, which the code does not do (the transition is recorded through the status auditor)
 
 #### Scenario: Invalid state transitions MUST be rejected
 @e2e exclude an HTTP contract (409 with current status and valid transitions on PUT /api/organisations/{uuid}/activate of an archived organisation) with no screen of its own, as the usage panel offers no action on an archived organisation; asserted by PHPUnit

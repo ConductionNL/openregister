@@ -122,6 +122,7 @@ ceiling.
 - **WHEN** a job is created from every match
 - **THEN** the job records the query and the count 400
 - **AND** the response says the selection is the whole result set, not the page
+- @e2e exclude a bulk job rule with no screen of its own; asserted by phpunit:Service\BulkJob\BulkJobEveryMatchSelectionTest::testAJobFromEveryMatchRecordsTheQueryAndItsCount
 
 #### Scenario: a distribution without a reason is refused
 

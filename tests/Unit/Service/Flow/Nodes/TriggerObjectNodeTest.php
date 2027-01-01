@@ -99,6 +99,20 @@ final class TriggerObjectNodeTest extends TestCase {
 	}//end testEveryEventTheEngineFiresIsAccepted()
 
 	/**
+	 * An event the engine never fires is refused, and the message lists the events it does fire.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-nodes/spec.md#scenario-an-unknown-event-is-still-refused
+	 */
+	public function testAnUnknownEventIsStillRefusedAndTheMessageListsTheEngineEvents(): void {
+		$this->assertRefused(
+			config: $this->config('object.moved', []),
+			fragments: ['Unknown trigger event "object.moved"', 'object.created', 'object.locked', 'object.noteDeleted']
+		);
+	}//end testAnUnknownEventIsStillRefusedAndTheMessageListsTheEngineEvents()
+
+	/**
 	 * A transition trigger is accepted with no filter, an empty filter, or any subset of lists.
 	 *
 	 * @return void

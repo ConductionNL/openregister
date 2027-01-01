@@ -137,6 +137,7 @@ When a JSON schema property declares `referenceType: <integration-id>`, frontend
 - **WHEN** user B invokes `SharesProvider::list()` against the same object
 - **THEN** the row MUST NOT appear in the response
 - **AND** `requiresPermission()` MUST return `null`
+- @e2e exclude a provider list with no screen of its own; asserted by phpunit:Service\Integration\Providers\SharesProviderTest::testAShareVisibleOnlyToOneUserIsNotListedForAnother (a share alice made is listed for alice and not for carol, and `requiresPermission()` is null)
 
 ---
 
@@ -679,6 +680,7 @@ Stage 3: Component prop excludeIntegrations — per-render override
 - **WHEN** a schema is saved with `configuration.linkedTypes: ["forms"]`
 - **THEN** `Schema::validateLinkedTypesValue()` MUST accept the value without error
 - **AND** the validation MUST NOT consult the deprecated `Schema::VALID_LINKED_TYPES` constant
+- @e2e exclude a schema-validation rule with no screen of its own; asserted by phpunit:Db\Schema\LinkedTypesRuleShapeTest::testARegisteredIntegrationIdIsAccepted (a registered `forms` id is accepted and the deprecated constant no longer exists) and ::testAnIdTheRegistryDoesNotListIsRefused (the same id is refused while the registry does not list it)
 
 ---
 

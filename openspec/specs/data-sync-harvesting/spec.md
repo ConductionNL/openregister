@@ -469,6 +469,7 @@ Beyond cron-based scheduling, sync MUST be triggerable by inbound webhooks (push
 - **AND** update the related `bedrijf` object in the register with fresh data from the HR API
 
 #### Scenario: Manual one-click sync trigger
+@e2e exclude covered in part by tests/Unit/Controller/SourcesControllerHarvestFlowTest.php::testSyncNowOnAFlowSourceStartsTheManualTriggerAndReturnsTheRunId (phpunit: `POST /api/sources/{id}/sync` starts the source's flow through its manual trigger and answers 202 with the run id) and tests/Unit/Service/Sync/SourceHarvestFlowTest.php::testTheGraphIsScheduleAndManualIntoTheHarvestIntoEnd (phpunit: the manual and the schedule trigger feed the same harvest node, so a manual run takes the same pipeline). Not asserted: a `QueuedJob` (the run is a flow run instead) and the redirect to the monitoring view, which is screen behaviour
 - **GIVEN** the admin views sync source `BAG Adressen` in the admin UI
 - **WHEN** they click the "Sync Now" button
 - **THEN** the system MUST immediately queue a sync execution as a `QueuedJob`

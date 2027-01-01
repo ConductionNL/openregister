@@ -462,6 +462,7 @@ the editor SHALL continue to need no change to draw a field the node adds.
 - **AND** its `assignee` and `candidates` fields MUST declare the type
   `principal`
 - **AND** no performer field MUST declare the type `text`
+- @e2e exclude the catalog entry is an API shape with no screen of its own; asserted by phpunit:Service\Flow\UserTaskAgentPerformerTest::testTheStepNamesItselfInThePalette (the name "Ask a person or group") and phpunit:Service\Flow\Nodes\UserTaskConfigFormTest::testNoPerformerFieldIsPlainText (`assignee` and `candidates` are `principal` fields and no performer field is `text`)
 
 #### Scenario: The three old candidate fields still configure a step
 

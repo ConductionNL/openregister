@@ -89,6 +89,7 @@ The bulk import API MUST accept an array of objects in a single request body for
 - **THEN** the system SHALL skip dispatching object lifecycle events (webhooks, audit trail entries)
 - **AND** processing time MUST be measurably lower than with events enabled
 - **AND** a SOLR warmup job SHALL be scheduled via `IJobList` after import completes
+- @e2e exclude behaviour with no screen of its own; covered in part by phpunit:Service\ImportServiceEventsOptionTest::testABulkImportSavesWithLifecycleEventsOffByDefault (an import that does not ask for events hands the bulk save `events: false`) and ::testRequestedEventsReachTheBulkSave (the choice is passed through, not a constant). Not asserted: the timing comparison, and the SOLR warmup job, which the import service does not schedule
 
 ### Requirement: Import MUST validate data against schema definitions before insertion
 
@@ -260,6 +261,7 @@ Export operations MUST respect the same filters, sort orders, and search queries
 - **WHEN** the export fetches objects
 - **THEN** `ObjectService::searchObjects()` SHALL be called with `_multitenancy: false`
 - **AND** only objects belonging to the current user's organisation SHALL be exported
+- @e2e exclude behaviour with no screen of its own; covered in part by phpunit:Service\ExportServiceTest::testAnAdminMayLiftTheOrganisationBoundary (an administrator's `_multi=false` reaches `ObjectService::searchObjects()` as `_multitenancy: false`) and phpunit:Service\ExportServiceTest::testANonAdminExportStaysInsideTheOrganisation (a non-administrator's `_multi=false` keeps `_multitenancy: true`, so the export stays inside their organisation). Not asserted as written: the two Then lines together, which contradict each other for an administrator, who lifts the organisation boundary rather than keeping it
 
 #### Scenario: Export with column selection
 - **GIVEN** schema `meldingen` has 15 properties
@@ -320,6 +322,7 @@ For datasets exceeding 10,000 objects, the export MUST use streaming output to a
 - **WHEN** the user requests Excel export
 - **THEN** the system SHALL write directly to `php://output` using `PhpSpreadsheet\Writer\Xlsx::save('php://output')`
 - **AND** the response MUST include appropriate Content-Disposition and Content-Type headers
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Controller\Support\SpreadsheetExportFormatsTest::testExcelIsTheWorkbookWrittenToTheOutputAsAnXlsxDownload (the xlsx is written to `php://output` as a real workbook with the xlsx Content-Type and an attachment Content-Disposition; the test does not export 50,000 objects)
 
 #### Scenario: JSON Lines export for very large datasets
 - **GIVEN** more than 100,000 objects match the export filter
@@ -338,6 +341,7 @@ Users MUST be able to map source file columns to target schema properties and de
 - **WHEN** the user provides a mapping: `{"Titel": "title", "Omschrijving": "description", "Locatie": "location"}`
 - **THEN** the system SHALL apply the mapping before creating objects
 - **AND** unmapped CSV columns SHALL be ignored
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineColumnMappingTest::testDutchColumnsBecomeEnglishPropertiesAndUnmappedColumnsAreIgnored (Titel, Omschrijving and Locatie become title, description and location; a column the mapping does not name is left out)
 
 #### Scenario: Default values for unmapped properties
 - **GIVEN** the CSV has no `status` column
@@ -345,6 +349,7 @@ Users MUST be able to map source file columns to target schema properties and de
 - **WHEN** the import creates objects
 - **THEN** all imported objects MUST have `status: "nieuw"`
 - **AND** if a CSV column `status` does exist, its value SHALL override the default
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineDefaultsTest::testObjectsOfAFileWithoutTheColumnGetTheDefault and testAColumnThatExistsOverridesTheDefault (every mapped row carries the default `status`, and a mapped `status` column replaces it)
 
 #### Scenario: Array value parsing from CSV
 - **GIVEN** a CSV cell contains `["tag1", "tag2", "tag3"]` (JSON array syntax)
@@ -604,6 +609,7 @@ register portability" requirement and are not redefined here.
 - **WHEN** `GET /api/configurations/github/files` is called for a repository
 - **THEN** the response MUST list the configuration files in that repository
 - **AND** repositories or files the caller cannot access MUST NOT be returned
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ConfigurationControllerTest::testDiscoverGitHubConfigurationFilesListsTheRepositoryFiles and ConfigurationControllerTest::testDiscoveryEndpointsRejectNonAdmin; gap: the route is admin-only and lists what the instance's GitHub credential can read, with no per-caller file filtering of its own
 
 ### Requirement: Configurations MUST be publishable to and discoverable from remote GitHub, GitLab, and URL sources
 
@@ -651,6 +657,7 @@ configuration with the resulting GitHub source information.
 - **GIVEN** a publishable local configuration and valid GitHub publish parameters
 - **WHEN** `publishToGitHub()` runs
 - **THEN** the configuration MUST be exported, an existing file SHA detected for updates, the content published to the target repository, and the local configuration updated with the GitHub source info
+- @e2e exclude covered by tests/Unit/Controller/ConfigurationControllerHelperChainGoldenTest.php::testAPublishSendsTheLocationAndAnswersTheCommit (phpunit)
 
 #### Scenario: Reject publishing with missing parameters
 - **GIVEN** a publish request missing required GitHub parameters
@@ -1455,6 +1462,7 @@ A change to the rules an import writes by SHALL invalidate the app-level fast-sk
 - **GIVEN** a remembered hash equal to the shipped content
 - **WHEN** the app imports again
 - **THEN** the stored object, edits included, is left alone
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ShippedSeedContentTest::testUnchangedContentLeavesAnEditedSeedAlone
 
 #### Scenario: only the seed data changed
 - **GIVEN** a configuration imported before, with the same version and the same `components`, whose `x-openregister.seedData` now holds one more object
@@ -2040,6 +2048,7 @@ value, false when unset.
 - **WHEN** the administrator saves it through `PUT /api/schemas/{id}` with `configuration: { "exportable": true }`
 - **THEN** `GET /api/schemas/{id}` returns `configuration.exportable` true and top-level `exportable` true
 - **AND** an index page with `allowExport` shows the Export menu for `contract`
+- @e2e exclude covered in part by phpunit:OCA\OpenRegister\Tests\Unit\Db\Schema\SchemaExportableFlagScenarioTest::testAFlagSavedInConfigurationIsReadInConfigurationAndAtTheTopLevel (a schema saved with `configuration.exportable` true reads back with `configuration.exportable` and top-level `exportable` true). Not asserted: the index page's Export menu, which is rendered by the component library
 
 #### Scenario: an app's register import keeps the flag
 
@@ -2226,6 +2235,7 @@ In an encrypted set, a property flagged for field-level encryption SHALL be writ
 - **WHEN** an administrator exports encrypted and loads the set into a second instance with the right passphrase
 - **THEN** reading the person on the second instance returns the `bsn` value
 - **AND** the stored value on the second instance is an envelope of the second instance's key
+- @e2e exclude the content of an export set and the stored value, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Exchange\EncryptedSerialisationTest::testTheRightPassphraseLoadsTheSetWithTheOpenedValue (the load hands the opened bsn to the import) and ProtectedFieldMovesHostTest::testTheLoadedValueIsStoredUnderTheSecondHostsKeyAndReadsBack (the write on the second host stores it as an envelope of that host's key, which that host reads back and the first cannot)
 
 #### Scenario: a plain set says what it left out
 

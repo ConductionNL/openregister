@@ -27,6 +27,7 @@ SHALL resolve to nothing rather than error.
 - **GIVEN** an object in the flow store with no nodes or edges
 - **WHEN** its id is resolved
 - **THEN** the resolver returns null
+- @e2e exclude a service lookup with no screen of its own; asserted by phpunit:Service\Flow\FlowNativeStoreScenariosTest::testAnObjectThatIsNotAFlowResolvesToNull (an id with no flow row resolves to null, and a second lookup answers null without reading the store again)
 
 #### Scenario: No flow store, no triggers
 

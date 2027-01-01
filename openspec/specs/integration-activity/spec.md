@@ -109,6 +109,7 @@ source SHALL be bounded to the page size and merged on a shared cursor.
 - **GIVEN** an object that was edited, then got a file, then got a note
 - **WHEN** the user opens the merged feed
 - **THEN** the feed shows the note, the file and the edit in that order with their kinds and actors
+- @e2e exclude covered by tests/Unit/Service/Integration/ActivityFeedServiceTest.php::testThreeKindsOfWriteAppearAsThreeRowsInOrderWithTheirActors (phpunit; the note, the file and the edit come back newest first with their kinds and actors); the feed's list is the generic activity list
 
 ### Requirement: Reads are hidden unless asked for
 

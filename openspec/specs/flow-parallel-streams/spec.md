@@ -309,6 +309,7 @@ for a single-stream run.
 - **WHEN** that step returns
 - **THEN** its result MUST be committed and recorded
 - **AND** that stream MUST NOT begin another firing
+- @e2e exclude a run-engine outcome with no screen of its own; asserted by phpunit:Service\Flow\FlowEngineStreamWalkTest::testAFiringTheCheckAllowedIsCommittedAndNothingBeginsAfterTheRefusal (the firings the check allowed are all committed and recorded, and nothing is dispatched after the refusal; the walk is sequential, so a firing is never in flight while another stream is refused)
 
 ### Requirement: A run's status MUST stay derivable from its streams, with no new value
 

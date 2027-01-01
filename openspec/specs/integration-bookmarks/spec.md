@@ -26,6 +26,7 @@ The system SHALL register `BookmarksProvider` with id='bookmarks', group='docs',
 - **WHEN** a user adds a URL via the "Add URL" flow
 - **THEN** the system MUST call the NC Bookmarks create endpoint to extract title/favicon
 - **AND** the system MUST NOT re-implement scraping
+- @e2e exclude partly covered by tests/Unit/Service/BookmarkLinkServiceAppPresentTest.php::testCreateAndLinkBookmarkCreatesTaggedBookmarkAndLinksIt (phpunit); a new bookmark is created through the NC Bookmarks mapper and the service has no HTTP client of its own, so nothing here fetches the page. Not asserted: that Bookmarks extracts the title or favicon, because the title comes from the draft and Bookmarks' own scraping is not run here
 
 ### Requirement: Tag-Aware Display
 

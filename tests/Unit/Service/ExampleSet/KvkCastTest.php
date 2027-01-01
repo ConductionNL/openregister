@@ -234,4 +234,59 @@ class KvkCastTest extends ExampleSetTestCase {
 			$this->assertSame([], $gaps, $object['key']);
 		}
 	}//end testEveryPlaceholderResolves()
+
+	/**
+	 * The vof the bv continues keeps its own address in the cast, not the bv's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-the-vof-keeps-its-address
+	 */
+	public function testTheVofKeepsItsOwnAddress(): void {
+		$byKvk = array_column($this->plan()['cast']['organisations'], null, 'kvk');
+
+		$this->assertSame(
+			['street' => 'Polderweg', 'number' => 5, 'postcode' => '8021PD', 'city' => 'Zwolle'],
+			array_intersect_key($byKvk['90587214']['address'], array_flip(['street', 'number', 'postcode', 'city']))
+		);
+		$this->assertSame('Vennootschap onder firma', $byKvk['90587214']['legalForm']);
+		$this->assertNotSame($byKvk['90587214']['address'], $byKvk[$this->bvKvk($byKvk)]['address']);
+	}//end testTheVofKeepsItsOwnAddress()
+
+	/**
+	 * The KvK team lead is a member of the group the cast declares for reporting, which names him its sub admin.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-the-team-lead-reads-lead-time-per-case-type
+	 */
+	public function testTheTeamLeadIsInTheControllersGroup(): void {
+		$plan   = $this->plan();
+		$lead   = array_values(array_filter($plan['cast']['people'], static fn (array $p): bool => $p['email'] === 'ruud.hofstede@kvk.example'));
+		$groups = array_column($plan['cast']['groups'], null, 'gid');
+
+		$this->assertCount(1, $lead);
+		$this->assertContains('controllers', $lead[0]['groups']);
+		$this->assertArrayHasKey('controllers', $groups);
+		$this->assertSame(['ruud'], $groups['controllers']['subAdmins']);
+	}//end testTheTeamLeadIsInTheControllersGroup()
+
+	/**
+	 * The KVK number of the continuing bv: the organisation that lists the vof as its predecessor.
+	 *
+	 * @param array<string, array<string, mixed>> $byKvk The cast organisations by KVK number.
+	 *
+	 * @return string
+	 */
+	private function bvKvk(array $byKvk): string {
+		foreach ($byKvk as $kvk => $organisation) {
+			foreach ($organisation['relatedOrganisations'] ?? [] as $related) {
+				if (($related['identifier'] ?? '') === '90587214') {
+					return (string) $kvk;
+				}
+			}
+		}
+
+		$this->fail('no organisation continues the vof');
+	}//end bvKvk()
 }//end class

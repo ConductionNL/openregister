@@ -108,6 +108,7 @@ Mail that OpenRegister sends to a Nextcloud user SHALL be rendered in that user'
 - **GIVEN** a schema notification rule with the `email` channel and a recipient whose Nextcloud language is Nederlands
 - **WHEN** the rule fires
 - **THEN** the mail subject and body are rendered with the Dutch catalogue
+- @e2e exclude a mail sent by the notification engine, with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification\AnnotationNotificationDispatcherTest::testAnEmailToADutchUserIsWrittenInDutch (an email rule mails a recipient whose language is nl_NL a Dutch subject and body) and RuleMessageRendererCatalogueFallbackTest (a language the rule's text map lacks is read through OpenRegister's catalogue)
 
 #### Scenario: A Dutch user resets their password
 - **GIVEN** a user whose Nextcloud language is Nederlands

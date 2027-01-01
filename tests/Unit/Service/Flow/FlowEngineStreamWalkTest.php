@@ -532,6 +532,45 @@ class FlowEngineStreamWalkTest extends TestCase {
 		$this->assertCount(1, $this->seen['released']);
 	}//end testAnOversightRefusalEndsTheRunForEveryStream()
 
+	/**
+	 * Scenario "A firing in flight is bounded, not abandoned": a firing the check allowed is committed and recorded, and nothing begins after the refusal.
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#scenario-a-firing-in-flight-is-bounded-not-abandoned
+	 */
+	public function testAFiringTheCheckAllowedIsCommittedAndNothingBeginsAfterTheRefusal(): void {
+		$check = new class implements IFlowOversightCheck {
+			public int $asked = 0;
+
+			public function getId(): string {
+				return 'test.refuse-third';
+			}
+
+			public function veto(array $context): ?string {
+				$this->asked++;
+				// Consent to the split and to the first branch step, refuse the next.
+				return ($this->asked > 2) ? 'kill switch thrown' : null;
+			}
+		};
+		$registry = new FlowOversightRegistry(logger: new NullLogger());
+		$registry->register(check: $check);
+		$this->engine = new FlowEngine(new FlowDefinitionBuilder(), new NullLogger(), $registry);
+
+		$dispatcher = new StreamWalkDispatcher();
+		$result     = $this->walk($this->splitFlow(), $dispatcher, $this->fakeWalk());
+
+		$this->assertSame(FlowEngine::STATUS_STOPPED, $result['status']);
+		$this->assertCount(2, $dispatcher->dispatched, 'the split and the one branch step that was allowed');
+		$this->assertSame('start', $dispatcher->dispatched[0]);
+		// Every firing that was dispatched was committed: none was abandoned.
+		$this->assertCount(2, $this->seen['commits']);
+		$committed = array_column($this->seen['commits'], 'transition');
+		sort($committed);
+		$dispatched = $dispatcher->dispatched;
+		sort($dispatched);
+		$this->assertSame($dispatched, $committed);
+		$this->assertSame(FlowRun::STATUS_STOPPED, $this->seen['finalized']['forced']);
+	}//end testAFiringTheCheckAllowedIsCommittedAndNothingBeginsAfterTheRefusal()
+
 	public function testATerminalStepFailureEndsTheStreamAndTheRun(): void {
 		$dispatcher = new StreamWalkDispatcher(failOn: 'hearing');
 		$result = $this->walk($this->splitFlow(), $dispatcher, $this->fakeWalk());

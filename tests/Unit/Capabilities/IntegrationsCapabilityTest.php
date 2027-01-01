@@ -33,12 +33,16 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Capabilities\IntegrationsCapabilityServices;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
+use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\LeafRegistry;
+use OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting;
+use OCA\OpenRegister\Service\Integration\Providers\OpenProjectProvider;
 use OCA\OpenRegister\Service\SemanticProviderCatalogue;
 use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\IGroupManager;
 use OCP\IUser;
+use OCP\IL10N;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\TestCase;
@@ -292,6 +296,38 @@ class IntegrationsCapabilityTest extends TestCase {
 		$this->assertArrayHasKey('authStatus', $row);
 		$this->assertArrayHasKey('openConnectorSource', $row);
 	}//end testAdminGetsOperationalFields()
+
+	/**
+	 * The openproject entry of an admin's capabilities carries its auth status.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/integration-openproject/spec.md
+	 */
+	public function testAdminCapabilitiesCarryTheAuthStatusOfTheOpenprojectEntry(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$router = $this->createMock(ExternalIntegrationRouter::class);
+		$router->method('probe')->willReturn(['status' => 'unavailable', 'authStatus' => 'missing', 'message' => 'No source']);
+		$provider = new OpenProjectProvider(
+			routing: new ConnectorRouting(router: $router, appManager: $this->appManager(enabledApps: []), l10n: $l10n)
+		);
+		$cap = new IntegrationsCapability(
+			registry: $this->registryWith([$provider]),
+			userSession: $this->userSession(uid: 'admin'),
+			groupManager: $this->groupManager(isAdmin: true),
+			services: new IntegrationsCapabilityServices(
+				appManager: $this->appManager(enabledApps: []),
+				leafRegistry: $this->leafRegistry()
+			)
+		);
+
+		$rows = $cap->getCapabilities()['openregister']['integrations']['providers'];
+
+		$this->assertSame('openproject', $rows[0]['id']);
+		$this->assertArrayHasKey('authStatus', $rows[0]);
+		$this->assertSame('missing', $rows[0]['authStatus']['authStatus']);
+	}//end testAdminCapabilitiesCarryTheAuthStatusOfTheOpenprojectEntry()
 
 	/**
 	 * Build the capability with the given semantic provider catalogue.

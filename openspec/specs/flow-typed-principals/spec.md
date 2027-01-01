@@ -87,6 +87,7 @@ started.
 - **WHEN** a step names `{type: 'position', id: 'voorzitter'}`
 - **THEN** the reference MUST be accepted
 - **AND** the engine MUST resolve it by calling that resolver
+- @e2e exclude principal resolution with no screen of its own; asserted by phpunit:Service\Flow\Principal\PrincipalResolverRegistryTest::testAContributedTypeIsAcceptedAndResolvedByItsResolver (a `position` resolver contributed through RegisterPrincipalResolversEvent makes the type known, which is what the step's save check asks, and `{type: 'position', id: 'voorzitter'}` resolves through that resolver)
 
 #### Scenario: Membership is read when it is asked, not when the task was made
 

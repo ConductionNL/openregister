@@ -64,6 +64,7 @@ scope, and an action the named user cannot perform MUST remain refused.
 - **WHEN** an operation runs as a user who lacks read access to a given object
 - **THEN** the operation does not receive that object, regardless of the access
   held by the identity in force before the scope was established
+- @e2e exclude no screen: the scope is a PHP service call; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectServiceRunAsTest::testANamedScopeDoesNotKeepTheAccessOfTheScopeAroundIt (inside a system scope, ObjectService::runAs reads as the named user with the system bypass lifted, and the outer scope is back afterwards; the RBAC and organisation predicates read that session subject, see ObjectService::runAs)
 
 ### Requirement: Work that has no user to act for MUST be code-initiated
 

@@ -80,6 +80,7 @@ ordering, and MUST support updating and deleting a task by calendar id + URI.
 - **WHEN** `TaskService::getAllUserTasks(status: 'needs-action', assignee: 'jan')` is called
 - **THEN** only `needs-action` tasks whose description carries `Assigned to: jan` MUST be returned
 - **AND** the results MUST be ordered by due date (soonest first, undated last) and paginated by limit/offset
+- @e2e exclude behaviour with no screen of its own; covered in part by phpunit:Service\TaskServiceAllUserTasksGoldenTest::testAllUserTasksGolden (tasks of every VTODO calendar of the user, a case-insensitive status filter, soonest due first with undated last, and limit/offset pages, data sets 'all, sorted by due', 'status filter, any case', 'page' and 'page past the end'). Not asserted: the assignee filter, which `getAllUserTasks()` does not take (an assignee is carried by the task projection, not by prose in the description)
 
 #### Scenario: No suitable calendar raises a typed error
 - **GIVEN** a user with no VTODO-supporting calendar
@@ -347,6 +348,7 @@ register descriptor of their own, which have no objects for a leaf to attach to.
 - AND pipelinq ships a register descriptor of its own
 - WHEN a pipelinq page is rendered for a logged-in user
 - THEN `planninq-leaves` MUST be enqueued
+- @e2e exclude no browser surface; asserted by phpunit:Listener\LeafScriptListenerTest::testLoadsAProvidingAppsBundleOnAConsumingPage (planninq is a leaf app for a pipelinq page) and ::testHandleQueuesEachProvidingAppsLeafEntryOnAConsumingPage (rendering a pipelinq page queues `planninq/js/planninq-leaves`)
 
 #### Scenario: A providing app with no built bundle is skipped
 - GIVEN planninq declares a leaf but ships no `js/planninq-leaves.js`
@@ -365,3 +367,4 @@ register descriptor of their own, which have no objects for a leaf to attach to.
 - GIVEN the Files app ships no OpenRegister register descriptor
 - WHEN a Files page is rendered
 - THEN no leaf bundle MUST be enqueued
+- @e2e exclude no browser surface; asserted by phpunit:Listener\LeafScriptListenerTest::testSkipsAppsThatShipNoRegisterDescriptor (an app without a register descriptor gets no leaf apps)

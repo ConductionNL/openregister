@@ -62,11 +62,13 @@ legacy notification dialect (singular `channel`/`recipient`, `idempotencyKey`,
 #### Scenario: Advance reminder fires as the deadline approaches
 - **WHEN** a case crosses the advance-reminder tier before its effective deadline
 - **THEN** a reminder notification MUST be dispatched to the case handler exactly once for that tier
+- @e2e exclude a scheduler pass with no screen of its own; asserted by phpunit:Settings\DsarAdvanceReminderTriggerTest::testACaseCrossingIntoTheReminderTierFiresTheReminder (the declared rule fires on entering the tier), ::testALaterTickInTheSameTierDoesNotFireAgain (a later tick in the tier does not) and ::testTheReminderGoesToTheCaseHandler (it goes to the case handler)
 
 #### Scenario: Breach detection fires once when the deadline passes
 - **WHEN** a case's effective deadline passes without the case being closed
 - **THEN** a breach notification MUST be dispatched once
 - **AND** the same breach MUST NOT re-notify on subsequent scheduler ticks
+- @e2e exclude a scheduler pass with no screen of its own; asserted by phpunit:Notifications\BackgroundJob\ScheduledDedupedDispatchTest::testANewObjectIsDispatchedAndRecordedAsDispatched (the first tick dispatches once and records it) and ::testAnUnchangedFingerprintOnlyTouchesTheRow (a later tick with the same state dispatches nothing)
 
 #### Scenario: Rules use the canonical notification dialect
 - **WHEN** the notification rules are declared on the schema

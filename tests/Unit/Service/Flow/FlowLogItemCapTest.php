@@ -41,6 +41,26 @@ final class FlowLogItemCapTest extends TestCase {
 	}
 
 	/**
+	 * Scenario "A normal item is traced whole": a step whose items are all under the cap traces the first five, unchanged.
+	 *
+	 * @spec openspec/specs/flow-runs/spec.md#scenario-a-normal-item-is-traced-whole
+	 *
+	 * @return void
+	 */
+	public function testTheTraceSamplesTheFirstFiveSmallItemsUnchanged(): void {
+		$items = array_map(
+			callback: static fn (int $i): array => ['json' => ['n' => $i, 'text' => str_repeat(string: 'a', times: 900)]],
+			array: range(start: 1, end: 8)
+		);
+
+		$sample = (new FlowLogItemCap())->sample(items: $items);
+
+		$this->assertSame(expected: 8, actual: $sample['count']);
+		$this->assertTrue(condition: $sample['truncated']);
+		$this->assertSame(expected: array_slice(array: $items, offset: 0, length: 5), actual: $sample['items']);
+	}//end testTheTraceSamplesTheFirstFiveSmallItemsUnchanged()
+
+	/**
 	 * An item of exactly the cap is kept; one byte more is replaced.
 	 *
 	 * @return void

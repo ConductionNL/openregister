@@ -120,6 +120,48 @@ class AccessLinkUseRecorderTest extends TestCase {
 	}//end testAUseWritesOneObjectEntryNamingTheLink()
 
 	/**
+	 * A link used four times leaves four entries, each naming the link, the act and the calling address.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/public-access-links/spec.md#scenario-a-wrong-publication-can-be-reconstructed
+	 */
+	public function testALinkUsedFourTimesLeavesFourEntriesNamingTheLinkTheActAndTheAddress(): void {
+		$object   = new ObjectEntity();
+		$recorded = [];
+		$trail    = $this->createMock(EventRecorderInterface::class);
+		$trail->expects($this->exactly(4))->method('recordObjectEvent')->willReturnCallback(
+			function ($event) use (&$recorded): AuditTrail {
+				$recorded[] = [$event->action, $event->options->actor->id, $event->options->ipAddress];
+
+				return new AuditTrail();
+			}
+		);
+		$recorder = new AccessLinkUseRecorder(auditTrail: $trail);
+		$uses     = [
+			['accessLink.read', '198.51.100.1'],
+			['accessLink.read', '198.51.100.2'],
+			['accessLink.upload', '198.51.100.2'],
+			['accessLink.read', '198.51.100.3'],
+		];
+
+		foreach ($uses as [$act, $address]) {
+			$recorder->recordLinkUse(link: $this->link(), use: new AccessLinkUse(act: $act, object: $object, ipAddress: $address, context: []));
+		}
+
+		$link = 'link:7a1f0f2e-0000-4000-8000-000000000001';
+		$this->assertSame(
+			[
+				['accessLink.read', $link, '198.51.100.1'],
+				['accessLink.read', $link, '198.51.100.2'],
+				['accessLink.upload', $link, '198.51.100.2'],
+				['accessLink.read', $link, '198.51.100.3'],
+			],
+			$recorded
+		);
+	}//end testALinkUsedFourTimesLeavesFourEntriesNamingTheLinkTheActAndTheAddress()
+
+	/**
 	 * A use without an object writes nothing.
 	 *
 	 * @return void

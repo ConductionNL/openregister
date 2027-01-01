@@ -188,6 +188,13 @@ class ConfigurationControllerHelperChainGoldenTest extends TestCase {
 		);
 	}
 
+	/**
+	 * A publish exports, finds the existing file's SHA, publishes over it and records the GitHub source on the configuration.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-publish-a-local-configuration-to-github
+	 *
+	 * @return void
+	 */
 	public function testAPublishSendsTheLocationAndAnswersTheCommit(): void {
 		$configuration = new Configuration();
 		$configuration->setId(3);

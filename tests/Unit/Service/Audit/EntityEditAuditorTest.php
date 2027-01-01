@@ -214,6 +214,28 @@ final class EntityEditAuditorTest extends TestCase {
 		$this->assertSame(['slug' => 'meldingen', 'title' => 'Meldingen', 'version' => '1.0.0', 'properties' => ['a', 'b']], $this->written[0]->getChanged());
 	}
 
+	/**
+	 * Scenario "A deleted record type is traceable": deleting the schema `oude-meldingen` writes one entry naming the administrator and the schema.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#scenario-a-deleted-record-type-is-traceable
+	 *
+	 * @return void
+	 */
+	public function testADeletedSchemaIsRecordedWithItsAdministratorAndSlug(): void {
+		$schema = self::schema(properties: []);
+		$schema->setSlug('oude-meldingen');
+		$schema->setTitle('Oude meldingen');
+
+		$this->auditor()->recordDeleted($schema);
+
+		$this->assertCount(expectedCount: 1, haystack: $this->written);
+		$row = $this->written[0];
+		$this->assertSame(expected: 'schema.deleted', actual: $row->getAction());
+		$this->assertSame(expected: 'beheerder', actual: $row->getUser());
+		$this->assertSame(expected: 12, actual: $row->getSchema());
+		$this->assertSame(expected: 'oude-meldingen', actual: $row->getChanged()['slug']);
+	}//end testADeletedSchemaIsRecordedWithItsAdministratorAndSlug()
+
 	public function testARegisterDeleteKeepsOnlyTheHashOfItsDefinition(): void {
 		$register = new Register();
 		$register->setId(3);

@@ -509,6 +509,7 @@ the match rather than narrow it (REQ-OWN-014).
 - **WHEN** the payload is built
 - **THEN** the key is absent from the payload
 - **AND** neither `{}` nor `null` is sent for it
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNestedFieldsBehaviourTest::testAnUnresolvedNestedValueIsAbsentNotEmptyAndNotNull (the key is absent from the payload, and neither an empty array nor null stands in for it)
 
 #### Scenario: A validation error reaches the run log
 
@@ -646,6 +647,7 @@ saves do.
 - **WHEN** the object is inspected after the run
 - **THEN** it is soft-deleted rather than physically removed
 - **AND** an audit trail entry records the run owner as the actor
+- @e2e exclude covered in part by phpunit:Service\Flow\Nodes\ObjectWriteNodeScenarioTest::testASuccessfulDeleteIsASoftDeleteAskedAsTheRunOwner (the step asks ObjectService for a tombstone, not a permanent delete, with the run owner as acting user and no retention sweep); that the service writes the audit trail entry is ObjectService behaviour and stays with its own tests
 
 #### Scenario: An append-only schema refuses the delete
 
@@ -653,6 +655,7 @@ saves do.
 - **WHEN** the step executes
 - **THEN** the step fails with the append-only rejection
 - **AND** the object is unchanged
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeScenarioTest::testAnAppendOnlySchemaRefusalFailsTheStepAndWritesNothing (the service's APPEND_ONLY refusal fails the step, and no save or patch follows)
 
 #### Scenario: No hard-delete or retention-sweep key is reachable
 
@@ -1012,3 +1015,4 @@ wrap any part of its work in it (REQ-OWN-004).
 - **GIVEN** a configuration containing `silent: true`
 - **WHEN** the step executes
 - **THEN** the audit trail entry is still written
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testBypassKeysInTheConfigurationAreNeverForwarded (a configuration with `silent: true` still reaches the save with `silent` false, so the audit trail entry is written)

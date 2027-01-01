@@ -110,6 +110,26 @@ class ObjectWriteNestedFieldsBehaviourTest extends TestCase {
 	}//end testAMissingNestedValueIsOmittedAndAnAllMissingMapIsDropped()
 
 	/**
+	 * Scenario "An empty nested object is omitted rather than sent": a nested key whose value resolves to nothing is absent, never `{}` and never null.
+	 *
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-an-empty-nested-object-is-omitted-rather-than-sent
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvedNestedValueIsAbsentNotEmptyAndNotNull(): void {
+		$payload = $this->build(fields: [
+			'address' => ['streetName' => '{{answers.nieuweStraatnaam}}', 'houseNumber' => '{{answers.absent}}'],
+			'other'   => ['x' => '{{answers.absent}}'],
+		]);
+
+		self::assertArrayNotHasKey(key: 'houseNumber', array: $payload['address']);
+		self::assertArrayNotHasKey(key: 'other', array: $payload);
+		self::assertFalse(condition: in_array(needle: [], haystack: $payload, strict: true));
+		self::assertFalse(condition: in_array(needle: null, haystack: $payload, strict: true));
+		self::assertFalse(condition: in_array(needle: null, haystack: $payload['address'], strict: true));
+	}//end testAnUnresolvedNestedValueIsAbsentNotEmptyAndNotNull()
+
+	/**
 	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-a-missing-nested-value-fails-with-its-path
 	 */
 	public function testAMissingNestedValueFailsUnderOnMissingFailWithItsDottedPath(): void {

@@ -244,6 +244,13 @@ final class VerwerkingsactiviteitenControllerA24GoldenTest extends TestCase {
 		}
 	}//end testAnonymousAndNonAdminWritesAreRefusedWith403()
 
+	/**
+	 * The list of activities is scoped to the caller's organisation; an administrator sees all.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-organisation-scoped-verwerkingsregister
+	 *
+	 * @return void
+	 */
 	public function testIndexIsTenantScoped(): void {
 		$admin = $this->controller('root', true)->index()->getData();
 		$member = $this->controller('jan', false, 'org-a', ['organisation' => 'org-b'])->index();

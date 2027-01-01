@@ -56,3 +56,4 @@ than being accepted and ignored.
 - **GIVEN** a share request carrying a bit that maps to no object verb
 - **WHEN** it is created
 - **THEN** it is refused, naming the bit
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Sharing\PlatformSharePermissionsTest::testAMeaninglessBitIsRefusedNamingIt, phpunit:Service\Sharing\PlatformShareGateTest::testAnUnmappedBitIsRefusedBeforeAnythingIsWritten (refused before anything is written) and phpunit:Listener\PlatformShareRoutingListenerTest::testAnUnmappedBitIsRefusedNamingTheBit (the creation request is refused with the bit named)

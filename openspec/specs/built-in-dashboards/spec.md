@@ -192,6 +192,7 @@ take register and schema counts from the register list it already holds.
 - **THEN** the page reads `GET /api/dashboard?_totals=1`
 - **AND** the answer holds exactly the System Totals and Orphaned Items entries
 - **AND** the sidebar shows the same totals, register count and schema count as before
+- @e2e exclude {the read and its answer are below the screen; asserted by phpunit:Search\Controller\DashboardControllerTest::testIndexHandsTheTotalsOnlyFlagToTheService (the page sends `_totals=1`), phpunit:Service\DashboardServiceAuditPairTotalsTest::testATotalsOnlyAnswerHoldsTheTotalsAndOrphansAndNoRegisterEntry (exactly the System Totals and Orphaned Items, the same totals as the full answer) and jest:src/store/modules/dashboard.preload.spec.js 'the sidebar loads only the totals' (the sidebar keeps the totals and the orphaned items from that one read)}
 
 #### Scenario: Without the parameter the answer is unchanged
 
@@ -213,6 +214,7 @@ Opening OpenRegister SHALL show a dashboard at the app's root route. It SHALL sh
 - **GIVEN** the System Totals read is still running and the charts already answered
 - **WHEN** the dashboard renders
 - **THEN** the Objects and Events cards show a loading icon, not `0`, until the totals arrive (openregister#10010)
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/dashboard/DashboardIndex.mount.spec.js 'keeps the Objects and Events cards loading until the totals arrive, also when the charts answered first' and jest:src/views/dashboard/DashboardKpiCard.spec.js 'shows a loading icon instead of a value and no sub line while loading'}
 
 #### Scenario: The user changes the date range
 - **GIVEN** the dashboard open
@@ -309,11 +311,13 @@ SHALL stop the batches.
 - **WHEN** an administrator opens its page
 - **THEN** 24 cards SHALL mount with the page
 - **AND** the other cards SHALL mount in idle-time batches of 24 until all 198 show
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/register/RegisterDetail.logic.spec.js 'mounts 24 cards of a register with 198 schemas and the rest in idle-time batches of 24 until all show'}
 
 #### Scenario: the schema list refreshes
 - **GIVEN** the page shows 60 cards
 - **WHEN** the schema list is read again
 - **THEN** the page SHALL keep showing at least those 60 cards
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/register/RegisterDetail.logic.spec.js 'keeps the cards it had when the schema list is refreshed'}
 
 ### Requirement: The dashboard MUST expose a registers-with-schemas data feed
 

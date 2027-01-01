@@ -99,6 +99,36 @@ class VerwerkingsactiviteitMapperMigratedTest extends TestCase {
 	}//end testInsertAndLookups()
 
 	/**
+	 * An activity with every Art 30 field of the scenario is stored whole, with a generated uuid and both stamps set.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-create-a-processing-activity-with-all-art-30-mandatory-fields
+	 *
+	 * @return void
+	 */
+	public function testAnActivityWithAllArticle30FieldsIsStoredWhole(): void {
+		$activity = self::activity(name: 'Behandeling bezwaarschrift', status: 'published');
+		$activity->setPurpose('Uitvoering wettelijke taak bezwaarschriftprocedure conform Algemene wet bestuursrecht');
+		$activity->setDataSubjectCategories(['bezwaarmaker', 'belanghebbenden', 'gemachtigden']);
+		$activity->setPersonalDataCategories(['NAW-gegevens', 'BSN', 'contactgegevens']);
+		$activity->setRecipients(['behandelend ambtenaar', 'bezwaarschriftencommissie', 'rechtbank (bij beroep)']);
+		$activity->setRetentionPeriod('P10Y');
+		$activity->setTechnicalMeasures('versleuteling in rust en transit, audit logging');
+
+		$stored = $this->mapper->insert($activity);
+		$found  = $this->mapper->findByUuid(uuid: (string) $stored->getUuid());
+
+		$this->assertSame(expected: 36, actual: strlen((string) $found->getUuid()));
+		$this->assertSame(expected: ['bezwaarmaker', 'belanghebbenden', 'gemachtigden'], actual: $found->getDataSubjectCategories());
+		$this->assertSame(expected: ['NAW-gegevens', 'BSN', 'contactgegevens'], actual: $found->getPersonalDataCategories());
+		$this->assertSame(expected: ['behandelend ambtenaar', 'bezwaarschriftencommissie', 'rechtbank (bij beroep)'], actual: $found->getRecipients());
+		$this->assertSame(expected: 'P10Y', actual: $found->getRetentionPeriod());
+		$this->assertSame(expected: 'versleuteling in rust en transit, audit logging', actual: $found->getTechnicalMeasures());
+		$this->assertSame(expected: 'published', actual: $found->getStatus());
+		$this->assertNotNull($found->getCreated());
+		$this->assertNotNull($found->getUpdated());
+	}//end testAnActivityWithAllArticle30FieldsIsStoredWhole()
+
+	/**
 	 * The listing in name order, narrowed by organisation and status; blank filters are ignored.
 	 *
 	 * @return void
@@ -132,6 +162,26 @@ class VerwerkingsactiviteitMapperMigratedTest extends TestCase {
 	}//end testUpdateStampsAndValidates()
 
 	/**
+	 * Archiving an activity keeps it in the register with status archived, still found by id and in the listing.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-deactivate-a-processing-activity
+	 *
+	 * @return void
+	 */
+	public function testAnArchivedActivityStaysInTheRegister(): void {
+		$stored = $this->mapper->insert(self::activity(name: 'Papieren correspondentie archivering', status: 'published'));
+		$stored->setStatus('archived');
+		$this->mapper->update($stored);
+
+		$expected = ['Papieren correspondentie archivering'];
+
+		$this->assertSame(expected: 'archived', actual: $this->mapper->find(id: (int) $stored->getId())->getStatus());
+		$this->assertSame(expected: $expected, actual: self::names(activities: $this->mapper->findAll(organisationId: '', status: 'archived')));
+		$this->assertSame(expected: $expected, actual: self::names(activities: $this->mapper->findAll(organisationId: '', status: '')));
+		$this->assertSame(expected: [], actual: self::names(activities: $this->mapper->findAll(organisationId: '', status: 'published')));
+	}//end testAnArchivedActivityStaysInTheRegister()
+
+	/**
 	 * Each missing or unknown required field is refused before anything is written.
 	 *
 	 * @return void
@@ -156,6 +206,32 @@ class VerwerkingsactiviteitMapperMigratedTest extends TestCase {
 
 		$this->assertSame([], $this->mapper->findAll());
 	}//end testInsertRefusesInvalidRecords()
+
+	/**
+	 * A missing name or purpose is refused with the Art 30 sub-paragraph that requires it, and nothing is stored.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-reject-processing-activity-without-mandatory-fields
+	 *
+	 * @return void
+	 */
+	public function testAMissingNameOrPurposeIsRefusedNamingTheArt30Subparagraph(): void {
+		$withoutPurpose = self::activity(name: 'Wmo-aanvraag');
+		$withoutPurpose->setPurpose(null);
+		$withoutName = self::activity(name: 'Wmo-aanvraag');
+		$withoutName->setName('');
+
+		foreach ([[$withoutPurpose, 'purpose', 'Art 30 §1(b)'], [$withoutName, 'name', 'Art 30 §1(a)']] as [$activity, $field, $article]) {
+			try {
+				$this->mapper->insert($activity);
+				$this->fail(message: 'An activity without a ' . $field . ' was stored.');
+			} catch (InvalidArgumentException $e) {
+				$this->assertStringContainsString(needle: $field, haystack: $e->getMessage());
+				$this->assertStringContainsString(needle: $article, haystack: $e->getMessage());
+			}
+		}
+
+		$this->assertSame(expected: [], actual: $this->mapper->findAll());
+	}//end testAMissingNameOrPurposeIsRefusedNamingTheArt30Subparagraph()
 
 	/**
 	 * A legal basis outside Art 6 is refused naming the field and listing all six permitted grounds.

@@ -282,6 +282,61 @@ class ObjectWriteNodeScenarioTest extends TestCase {
 	}//end testACreateTheOwnerMayNotPerformFailsWithTheServicesPermissionError()
 
 	/**
+	 * Scenario "Delete is soft-delete and is audited": a successful delete asks for a tombstone as the run owner.
+	 *
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-delete-is-soft-delete-and-is-audited
+	 *
+	 * @return void
+	 */
+	public function testASuccessfulDeleteIsASoftDeleteAskedAsTheRunOwner(): void {
+		$this->store(visibleToOwner: [['uuid' => 'u-1', 'data' => ['sourceId' => 'r1']]], visibleToSession: []);
+
+		$asked = [];
+		$this->objects->expects($this->once())->method('deleteObject')->willReturnCallback(
+			function (ObjectDeletion $deletion, bool $_rbac = true, bool $_multitenancy = true, bool $_retentionSweep = false) use (&$asked): bool {
+				$asked = [
+					'uuid'      => $deletion->uuid,
+					'permanent' => $deletion->permanent,
+					'user'      => $deletion->currentUser?->getUID(),
+					'sweep'     => $_retentionSweep,
+				];
+				return true;
+			}
+		);
+
+		$call = new FlowNodeCall(items: $this->items(records: [['retiredId' => 'r1']]), config: $this->deleteConfig(), context: $this->context);
+		$out  = $this->node->execute($call);
+
+		$this->assertCount(expectedCount: 1, haystack: $out);
+		$this->assertSame(expected: ['uuid' => 'u-1', 'permanent' => false, 'user' => 'alice', 'sweep' => false], actual: $asked);
+
+	}//end testASuccessfulDeleteIsASoftDeleteAskedAsTheRunOwner()
+
+	/**
+	 * Scenario "An append-only schema refuses the delete": the service's append-only rejection fails the step and nothing else is written.
+	 *
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-an-append-only-schema-refuses-the-delete
+	 *
+	 * @return void
+	 */
+	public function testAnAppendOnlySchemaRefusalFailsTheStepAndWritesNothing(): void {
+		$this->store(visibleToOwner: [['uuid' => 'u-1', 'data' => ['sourceId' => 'r1']]], visibleToSession: []);
+
+		$this->objects->expects($this->once())->method('deleteObject')->willThrowException(new RuntimeException('APPEND_ONLY: schema refuses a delete'));
+		$this->objects->expects($this->never())->method('saveObject');
+		$this->objects->expects($this->never())->method('patchObject');
+
+		try {
+			$call = new FlowNodeCall(items: $this->items(records: [['retiredId' => 'r1']]), config: $this->deleteConfig(), context: $this->context);
+			$this->node->execute($call);
+			$this->fail(message: 'An append-only refusal must fail the step.');
+		} catch (RuntimeException $e) {
+			$this->assertSame(expected: 'APPEND_ONLY: schema refuses a delete', actual: $e->getMessage());
+		}
+
+	}//end testAnAppendOnlySchemaRefusalFailsTheStepAndWritesNothing()
+
+	/**
 	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-delete-honours-rbac-against-the-run-owner
 	 */
 	public function testADeleteTheOwnerMayNotPerformFailsAndRemovesNothing(): void {

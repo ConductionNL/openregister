@@ -191,6 +191,13 @@ class SourcesControllerHarvestFlowTest extends TestCase {
 		$this->assertSame([], $this->controller->destroy(4)->getData());
 	}
 
+	/**
+	 * Sync now on a flow source starts its manual trigger and answers 202 with the run id.
+	 *
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#scenario-manual-one-click-sync-trigger
+	 *
+	 * @return void
+	 */
 	public function testSyncNowOnAFlowSourceStartsTheManualTriggerAndReturnsTheRunId(): void {
 		$source = new Source();
 		$source->setFlowId('src-1');

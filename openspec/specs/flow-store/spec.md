@@ -25,6 +25,7 @@ triggerRegister/triggerSchema), nodes and edges.
 - **GIVEN** a flow object in the flow store
 - **WHEN** it is run through the flow engine
 - **THEN** it executes and returns its result
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowStoreFlowRunsTest.php::testAFlowSavedInTheStoreRunsThroughTheEngine (phpunit), seen failing with the stored edges dropped
 
 in the store via the API and runs it through /api/flow-runs/test); the repair
 step itself is live-verified on 8080

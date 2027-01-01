@@ -25,6 +25,7 @@ A migration pack definition SHALL be a JSON document with a slug `id` (lowercase
 #### Scenario: Non-semver version is rejected
 - **WHEN** an admin submits a pack with `version: "v1"` (or any non-`MAJOR.MINOR.PATCH` value)
 - **THEN** the system returns HTTP 422
+- @e2e exclude a pack API answer with no screen of its own; asserted by phpunit:Service\MigrationPackServiceTest::testCreateRejectsANonSemverVersion (version `v1` is refused with a reason naming the version) and Controller\MigrationPacksControllerTest::testCreateAnswersARefusedDefinitionWithItsReasons (a refused definition answers 422 with its reasons)
 
 #### Scenario: Duplicate pack slug is rejected
 - **GIVEN** a pack with id `zgw-zaken-json` already exists

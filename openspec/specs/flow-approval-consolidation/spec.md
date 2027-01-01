@@ -47,6 +47,7 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **THEN** three tasks MUST exist
 - **AND** exactly one of them, at the first position, MUST be enabled
 - **AND** the other two MUST be non-terminal and not enabled
+- @e2e exclude sequence logic with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testProvisioningCreatesEveryPositionAndEnablesOnlyTheFirst (three tasks exist, the first is enabled at position 1 and the other two are available, not enabled)
 
 #### Scenario: An approving decision enables the next position in the same request
 
@@ -54,6 +55,7 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **WHEN** that task is completed with an approving outcome
 - **THEN** the second position MUST be enabled before the completing request returns
 - **AND** the third position MUST still not be enabled
+- @e2e exclude sequence logic with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testAnApprovingDecisionEnablesTheNextPositionInTheSameCall (the completing call enables task 2 once and moves the cursor to 2; no other position is enabled)
 
 #### Scenario: The last approving decision completes the sequence
 
@@ -61,6 +63,7 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **WHEN** that task is completed with an approving outcome
 - **THEN** the sequence MUST become terminal with an approving outcome
 - **AND** no further position MUST be enabled
+- @e2e exclude sequence logic with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testTheLastApprovingDecisionCompletesTheSequenceAndDispatches (the sequence becomes completed with a closing time, nothing is enabled, and the completion event is dispatched)
 
 #### Scenario: A sequence with no run is first-class
 
@@ -165,6 +168,7 @@ system identity, and the sequence SHALL NOT auto-advance past it.
 - **THEN** its task MUST carry performer type `group` with candidate group `finance-clerks`
 - **AND** it MUST have no assignee
 - **AND** it MUST appear in the unclaimed inbox of every member of that group
+- @e2e exclude sequence logic with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testARolePositionIsAGroupTaskWithNoAssignee (the task has performer type group, candidate group finance-clerks and no assignee, which is what puts it in every member's unclaimed inbox)
 
 #### Scenario: Group membership is evaluated at decision time
 

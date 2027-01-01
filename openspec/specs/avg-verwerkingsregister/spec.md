@@ -43,6 +43,7 @@ A central register of all processing activities (verwerkingsactiviteiten) MUST b
 - **THEN** the processing activity MUST be stored as an object in the verwerkingsactiviteiten schema
 - **AND** a UUID MUST be generated for cross-referencing from audit trail entries
 - **AND** the `created` and `updated` timestamps MUST be set automatically
+- @e2e exclude covered in part by VerwerkingsactiviteitMapperMigratedTest::testAnActivityWithAllArticle30FieldsIsStoredWhole (phpunit): an activity with the scenario's purpose, data subject and personal data categories, recipients, retention period and technical measures is stored and read back whole, with a generated uuid and both timestamps set. Not asserted here: the legal basis note, organisational measures, controller and dpiaVereist fields, and creation through the API by an administrator or privacy officer
 
 #### Scenario: Reject processing activity without mandatory fields
 - **GIVEN** an administrator attempts to create a verwerkingsactiviteit
@@ -50,6 +51,7 @@ A central register of all processing activities (verwerkingsactiviteiten) MUST b
 - **THEN** the system MUST reject the creation with HTTP 400
 - **AND** the response MUST list which mandatory Art 30 fields are missing
 - **AND** the error message MUST reference the specific GDPR article (e.g., "Art 30 lid 1 sub b vereist het doel van de verwerking")
+- @e2e exclude covered in part by VerwerkingsactiviteitMapperMigratedTest::testAMissingNameOrPurposeIsRefusedNamingTheArt30Subparagraph (phpunit): a missing name or purpose is refused with the Art 30 sub-paragraph named and nothing stored. Not built: refusal of missing `dataSubjectCategories`, the HTTP 400 and the list of all missing fields
 
 #### Scenario: List all processing activities with filtering
 - **GIVEN** 25 verwerkingsactiviteiten exist across multiple organisational units
@@ -71,6 +73,7 @@ A central register of all processing activities (verwerkingsactiviteiten) MUST b
 - **THEN** the activity MUST remain in the register with status `archived` (MUST NOT be deleted per Art 30 accountability principle)
 - **AND** schemas linked to this activity MUST display a warning that the processing activity is inactive
 - **AND** the deactivation MUST be recorded in the audit trail
+- @e2e exclude covered in part by VerwerkingsactiviteitMapperMigratedTest::testAnArchivedActivityStaysInTheRegister (phpunit): after the status is set to `archived` the activity is still found by id and in the listing, and only under the archived filter; and by VerwerkingsactiviteitenDeactivateScenarioTest::testSettingTheStatusToArchivedKeepsTheActivity and ::testADeleteRequestArchivesInsteadOfDeleting (phpunit): setting `archived` saves the activity without deleting it, and a delete request archives instead of deleting. Not built or not asserted here: the warning on linked schemas and the audit trail entry
 
 ### Requirement: Processing activities MUST be linked to schemas containing personal data
 Each schema in OpenRegister that contains personal data MUST be linked to one or more verwerkingsactiviteiten, establishing the legal basis and purpose for all operations on objects in that schema. This link enforces the purpose limitation principle (doelbinding) of Art 5(1)(b) AVG.
@@ -120,6 +123,7 @@ Every read, write, update, or delete operation on objects in schemas marked as c
   - `doelbinding`: the purpose text from the linked activity
   - `vertrouwelijkheid`: the confidentiality level of the accessed object
 - **AND** the log entry MUST be hash-chained per the `audit-trail-immutable` spec
+- @e2e exclude in part: behaviour with no screen of its own; the user, action, object, schema and activity are asserted by phpunit:Service\ProcessingLogReadReferenceScenarioTest::testAReadIsLoggedWithTheActivityTheSchemaIsLinkedTo (the purpose text, confidentiality and hash chain are not asserted there)
 
 #### Scenario: Log bulk data operations
 - **GIVEN** an API consumer performs a list query on schema `inwoners` returning 50 objects
@@ -451,6 +455,7 @@ When an object's retention period expires and its archivering status permits des
 - **AND** the system MUST restrict processing to archival purposes only
 - **AND** the object MUST be flagged as `avgRetentionExpired: true, archiefRetentionActive: true`
 - **AND** access MUST be limited to users with archival roles
+- @e2e exclude in part: behaviour with no screen of its own; that the object is kept and the conflict reported under RETENTION_CLOCKS_DISAGREE is asserted by phpunit:Service\AvgRetentionClockDisagreementScenarioTest::testAnObjectWhoseArchivalClockStillRunsIsKeptAndTheConflictReported (the `avgRetentionExpired` and `archiefRetentionActive` flags and the archival-role access limit are not asserted there)
 
 #### Scenario: Pseudonymization on partial retention expiry
 - **GIVEN** verwerkingsactiviteit `Statistisch onderzoek` requires data retention for 20 years but PII retention for only 2 years
@@ -468,13 +473,14 @@ In multi-tenant deployments, personal data and the verwerkingsregister MUST be s
 - **THEN** only verwerkingsactiviteiten belonging to `Gemeente Utrecht` MUST be returned
 - **AND** the MagicMapper's organisation filter (existing RBAC) MUST enforce this isolation at the query level
 - **AND** cross-organisation data access attempts MUST be logged as security events
-- @e2e exclude covered in part by Controller\ProcessingActivitiesScopeTest::testANonAdminListsTheActivitiesOfTheirActiveOrganisationOnly (phpunit): only the caller's own organisation's activities are listed; the isolation is enforced in the controller, not by the mapper's organisation filter, and cross-organisation attempts are not logged as security events
+- @e2e exclude covered in part by Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testIndexIsTenantScoped and Controller\ProcessingActivitiesScopeTest::testANonAdminListsTheActivitiesOfTheirActiveOrganisationOnly (a privacy officer in two organisations with one active lists only the active one's activities) (phpunit: a member of one organisation lists only that organisation's activities, a caller without an organisation lists none, an administrator lists all). Not asserted: the filter running in the MagicMapper query (the controller filters the activities it read through the visibility service), and a security event for a cross-organisation attempt, which is not logged
 
 #### Scenario: Data subject request scoped to organisation
 - **GIVEN** person with BSN `123456789` has data in both `Gemeente Utrecht` and `Gemeente Amersfoort`
 - **WHEN** `Gemeente Utrecht` processes a data subject access request
 - **THEN** the report MUST only include data within `Gemeente Utrecht`'s schemas
 - **AND** the system MUST NOT reveal that the data subject also has data in another organisation's schemas
+- @e2e exclude {in part: an API answer with no screen of its own; asserted by phpunit:Controller\ProcessingLogControllerA24GoldenTest::testTheExtractWithinRange (an FG of org-a asks the per-subject extract, which reads with org-a as its scope and answers only subject, period, count and reads, so nothing names another organisation) and phpunit:Db\ProcessingLogMapperScopeGoldenTest::testAScopedReadRefusesOtherTenantsAndConfidentialEntries (the subject read carries the organisation_id predicate); the extract covers the processing log, a full access report across the organisation's schemas is not built}
 
 #### Scenario: Art 30 export scoped to organisation
 - **GIVEN** the AP requests the verwerkingsregister from `Gemeente Amersfoort`
@@ -752,6 +758,7 @@ log and audit entries but MUST NOT accept new attribution.
 - **WHEN** it is transitioned to `retired`
 - **THEN** existing log and audit entries referencing it MUST remain intact and resolvable
 - **AND** new processing MUST NOT be attributed to it (attribution resolution treats it as unresolvable, falling back per OR-PA-4)
+- @e2e exclude attribution resolution has no screen; asserted by phpunit:Service\ProcessingAttributionTest::testARetiredActivityFallsBackToTheExistingFallback
 
 #### Scenario: Review-due notification to the owner
 - **GIVEN** an `active` activity with `ownerUserId: fg-user` and `nextReviewAt` within the configured review window
@@ -908,6 +915,8 @@ opted-in schema is ever silently unlogged.
 - **WHEN** the FG opens the compliance check (or `runAllChecks()` is invoked)
 - **THEN** the result MUST report the unclassified count per register/schema so the mapping gap can be fixed
 
+@e2e exclude covered in part by tests/Unit/Service/AvgComplianceServiceTest.php::testRunAllChecksReportsIssuesAndTotals (phpunit: runAllChecks reports the count of fallback-attributed processing entries under totals.unclassifiedProcessing, passed through from UnclassifiedProcessing; the count itself is asserted in tests/Unit/Service/UnclassifiedProcessingTest.php::testCountsEntriesOfTheFallbackActivityOnly). Not asserted: a count per register or schema, which the service does not split out
+
 ### Requirement: Processing-log emission MUST be batched, asynchronous, and never block the primary action (OR-PA-5)
 
 Processing-log entries MUST be buffered in-request and flushed after
@@ -965,6 +974,8 @@ result, including the per-subject extract.
 - **WHEN** a non-FG administrator queries the log or generates a per-subject extract
 - **THEN** those entries MUST be excluded from the results
 - **AND** an FG-role user running the same query MUST see them
+
+@e2e exclude covered in part by tests/Unit/Db/ProcessingLogMapperScopeGoldenTest.php::testAScopedReadRefusesOtherTenantsAndConfidentialEntries (phpunit: a log read or per-subject extract built without confidential access filters confidential entries out in the query, and ::testAnUnscopedConfidentialReadIsNotNarrowed shows a read with access is not narrowed; tests/Unit/Controller/ProcessingLogControllerA24GoldenTest.php::testAPrivacyOfficerIsScopedToTheirFirstOrganisation shows an FG caller reads with confidential access). Not asserted: the exclusion for an administrator outside the FG group, because the access resolver gives an administrator confidential access too (ProcessingLogAccess returns isFg or isAdmin), which differs from the scenario's wording
 
 ### Requirement: The register MUST support org-level Art. 30 export and a per-subject extract, scoped and PII-safe (OR-PA-7)
 

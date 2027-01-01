@@ -26,6 +26,7 @@ results, and the caller has no way to know which one it got.
 #### Scenario: No second implementation remains
 - **WHEN** the codebase is searched for a mapping service
 - **THEN** exactly one `MappingService` class exists, owned by OpenRegister, and OpenConnector declares no mapping service of its own.
+- @e2e exclude covered in part by tests/Unit/Architecture/OneMappingServiceTest.php::testExactlyOneMappingServiceClassIsDeclared (phpunit): exactly one class named MappingService is declared under lib/, in lib/Service/MappingService.php; that OpenConnector declares none is not provable from this repository and stays with openconnector
 
 #### Scenario: A capability that existed in only one copy survives
 - **WHEN** a caller renders a bare template string, and another caller invalidates the mapping cache
@@ -108,6 +109,7 @@ Every function an app contributes through `RegisterMappingFunctionsEvent` SHALL 
 #### Scenario: Existing registrations keep working
 - **WHEN** an app calls `registerFunction()` without an owner, with a callable in `OCA\Integriq\`
 - **THEN** the function is registered under owner `integriq` and mappings call it by its existing name.
+- @e2e exclude mapping function registration with no screen of its own; asserted by phpunit:Service\MappingServiceExistingRegistrationTest::testAnOwnerlessRegistrationIsOwnedByItsAppAndCalledByItsName (a callable in `OCA\Integriq\` registered without an owner is owned by `integriq`, and `{{ legacyShout(name) }}` runs it)
 
 ### Requirement: A rule value is looked up as an input path only when it can be one
 

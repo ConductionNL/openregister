@@ -146,6 +146,7 @@ that refuses to save.
 - **GIVEN** an "Edit fields" step with nothing to set, rename or remove
 - **WHEN** the flow is saved
 - **THEN** validation fails and names what is missing
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/SetFieldsNodeTest.php::testAnEmptyConfigurationNamesWhatIsMissing (phpunit; an Edit fields step with nothing configured is refused with "Choose at least one field to set, compute, rename or remove.")
 
 ### Requirement: A field path may be templated as well as its value (REQ-FN-009)
 
@@ -217,6 +218,7 @@ the flow is saved (REQ-FN-007).
 - **GIVEN** an "Edit fields" step whose `set` carries an empty path
 - **WHEN** the flow is saved
 - **THEN** validation fails naming the offending configuration key
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/SetFieldsNodeTest.php::testAnEmptyFieldPathNamesTheConfigurationKey (phpunit; a blank `set` path is refused with the message naming the `set` key)
 
 ### Requirement: The Nextcloud Flow bridge is not duplicated (REQ-FN-008)
 
@@ -265,8 +267,10 @@ An object trigger's `event` MUST be accepted for every object event the engine f
 - GIVEN a flow whose object trigger listens for `object.locked`
 - WHEN the flow is validated
 - THEN it is accepted
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/TriggerObjectNodeTest.php::testEveryEventTheEngineFiresIsAccepted (phpunit; a trigger on every event the listener fires, `object.locked` included, passes validation)
 
 #### Scenario: An unknown event is still refused
 - GIVEN an object trigger with event `object.moved`
 - WHEN it is validated
 - THEN it is refused with "Unknown trigger event", listing the events the engine fires
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/TriggerObjectNodeTest.php::testAnUnknownEventIsStillRefusedAndTheMessageListsTheEngineEvents (phpunit; `object.moved` is refused with "Unknown trigger event" and the message lists the engine's events)

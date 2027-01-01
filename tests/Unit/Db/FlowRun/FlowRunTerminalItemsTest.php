@@ -94,6 +94,24 @@ class FlowRunTerminalItemsTest extends TestCase {
 		self::assertCount(20, $child->getItems(), 'a parent can read a child back whole');
 	}
 
+	/**
+	 * Scenario "A child run is stored whole": a finished run with a parent run is written with all 20 items.
+	 *
+	 * @spec openspec/specs/flow-runs/spec.md#scenario-a-child-run-is-stored-whole
+	 *
+	 * @return void
+	 */
+	public function testAFinishedChildRunStoresAllItsItems(): void {
+		$child = $this->aRun(status: FlowRun::STATUS_COMPLETED, count: 20);
+		$child->setParentRunUuid('parent-1');
+
+		$stored = (new FlowRunTerminalItems())->persistable(run: $child);
+
+		self::assertCount(expectedCount: 20, haystack: $stored->getItems());
+		self::assertSame(expected: $this->items(count: 20), actual: $stored->getItems());
+		self::assertNull(actual: (new FlowRunTerminalItems())->countOf(run: $stored));
+	}//end testAFinishedChildRunStoresAllItsItems()
+
 	public function testADebugRunKeepsItsOwnCap(): void {
 		$run = $this->aRun(FlowRun::STATUS_COMPLETED, 2000);
 		$run->setContext(['debugItems' => 50]);

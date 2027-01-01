@@ -79,6 +79,26 @@ class UserTaskConfigFormTest extends TestCase {
 		}
 	}//end testEveryPrincipalFieldCarriesTheRegistrysTypes()
 
+	/**
+	 * Scenario "The catalog serves the node with typed performer fields": no performer field is plain text.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#scenario-the-catalog-serves-the-node-with-typed-performer-fields
+	 *
+	 * @return void
+	 */
+	public function testNoPerformerFieldIsPlainText(): void {
+		$byKey = [];
+		foreach ((new UserTaskConfigForm(l10n: $this->l10n()))->fields() as $field) {
+			$byKey[$field['key']] = $field['type'];
+		}
+
+		$this->assertSame(expected: 'principal', actual: $byKey['assignee']);
+		$this->assertSame(expected: 'principal', actual: $byKey['candidates']);
+		foreach (['assignee', 'candidates', 'candidateUsers', 'candidateGroups', 'candidateRole', 'routingFallback'] as $performer) {
+			$this->assertNotSame(expected: 'text', actual: $byKey[$performer], message: $performer);
+		}
+	}//end testNoPerformerFieldIsPlainText()
+
 	public function testWithoutARegistryNoFieldDeclaresTypes(): void {
 		foreach ((new UserTaskConfigForm($this->l10n()))->fields() as $field) {
 			$this->assertArrayNotHasKey('principalTypes', $field);
