@@ -1,0 +1,14 @@
+{
+  "change": "report-total-section-metrics",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 23594,
+  "feature_branch": "feature/23594/report-total-section-metrics",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "Render metrics on a total section", "status": "done"},
+    {"id": 2, "title": "Validate metric expressions on save", "status": "done"},
+    {"id": 3, "title": "Tests and spec", "status": "done"}
+  ]
+}

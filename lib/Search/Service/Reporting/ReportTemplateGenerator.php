@@ -259,6 +259,10 @@ class ReportTemplateGenerator {
 			$this->assertGroupedSection(section: $section, index: $index);
 		}
 
+		if ($type === 'total') {
+			$this->sectionQuery->assertGrouped(section: $section, index: $index);
+		}
+
 		// Parsed before anything is read, so a typo is a 400 rather than half a report.
 		$this->sectionQuery->assertConfig(section: $section);
 		(new ReportDistribution())->assertHistogram(section: $section);

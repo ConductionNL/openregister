@@ -160,6 +160,11 @@ class ReportSectionQuery {
 			return $grouped->data(section: $section, filter: $filter);
 		}
 
+		$total = $this->totalSection(source: $source);
+		if ($total->applies(section: $section) === true) {
+			return $total->data(section: $section, filter: $filter);
+		}
+
 		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
 	}//end periodData()
 
@@ -188,6 +193,17 @@ class ReportSectionQuery {
 			products: $products
 		);
 	}//end groupedSection()
+
+	/**
+	 * The total-section reader of a source, run with the caller's rights.
+	 *
+	 * @param ReportSectionSource $source Where the section counts.
+	 *
+	 * @return ReportTotalSection
+	 */
+	private function totalSection(ReportSectionSource $source): ReportTotalSection {
+		return new ReportTotalSection(run: fn (AggregationQuery $query): array => $this->run(source: $source, query: $query));
+	}//end totalSection()
 
 	/**
 	 * A pivot section: through the relation reader when its rows group by a relation path, else through the runner.
@@ -345,6 +361,11 @@ class ReportSectionQuery {
 		$grouped = new ReportGroupedSection(run: static fn (): array => []);
 		if ($grouped->applies(section: $section) === true) {
 			$grouped->assertValid(section: $section);
+		}
+
+		$total = new ReportTotalSection(run: static fn (): array => []);
+		if ($total->applies(section: $section) === true) {
+			$total->assertValid(section: $section);
 		}
 
 		(new ReportSectionRows())->assertRanking(section: $section, index: $index);
