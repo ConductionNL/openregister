@@ -3511,3 +3511,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T14:50:37Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T14:52:08Z bb-7 note ConductionNL/decidiq#3704 merged; opened decidiq#3734 (Newman collection, Closes #3649, auto-merge on, 33/33 assertions on the sandbox)
 - 2027-01-01T14:56:50Z bb-7 end ConductionNL/decidiq#3649 done: #3704 and #3734 merged; left: archive PR for openspec change members-open-written-rounds (add own-answer spec line; rc-2's two 🟢 on the Newman 403 cases can ride along)
+- 2027-01-01T15:13:04Z bb-7 note openregister#23601 gate 122 (measure NLOC 19) fixed in 4f7e2c68, approval now stale; openregister#23603 same class of finding fixed before CI in b2b43351
