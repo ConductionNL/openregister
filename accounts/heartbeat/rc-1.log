@@ -364,3 +364,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T18:28:21Z rc-1 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T18:45:10Z rc-1 end ConductionNL/stackiq#3734 backend plate, manifest dashboard and deletions pushed on feature/3734/declarative-pages-report-gemma-plate (9367c285); e2e specs and PR next run
 - 2027-01-01T18:45:10Z rc-1 run-end 35m reason:other: review queue empty, story 3734 built to the e2e step, stopped on a Playwright browser mismatch in the sandbox; claim kept stories:ConductionNL/stackiq#3734
+2027-01-01T20:31:00Z rc-1 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T20:57:18Z rc-1 end ConductionNL/thematiq#4652 slice PR thematiq#4693 (create button type by tokens); reviewed decidiq#3762 CHANGES (branch name fix/ blocks check-branch, 4 risky tests)
+- 2027-01-01T20:57:18Z rc-1 run-end 33m reason:other: one review blocked by auto mode (shillinq#5537 approval, unclaimed), slice of 4652 opened as PR, pick returned only the story already held stories:ConductionNL/thematiq#4652
