@@ -45,6 +45,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import claimlock  # noqa: E402
 
 ORG = "ConductionNL"
+sys.stdout.reconfigure(line_buffering=True)  # rows found reach the caller even when its tool call times out
 HERE = os.path.dirname(os.path.abspath(__file__))
 ST = os.environ.get("STATE_DIR") or os.path.dirname(HERE)
 REPOS = ("openregister opencatalogi integriq filinq thematiq launchpad stackiq larpinq dossiq pipelinq shillinq learniq "
@@ -291,6 +292,7 @@ ACCEPT_HOURS = 6
 # requested, about 167 of them by accounts that had not run for hours, Dependabot or the shared login). After
 # CHANGES_HOURS any worker fixes the findings on the branch and posts FIXED (Ruben, 1 Jan 2027).
 CHANGES_HOURS = 6
+LIST_SECONDS = 80
 ACTIVE_HOURS = 3
 _ACTIVE = None
 
@@ -447,7 +449,10 @@ def searched(repos, seed=""):
                      f"&sort=updated&order=asc&per_page=100")
         except RuntimeError:
             continue
-        changes += res.get("items", [])
+        # An author account that runs answers its own change request: leave those out before any PR is fetched.
+        short = login_short()
+        changes += [i for i in res.get("items", [])
+                    if short.get(i["user"]["login"].lower()) not in active_accounts()]
     changes_numbers = {(i["repository_url"].rsplit("/", 1)[-1], i["number"]) for i in changes}
     items += changes
     rows = []
@@ -595,13 +600,15 @@ def cmd_list(a):
         allc = rest if getattr(a, "conflicts", False) else itertools.chain(prioritised(), rest)
     else:
         allc = sorted(candidates(a.repos or REPOS), key=lambda x: x[1]["created_at"])
-    scanned = 0
+    scanned, started = 0, time.time()
     for r, pr in allc:
         if found >= a.limit:
             break
         scanned += 1
         if fast is not None and scanned > 40:
             break  # a listing answers within about a minute; the next call starts elsewhere (26 Dec 2026: lists hung 5-12 min)
+        if fast is not None and time.time() - started > (LIST_SECONDS if found else LIST_SECONDS + 30):
+            break  # workers' tool calls time out at 120 s (1 Jan 2027: 152 s lists ended runs on "list timed out")
         if taken(pr, a.login, a.worker):
             continue  # cheap checks first: a claimed PR costs no review lookups
         if exempt(pr):
@@ -629,10 +636,11 @@ def cmd_list(a):
         if getattr(a, "conflicts", False) and kind != "conflict":
             continue  # --conflicts: conflict rows only (local conflict agents, 30 Dec 2026)
         if kind == "changes":
-            state, why, valid = verdict(ORG, r, pr, author)
-            if state != "changes" or datetime.now(timezone.utc) - valid[-1]["at"] < timedelta(hours=CHANGES_HOURS) \
-                    or not orphaned(pr, author):
+            if not orphaned(pr, author):
                 continue  # the author worker answers its own change request while its account runs
+            state, why, valid = verdict(ORG, r, pr, author)
+            if state != "changes" or datetime.now(timezone.utc) - valid[-1]["at"] < timedelta(hours=CHANGES_HOURS):
+                continue
         elif kind != "conflict":
             state, why, valid = verdict(ORG, r, pr, author)
             if state != "needs-review" or valid:
