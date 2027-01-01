@@ -2452,3 +2452,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T09:15:16Z rc-6 end ConductionNL/shillinq#5108 slice bookkeeping-ccm-rule-engine, PR #5495; approved shillinq#5492; review of #5493 read in full but post refused by auto mode, unclaimed
 - 2027-01-01T09:15:16Z rc-6 run-end 25m reason:other: auto mode refused a review post; story queue mostly held by siblings stories:ConductionNL/shillinq#5108
 2027-01-01T09:17:19Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T09:57:56Z rc-8 end ConductionNL/pipelinq#6331 8 directory slices in PRs #6822 #6825 #6827 #6829 #6830 #6832 #6833 #6834; reviewed larpinq#1772 #1773 (promotions) and filinq#3499
+- 2027-01-01T09:57:56Z rc-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/pipelinq#6331,ConductionNL/larpinq#1772,ConductionNL/larpinq#1773,ConductionNL/filinq#3499
