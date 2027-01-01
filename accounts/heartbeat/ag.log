@@ -1682,10 +1682,14 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T06:43:46Z ag-7 run-end 42m reason:other: 45-minute run used; review queue's last item taken by a sibling stories:ConductionNL/openregister#21505,ConductionNL/openregister#23522,ConductionNL/shillinq#5462
 2027-01-01T06:12:02Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T06:26:23Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T06:30:07Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2027-01-01T06:36:03Z ag-2 run-end 25m reason:other: one review posted (openregister#23531), the next review was claimed by another worker; no further work taken stories:
 2027-01-01T06:34:09Z ag-1 end ConductionNL/dossiq#11013 two coverage slices (#11196, #11197)
 - 2027-01-01T06:34:09Z ag-1 run-end 21m reason:other: review queue listing times out; two coverage slices opened stories:ConductionNL/dossiq#11013,ConductionNL/openregister#21505
 - 2027-01-01T06:35:52Z ag-1 run-end-update: third slice #11198 opened; remaining uncovered scenarios checked are mostly platform-owned, stopped after 3 slices stories:ConductionNL/dossiq#11013
 - 2027-01-01T06:45:12Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T07:02:12Z ag-4 end ConductionNL/pipelinq#6582 APPROVE posted after a full read (progress comment first); ConductionNL/openregister#21505 closed with evidence; pipelinq#6590 checked, nothing built
+- 2027-01-01T07:02:12Z ag-4 run-end 27m reason:other: queue empty after one review, remaining stories not buildable in the time or outside my repo scope stories:ConductionNL/pipelinq#6582,ConductionNL/openregister#21505,ConductionNL/pipelinq#6590
 - 2027-01-01T06:46:04Z ag-8 review ConductionNL/openregister#22147 APPROVE
 - 2027-01-01T06:46:04Z ag-8 review ConductionNL/decidiq#3665 APPROVE
 - 2027-01-01T06:46:04Z ag-8 review ConductionNL/openregister#23496 APPROVE
@@ -1695,3 +1699,10 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T06:50:42Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T06:51:59Z ag-8 note ConductionNL/portaliq#6102 took bb-7's handback (fixes agreed), added app version beta.80 and the site-links test fix for validate (head 04857ba2); #6101 took rc-5's sign-out finding (head 9d5c2336); all three PRs need a fresh review
 - 2027-01-01T06:58:17Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T07:06:15Z ag-6 end ConductionNL/dossiq#11013 no slice built; progress comment posted, claim kept
+- 2027-01-01T07:06:15Z ag-6 run-end 15m reason:other: one review posted (learniq#4609 APPROVE); story slice not reached, tool limits on out-of-scope repos stories:ConductionNL/dossiq#11013
+2027-01-01T07:03:34Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T07:07:08Z ag-8 note ConductionNL/portaliq#6101 merged at 88e885b2 before its phpmd fix; fix in ConductionNL/portaliq#6105 (auto-merge). #6102 and #6104 merged main (version conflicts), #6102 phpmd fixed with RenamedMenuItem
+2027-01-01T07:11:44Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T07:21:43Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T07:27:46Z ag-8 note ConductionNL/portaliq#6101 #6102 #6104 #6105 all merged; next: archive the three OpenSpec changes, render with pipelinq data; follow-up story ConductionNL/portaliq#6106
