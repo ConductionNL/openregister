@@ -1,5 +1,4 @@
-import { getCurrentUser } from '@nextcloud/auth'
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +8,8 @@ import { getCurrentUser } from '@nextcloud/auth'
  *
  * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md
  */
+
+import { getCurrentUser } from '@nextcloud/auth'
 import { translate as t } from '@nextcloud/l10n'
 import { rowHandlers } from './actionRow.js'
 import pinia from './pinia.js'

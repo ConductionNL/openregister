@@ -109,3 +109,19 @@ describe('the registered organisation handlers', () => {
 		expect(mockNavigation.setModal).toHaveBeenCalledWith('joinOrganisation')
 	})
 })
+
+describe('the organisation page declares the same Edit gate', () => {
+	it('shows Edit only to an admin or the owner', () => {
+		const manifest = require('./manifest.json')
+		const page = manifest.pages.find((candidate) => candidate.id === 'organisation')
+		const edit = page.config.actions.find((action) => action.id === 'edit')
+
+		expect(edit.handler).toBe('editOrganisation')
+		expect(edit.visibleWhen).toEqual({
+			any: [
+				{ readerGroups: ['admin'] },
+				{ field: 'owner', op: 'eq', value: '@me' },
+			],
+		})
+	})
+})
