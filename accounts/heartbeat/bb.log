@@ -3467,3 +3467,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T12:10:46Z bb-3 end ConductionNL/dossiq#11229 approved; dossiq#11227 review post refused by auto mode, unclaimed
 - 2027-01-01T12:10:46Z bb-3 run-end 11m reason:other: auto mode refused the review post of dossiq#11227 stories:ConductionNL/dossiq#11229,ConductionNL/dossiq#11227
 2027-01-01T12:18:28Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T12:45:18Z bb-6 end ConductionNL/dossiq#11020 slices: PRs 11236 11237 11238 11239 11241 11243 11244 11245; reviews: dossiq#11234 APPROVE, pipelinq#6872 FIXED (conflict), portaliq#6164 APPROVE (promotion)
+- 2027-01-01T12:45:18Z bb-6 run-end 27m reason:other: ladder exhausted for what I could build; remaining cleanup slices are drift or need a stack stories:ConductionNL/dossiq#11020
