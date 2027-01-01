@@ -255,11 +255,17 @@ Export operations MUST respect the same filters, sort orders, and search queries
 - **AND** only objects owned by `admin` SHALL appear in the export
 - @e2e exclude query building with no screen of its own; asserted by phpunit:Service\ExportServicePropertyFilterTest::testAPropertyFilterNarrowsTheExport
 
-#### Scenario: Export with multi-tenancy control
-- **GIVEN** the export request includes `_multi=false`
+#### Scenario: An administrator lifts the organisation boundary
+- **GIVEN** an administrator exports with `_multi=false`
 - **WHEN** the export fetches objects
-- **THEN** `ObjectService::searchObjects()` SHALL be called with `_multitenancy: false`
-- **AND** only objects belonging to the current user's organisation SHALL be exported
+- **THEN** `ObjectService::searchObjects()` SHALL be called with `_multitenancy: false`, so objects of every organisation are exported
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ExportServiceTest::testAnAdminMayLiftTheOrganisationBoundary
+
+#### Scenario: A non-administrator stays inside the organisation
+- **GIVEN** a user who is not an administrator exports with `_multi=false`
+- **WHEN** the export fetches objects
+- **THEN** `ObjectService::searchObjects()` SHALL be called with `_multitenancy: true`, so only objects of the user's own organisation are exported
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ExportServiceTest::testANonAdminExportStaysInsideTheOrganisation
 
 #### Scenario: Export with column selection
 - **GIVEN** schema `meldingen` has 15 properties
