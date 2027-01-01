@@ -10316,7 +10316,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function organisationBoundaryCrossOrganisationBranchSql(Schema $schema): ?string {
-		return $this->rbacHandler->getCrossOrganisationBranchSql(schema: $schema);
+		return $this->slots()->rbacHandler->getCrossOrganisationBranchSql(schema: $schema);
 	}//end organisationBoundaryCrossOrganisationBranchSql()
 
 	/**
