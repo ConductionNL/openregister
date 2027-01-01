@@ -57,6 +57,24 @@ final class ExportDeclaredScopes {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function attach(array $openApiSpec): array {
+		$scopes = [];
+		foreach ($this->scopeNames(openApiSpec: $openApiSpec) as $group) {
+			$scopes[$group] = $this->describeScope(group: $group);
+		}
+
+		$openApiSpec['components']['securitySchemes']['oauth2']['flows']['authorizationCode']['scopes'] = $scopes;
+
+		return $openApiSpec;
+	}//end attach()
+
+	/**
+	 * The scope names of an exported document: admin, its provisionable groups and public when named.
+	 *
+	 * @param array<string, mixed> $openApiSpec The assembled export document.
+	 *
+	 * @return array<int, string> The scope names, admin first.
+	 */
+	private function scopeNames(array $openApiSpec): array {
 		$collector = $this->collector;
 
 		$raw = array_merge(
@@ -73,15 +91,9 @@ final class ExportDeclaredScopes {
 			$scopeNames[] = 'public';
 		}
 
-		$scopes = [];
-		foreach ($scopeNames as $group) {
-			$scopes[$group] = $this->describeScope(group: $group);
-		}
+		return $scopeNames;
+	}//end scopeNames()
 
-		$openApiSpec['components']['securitySchemes']['oauth2']['flows']['authorizationCode']['scopes'] = $scopes;
-
-		return $openApiSpec;
-	}//end attach()
 	/**
 	 * Human-readable description for one OAuth2 scope.
 	 *

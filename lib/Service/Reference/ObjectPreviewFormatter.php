@@ -322,28 +322,21 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 * @return array<string, mixed>
 	 */
 	private function richData(array $parsed, array $objectData): array {
-		$selfData = $objectData['@self'];
-		$card     = $this->declaredCard(schemaId: $parsed['schemaId']);
-		$image    = $card?->image(objectData: $objectData);
+		$card = $this->declaredCard(schemaId: $parsed['schemaId']);
 
-		$rich = array_merge(
+		// Only a declared image adds the key: an undeclared schema's card keeps
+		// the shape every existing consumer reads.
+		return array_merge(
 			$this->headline(card: $card, object: new PreviewedObject(parsed: $parsed, objectData: $objectData)),
-			$this->location(parsed: $parsed, selfData: $selfData),
+			$this->location(parsed: $parsed, selfData: $objectData['@self']),
 			[
 				'properties' => (new ObjectPreviewText(l10n: $this->l10n))->cardProperties(
 					rows: ($card?->summaryRows(objectData: $objectData) ?? []),
 					objectData: $objectData
 				),
-			]
+			],
+			array_filter(['image_url' => $card?->image(objectData: $objectData)], static fn (mixed $image): bool => $image !== null)
 		);
-
-		// Only a declared image adds the key: an undeclared schema's card keeps
-		// the shape every existing consumer reads.
-		if ($image !== null) {
-			$rich['image_url'] = $image;
-		}
-
-		return $rich;
 	}//end richData()
 
 	/**

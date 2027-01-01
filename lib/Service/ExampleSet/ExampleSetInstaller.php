@@ -504,18 +504,44 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		// re-making them here would hand back what an admin took away since.
 		// What is gone is reported under `missing` (proven()).
 		if ($run->refresh() === false) {
-			$terms       = new ExampleSetAccountTerms(set: $run->set(), adopt: $request->adopt, password: $request->password);
-			$accounts    = new ExampleSetAccountsInstall(plan: $plan, terms: $terms);
-			$run->report = array_merge($report, $this->setup->people->install(install: $accounts, record: $run->record));
+			$run->report = $this->withPeople(request: $request, run: $run, report: $report);
 		}
 
-		$run->base = $this->withIds(plan: $plan, base: $this->setup->prerequisites->context(plan: $plan, today: $request->today));
-		// Only app config values may quote the run password (configContext()).
-		$run->base['setValues'] = $request->setValues();
-		// A grant goes only to a group this set created (ExampleSetGrants).
-		$run->base['setGroups'] = $run->record['groups'];
+		$run->base = $this->baseContext(request: $request, run: $run);
 		return $run;
 	}//end startedRun()
+
+	/**
+	 * The report with the set's accounts, groups, memberships and sub-admin rights installed.
+	 *
+	 * @param ExampleSetInstallRequest $request The install request.
+	 * @param ExampleSetInstallRun     $run     The run, its record read.
+	 * @param array<string, mixed>     $report  The report so far.
+	 *
+	 * @return array<string, mixed> The report.
+	 */
+	private function withPeople(ExampleSetInstallRequest $request, ExampleSetInstallRun $run, array $report): array {
+		$terms    = new ExampleSetAccountTerms(set: $run->set(), adopt: $request->adopt, password: $request->password);
+		$accounts = new ExampleSetAccountsInstall(plan: $run->plan, terms: $terms);
+		return array_merge($report, $this->setup->people->install(install: $accounts, record: $run->record));
+	}//end withPeople()
+
+	/**
+	 * The run's base context: ids by slug, the set's config values and the groups the set created.
+	 *
+	 * @param ExampleSetInstallRequest $request The install request.
+	 * @param ExampleSetInstallRun     $run     The run, its record read.
+	 *
+	 * @return array<string, mixed> The context.
+	 */
+	private function baseContext(ExampleSetInstallRequest $request, ExampleSetInstallRun $run): array {
+		$base = $this->withIds(plan: $run->plan, base: $this->setup->prerequisites->context(plan: $run->plan, today: $request->today));
+		// Only app config values may quote the run password (configContext()).
+		$base['setValues'] = $request->setValues();
+		// A grant goes only to a group this set created (ExampleSetGrants).
+		$base['setGroups'] = $run->record['groups'];
+		return $base;
+	}//end baseContext()
 
 	/**
 	 * The context with the database id of every register and schema the set names by slug.

@@ -566,6 +566,21 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 */
 	public function authorizeNcSession(array $users = [], array $groups = []): void {
 		$this->resolvedConsumer = null;
+		$user = $this->sessionUser();
+		$this->assertSameOriginRequest();
+
+		$audience = new Consumer\EndpointAudience(users: $users, groups: $groups);
+		(new EndpointAllowList(groupManager: $this->groupManager))->assertAdmits(user: $user, audience: $audience);
+	}//end authorizeNcSession()
+
+	/**
+	 * The signed-in Nextcloud user of this session.
+	 *
+	 * @return IUser The user.
+	 *
+	 * @throws AuthenticationException Without a signed-in user.
+	 */
+	private function sessionUser(): IUser {
 		$user = $this->userSession->getUser();
 		if ($this->userSession->isLoggedIn() === false || $user === null) {
 			throw new AuthenticationException(
@@ -574,17 +589,24 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 			);
 		}
 
+		return $user;
+	}//end sessionUser()
+
+	/**
+	 * Refuse a request that does not pass the CSRF check.
+	 *
+	 * @return void
+	 *
+	 * @throws AuthenticationException Without a passing CSRF check.
+	 */
+	private function assertSameOriginRequest(): void {
 		if ($this->request?->passesCSRFCheck() !== true) {
 			throw new AuthenticationException(
 				message: 'Not authorized',
 				details: ['reason' => 'A same-origin request with a valid CSRF request token is required for session authentication.']
 			);
 		}
-
-		$audience = new Consumer\EndpointAudience(users: $users, groups: $groups);
-		(new EndpointAllowList(groupManager: $this->groupManager))->assertAdmits(user: $user, audience: $audience);
-
-	}//end authorizeNcSession()
+	}//end assertSameOriginRequest()
 
 	/**
 	 * Add CORS headers to controller result.

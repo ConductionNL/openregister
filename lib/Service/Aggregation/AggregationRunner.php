@@ -1339,24 +1339,37 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	private function projectTranslatableGroupKeys(array $envelope, ResultGrouping $grouping): array {
-		if (isset($envelope['groups']) === false || is_array($envelope['groups']) === false) {
-			return $envelope;
-		}
-
-		$translatableGroups = $this->translatableGroupFields(schema: $grouping->table->schema, groupBy: $grouping->groupBy);
+		$translatableGroups = $this->groupsToProject(envelope: $envelope, grouping: $grouping);
 		if (count($translatableGroups) === 0) {
 			return $envelope;
 		}
 
-		// `?_translations=all` returns keys verbatim.
-		if ($this->languageService->shouldReturnAllTranslations() === true) {
-			return $envelope;
-		}
-
-		$projection = $this->translatableProjection(table: $grouping->table, translatableFields: $translatableGroups);
+		$projection         = $this->translatableProjection(table: $grouping->table, translatableFields: $translatableGroups);
 		$envelope['groups'] = $projection->projectGroups(groups: $envelope['groups']);
 		return $envelope;
 	}//end projectTranslatableGroupKeys()
+
+	/**
+	 * The translatable group fields to project, or none when the envelope needs no projection.
+	 *
+	 * @param array<string, mixed> $envelope The aggregation result envelope.
+	 * @param ResultGrouping       $grouping The register (language config), schema and group spec.
+	 *
+	 * @return array<int|string, mixed> The translatable group fields, empty when there is nothing to project.
+	 */
+	private function groupsToProject(array $envelope, ResultGrouping $grouping): array {
+		if (isset($envelope['groups']) === false || is_array($envelope['groups']) === false) {
+			return [];
+		}
+
+		$fields = $this->translatableGroupFields(schema: $grouping->table->schema, groupBy: $grouping->groupBy);
+		// `?_translations=all` returns keys verbatim.
+		if ($fields === [] || $this->languageService->shouldReturnAllTranslations() === true) {
+			return [];
+		}
+
+		return $fields;
+	}//end groupsToProject()
 
 	/**
 	 * The projection that rewrites a table's translatable group keys into the

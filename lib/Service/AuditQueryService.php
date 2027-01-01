@@ -407,20 +407,14 @@ class AuditQueryService implements AuditQueryServiceInterface {
 		$data = $entity->getObject() ?? [];
 		$created = $entity->getCreated();
 
-		$createdIso = null;
-		if ($created !== null) {
-			$createdIso = $created->format(DateTime::ATOM);
-		}
-
 		return [
 			'id' => $entity->getUuid(),
 			'registerId' => $row['registerSlug'],
 			'schemaId' => $row['schemaSlug'],
 			'objectId' => ($data['objectId'] ?? null),
 			'data' => $data,
-			'created' => $createdIso,
+			'created' => $created?->format(DateTime::ATOM),
 			'userId' => $entity->getOwner(),
 		];
-
 	}//end mapEntry()
 }//end class

@@ -325,15 +325,9 @@ class LensResolver {
 	 */
 	private function decideRead(ObjectEntity $referenced, ?string $userId): bool {
 		try {
-			$schema = $this->lookups->schemaMapper->find(
-				id: $referenced->getSchema(),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$schema = $this->lookups->schemaMapper->find(id: $referenced->getSchema(), _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
-			$this->logger->debug(
-				sprintf('[LensResolver] Schema of a referenced object could not be read: %s', $e->getMessage())
-			);
+			$this->logger->debug(sprintf('[LensResolver] Schema of a referenced object could not be read: %s', $e->getMessage()));
 			return false;
 		}
 

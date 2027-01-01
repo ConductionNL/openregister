@@ -127,7 +127,7 @@ class LocalStoreRegistry {
 				return null;
 			}
 
-			$found = $objects->searchObjectsBySlug(target: self::target(store: $store), filters: $params, _rbac: true, _multitenancy: false);
+			$found = $objects->searchObjectsBySlug(target: self::slugsOf(store: $store), filters: $params, _rbac: true, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->logger->warning('AppHost store: local registry read failed: '.$e->getMessage());
 			return null;
@@ -137,15 +137,15 @@ class LocalStoreRegistry {
 	}//end found()
 
 	/**
-	 * The register and schema slugs of a store, as the object service takes them.
+	 * The register and schema slugs of a store, as the object search takes them.
 	 *
 	 * @param RegisterSchemaRef $store The register and schema slugs.
 	 *
 	 * @return RegisterSchemaSlugs
 	 */
-	private static function target(RegisterSchemaRef $store): RegisterSchemaSlugs {
+	private static function slugsOf(RegisterSchemaRef $store): RegisterSchemaSlugs {
 		return new RegisterSchemaSlugs(register: (string)$store->register, schema: (string)$store->schema);
-	}//end target()
+	}//end slugsOf()
 
 	/**
 	 * The rows whose slug is the requested `slug`, or every row when no slug was asked for.
