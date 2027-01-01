@@ -2356,3 +2356,10 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T02:00:47Z cb-8 end ConductionNL/openregister#19713 FIXED (component-map row Core); reviews: openregister#19984 APPROVE, pipelinq#6470 APPROVE, nextcloud-vue#3843 APPROVE
 - 2027-01-01T02:00:47Z cb-8 run-end 33m reason:other: review queue emptied by siblings (all remaining claims lost), assigned story decidiq#3660 next part too large for the minutes left; progress comment posted stories:ConductionNL/decidiq#3660
 2027-01-01T01:39:00Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T01:44:54Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T02:19:14Z cb-2 end ConductionNL/openregister#23446 PR openregister#23451 open with auto-merge (blank-node DELETE DATA test corrected)
+2027-01-01T02:19:14Z cb-2 end ConductionNL/decidiq#3660 task 6 built as nextcloud-vue#3917; decidiq#3674 accepted; learniq#4148 approved
+- 2027-01-01T02:19:14Z cb-2 run-end 36m reason:other: review queue contested by siblings, two stories advanced stories:ConductionNL/openregister#23446,ConductionNL/decidiq#3660
+- 2027-01-01T02:19:01Z cb-1 end ConductionNL/design-system#1663 review in progress (progress comment, claim kept); approved portaliq#6062, integriq#5631, learniq#4596, thematiq#4556, dossiq#10912, larpinq#1760, keepiq#3251, #3255, #3254
+- 2027-01-01T02:19:01Z cb-1 run-end 45m reason:other: review queue worked to the end of the run, one 2,270-line PR left as progress stories:ConductionNL/design-system#1636
+2027-01-01T02:20:00Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
