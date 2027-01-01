@@ -136,20 +136,17 @@ class WebhookService implements WebhookServiceInterface {
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
 	private function initializeHttpClient(): void {
-		// Prepare Guzzle client configuration with TLS verification ON.
-		// http_errors stays off because we handle 4xx/5xx manually downstream.
-		$clientConfig = [
-			'timeout' => 30,
-			'connect_timeout' => 10,
-			'verify' => true,
-			'http_errors' => false,
-			// Redirects are not followed by default: a redirect to a second host
-			// would be resolved again by curl, past the address pin. WebhookRequestSender
-			// follows them only for a hook opted into private targets.
-			'allow_redirects' => false,
-		];
-
-		$this->client = new GuzzleClient($clientConfig);
+		// TLS verification ON; http_errors off because 4xx/5xx are handled downstream; no redirects
+		// (a redirect to a second host would be resolved again, past the address pin).
+		$this->client = new GuzzleClient(
+			[
+				'timeout'         => 30,
+				'connect_timeout' => 10,
+				'verify'          => true,
+				'http_errors'     => false,
+				'allow_redirects' => false,
+			]
+		);
 	}//end initializeHttpClient()
 
 	/**
@@ -408,10 +405,8 @@ class WebhookService implements WebhookServiceInterface {
 		try {
 			$webhooks = $this->stores->webhookMapper->findForEvent($eventName);
 		} catch (\Exception $e) {
-			return $this->noWebhooks(
-				message: '[WebhookService] Webhook table does not exist yet, skipping webhook delivery',
-				context: ['event' => $eventName, 'error' => $e->getMessage()]
-			);
+			$message = '[WebhookService] Webhook table does not exist yet, skipping webhook delivery';
+			return $this->noWebhooks(message: $message, context: ['event' => $eventName, 'error' => $e->getMessage()]);
 		}
 
 		if (empty($webhooks) === true) {
