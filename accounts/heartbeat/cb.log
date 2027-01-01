@@ -2464,6 +2464,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T08:05:36Z cb-8 run-end 41m reason:other: 45-minute budget nearly used, story continues next run stories:ConductionNL/buildiq#2876,ConductionNL/integriq#5159
 2027-01-01T08:13:31Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T08:17:39Z cb-5 run-end 20m reason:other: resolved conflict on openregister#20933 (main's side kept in 56 test files), pushed, auto-merge requested; no story started, review queue script timed out stories:openregister#19377
+- 2027-01-01T08:41:37Z cb-6 end ConductionNL/opencatalogi#4125 no code, released (needs stack); reviewed portaliq#6108, pipelinq#6807 (approved)
+- 2027-01-01T08:41:37Z cb-6 run-end 25m reason:other: reviews done, review queue empty, remaining stories need a rendered stack stories:opencatalogi#4125
 2027-01-01T08:19:55Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T08:26:12Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T08:40:47Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
