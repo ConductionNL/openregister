@@ -99,7 +99,11 @@ def supersede(r, n, valid, ref):
     when a human's change request stands, or a worker's is newer than the approval: the PR waits."""
     workers = {p[1].lower() for p in (l.split() for l in rq.lines("worker-logins.tsv")) if len(p) >= 2}
     latest = {}
-    for rv in rq.gh(f"repos/{rq.ORG}/{r}/pulls/{n}/reviews?per_page=100", paginate=True):
+    try:
+        revs = rq.gh(f"repos/{rq.ORG}/{r}/pulls/{n}/reviews?per_page=100", paginate=True)
+    except RuntimeError:
+        return False
+    for rv in revs:
         if rv.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
             latest[(rv.get("user") or {}).get("login", "").lower()] = rv
     stale = {login: rv for login, rv in latest.items() if rv["state"] == "CHANGES_REQUESTED"}
@@ -111,9 +115,13 @@ def supersede(r, n, valid, ref):
         if DRY:
             print(f"{ref}: would dismiss the change request of {login} (review {rv['id']})")
             continue
-        rq.gh(f"repos/{rq.ORG}/{r}/pulls/{n}/reviews/{rv['id']}/dismissals", "-X", "PUT",
-              data={"event": "DISMISS", "message": f"Superseded: {valid[-1]['worker']} approved the fixed head later. "
-                    "Worker reviews may supersede each other, a human's never (Ruben, 1 Jan 2027)."})
+        try:
+            rq.gh(f"repos/{rq.ORG}/{r}/pulls/{n}/reviews/{rv['id']}/dismissals", "-X", "PUT",
+                  data={"event": "DISMISS", "message": f"Superseded: {valid[-1]['worker']} approved the fixed head "
+                        "later. Worker reviews may supersede each other, a human's never (Ruben, 1 Jan 2027)."})
+        except RuntimeError as e:
+            print(f"{ref}: dismissal of {login}'s change request refused ({str(e)[:120]})")
+            return False
         print(f"{ref}: dismissed the change request of {login}")
     return not DRY
 
