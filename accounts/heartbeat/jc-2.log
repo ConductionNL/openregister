@@ -439,3 +439,11 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T22:06:44Z jc-2 end ConductionNL/integriq#5863 built after all, PR from feature/5863/slug-source-pairs (the earlier 'no code' line is superseded)
 - 2027-01-01T22:06:44Z jc-2 run-end 35m reason:other: run time used; the queue held only a promotion conflict and large change requests stories:ConductionNL/integriq#5863
 2027-01-01T22:32:55Z jc-2 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2027-01-01T23:04:02Z jc-2 end ConductionNL/humaniq#2278 built, PR #2295 (team approver group notify + approval list)
+- 2027-01-01T23:04:02Z jc-2 end ConductionNL/decidiq#3643 leftovers built, PR #3778 (closes)
+- 2027-01-01T23:04:02Z jc-2 end ConductionNL/hermiq#3188 decided: spec moves, PR #3297
+- 2027-01-01T23:04:02Z jc-2 end ConductionNL/hermiq#3190 built, PR #3299 (field-by-field migration verification)
+- 2027-01-01T23:04:02Z jc-2 end ConductionNL/dossiq#11213 QUESTION posted (where the citizen address comes from), status:needs-ruben
+- 2027-01-01T23:04:02Z jc-2 end ConductionNL/shillinq#5374, ConductionNL/dossiq#11193 plans posted on the stories, released unbuilt
+- 2027-01-01T23:04:02Z jc-2 end ConductionNL/filinq#3574 reviewed, approved (gates skipped: no checks on head)
+- 2027-01-01T23:04:02Z jc-2 run-end 32m reason:other: run time used; four stories built and PRs opened, two released with a written plan, the review queue held only PRs already reviewed at their head stories:ConductionNL/humaniq#2278,ConductionNL/decidiq#3643,ConductionNL/hermiq#3188,ConductionNL/hermiq#3190,ConductionNL/shillinq#5374,ConductionNL/dossiq#11193,ConductionNL/dossiq#11213
