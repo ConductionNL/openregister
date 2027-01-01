@@ -155,6 +155,30 @@ final class ReportSearchTrailCountsTest extends TestCase {
 		$this->counter()->data($this->sectionRun(section: ['type' => 'total'], filter: ['searchTerm' => 'x']));
 	}
 
+	public function testBeforeIsRefusedOnAColumnOtherThanExpires(): void {
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'The `before` filter is accepted on `expires` only, not on `user`.');
+		$this->counter()->data($this->sectionRun(section: ['type' => 'total'], filter: ['user' => ['before' => '2026-03-15 00:00:00']]));
+	}
+
+	public function testBeforeIsAcceptedOnExpires(): void {
+		$this->counter(count: 1)->data($this->sectionRun(section: ['type' => 'total'], filter: ['expires' => ['before' => '2026-03-15 00:00:00']]));
+
+		$this->assertSame(expected: ['expires' => ['before' => '2026-03-15 00:00:00']], actual: $this->asked[0]->filters);
+	}
+
+	public function testAnExpiresFilterTogetherWithExpiredIsRefused(): void {
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'cannot set both an `expires` filter and `expired: true`');
+		$this->counter()->data($this->sectionRun(section: ['type' => 'total'], filter: ['expires' => 'IS NULL', 'expired' => true]));
+	}
+
+	public function testExpiresTogetherWithExpiredFalseIsAccepted(): void {
+		$this->counter(count: 1)->data($this->sectionRun(section: ['type' => 'total'], filter: ['expires' => 'IS NULL', 'expired' => false]));
+
+		$this->assertSame(expected: ['expires' => 'IS NULL'], actual: $this->asked[0]->filters);
+	}
+
 	public function testATrailLongerThanTheLimitIsRefusedNotCut(): void {
 		$entries = array_fill(0, ReportSearchTrailCounts::MAX_ENTRIES + 1, $this->entry(register: 1, schema: 1, user: 'ada'));
 

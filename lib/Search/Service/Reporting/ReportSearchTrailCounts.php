@@ -162,11 +162,37 @@ final class ReportSearchTrailCounts {
 			);
 		}
 
+		$this->assertFiltersSpecified(filters: $run->source->filter);
+
 		return new SearchTrailWindow(
 			filters: $this->withExpiry(filters: $run->source->filter),
 			created: new DateSpan(from: new DateTime($run->period->from . ' 00:00:00'), to: new DateTime($run->period->to . ' 23:59:59')),
 		);
 	}//end window()
+
+	/**
+	 * Refuse the filter shapes the search trail does not specify.
+	 *
+	 * `before` is specified for `expires` only, and `expires` with `expired: true` would let
+	 * `expired` replace the filter without a word.
+	 *
+	 * @param array<string, mixed> $filters The section's filters.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a filter is not one the search trail specifies.
+	 */
+	private function assertFiltersSpecified(array $filters): void {
+		if (array_key_exists(key: 'expires', array: $filters) === true && ($filters['expired'] ?? false) === true) {
+			throw new InvalidArgumentException('A search trail section cannot set both an `expires` filter and `expired: true`; use one of them.');
+		}
+
+		foreach ($filters as $column => $value) {
+			if ($column !== 'expires' && is_array($value) === true && array_key_exists(key: 'before', array: $value) === true) {
+				throw new InvalidArgumentException(sprintf('The `before` filter is accepted on `expires` only, not on `%s`.', $column));
+			}
+		}
+	}//end assertFiltersSpecified()
 
 	/**
 	 * The filters with `expired: true` read as an expiry before the render moment.
