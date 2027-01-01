@@ -2665,3 +2665,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T16:31:03Z jc-1 end ConductionNL/pipelinq#6969 approved (test-only coverage slice)
 - 2027-01-01T16:31:03Z jc-1 run-end 10m reason:other: reviewed one PR; remaining queue rows were a large PR and dependabot peer-conflict bumps needing a decision, ended early stories:ConductionNL/pipelinq#6969
 2027-01-01T16:32:12Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T16:40:04Z jc-2 end ConductionNL/planninq#2063 opened PR #2068 (portfolio declared page)
+- 2027-01-01T16:40:04Z jc-2 run-end 25m reason:other: reviewed versioniq#986 and launchpad#4682 (both approved), opened planninq#2068; budget of run spent stories:ConductionNL/planninq#2063
