@@ -959,3 +959,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T06:42:31Z rc-3 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T07:18:00Z rc-3 end reviews approved: portaliq#6104,#6101,#6102,#6105; decidiq#3696 front-end unit split and @spec tags pushed (gates 16 and 122 pass locally); design-system#1639 set to needs-ruben (decision text is private)
 - 2027-01-01T07:18:00Z rc-3 run-end 36m reason:other: review-queue listing timed out repeatedly (GitHub slow) and the remaining coverage and manifest stories did not fit the time left stories:decidiq#3652,design-system#1639
+2027-01-01T09:42:00Z rc-3 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T09:47:40Z rc-3 end reviews not posted: portaliq#6125,#6123 read in full and judged approvable, but auto mode refused the review post (marker line); claims released
+- 2027-01-01T09:47:40Z rc-3 run-end 12m reason:error: auto mode refused the review post, claims released stories:portaliq#6125,portaliq#6123
