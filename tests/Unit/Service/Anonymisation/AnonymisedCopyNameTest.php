@@ -66,4 +66,18 @@ final class AnonymisedCopyNameTest extends TestCase {
 		$this->assertSame('x.docx', OriginalCustodyService::originalNameFor(copyName: 'x_anonymized.docx'));
 		$this->assertSame('x_anonymized.docx', OriginalCustodyService::copyNameFor(originalName: 'x.docx'));
 	}//end testOnlyASuffixedNameIsACopy()
+
+	/**
+	 * Several dots and a suffix inside the name keep their place; only the end counts.
+	 *
+	 * @return void
+	 */
+	public function testDotsAndInnerSuffixesKeepTheirPlace(): void {
+		$this->assertSame('besluit.v2_anonymized.pdf', AnonymisedCopyName::copyNameFor(originalName: 'besluit.v2.pdf'));
+		$this->assertSame('a_anonymized_b_anonymized.pdf', AnonymisedCopyName::copyNameFor(originalName: 'a_anonymized_b.pdf'));
+		$this->assertSame('a_anonymized_b.pdf', AnonymisedCopyName::originalNameFor(copyName: 'a_anonymized_b_anonymized.pdf'));
+		$this->assertFalse(AnonymisedCopyName::isCopy(name: 'besluit.pdf_anonymized'));
+		$this->assertFalse(AnonymisedCopyName::isCopy(name: '_anonymized'));
+		$this->assertSame('besluit', AnonymisedCopyName::originalNameFor(copyName: 'besluit_anonymized'));
+	}//end testDotsAndInnerSuffixesKeepTheirPlace()
 }//end class
