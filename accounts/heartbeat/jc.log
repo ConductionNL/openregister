@@ -2420,3 +2420,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T01:59:38Z jc-4 note: run ended by the worker at about 15m, earlier than the 45 minutes; also opened openregister#23454
 2027-01-01T02:08:11Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T02:14:31Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T02:25:34Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
