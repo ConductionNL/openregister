@@ -32,27 +32,27 @@ class ReportRelationGroupsPathTest extends TestCase {
 	}
 
 	public function testANestedObjectPropertyIsNotARelationPath(): void {
-		self::assertFalse(ReportRelationGroups::groupsBy('address.city', self::schema()));
+		self::assertFalse(condition: ReportRelationGroups::groupsBy('address.city', self::schema()));
 	}
 
 	public function testAPropertyWithARefIsARelationPath(): void {
-		self::assertTrue(ReportRelationGroups::groupsBy('person.department', self::schema()));
+		self::assertTrue(condition: ReportRelationGroups::groupsBy('person.department', self::schema()));
 	}
 
 	public function testAPlainFieldAMetadataFieldAndAnUnknownPropertyAreNotRelationPaths(): void {
-		self::assertFalse(ReportRelationGroups::groupsBy('title', self::schema()));
-		self::assertFalse(ReportRelationGroups::groupsBy('@self.owner', self::schema()));
-		self::assertFalse(ReportRelationGroups::groupsBy('unknown.field', self::schema()));
+		self::assertFalse(condition: ReportRelationGroups::groupsBy('title', self::schema()));
+		self::assertFalse(condition: ReportRelationGroups::groupsBy('@self.owner', self::schema()));
+		self::assertFalse(condition: ReportRelationGroups::groupsBy('unknown.field', self::schema()));
 	}
 
 	public function testReadsPathLooksTheSourceSchemaUp(): void {
-		$reader = $this->createMock(ReportRowReader::class);
+		$reader = $this->createMock(type: ReportRowReader::class);
 		$reader->method('pair')->willReturn([new Register(), self::schema()]);
-		$groups = new ReportRelationGroups($reader, $this->createMock(ReportRelationPaths::class));
-		$source = new ReportSectionSource(['dataSource' => ['register' => 'r', 'schema' => 's']], []);
+		$groups = new ReportRelationGroups(reader: $reader, paths: $this->createMock(type: ReportRelationPaths::class));
+		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'r', 'schema' => 's']], section: []);
 
-		self::assertTrue($groups->readsPath($source, 'person.department'));
-		self::assertFalse($groups->readsPath($source, 'address.city'));
-		self::assertFalse($groups->readsPath($source, 'title'));
+		self::assertTrue(condition: $groups->readsPath($source, 'person.department'));
+		self::assertFalse(condition: $groups->readsPath($source, 'address.city'));
+		self::assertFalse(condition: $groups->readsPath($source, 'title'));
 	}
 }

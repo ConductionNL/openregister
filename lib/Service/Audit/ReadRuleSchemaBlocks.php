@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -66,8 +67,24 @@ final class ReadRuleSchemaBlocks {
 			return null;
 		}
 
+		$schema = $this->schemaOrNull(schemaId: $schemaId);
+		if ($schema === null) {
+			return null;
+		}
+
+		return new ReadRuleBlock(authorization: $schema->getAuthorization(), version: $schema->getVersion());
+	}//end of()
+
+	/**
+	 * The schema with this id, or null (logged) when it cannot be loaded.
+	 *
+	 * @param string $schemaId The object's schema id.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function schemaOrNull(string $schemaId): ?Schema {
 		try {
-			$schema = $this->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
+			return $this->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[ReadRuleResolver] schema of a read object could not be loaded; the read entry names no rule',
@@ -75,7 +92,5 @@ final class ReadRuleSchemaBlocks {
 			);
 			return null;
 		}
-
-		return new ReadRuleBlock(authorization: $schema->getAuthorization(), version: $schema->getVersion());
-	}//end of()
+	}//end schemaOrNull()
 }//end class

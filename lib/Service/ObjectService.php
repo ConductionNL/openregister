@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
 use OCA\OpenRegister\Service\Object\OwnIdProperty;
+use OCA\OpenRegister\Service\Object\ScopedObjectFindOptions;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\Object\ClientWrite;
 use OCA\OpenRegister\Service\Object\SystemOwnedProperties;
@@ -1624,14 +1625,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             files: $options->files,
             rbac: $_rbac,
             multitenancy: $_multitenancy,
-            audit: $options->audit
+            audit: $options->audit,
+            retryWithoutSchema: ($options instanceof ScopedObjectFindOptions) === false
         );
-        $target    = ObjectFindTarget::fromFindOptions(options: $options);
         if ($options->render === false) {
-            return $this->findUnrendered(request: $request, target: $target);
+            return $this->findUnrendered(request: $request, target: ObjectFindTarget::fromFindOptions(options: $options));
         }
 
-        return $this->findRendered(request: $request, target: $target);
+        return $this->findRendered(request: $request, target: ObjectFindTarget::fromFindOptions(options: $options));
     }//end find()
 
     /**
@@ -1879,7 +1880,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function mayRetryWithoutSchema(ObjectFindRequest $request, ObjectFindScope $scope): bool
     {
-        return (($scope->schema !== null || $scope->register !== null)
+        return ($request->retryWithoutSchema === true
+            && ($scope->schema !== null || $scope->register !== null)
             && is_string($request->id) === true
             && $this->isUuidFormat(value: $request->id) === true);
     }//end mayRetryWithoutSchema()
