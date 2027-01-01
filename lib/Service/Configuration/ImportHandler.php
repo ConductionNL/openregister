@@ -2826,17 +2826,7 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function schemaComponent(int|string $key, array $schemaData): ImportComponent {
-		$this->logger->debug(
-			message: '[ImportHandler] Processing schema (Pass 1)',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'schemaKey' => $key,
-				'schemaTitle' => $schemaData['title'] ?? 'no title',
-				'schemaSlug' => $schemaData['slug'] ?? $key,
-			]
-		);
-
+		$this->logSchemaComponent(key: $key, schemaData: $schemaData);
 		if (isset($schemaData['title']) === false && is_string($key) === true) {
 			$schemaData['title'] = $key;
 		}
@@ -2847,6 +2837,27 @@ class ImportHandler {
 
 		return new ImportComponent(key: $key, data: $schemaData);
 	}//end schemaComponent()
+
+	/**
+	 * Log that pass 1 processes one schema component, with its key, title and slug as declared.
+	 *
+	 * @param int|string $key        The component key.
+	 * @param array      $schemaData The schema data.
+	 *
+	 * @return void
+	 */
+	private function logSchemaComponent(int|string $key, array $schemaData): void {
+		$this->logger->debug(
+			message: '[ImportHandler] Processing schema (Pass 1)',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'schemaKey' => $key,
+				'schemaTitle' => $schemaData['title'] ?? 'no title',
+				'schemaSlug' => $schemaData['slug'] ?? $key,
+			]
+		);
+	}//end logSchemaComponent()
 
 	/**
 	 * Pass 1 for one schema: create it with the schema map blanked, so no $ref resolves yet.
