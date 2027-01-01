@@ -298,16 +298,30 @@ class FileSettingsHandler implements
 		$fileSettings = self::withCeiling(fileSettings: $fileSettings, source: $fileSettings);
 		$fileSettings[self::UPLOAD_KEY] = (new UploadSettingsValues())->readableUpload(stored: ($fileSettings[self::UPLOAD_KEY] ?? null));
 
-		unset($fileSettings[self::OPENANONYMISER_CREDENTIAL_FIELD]);
-		$fileSettings[self::ANONYMISATION_KEY] = $this->anonymisationForm()->readableAnonymisation(stored: $fileSettings[self::ANONYMISATION_KEY] ?? null);
-		$fileSettings['openAnonymiserUsername'] = (string) ($fileSettings['openAnonymiserUsername'] ?? '');
-		$fileSettings['openAnonymiserPasswordSet'] = $this->hasOpenAnonymiserPassword();
+		$fileSettings = $this->withReadableAnonymiser(fileSettings: $fileSettings);
 
 		// Never saved, the enabled pattern sets follow the phone region.
 		$fileSettings[EntityPatternSetSetting::SETTINGS_KEY] = $this->patternSetSetting()->read(stored: $fileSettings);
 
 		return $fileSettings;
 	}//end readableFileSettings()
+
+	/**
+	 * The anonymisation part of a settings read: the anonymisation form as it reads,
+	 * the OpenAnonymiser user name, and whether a password is set, never the password.
+	 *
+	 * @param array<string, mixed> $fileSettings The stored settings read so far.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withReadableAnonymiser(array $fileSettings): array {
+		unset($fileSettings[self::OPENANONYMISER_CREDENTIAL_FIELD]);
+		$fileSettings[self::ANONYMISATION_KEY] = $this->anonymisationForm()->readableAnonymisation(stored: $fileSettings[self::ANONYMISATION_KEY] ?? null);
+		$fileSettings['openAnonymiserUsername'] = (string) ($fileSettings['openAnonymiserUsername'] ?? '');
+		$fileSettings['openAnonymiserPasswordSet'] = $this->hasOpenAnonymiserPassword();
+
+		return $fileSettings;
+	}//end withReadableAnonymiser()
 
 	/**
 	 * The settings with `textExtraction.maxBytes` stated and the legacy ceiling keys gone.
@@ -479,13 +493,26 @@ class FileSettingsHandler implements
 		$fileConfig[ReviewDefaultSetting::KEY] = (new ReviewDefaultSetting(container: $this->container))->toStore(fileData: $fileData, stored: $stored);
 		$fileConfig[self::ANONYMISATION_KEY] = $this->anonymisationForm()->submittedAnonymisation(fileData: $fileData);
 
+		return $this->withSubmittedPatternSets(fileConfig: $fileConfig, fileData: $fileData);
+	}//end submittedFileSettings()
+
+	/**
+	 * The settings to store with the submitted pattern sets, or unchanged when the
+	 * save names none.
+	 *
+	 * @param array<string, mixed> $fileConfig The settings to store so far.
+	 * @param array<string, mixed> $fileData   The submitted settings.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withSubmittedPatternSets(array $fileConfig, array $fileData): array {
 		$patternSets = $this->submittedPatternSets(fileData: $fileData);
 		if ($patternSets !== null) {
 			$fileConfig[EntityPatternSetSetting::SETTINGS_KEY] = $patternSets;
 		}
 
 		return $fileConfig;
-	}//end submittedFileSettings()
+	}//end withSubmittedPatternSets()
 
 	/**
 	 * Every default key from the save, PATCH style.
