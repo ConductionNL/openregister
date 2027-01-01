@@ -72,6 +72,13 @@ use Symfony\Component\Uid\Uuid;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Search trail tracking requires integration with many components
  */
 class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, SearchTrailCleanupInterface {
+
+	/**
+	 * The columns a grouped count may group by.
+	 *
+	 * @var array<int, string>
+	 */
+	private const GROUPABLE_COLUMNS = ['register', 'schema', 'user'];
 	use TrailRetentionTrait;
 
 	/**
@@ -247,6 +254,43 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 
 		return (int)$count;
 	}//end count()
+
+	/**
+	 * Count search trails per value of a column, largest first, in one grouped query.
+	 *
+	 * @param string                   $column   The column to group by: `register`, `schema` or `user`.
+	 * @param SearchTrailCriteria|null $criteria Filters, search term and created window; null for all.
+	 *
+	 * @return array<string, int> The count per value; an entry without a value is keyed by an empty string.
+	 *
+	 * @throws \InvalidArgumentException When the column is not one a search trail count may group by.
+	 */
+	#[\Override]
+	public function countGrouped(string $column, SearchTrailCriteria|null $criteria = null): array {
+		if (in_array($column, self::GROUPABLE_COLUMNS, true) === false) {
+			throw new \InvalidArgumentException(sprintf('A search trail count groups by one of: %s', implode(', ', self::GROUPABLE_COLUMNS)));
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($column)
+			->selectAlias($qb->func()->count('*'), 'total')
+			->from($this->getTableName())
+			->groupBy($column)
+			->orderBy('total', 'DESC')
+			->addOrderBy($column, 'ASC');
+
+		$this->applyCriteria(qb: $qb, criteria: ($criteria ?? new SearchTrailCriteria()));
+
+		$result = $qb->executeQuery();
+		$counts = [];
+		while (($row = $result->fetch()) !== false) {
+			$counts[(string)($row[$column] ?? '')] = (int)$row['total'];
+		}
+
+		$result->closeCursor();
+
+		return $counts;
+	}//end countGrouped()
 
 	/**
 	 * Create a new search trail entry

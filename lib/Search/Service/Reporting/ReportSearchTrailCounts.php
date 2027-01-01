@@ -51,11 +51,6 @@ final class ReportSearchTrailCounts {
 	public const GROUP_FIELDS = ['register', 'schema', 'user'];
 
 	/**
-	 * The most entries one grouped section reads; a longer walk is refused, never cut short.
-	 */
-	public const MAX_ENTRIES = 50000;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param CountableSearchTrailInterface $trail Counts and lists the search trail.
@@ -88,7 +83,7 @@ final class ReportSearchTrailCounts {
 		}
 
 		$field = $this->groupField(run: $run);
-		return ['groups' => $this->countsPerValue(rows: $this->rows(window: $window), field: $field)];
+		return ['groups' => (new ReportRankedGroups())->fromCounts(counts: $this->trail->countPerValue(window: $window, column: $field))];
 	}//end data()
 
 	/**
@@ -110,40 +105,6 @@ final class ReportSearchTrailCounts {
 
 		return $field;
 	}//end groupField()
-
-	/**
-	 * The entries of the window, refused when there are more than MAX_ENTRIES.
-	 *
-	 * @param SearchTrailWindow $window The period and filters.
-	 *
-	 * @return list<array<string, mixed>>
-	 *
-	 * @throws InvalidArgumentException When the trail is longer than MAX_ENTRIES.
-	 */
-	private function rows(SearchTrailWindow $window): array {
-		$rows = $this->trail->rows(window: $window, limit: (self::MAX_ENTRIES + 1));
-		if (count($rows) > self::MAX_ENTRIES) {
-			throw new InvalidArgumentException(
-				sprintf('A search trail section reads at most %d entries; narrow the period or the filters.', self::MAX_ENTRIES)
-			);
-		}
-
-		return $rows;
-	}//end rows()
-
-	/**
-	 * The counts per value of a field, largest first and then by key.
-	 *
-	 * @param list<array<string, mixed>> $rows  The entries.
-	 * @param string                     $field The group field.
-	 *
-	 * @return list<array{key: string, value: int}>
-	 */
-	private function countsPerValue(array $rows, string $field): array {
-		$values = array_map(static fn (array $row): string => (string)($row[$field] ?? ''), $rows);
-
-		return (new ReportRankedGroups())->fromCounts(counts: array_count_values($values));
-	}//end countsPerValue()
 
 	/**
 	 * The period and the section's filters as a search trail window.

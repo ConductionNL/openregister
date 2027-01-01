@@ -203,4 +203,37 @@ class SearchTrailMapperMigratedTest extends TestCase {
 		self::assertSame(2, $mapper->count(criteria: new SearchTrailCriteria(filters: ['execution_type' => 'async'])));
 		self::assertSame(1, $mapper->count(criteria: new SearchTrailCriteria(filters: ['execution_type' => 'async'], search: 'delt')));
 	}//end testFiltersSearchWindowSortPageAndCount()
+
+	/**
+	 * A grouped count answers the counts per value in one query, largest first, within the filters and the window.
+	 *
+	 * @spec openspec/changes/report-search-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-search-trail
+	 *
+	 * @return void
+	 */
+	public function testCountGroupedCountsPerValueLargestFirst(): void {
+		$this->trail(['user' => 'alice', 'execution_type' => 'sync']);
+		$this->trail(['user' => 'bob', 'execution_type' => 'async']);
+		$this->trail(['user' => 'alice', 'execution_type' => 'sync']);
+		$this->trail(['user' => null, 'execution_type' => 'sync']);
+		$this->trail(['user' => 'bob', 'execution_type' => 'sync']);
+		$this->trail(['user' => 'alice', 'execution_type' => 'async']);
+		$mapper = $this->mapper();
+
+		self::assertSame(['alice' => 3, 'bob' => 2, '' => 1], $mapper->countGrouped(column: 'user'));
+		// Equal counts tie, and where an empty value sorts among them depends on the database; the report ranks ties itself.
+		self::assertEquals(['alice' => 2, 'bob' => 1, '' => 1], $mapper->countGrouped(column: 'user', criteria: new SearchTrailCriteria(filters: ['execution_type' => 'sync'])));
+		self::assertEquals(['bob' => 1, 'alice' => 1, '' => 1], $mapper->countGrouped(column: 'user', criteria: new SearchTrailCriteria(from: new DateTime('2026-01-02 00:00:00'), to: new DateTime('2026-01-04 23:00:00'))));
+	}//end testCountGroupedCountsPerValueLargestFirst()
+
+	/**
+	 * A grouped count refuses a column a search trail count may not group by.
+	 *
+	 * @return void
+	 */
+	public function testCountGroupedRefusesAColumnItMayNotGroupBy(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('A search trail count groups by one of: register, schema, user');
+		$this->mapper()->countGrouped(column: 'search_term');
+	}//end testCountGroupedRefusesAColumnItMayNotGroupBy()
 }//end class

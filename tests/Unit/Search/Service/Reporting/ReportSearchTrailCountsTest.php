@@ -58,9 +58,10 @@ final class ReportSearchTrailCountsTest extends TestCase {
 			$this->asked[] = (object) ['filters' => $window->filters, 'from' => $window->created->from, 'to' => $window->created->to, 'limit' => null];
 			return $count;
 		});
-		$trail->method('rows')->willReturnCallback(function (SearchTrailWindow $window, int $limit) use ($entries): array {
-			$this->asked[] = (object) ['filters' => $window->filters, 'from' => $window->created->from, 'to' => $window->created->to, 'limit' => $limit];
-			return array_map(static fn (SearchTrail $entry): array => $entry->jsonSerialize(), $entries);
+		$trail->expects($this->never())->method('rows');
+		$trail->method('countPerValue')->willReturnCallback(function (SearchTrailWindow $window, string $column) use ($entries): array {
+			$this->asked[] = (object) ['filters' => $window->filters, 'from' => $window->created->from, 'to' => $window->created->to, 'limit' => null, 'column' => $column];
+			return array_count_values(array_map(static fn (SearchTrail $entry): string => (string)($entry->jsonSerialize()[$column] ?? ''), $entries));
 		});
 
 		$user = $this->createMock(type: IUser::class);
@@ -179,12 +180,13 @@ final class ReportSearchTrailCountsTest extends TestCase {
 		$this->assertSame(expected: ['expires' => 'IS NULL'], actual: $this->asked[0]->filters);
 	}
 
-	public function testATrailLongerThanTheLimitIsRefusedNotCut(): void {
-		$entries = array_fill(0, ReportSearchTrailCounts::MAX_ENTRIES + 1, $this->entry(register: 1, schema: 1, user: 'ada'));
+	public function testAGroupedSectionIsCountedByTheTrailNotReadIntoPhp(): void {
+		$entries = array_fill(0, 50001, $this->entry(register: 1, schema: 1, user: 'ada'));
 
-		$this->expectException(exception: InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: 'narrow the period or the filters');
-		$this->counter(entries: $entries)->data($this->sectionRun(section: ['type' => 'grouped', 'groupBy' => 'register']));
+		$data = $this->counter(entries: $entries)->data($this->sectionRun(section: ['type' => 'grouped', 'groupBy' => 'register']));
+
+		$this->assertSame(expected: [['key' => '1', 'value' => 50001]], actual: $data['groups']);
+		$this->assertSame(expected: 'register', actual: $this->asked[0]->column);
 	}
 
 	public function testOnlyAnAdministratorReadsTheTrail(): void {
