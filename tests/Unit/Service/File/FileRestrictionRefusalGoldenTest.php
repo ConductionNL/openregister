@@ -28,7 +28,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Files\Db\FileMapper;
+use OCA\OpenRegister\Files\Service\File\FileReaders;
 use OCA\OpenRegister\Files\Service\File\FileRestriction;
+use OCA\OpenRegister\Files\Service\File\RestrictionNote;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionGuard;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionRecords;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionRequest;
@@ -119,6 +121,6 @@ class FileRestrictionRefusalGoldenTest extends TestCase {
 
 		self::assertNull($outcome['refused']);
 		self::assertSame(['save:5', 'forget', 'depublish:5'], $outcome['writes']);
-		self::assertEquals(new FileRestriction(users: ['b'], groups: ['g'], reason: 'why', setBy: ''), $outcome['saved']);
+		self::assertEquals(new FileRestriction(readers: new FileReaders(users: ['b'], groups: ['g']), note: new RestrictionNote(reason: 'why', setBy: '')), $outcome['saved']);
 	}//end testAllowedRestrictionOrder()
 }//end class
