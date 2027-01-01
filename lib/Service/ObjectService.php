@@ -1628,11 +1628,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             audit: $options->audit,
             retryWithoutSchema: ($options instanceof ScopedObjectFindOptions) === false
         );
-        $target    = ObjectFindTarget::fromFindOptions(options: $options);
+        if ($options->render === false) {
+            return $this->findUnrendered(request: $request, target: ObjectFindTarget::fromFindOptions(options: $options));
+        }
 
-        return $options->render === false
-            ? $this->findUnrendered(request: $request, target: $target)
-            : $this->findRendered(request: $request, target: $target);
+        return $this->findRendered(request: $request, target: ObjectFindTarget::fromFindOptions(options: $options));
     }//end find()
 
     /**
