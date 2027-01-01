@@ -352,3 +352,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T13:28:20Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T13:53:25Z rc-1 end ConductionNL/openregister#20189 merged main (PHP syntax check failed on main's duplicate UsesClass files, fixed on main), thematiq#4647, portaliq#6164 (promo, 1 commit read), pipelinq#6906 approved; larpinq#1778, pipelinq#6905 claimed first by siblings; dossiq#11014 looked at, progress comment
 - 2027-01-01T13:53:25Z rc-1 run-end 37m reason:other: no story slice fit the rest of the run after reviews; the next slice needs the register-import repair step read first stories:dossiq#11014
+2027-01-01T14:28:58Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T14:48:23Z rc-1 end ConductionNL/pipelinq#6331 slices in #6931; conflict review CHANGES on openregister#20301
+- 2027-01-01T14:48:23Z rc-1 run-end 30m reason:other: review queue held only conflicts, context budget; one story slice PR opened stories:ConductionNL/pipelinq#6331
