@@ -2545,3 +2545,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T10:08:19Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T10:14:27Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T10:25:52Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T10:37:40Z jc-1 end 8 reviews approved (decidiq#3628, openregister#23451 #23516 #23517 #23489 #23506, dossiq#11212, opencatalogi#4210); two review posts refused by auto mode
+- 2027-01-01T10:37:40Z jc-1 run-end 13m reason:other: auto mode refused two review posts (decidiq#3630, dossiq#11211), released claims stories:none
