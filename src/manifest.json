@@ -342,28 +342,6 @@
             "type": "object-flow-runs",
             "placement": "end"
           }
-        ],
-        "headerActions": [
-          {
-            "id": "lock",
-            "label": "Lock",
-            "icon": "LockOutline",
-            "handler": "lockObject",
-            "visibleWhen": {
-              "field": "@self.locked",
-              "op": "empty"
-            }
-          },
-          {
-            "id": "unlock",
-            "label": "Unlock",
-            "icon": "LockOpenOutline",
-            "handler": "unlockObject",
-            "visibleWhen": {
-              "field": "@self.locked",
-              "op": "notEmpty"
-            }
-          }
         ]
       }
     },

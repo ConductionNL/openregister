@@ -39,18 +39,6 @@ describe('objectDetail page (#21663)', () => {
 		expect(page.config.bodyWidgets[0].component).toBeUndefined()
 	})
 
-	it('offers Lock on an unlocked object and Unlock on a locked one (#21665)', () => {
-		const byId = Object.fromEntries(page.config.headerActions.map((a) => [a.id, a]))
-		expect(byId.lock).toEqual(expect.objectContaining({
-			handler: 'lockObject',
-			visibleWhen: { field: '@self.locked', op: 'empty' },
-		}))
-		expect(byId.unlock).toEqual(expect.objectContaining({
-			handler: 'unlockObject',
-			visibleWhen: { field: '@self.locked', op: 'notEmpty' },
-		}))
-	})
-
 	it('is the page a row of the objects index opens (#21665)', () => {
 		const objects = manifest.pages.find((p) => p.id === 'objects')
 		expect(objects.config.rowRoute).toBe('objectDetail')
