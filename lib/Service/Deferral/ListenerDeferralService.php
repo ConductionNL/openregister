@@ -478,14 +478,8 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 			return null;
 		}
 
-		try {
-			$stub = $this->queue->aside->put(entry: $entry);
-		} catch (\Throwable $e) {
-			DeferredEntryLog::asideFailed(
-				logger: $this->queue->logger,
-				about: ['jobClass' => $budget->jobClass, 'uuid' => (string)($entry['uuid'] ?? '')],
-				error: $e
-			);
+		$stub = $this->putAside(entry: $entry, budget: $budget);
+		if ($stub === null) {
 			return null;
 		}
 
@@ -496,6 +490,32 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 
 		return ['entry' => $stub, 'length' => $this->jobArgumentLength(entry: $stub)];
 	}//end storedAside()
+
+	/**
+	 * Store the entry aside and return its stub, or null after logging why the store failed.
+	 *
+	 * @param array<string, mixed> $entry  The entry as it was deferred.
+	 * @param JobArgumentBudget    $budget The job class (for the log) and the room an entry may take in a job.
+	 *
+	 * @return array<string, mixed>|null The stub, null when there is no store or it failed.
+	 */
+	private function putAside(array $entry, JobArgumentBudget $budget): ?array {
+		$store = $this->queue->aside;
+		if ($store === null) {
+			return null;
+		}
+
+		try {
+			return $store->put(entry: $entry);
+		} catch (\Throwable $e) {
+			DeferredEntryLog::asideFailed(
+				logger: $this->queue->logger,
+				about: ['jobClass' => $budget->jobClass, 'uuid' => (string)($entry['uuid'] ?? '')],
+				error: $e
+			);
+			return null;
+		}
+	}//end putAside()
 
 	/**
 	 * An entry with its encoded length; an oversized entry whose previous data
