@@ -327,11 +327,22 @@ class TaskProcessingTranslationProvider implements DetailedTranslationProviderIn
 			return null;
 		}
 
-		$output = trim((string) ($done->getOutput()['output'] ?? ''));
+		return $this->textOf(task: $done);
+	}//end run()
+
+	/**
+	 * The trimmed text output of a finished task, or null when it has none.
+	 *
+	 * @param Task $task The finished task.
+	 *
+	 * @return string|null
+	 */
+	private function textOf(Task $task): ?string {
+		$output = trim((string) ($task->getOutput()['output'] ?? ''));
 		if ($output === '') {
 			return null;
 		}
 
 		return $output;
-	}//end run()
+	}//end textOf()
 }//end class
