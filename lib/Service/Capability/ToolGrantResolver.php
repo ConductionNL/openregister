@@ -717,10 +717,22 @@ class ToolGrantResolver {
 			];
 		}
 
-		$members = explode(',', substr($rawValue, strlen(self::CONSTRAINT_SET_PREFIX)));
+		return [
+			'mode' => self::CONSTRAINT_MODE_SET,
+			'values' => $this->setMembers(list: substr($rawValue, strlen(self::CONSTRAINT_SET_PREFIX))),
+		];
+	}//end parseConstraintValue()
 
+	/**
+	 * The decoded members of a comma-separated set, without empty or repeated members.
+	 *
+	 * @param string $list The raw (still percent-encoded) comma-separated members.
+	 *
+	 * @return array<int,string> The distinct decoded members, in order.
+	 */
+	private function setMembers(string $list): array {
 		$values = [];
-		foreach ($members as $member) {
+		foreach (explode(',', $list) as $member) {
 			$decoded = rawurldecode($member);
 			if ($decoded === '' || in_array($decoded, $values, true) === true) {
 				continue;
@@ -729,8 +741,8 @@ class ToolGrantResolver {
 			$values[] = $decoded;
 		}
 
-		return ['mode' => self::CONSTRAINT_MODE_SET, 'values' => $values];
-	}//end parseConstraintValue()
+		return $values;
+	}//end setMembers()
 
 	/**
 	 * Whether any grant entry uses the `{app}.{schema}.*` (or `.*:write`) wildcard
