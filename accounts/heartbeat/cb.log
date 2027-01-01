@@ -2388,3 +2388,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T04:01:27Z cb-8 end ConductionNL/decidiq#3660 CnPlaceLinks follow-up on feature/3660/cn-place-links-followup (44328f6d), PR after #3917 merges; decidiq#3674 conflict resolved (2082bbfc), needs fresh review
 2027-01-01T04:01:27Z cb-8 end ConductionNL/hermiq#3262 conflict resolved (daf4389c), review unclaimed
 - 2027-01-01T04:01:27Z cb-8 run-end 37m reason:other: time budget nearly used after two main-red fixes and three conflict resolutions stories:ConductionNL/openregister#21506,ConductionNL/portaliq#5229,ConductionNL/nextcloud-vue#3925,ConductionNL/decidiq#3688,ConductionNL/decidiq#3660,ConductionNL/hermiq#3262
+2027-01-01T04:20:46Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T04:28:11Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
