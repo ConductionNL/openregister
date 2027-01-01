@@ -2638,3 +2638,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T15:33:55Z jc-2 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T15:33:30Z jc-1 end ConductionNL/openregister#23602 approved at ba6d5bd8; launchpad#4682 (Dependabot l10n 4) left, blocked on nextcloud-vue peer range
 2027-01-01T15:33:30Z jc-1 run-end 10m reason:other: review queue emptied, remaining stories too large to start safely in this session stories:ConductionNL/openregister#23602
+2027-01-01T15:38:53Z jc-2 end ConductionNL/buildiq#2974 investigated, released with findings, nothing built
+2027-01-01T15:38:53Z jc-2 run-end 25m reason:other: story needed a running stack and an unresolved widget-props question; released with findings stories:ConductionNL/buildiq#2974
+2027-01-01T15:42:40Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
