@@ -2484,3 +2484,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T11:17:41Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T11:42:43Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T11:50:45Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T11:50:19Z rc-8 end ConductionNL/filinq#3435 slice 4 (SigningRequestDetail as a detail page) in PR filinq#3504; approved dossiq#11218, openregister#23567, #23571, #23570; changes on nextcloud-vue#3842 (duplicates #3790/#3897)
+- 2027-01-01T11:50:19Z rc-8 run-end 37m reason:other: run time used stories:ConductionNL/filinq#3435
