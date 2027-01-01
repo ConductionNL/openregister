@@ -149,7 +149,19 @@ class RevealCollector {
 			return;
 		}
 
-		$this->pending[$key] = [
+		$this->pending[$key] = $this->revealEntry(reveal: $reveal, registerId: $registerId);
+	}//end recordReveal()
+
+	/**
+	 * The audit entry of one reveal.
+	 *
+	 * @param PropertyReveal $reveal     Who saw which property of which object.
+	 * @param int|null       $registerId The register, for the entry.
+	 *
+	 * @return array<string, mixed> The entry.
+	 */
+	private function revealEntry(PropertyReveal $reveal, ?int $registerId): array {
+		return [
 			'action' => self::ACTION,
 			'user' => $reveal->userId,
 			'object' => $reveal->objectUuid,
@@ -157,7 +169,7 @@ class RevealCollector {
 			'schema' => $reveal->schemaId,
 			'register' => $registerId,
 		];
-	}//end recordReveal()
+	}//end revealEntry()
 
 	/**
 	 * Record one trusted match on a reveal-only identifier, as a reveal.

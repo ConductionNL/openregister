@@ -144,7 +144,7 @@
   "lib/AppInfo/Application.php -> lib/BulkAction/BulkActionRegistrar.php",
   "lib/AppInfo/Application.php -> lib/ContextChat/ContextChatRegistrar.php",
   "lib/AppInfo/Application.php -> lib/Db/ComplianceMapperRegistrar.php",
-  "lib/AppInfo/Application.php -> lib/Db/DbRegistrar.php",
+  "lib/AppInfo/Application.php -> lib/Db/CoreMapperRegistrar.php",
   "lib/AppInfo/Application.php -> lib/Db/IntegrationsMapperRegistrar.php",
   "lib/AppInfo/Application.php -> lib/Db/MapperRegistrar.php",
   "lib/AppInfo/Application.php -> lib/Db/ProcessesMapperRegistrar.php",

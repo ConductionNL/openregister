@@ -125,13 +125,25 @@ class DeclarationValidator {
 			return ['valid' => true, 'reason' => '', 'lane' => self::LANE_APPROVAL];
 		}
 
+		return $this->narrowedOutcome(entry: $entry, catalogue: $catalogue);
+	}//end validate()
+
+	/**
+	 * The outcome of an entry that extends a catalogue entry: valid when it only narrows it.
+	 *
+	 * @param array<mixed>         $entry     The declared entry, which carries `extends`.
+	 * @param array<string, mixed> $catalogue The reviewed catalogue (`identifier => entry`).
+	 *
+	 * @return array{valid: bool, reason: string, lane: string} The outcome.
+	 */
+	private function narrowedOutcome(array $entry, array $catalogue): array {
 		$narrowingError = $this->narrowing->narrowingError(entry: $entry, catalogue: $catalogue);
 		if ($narrowingError !== null) {
 			return $this->invalid(reason: $narrowingError);
 		}
 
 		return ['valid' => true, 'reason' => '', 'lane' => self::LANE_NARROWING];
-	}//end validate()
+	}//end narrowedOutcome()
 
 	/**
 	 * A digest of one entry over a canonical serialisation (sorted keys, no whitespace).

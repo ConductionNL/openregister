@@ -6289,11 +6289,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return;
 		}
 
-		$preloadedObjects = $this->stores->mappers->objectCacheService->preloadObjects(
-			identifiers: $uuids,
-			registerId: $this->sharedRegisterIdOf(entities: $entities),
-			schemaIds: $this->extendTargetSchemaIds(entities: $entities, extend: $extend)
-		);
+		$preloadedObjects = $this->loadExtendTargets(entities: $entities, extend: $extend, uuids: $uuids);
 		$this->cacheExtendTargets(objects: $preloadedObjects);
 
 		$this->logPreloaded(
@@ -6301,6 +6297,23 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			counts: ['entityCount' => count($entities), 'requestedUuids' => count($uuids), 'loadedObjects' => count($preloadedObjects)]
 		);
 	}//end cachePreloadedObjects()
+
+	/**
+	 * Load the objects a page's extend list names in one query, scoped to the shared register and the extend target schemas.
+	 *
+	 * @param array $entities The page of entities: the register they share.
+	 * @param array $extend   The extend list; the schemas its properties reference scope the load.
+	 * @param array $uuids    The identifiers to load.
+	 *
+	 * @return array The preloaded objects.
+	 */
+	private function loadExtendTargets(array $entities, array $extend, array $uuids): array {
+		return $this->stores->mappers->objectCacheService->preloadObjects(
+			identifiers: $uuids,
+			registerId: $this->sharedRegisterIdOf(entities: $entities),
+			schemaIds: $this->extendTargetSchemaIds(entities: $entities, extend: $extend)
+		);
+	}//end loadExtendTargets()
 
 	/**
 	 * Log a batch preload at debug level with its counts.

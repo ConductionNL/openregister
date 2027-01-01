@@ -30,7 +30,7 @@ use OCP\BackgroundJob\IJobList;
 /**
  * Readonly bundle of the services InstanceSetJobs queues, writes, loads and encrypts a set with.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
  */
 final class InstanceSetJobsServices {
 	/**
