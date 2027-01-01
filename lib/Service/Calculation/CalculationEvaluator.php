@@ -337,15 +337,30 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 			'now' => $this->now(),
 			'diffDays' => $this->diffDays(object: $object, args: $args),
 			'formatDate' => $this->formatDate(object: $object, args: $args),
-			'dateDiff' => $this->dateDiff(object: $object, args: $args),
-			'dateAdd' => $this->dateAdd(object: $object, args: $args),
-			'periodEnd' => $this->periodEnd(object: $object, args: $args),
+			'dateDiff', 'dateAdd', 'periodEnd' => $this->dateArithmetic(object: $object, name: $op, args: $args),
 			'year' => $this->yearOf(object: $object, args: $args),
 			'monthsElapsed' => $this->monthsElapsed(object: $object, args: $args),
 			'sequence' => $this->sequence(object: $object, args: $args),
 			default => throw new EvaluationException(sprintf('Unknown operator "%s".', $op)),
 		};//end match
 	}//end evaluateDateOperator()
+
+	/**
+	 * Dispatch of the operators that compute a date or a span from dates and periods.
+	 *
+	 * @param array<string, mixed> $object The object's stored data.
+	 * @param string               $name   The operator name.
+	 * @param mixed                $args   The operator's arguments.
+	 *
+	 * @return mixed The computed value.
+	 */
+	private function dateArithmetic(array $object, string $name, mixed $args): mixed {
+		return match ($name) {
+			'dateDiff' => $this->dateDiff(object: $object, args: $args),
+			'dateAdd' => $this->dateAdd(object: $object, args: $args),
+			default => $this->periodEnd(object: $object, args: $args),
+		};//end match
+	}//end dateArithmetic()
 
 	/**
 	 * Resolve a property reference against the object payload.
