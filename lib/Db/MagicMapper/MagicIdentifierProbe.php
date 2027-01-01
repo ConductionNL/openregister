@@ -21,7 +21,8 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 /**
  * What the cross-table scan looks for: the identifier matched against
  * _uuid/_slug/_uri, its numeric form for the bigint _id column, and whether
- * soft-deleted rows count. A uuid-only probe matches the _uuid column alone.
+ * soft-deleted rows count. A uuid-only probe matches the _uuid column alone; a
+ * ranked probe matches every column but puts a `_uuid` match first.
  *
  * @spec openspec/specs/magic-table-reads/spec.md
  */
@@ -42,6 +43,7 @@ final class MagicIdentifierProbe {
 	 * @param string $identifier     The identifier to match.
 	 * @param bool   $includeDeleted Whether soft-deleted rows match.
 	 * @param bool   $uuidOnly       Whether only the _uuid column may match.
+	 * @param bool   $rankUuid       Whether the probe matches every column but ranks a `_uuid` match first.
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 *
@@ -51,6 +53,7 @@ final class MagicIdentifierProbe {
 		public readonly string $identifier,
 		public readonly bool $includeDeleted,
 		public readonly bool $uuidOnly = false,
+		public readonly bool $rankUuid = false,
 	) {
 		$idParam = -1;
 		if ($uuidOnly === false && is_numeric($identifier) === true) {

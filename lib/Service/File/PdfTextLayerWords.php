@@ -202,7 +202,7 @@ class PdfTextLayerWords {
 	/**
 	 * One word of a run with its box widened to the left by the lead, or null when the box has no area.
 	 *
-	 * @param array{0: string, 1: array<string, float>, 2: float}                     $part The token, its run and its width.
+	 * @param array{0: string, 1: array<string, float|string>, 2: float}              $part The token, its run and its width.
 	 * @param float                                                                   $lead The width of one character to reach to the left.
 	 * @param array{number: int, size: array{0: float, 1: float, 2: float, 3: float}} $page The page.
 	 *

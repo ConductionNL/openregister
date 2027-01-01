@@ -48,9 +48,9 @@ class LifecycleTimerOutcomeTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->engine = $this->createMock(TransitionEngine::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
-		$container = $this->createMock(ContainerInterface::class);
+		$this->engine = $this->createMock(type: TransitionEngine::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(TransitionEngine::class)->willReturn($this->engine);
 		$this->outcome = new LifecycleTimerOutcome(container: $container, logger: $this->logger);
 	}//end setUp()
@@ -73,10 +73,10 @@ class LifecycleTimerOutcomeTest extends TestCase {
 			->with('round-1', 'close-booking', LifecycleTimerOutcome::APP)
 			->willReturn(new ObjectEntity());
 
-		$timer = $this->timer('object', 'transition:close-booking');
+		$timer = $this->timer(subjectType: 'object', onExpiry: 'transition:close-booking');
 
-		self::assertTrue($this->outcome->appliesTo($timer));
-		self::assertTrue($this->outcome->apply($timer));
+		self::assertTrue(condition: $this->outcome->appliesTo($timer));
+		self::assertTrue(condition: $this->outcome->apply($timer));
 	}//end testAnExpiredTimerRunsItsTransitionOnTheSystemPath()
 
 	/**
@@ -95,10 +95,10 @@ class LifecycleTimerOutcomeTest extends TestCase {
 	public function testOtherTimersAreLeftToTheTaskOutcomes(string $subjectType, ?string $onExpiry): void {
 		$this->engine->expects(self::never())->method('transitionAsSystem');
 
-		$timer = $this->timer($subjectType, $onExpiry);
+		$timer = $this->timer(subjectType: $subjectType, onExpiry: $onExpiry);
 
-		self::assertFalse($this->outcome->appliesTo($timer));
-		self::assertFalse($this->outcome->apply($timer));
+		self::assertFalse(condition: $this->outcome->appliesTo($timer));
+		self::assertFalse(condition: $this->outcome->apply($timer));
 	}//end testOtherTimersAreLeftToTheTaskOutcomes()
 
 	/**
@@ -107,13 +107,13 @@ class LifecycleTimerOutcomeTest extends TestCase {
 	public function testATimerNotArmedForThatTransitionIsLeftAlone(): void {
 		$this->engine->expects(self::never())->method('transitionAsSystem');
 
-		$foreign = $this->timer('object', 'transition:close-booking');
+		$foreign = $this->timer(subjectType: 'object', onExpiry: 'transition:close-booking');
 		$foreign->setMetadata(null);
-		$other = $this->timer('object', 'transition:approve');
+		$other = $this->timer(subjectType: 'object', onExpiry: 'transition:approve');
 
 		foreach ([$foreign, $other] as $timer) {
-			self::assertFalse($this->outcome->appliesTo($timer));
-			self::assertFalse($this->outcome->apply($timer));
+			self::assertFalse(condition: $this->outcome->appliesTo($timer));
+			self::assertFalse(condition: $this->outcome->apply($timer));
 		}
 	}//end testATimerNotArmedForThatTransitionIsLeftAlone()
 
@@ -126,11 +126,11 @@ class LifecycleTimerOutcomeTest extends TestCase {
 		$this->logger->expects(self::once())
 			->method('warning')
 			->with(
-				self::stringContains('did not move object'),
-				self::callback(static fn (array $context): bool => $context['action'] === 'close-booking'
+				self::stringContains(string: 'did not move object'),
+				self::callback(callback: static fn (array $context): bool => $context['action'] === 'close-booking'
 					&& str_contains($context['reason'], 'not available'))
 			);
 
-		self::assertFalse($this->outcome->apply($this->timer('object', 'transition:close-booking')));
+		self::assertFalse(condition: $this->outcome->apply($this->timer(subjectType: 'object', onExpiry: 'transition:close-booking')));
 	}//end testARefusedTransitionLeavesTheObjectAndIsLogged()
 }//end class

@@ -331,10 +331,10 @@ final class ObjectReadBatchTest extends TestCase {
 	}
 
 	public function testEachReadIsCountedWithTheListRoutesUserRateLimit(): void {
-		$limiter = $this->createMock(originalClassName: ILimiter::class);
+		$limiter = $this->createMock(type: ILimiter::class);
 		$limiter->expects($this->exactly(2))->method(constraint: 'registerUserRequest');
 
-		$results = $this->results($this->batch(limiter: $limiter, user: $this->createMock(originalClassName: IUser::class))->respond(reads: [
+		$results = $this->results($this->batch(limiter: $limiter, user: $this->createMock(type: IUser::class))->respond(reads: [
 			['register' => 'crm', 'schema' => 'lead', 'query' => 'a=1'],
 			['register' => 'crm', 'schema' => 'lead', 'query' => 'a=2'],
 		]));

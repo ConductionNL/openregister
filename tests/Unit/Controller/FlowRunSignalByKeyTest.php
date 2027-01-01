@@ -61,9 +61,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunSignals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\RunSignal::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\FlowSignalRefused::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMode::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunOutcomeSummary::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowWriteOutcomes::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunOutcomeSummary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWriteOutcomes::class)]
 class FlowRunSignalByKeyTest extends TestCase {
 
 	private IRequest&MockObject $request;

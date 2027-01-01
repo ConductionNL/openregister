@@ -146,6 +146,26 @@ class OrganisationSpecialRightsUseTest extends TestCase {
 		$this->assertTrue($this->rights->mayUse($right, 'bob', 'org-1'));
 	}//end testAKeyTheOrganisationNeverSetIsNotNarrowed()
 
+	/**
+	 * An organisation saved before object_publish and dashboard_view were retired
+	 * still loads with its block unchanged, and their `*` does not open llm_use.
+	 *
+	 * @return void
+	 */
+	public function testAnOrganisationSavedBeforeTheRetirementLoadsAndAnswersLlmUseAsBefore(): void {
+		$stored = [
+			'object_publish' => ['*'],
+			'dashboard_view' => ['*'],
+			OrganisationSpecialRights::LLM_USE => ['ai-users'],
+		];
+		$organisation = $this->organisationWith($stored);
+
+		$this->assertSame($stored, $organisation->getAuthorization());
+		$this->assertTrue($this->rights->mayUse(OrganisationSpecialRights::LLM_USE, 'alice', 'org-1'));
+		$this->assertFalse($this->rights->mayUse(OrganisationSpecialRights::LLM_USE, 'bob', 'org-1'));
+		$this->assertTrue($this->rights->mayUse(OrganisationSpecialRights::LLM_USE, 'admin', 'org-1'));
+	}//end testAnOrganisationSavedBeforeTheRetirementLoadsAndAnswersLlmUseAsBefore()
+
 	public function testAValueThatIsNotAListRefuses(): void {
 		$this->organisationWith([OrganisationSpecialRights::LLM_USE => 'ai-users']);
 

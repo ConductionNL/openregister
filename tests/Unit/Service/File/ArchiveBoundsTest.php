@@ -35,8 +35,8 @@ class ArchiveBoundsTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingBlockGivesTheDefaults(): void {
-		$this->assertSame(ArchiveBounds::DEFAULTS, ArchiveBounds::fromSettings([])->toArray());
-		$this->assertSame(ArchiveBounds::DEFAULTS, ArchiveBounds::fromSettings(['archive' => 'not a block'])->toArray());
+		$this->assertSame(expected: ArchiveBounds::DEFAULTS, actual: ArchiveBounds::fromSettings(fileSettings: [])->toArray());
+		$this->assertSame(expected: ArchiveBounds::DEFAULTS, actual: ArchiveBounds::fromSettings(fileSettings: ['archive' => 'not a block'])->toArray());
 	}//end testMissingBlockGivesTheDefaults()
 
 	/**
@@ -50,8 +50,8 @@ class ArchiveBoundsTest extends TestCase {
 		);
 
 		$this->assertSame(
-			['maxMembers' => 50, 'maxTotalBytes' => 4096, 'maxRatio' => 7, 'maxDepth' => 1],
-			$bounds->toArray()
+			expected: ['maxMembers' => 50, 'maxTotalBytes' => 4096, 'maxRatio' => 7, 'maxDepth' => 1],
+			actual: $bounds->toArray()
 		);
 	}//end testStoredValuesAreUsed()
 
@@ -65,10 +65,10 @@ class ArchiveBoundsTest extends TestCase {
 			['archive' => ['maxMembers' => 'many', 'maxTotalBytes' => 0, 'maxRatio' => -3, 'maxDepth' => 1]]
 		);
 
-		$this->assertSame(ArchiveBounds::DEFAULTS['maxMembers'], $bounds->maxMembers);
-		$this->assertSame(ArchiveBounds::DEFAULTS['maxTotalBytes'], $bounds->maxTotalBytes);
-		$this->assertSame(ArchiveBounds::DEFAULTS['maxRatio'], $bounds->maxRatio);
-		$this->assertSame(1, $bounds->maxDepth);
+		$this->assertSame(expected: ArchiveBounds::DEFAULTS['maxMembers'], actual: $bounds->maxMembers);
+		$this->assertSame(expected: ArchiveBounds::DEFAULTS['maxTotalBytes'], actual: $bounds->maxTotalBytes);
+		$this->assertSame(expected: ArchiveBounds::DEFAULTS['maxRatio'], actual: $bounds->maxRatio);
+		$this->assertSame(expected: 1, actual: $bounds->maxDepth);
 	}//end testInvalidValuesKeepTheirDefault()
 
 	/**
@@ -77,6 +77,6 @@ class ArchiveBoundsTest extends TestCase {
 	 * @return void
 	 */
 	public function testDepthIsCappedAtTheDefault(): void {
-		$this->assertSame(2, ArchiveBounds::fromSettings(['archive' => ['maxDepth' => 9]])->maxDepth);
+		$this->assertSame(expected: 2, actual: ArchiveBounds::fromSettings(fileSettings: ['archive' => ['maxDepth' => 9]])->maxDepth);
 	}//end testDepthIsCappedAtTheDefault()
 }//end class

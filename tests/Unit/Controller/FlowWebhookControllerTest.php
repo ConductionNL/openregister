@@ -476,6 +476,11 @@ class FlowWebhookControllerTest extends TestCase {
 		$this->assertArrayNotHasKey('x-openregister-signature', $seen['request']['headers'], 'The signature is a credential and stays out of the stored run.');
 	}//end testTheCallIsBoundUnderRequestWithPathQueryHeadersAndDecodedBody()
 
+	/**
+	 * A call without the declared shared secret answers 401 and queues no run.
+	 *
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#scenario-an-unauthenticated-call-is-rejected-before-a-run-exists
+	 */
 	public function testASharedSecretTriggerRefusesACallWithoutItWith401AndQueuesNothing(): void {
 		$this->config = ['authentication' => 'secret'];
 		$this->sign();
@@ -519,6 +524,11 @@ class FlowWebhookControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->receive(token: self::TOKEN)->getStatus());
 	}//end testAnUnknownMethodRejectsEvenASignedCall()
 
+	/**
+	 * Only a deliberate none accepts an unsigned call.
+	 *
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#scenario-open-access-is-explicit
+	 */
 	public function testNoneDeclaredAcceptsAnUnsignedCall(): void {
 		$this->config = ['authentication' => 'none'];
 		$this->runs->expects($this->once())->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
@@ -526,6 +536,11 @@ class FlowWebhookControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_ACCEPTED, $this->controller()->receive(token: self::TOKEN)->getStatus());
 	}//end testNoneDeclaredAcceptsAnUnsignedCall()
 
+	/**
+	 * A trigger saved without an authentication method is held to the signature, not opened as none.
+	 *
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#scenario-open-access-is-explicit
+	 */
 	public function testAnEmptyDeclarationIsTheSignatureNotNone(): void {
 		$this->config = ['authentication' => ''];
 		$this->runs->expects($this->never())->method('queueRun');
@@ -550,6 +565,11 @@ class FlowWebhookControllerTest extends TestCase {
 		return $run;
 	}//end ended()
 
+	/**
+	 * The declared response carries the looked-up object, status and headers.
+	 *
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#scenario-a-caller-receives-the-looked-up-object
+	 */
 	public function testADeclaredResponseAnswersWithTheLookedUpObject(): void {
 		$this->config = ['response' => ['status' => 200, 'headers' => ['X-Order' => 'A-1042'], 'body' => ['var' => 'json']]];
 		$this->sign();
@@ -577,6 +597,11 @@ class FlowWebhookControllerTest extends TestCase {
 		$this->assertSame(['id' => 7], $response->getData());
 	}//end testWithoutABodyExpressionTheFirstItemIsTheBody()
 
+	/**
+	 * A run that fails answers 500 with its run id and an error, not an empty success.
+	 *
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#scenario-a-failing-flow-answers-honestly
+	 */
 	public function testAFailedRunAnswersAnErrorStatusNotAnEmptySuccess(): void {
 		$this->config = ['response' => ['status' => 200]];
 		$this->sign();
@@ -590,6 +615,11 @@ class FlowWebhookControllerTest extends TestCase {
 		$this->assertNotEmpty($response->getData()['error']);
 	}//end testAFailedRunAnswersAnErrorStatusNotAnEmptySuccess()
 
+	/**
+	 * A run that throws mid-walk answers 500.
+	 *
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#scenario-a-failing-flow-answers-honestly
+	 */
 	public function testARunThatThrowsAnswersAnErrorStatus(): void {
 		$this->config = ['response' => ['status' => 200]];
 		$this->sign();

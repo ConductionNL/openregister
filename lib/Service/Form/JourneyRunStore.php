@@ -156,10 +156,9 @@ final class JourneyRunStore
 	/**
 	 * Commit a step's writes: per list item when a write repeats, else all or none; null when it writes nothing.
 	 *
-	 * @param JourneyStepInput                 $input     The journey, the step, the answers and the Idempotency-Key
-	 *                                                    (or, for a repeating step, the run's resume token).
-	 * @param array<int, array<string, mixed>> $writes    The step's writes.
-	 * @param FormSubmitter                    $submitter Who runs it; its draft id, when set, is the retry reference of a repeating step.
+	 * @param JourneyStepCommit $step The journey, the step, the answers, the Idempotency-Key (or, for a repeating
+	 *                                step, the run's resume token), the step's writes and who runs it; its draft id,
+	 *                                when set, is the retry reference of a repeating step.
 	 *
 	 * @return array<string, mixed>|null The commit outcome, or null for a step that writes nothing.
 	 *
@@ -167,49 +166,45 @@ final class JourneyRunStore
 	 *
 	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
 	 */
-	public function commitStep(JourneyStepInput $input, array $writes, FormSubmitter $submitter): ?array {
-		if ($this->anyRepeats(writes: $writes) === true) {
-			return $this->commitRepeating(step: $this->repeatingStep(input: $input, writes: $writes, submitter: $submitter));
+	public function commitStep(JourneyStepCommit $step): ?array {
+		if ($this->anyRepeats(writes: $step->writes) === true) {
+			return $this->commitRepeating(step: $this->repeatingStep(step: $step));
 		}
 
-		if ($writes === []) {
+		if ($step->writes === []) {
 			return null;
 		}
 
-		$scoped = $submitter->rescoped(scope: $input->journeyId, draftId: $submitter->draftId);
+		$scoped = $step->submitter->rescoped(scope: $step->journeyId, draftId: $step->submitter->draftId);
 
 		return $this->commit(
-			submission: new FormSubmission(writes: $writes, payload: $input->answers, submitter: $scoped),
-			idempotencyKey: $input->reference
+			submission: new FormSubmission(writes: $step->writes, payload: $step->answers, submitter: $scoped),
+			idempotencyKey: $step->reference
 		);
 	}//end commitStep()
 
 	/**
 	 * The step a repeating commit runs: its retry reference, and its submitter scoped to the journey without a draft.
 	 *
-	 * @param JourneyStepInput                 $input     The step and its answers.
-	 * @param array<int, array<string, mixed>> $writes    The step's writes.
-	 * @param FormSubmitter                    $submitter Who runs it; its draft id, when set, is the retry reference.
+	 * @param JourneyStepCommit $step The step and its writes; its submitter's draft id, when set, is the retry reference.
 	 *
 	 * @return JourneyStepCommit The step to commit per item.
 	 */
-	private function repeatingStep(JourneyStepInput $input, array $writes, FormSubmitter $submitter): JourneyStepCommit {
-		$reference = trim((string) ($submitter->draftId ?? $input->reference ?? ''));
+	private function repeatingStep(JourneyStepCommit $step): JourneyStepCommit {
+		$reference = trim((string) ($step->submitter->draftId ?? $step->reference ?? ''));
 		if ($reference === '') {
 			$reference = null;
 		}
 
-		$retry = new JourneyStepInput(journeyId: $input->journeyId, stepId: $input->stepId, answers: $input->answers, reference: $reference);
+		$retry = new JourneyStepInput(journeyId: $step->journeyId, stepId: $step->stepId, answers: $step->answers, reference: $reference);
 
-		return new JourneyStepCommit(input: $retry, writes: $writes, submitter: $submitter->rescoped(scope: $input->journeyId, draftId: null));
+		return new JourneyStepCommit(input: $retry, writes: $step->writes, submitter: $step->submitter->rescoped(scope: $step->journeyId, draftId: null));
 	}//end repeatingStep()
 
 	/**
 	 * Save a part-way run's answers into the draft of the journey's first destination.
 	 *
-	 * @param array<string, mixed> $destination The journey's first write.
-	 * @param array<string, mixed> $answers     The answers so far.
-	 * @param FormSubmitter        $owner       The submitter scoped to the journey, owning the draft.
+	 * @param JourneyStepCommit $draft The answers so far, the destination write and its owner scoped to the journey.
 	 *
 	 * @return array<string, mixed> The saved draft.
 	 *
@@ -217,8 +212,8 @@ final class JourneyRunStore
 	 *
 	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
 	 */
-	public function saveRunDraft(array $destination, array $answers, FormSubmitter $owner): array {
-		return $this->saveDraft(submission: new FormSubmission(writes: [$destination], payload: $answers, submitter: $owner));
+	public function saveRunDraft(JourneyStepCommit $draft): array {
+		return $this->saveDraft(submission: new FormSubmission(writes: $draft->writes, payload: $draft->answers, submitter: $draft->submitter));
 	}//end saveRunDraft()
 
 	/**

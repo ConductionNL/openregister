@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 // phpcs:disable PSR1.Classes.ClassDeclaration.MultipleClasses -- local stand-ins for Talk's exceptions.
 
 use OCA\OpenRegister\Notifications\Service\Notification\TalkMessage;
-use OCA\OpenRegister\Notifications\Service\Notification\TalkSendException;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TalkSendException;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkUserPost;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -39,7 +39,7 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkUserPost::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkMessage::class)]
-#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkSendException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\TalkSendException::class)]
 final class ParticipantNotFoundException extends RuntimeException {
 }
 

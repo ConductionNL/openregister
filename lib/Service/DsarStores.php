@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCP\IAppConfig;
@@ -57,13 +57,13 @@ final readonly class DsarStores {
 	 *
 	 * @param IDBConnection                        $db        Database connection for the GdprEntity and entity_relations lookup.
 	 * @param DsarObjectAccess                     $access    Loads found objects and stores an erased or rectified one.
-	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper Resolves the configured DSAR activity reference.
+	 * @param ProcessingActivityMapperInterface $vrwMapper Resolves the configured DSAR activity reference.
 	 * @param IAppConfig                           $appConfig App-config reader.
 	 */
 	public function __construct(
 		public IDBConnection $db,
 		DsarObjectAccess $access,
-		public VerwerkingsactiviteitMapperInterface $vrwMapper,
+		public ProcessingActivityMapperInterface $vrwMapper,
 		public IAppConfig $appConfig,
 	) {
 		$this->objects = $access->objects;

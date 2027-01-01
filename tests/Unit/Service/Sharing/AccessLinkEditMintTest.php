@@ -46,7 +46,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkUseLog::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkMintRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Db\AccessLink\AccessLinkFieldTypes::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkTermsValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkIssuing::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkLedger::class)]

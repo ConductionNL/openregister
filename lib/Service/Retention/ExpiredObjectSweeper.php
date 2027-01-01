@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface;
 
 /**
  * For every schema that declares `x-openregister.expiry`, deletes,

@@ -19,6 +19,9 @@ exports[`EditActivityDialog.onSave (golden) saves a new activity, accepted 1`] =
     [
       "saved",
     ],
+    [
+      "close",
+    ],
   ],
   "error": null,
   "saving": false,
@@ -107,6 +110,9 @@ exports[`EditActivityDialog.onSave (golden) saves an existing activity, accepted
   "emitted": [
     [
       "saved",
+    ],
+    [
+      "close",
     ],
   ],
   "error": null,

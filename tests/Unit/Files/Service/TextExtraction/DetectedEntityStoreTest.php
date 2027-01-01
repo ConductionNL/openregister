@@ -36,14 +36,14 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\DetectedEntityStore
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores
- * @uses   \OCA\OpenRegister\Db\GdprEntity
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\DetectedEntityStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory::class)]
 final class DetectedEntityStoreTest extends TestCase {
 
 	private GdprEntityMapperInterface&MockObject $entities;

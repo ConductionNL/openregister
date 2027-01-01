@@ -121,8 +121,8 @@ final class SaveObjectOwnerTmloNameStepsTest extends TestCase {
 		$tmlo->method('validateStatusTransition')->willReturnCallback(fn (array $t, string $old): array => $this->track('validateStatusTransition', [$t, $old], $config['transitionErrors']));
 		$tmlo->method('populateDefaults')->willReturnCallback(fn (ObjectEntity $o): ObjectEntity => $this->track('populateDefaults', $o->getUuid(), $o));
 		$reflection->getProperty('records')->setValue($handler, new SaveObjectRecords(
-			auditTrailMapper: $this->createMock(originalClassName: \OCA\OpenRegister\Db\AuditTrailMapperInterface::class),
-			settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\SettingsServiceInterface::class),
+			auditTrailMapper: $this->createMock(type: \OCA\OpenRegister\Db\AuditTrailMapperInterface::class),
+			settingsService: $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface::class),
 			tmloService: $tmlo
 		));
 
@@ -147,14 +147,14 @@ final class SaveObjectOwnerTmloNameStepsTest extends TestCase {
 			new SaveObjectHandlers(
 				properties: new SaveObjectPropertyHandlers(
 				metaHydrationHandler: $hydration,
-				filePropertyHandler: $this->createMock(originalClassName: FilePropertyHandler::class),
-				linkedEntityHandler: $this->createMock(originalClassName: LinkedEntityPropertyHandler::class),
-				computedFieldHandler: $this->createMock(originalClassName: ComputedFieldHandler::class)
+				filePropertyHandler: $this->createMock(type: FilePropertyHandler::class),
+				linkedEntityHandler: $this->createMock(type: LinkedEntityPropertyHandler::class),
+				computedFieldHandler: $this->createMock(type: ComputedFieldHandler::class)
 				),
 				values: new SaveObjectValueHandlers(
-					translationHandler: $this->createMock(originalClassName: TranslationHandler::class),
-					sourceLanguages: $this->createMock(originalClassName: SourceLanguagesInterface::class),
-					translationStatus: $this->createMock(originalClassName: DerivedTranslationsInterface::class)
+					translationHandler: $this->createMock(type: TranslationHandler::class),
+					sourceLanguages: $this->createMock(type: SourceLanguagesInterface::class),
+					translationStatus: $this->createMock(type: DerivedTranslationsInterface::class)
 				)
 			)
 		);

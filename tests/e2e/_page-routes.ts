@@ -82,13 +82,13 @@ export const SearchTrailIndex = '/search-trails'
 /** `src/views/logs/AuditTrailIndex.vue` — audit-trail log. */
 export const AuditTrailIndex = '/audit-trails'
 
-/** `src/views/files/FilesIndex.vue` — files surface. */
+/** The `files` manifest page (type `files`) — files surface. */
 export const FilesIndex = '/files'
 
-/** `src/views/avg/AvgIndex.vue` — AVG / GDPR surface. */
+/** The declared AVG / GDPR page (`src/manifest.d/avg-page.json`). */
 export const AvgIndex = '/avg'
 
-/** `src/views/reports/ReportsIndex.vue` — report/dashboard list. */
+/** The shared `type: "reports"` page — report dashboards as cards. */
 export const ReportsIndex = '/reports'
 
 /** `src/views/account/MyAccount.vue` — the signed-in user's own account page. */
@@ -167,16 +167,16 @@ export function FlowRunPage(uuid: string): string {
 export const ReportView = (id: string | number): string => `/reports/${id}`
 
 /**
- * `src/views/integration/IntegrationsView.vue` — the ISOLATED integrations
- * host, which mounts one provider tab on its own rather than inside the
- * ObjectDetails sidebar. `tests/e2e/leaf-screenshots.spec.ts` drives it.
+ * The `objectDetail` page: one object, whose integrations tab shows the
+ * registry-driven integration widget. `tests/e2e/leaf-screenshots.spec.ts`
+ * drives it. The router runs in hash mode, so a link to it is `#` + this path.
  */
-export function IntegrationsView(
+export function ObjectDetail(
 	register: string | number,
 	schema: string | number,
 	objectId: string,
 ): string {
-	return `/integrations/${register}/${schema}/${objectId}`
+	return `/objects/${register}/${schema}/${objectId}`
 }
 
 /**

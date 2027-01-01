@@ -31,12 +31,16 @@ use OCA\OpenRegister\Service\Security\OutboundAddressGuard;
 use OCA\OpenRegister\Service\Webhook\WebhookRequestSender;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Webhook\WebhookRequestSender
- */
+#[CoversClass(\OCA\OpenRegister\Service\Webhook\WebhookRequestSender::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Http\OutboundUrlGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookEvent::class)]
 final class WebhookRequestSenderTest extends TestCase {
 
 	/**

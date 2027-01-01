@@ -42,7 +42,7 @@ final class CompiledShapes {
 	/**
 	 * The version of the compiled tree's shape, part of the cache key.
 	 */
-	public const COMPILER_VERSION = '1';
+	public const COMPILER_VERSION = '2';
 
 	/**
 	 * How long a compiled tree stays in the distributed cache, in seconds.
@@ -79,9 +79,8 @@ final class CompiledShapes {
 	/**
 	 * The compiled shapes of a schema version and its attached slices.
 	 *
-	 * @param int|string                       $schemaId      The schema id.
-	 * @param int|string                       $schemaVersion The schema version.
-	 * @param array<int, array<string, mixed>> $slices        The `configuration.shacl.shapes` entries.
+	 * @param array{id: int|string, version: int|string} $schema The schema id and version.
+	 * @param array<int, array<string, mixed>>            $slices The `configuration.shacl.shapes` entries.
 	 *
 	 * @return array{shapes: array<string, array<string, mixed>>}
 	 *
@@ -91,27 +90,39 @@ final class CompiledShapes {
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
-	public function for(int|string $schemaId, int|string $schemaVersion, array $slices): array {
-		$key = implode('-', ['shapes', $schemaId, $schemaVersion, ShapeGraph::fingerprintOf(slices: $slices), self::COMPILER_VERSION]);
-		if (isset($this->request[$key]) === true) {
-			return $this->request[$key];
+	public function for(array $schema, array $slices): array {
+		$key      = implode('-', ['shapes', $schema['id'], $schema['version'], ShapeGraph::fingerprintOf(slices: $slices), self::COMPILER_VERSION]);
+		$compiled = ($this->request[$key] ?? $this->cached(key: $key));
+		if ($compiled === null) {
+			$compiled = $this->compiler->compile(shapes: ShapeGraph::fromSlices(slices: $slices)->graph);
+			$this->cache->set($key, $compiled, self::TTL);
 		}
 
-		$cached = $this->cache->get($key);
-		if (is_array($cached) === true && is_array($cached['shapes'] ?? null) === true) {
-			// The cache holds only what compile() wrote under this key.
-			// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @var from a /** */ block.
-			/** @var array{shapes: array<string, array<string, mixed>>} $compiled */
-			$compiled             = ['shapes' => $cached['shapes']];
-			$this->request[$key] = $compiled;
-
-			return $compiled;
-		}
-
-		$compiled = $this->compiler->compile(shapes: ShapeGraph::fromSlices(slices: $slices)->graph);
-		$this->cache->set($key, $compiled, self::TTL);
 		$this->request[$key] = $compiled;
 
 		return $compiled;
 	}//end for()
+
+	/**
+	 * The compiled shapes the distributed cache holds under a key, or null.
+	 *
+	 * @param string $key The cache key.
+	 *
+	 * @return array{shapes: array<string, array<string, mixed>>}|null
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	private function cached(string $key): ?array {
+		$cached = $this->cache->get($key);
+		if (is_array($cached) === false || is_array($cached['shapes'] ?? null) === false) {
+			return null;
+		}
+
+		// The cache holds only what compile() wrote under this key.
+		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @var from a /** */ block.
+		/** @var array{shapes: array<string, array<string, mixed>>} $compiled */
+		$compiled = ['shapes' => $cached['shapes']];
+
+		return $compiled;
+	}//end cached()
 }//end class

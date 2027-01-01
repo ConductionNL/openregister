@@ -32,7 +32,7 @@ class PreferenceLayerStackTest extends TestCase {
 	 * @param array<string, array<string, mixed>> $groupDefaults Group values by "gid|scope".
 	 */
 	private function store(array $overrides = [], array $groupDefaults = []): NotificationPreferencesInterface {
-		$store = $this->createMock(NotificationPreferencesInterface::class);
+		$store = $this->createMock(type: NotificationPreferencesInterface::class);
 		$store->method('overrideAt')->willReturnCallback(
 			fn (string $userId, PreferenceAddress $address): ?array => $overrides[$userId . '|' . ($address->scope ?? 'global')] ?? null
 		);
@@ -50,9 +50,9 @@ class PreferenceLayerStackTest extends TestCase {
 	public function testNoStoredValueKeepsTheSchemaDefault(): void {
 		$result = (new PreferenceLayerStack(store: $this->store(), reader: ['userId' => 'anna', 'groupIds' => ['team']]))->stack(lookup: $this->lookup(), base: self::BASE);
 
-		$this->assertTrue($result['enabled']);
-		$this->assertSame('schema-default', $result['source']);
-		$this->assertSame([['layer' => 'schema-default', 'scope' => 'global', 'enabled' => true, 'channels' => ['email', 'nc']]], $result['layers']);
+		$this->assertTrue(condition: $result['enabled']);
+		$this->assertSame(expected: 'schema-default', actual: $result['source']);
+		$this->assertSame(expected: [['layer' => 'schema-default', 'scope' => 'global', 'enabled' => true, 'channels' => ['email', 'nc']]], actual: $result['layers']);
 	}
 
 	public function testTheUserValueWinsOverTheGroupDefault(): void {
@@ -60,11 +60,11 @@ class PreferenceLayerStackTest extends TestCase {
 
 		$result = (new PreferenceLayerStack(store: $store, reader: ['userId' => 'anna', 'groupIds' => ['team']]))->stack(lookup: $this->lookup(), base: self::BASE);
 
-		$this->assertTrue($result['enabled']);
-		$this->assertSame(['email'], $result['channels']);
-		$this->assertSame('user-override', $result['source']);
-		$this->assertSame(['schema-default', 'group-default', 'user-override'], array_column($result['layers'], 'layer'));
-		$this->assertSame('team', $result['layers'][1]['group']);
+		$this->assertTrue(condition: $result['enabled']);
+		$this->assertSame(expected: ['email'], actual: $result['channels']);
+		$this->assertSame(expected: 'user-override', actual: $result['source']);
+		$this->assertSame(expected: ['schema-default', 'group-default', 'user-override'], actual: array_column($result['layers'], 'layer'));
+		$this->assertSame(expected: 'team', actual: $result['layers'][1]['group']);
 	}
 
 	public function testAScopedValueBeatsTheSamePartysGlobalOne(): void {
@@ -72,8 +72,8 @@ class PreferenceLayerStackTest extends TestCase {
 
 		$result = (new PreferenceLayerStack(store: $store, reader: ['userId' => 'anna', 'groupIds' => []]))->stack(lookup: $this->lookup(scopes: ['vergunningen']), base: self::BASE);
 
-		$this->assertFalse($result['enabled']);
-		$this->assertSame('vergunningen', $result['scope']);
+		$this->assertFalse(condition: $result['enabled']);
+		$this->assertSame(expected: 'vergunningen', actual: $result['scope']);
 	}
 
 	public function testTheFirstGroupWithAValueDecides(): void {
@@ -81,9 +81,9 @@ class PreferenceLayerStackTest extends TestCase {
 
 		$result = (new PreferenceLayerStack(store: $store, reader: ['userId' => 'anna', 'groupIds' => ['first', 'second', 'third']]))->stack(lookup: $this->lookup(), base: self::BASE);
 
-		$this->assertFalse($result['enabled']);
-		$this->assertSame('group-default', $result['source']);
-		$this->assertSame('second', $result['layers'][1]['group']);
+		$this->assertFalse(condition: $result['enabled']);
+		$this->assertSame(expected: 'group-default', actual: $result['source']);
+		$this->assertSame(expected: 'second', actual: $result['layers'][1]['group']);
 	}
 
 	public function testAGroupScopedValueBeatsAnyGroupsGlobalValue(): void {
@@ -91,8 +91,8 @@ class PreferenceLayerStackTest extends TestCase {
 
 		$result = (new PreferenceLayerStack(store: $store, reader: ['userId' => 'anna', 'groupIds' => ['first', 'second']]))->stack(lookup: $this->lookup(scopes: ['vergunningen']), base: self::BASE);
 
-		$this->assertFalse($result['enabled']);
-		$this->assertSame('vergunningen', $result['scope']);
-		$this->assertSame('second', $result['layers'][1]['group']);
+		$this->assertFalse(condition: $result['enabled']);
+		$this->assertSame(expected: 'vergunningen', actual: $result['scope']);
+		$this->assertSame(expected: 'second', actual: $result['layers'][1]['group']);
 	}
 }

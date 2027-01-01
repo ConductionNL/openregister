@@ -22,12 +22,11 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Integrations;
 
 use OCA\OpenRegister\Capabilities\IntegrationsCapability;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationsCapabilityClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationsCapabilityClass
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationsCapabilityClass::class)]
 final class IntegrationsCapabilityClassTest extends TestCase {
 
 	/**

@@ -58,8 +58,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LockHold::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LockStepContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LockStepRun::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\LockRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\LockRunStep::class)]
 final class LockObjectNodeTest extends TestCase {
 
 	private const RUN = 'run-aaaaaaaa-0000-0000-0000-000000000001';
@@ -351,6 +349,8 @@ final class LockObjectNodeTest extends TestCase {
 
 	/**
 	 * A wait budget that is not a positive number is refused at authoring time.
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#scenario-configuration-is-validated-before-the-flow-is-published
 	 *
 	 * @return void
 	 */

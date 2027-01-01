@@ -65,19 +65,10 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectPatch::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRelink::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreClassifier::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeDependantTiming::class)]
@@ -560,7 +551,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 		$this->db->expects($this->once())->method('commit');
 		$this->db->expects($this->never())->method('rollBack');
 
-		$result = $this->service->restore(root: self::root(), cascade: true);
+		$result = $this->service->restorePlan(root: self::root(), plan: $this->service->preview(root: self::root(), now: self::now()));
 
 		self::assertSame([self::ROOT, 'act-1', 'act-2'], $restored);
 		self::assertSame([['quote-1', ['lead' => self::ROOT], '7', '3']], $patches);
@@ -586,7 +577,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 		$this->db->expects($this->never())->method('beginTransaction');
 
 		try {
-			$this->service->restore(root: self::root(), cascade: true);
+			$this->service->restorePlan(root: self::root(), plan: $this->service->preview(root: self::root(), now: self::now()));
 			self::fail('A forbidden dependant must refuse the act');
 		} catch (CascadeRestoreRefusedException $refusal) {
 			self::assertSame(403, $refusal->status);
@@ -612,7 +603,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('validation failed');
 
-		$this->service->restore(root: self::root(), cascade: true);
+		$this->service->restorePlan(root: self::root(), plan: $this->service->preview(root: self::root(), now: self::now()));
 	}//end testAFailedRelinkRollsBackTheWholeAct()
 
 	private function timing(): CascadeDependantTiming {

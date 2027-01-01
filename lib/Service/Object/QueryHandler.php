@@ -300,28 +300,27 @@ class QueryHandler implements QueryHandlerInterface {
 		// routes (openregister#3990).
 		$query = $this->scopedByViews(query: $this->normaliseReferences(query: $query), options: $options);
 
-		$guards = ['rbac' => $_rbac, 'multitenancy' => $_multitenancy];
-		$result = $this->mapperSearch(query: $query, guards: $guards, selection: $options->selection);
-		return $this->shaped(result: $result, query: $query, guards: $guards);
+		$request = new SearchRenderRequest(query: $query, rbac: $_rbac, multitenancy: $_multitenancy);
+		$result  = $this->mapperSearch(request: $request, selection: $options->selection);
+		return $this->shaped(result: $result, request: $request);
 	}//end searchObjects()
 
 	/**
 	 * Run a search query through the object mapper, inside the active organisation when multitenancy applies.
 	 *
-	 * @param array<string, mixed>                     $query     The search query, references resolved.
-	 * @param array{rbac: bool, multitenancy: bool}    $guards    Whether RBAC and multitenancy apply.
-	 * @param ObjectSelection                          $selection The object ids and the uses filter the search is restricted to.
+	 * @param SearchRenderRequest $request   The search query, references resolved, and whether RBAC and multitenancy apply.
+	 * @param ObjectSelection     $selection The object ids and the uses filter the search is restricted to.
 	 *
 	 * @return array|int The mapper's result.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function mapperSearch(array $query, array $guards, ObjectSelection $selection): array|int {
+	private function mapperSearch(SearchRenderRequest $request, ObjectSelection $selection): array|int {
 		return $this->objectMapper->searchObjects(
-			query: $query,
-			_activeOrgUuid: $this->activeOrganisation(multitenancy: $guards['multitenancy']),
-			_rbac: $guards['rbac'],
-			_multitenancy: $guards['multitenancy'],
+			query: $request->query,
+			_activeOrgUuid: $this->activeOrganisation(multitenancy: $request->multitenancy),
+			_rbac: $request->rbac,
+			_multitenancy: $request->multitenancy,
 			ids: $selection->ids,
 			uses: $selection->uses
 		);
@@ -330,20 +329,16 @@ class QueryHandler implements QueryHandlerInterface {
 	/**
 	 * Shape a mapper result into the search response: rendered rows, or the count as it came.
 	 *
-	 * @param array|int                             $result The mapper's result.
-	 * @param array<string, mixed>                  $query  The search query the result answers.
-	 * @param array{rbac: bool, multitenancy: bool} $guards Whether RBAC and multitenancy applied.
+	 * @param array|int           $result  The mapper's result.
+	 * @param SearchRenderRequest $request The search query the result answers, and whether RBAC and multitenancy applied.
 	 *
 	 * @return array|int The shaped result.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function shaped(array|int $result, array $query, array $guards): array|int {
+	private function shaped(array|int $result, SearchRenderRequest $request): array|int {
 		$shaper = new SearchResultShaper(renderHandler: $this->renderHandler, container: $this->container);
-		return $shaper->shape(
-			result: $result,
-			request: new SearchRenderRequest(query: $query, rbac: $guards['rbac'], multitenancy: $guards['multitenancy'])
-		);
+		return $shaper->shape(result: $result, request: $request);
 	}//end shaped()
 
 	/**

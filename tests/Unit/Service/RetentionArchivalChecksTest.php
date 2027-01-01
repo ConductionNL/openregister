@@ -43,8 +43,8 @@ class RetentionArchivalChecksTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachCheckKeepsItsName(): void {
-		$inherited = $this->createMock(originalClassName: InheritedAppraisal::class);
-		$conflicts = $this->createMock(originalClassName: DestructionListLinkConflicts::class);
+		$inherited = $this->createMock(type: InheritedAppraisal::class);
+		$conflicts = $this->createMock(type: DestructionListLinkConflicts::class);
 
 		$checks = new RetentionArchivalChecks(inherited: $inherited, linkConflicts: $conflicts);
 

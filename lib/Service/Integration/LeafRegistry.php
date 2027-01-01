@@ -40,6 +40,7 @@ namespace OCA\OpenRegister\Service\Integration;
 
 use OCA\OpenRegister\Event\RegisterLeafProvidersEvent;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;

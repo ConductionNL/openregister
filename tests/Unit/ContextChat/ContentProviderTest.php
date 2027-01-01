@@ -101,6 +101,8 @@ class ContentProviderTest extends TestCase {
 
 	/**
 	 * 6.6: a claimed deep link wins over the generic fallback route.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-getitemurl-and-initial-import-reuse-existing-openregister-infrastructure
 	 */
 	public function testGetItemUrlUsesDeepLinkWhenRegistered(): void {
 		$this->magicMapper->method('find')->willReturn($this->makeObject());
@@ -117,6 +119,8 @@ class ContentProviderTest extends TestCase {
 
 	/**
 	 * 6.6: with no claimed deep link, falls back to `openregister.objects.show`.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-getitemurl-and-initial-import-reuse-existing-openregister-infrastructure
 	 */
 	public function testGetItemUrlFallsBackToGenericRoute(): void {
 		$this->magicMapper->method('find')->willReturn($this->makeObject());
@@ -133,6 +137,8 @@ class ContentProviderTest extends TestCase {
 	/**
 	 * getItemUrl falls back gracefully when the object cannot be resolved
 	 * (e.g. it was hard-deleted between submission and lookup).
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-getitemurl-and-initial-import-reuse-existing-openregister-infrastructure
 	 */
 	public function testGetItemUrlFallsBackWhenObjectNotFound(): void {
 		$this->magicMapper->method('find')->willThrowException(new \RuntimeException('not found'));
@@ -164,6 +170,8 @@ class ContentProviderTest extends TestCase {
 	 * 6.1/task 5.1: triggerInitialImport() walks every opted-in
 	 * (register, schema) pair and submits each published object; opted-out
 	 * schemas are skipped entirely.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-getitemurl-and-initial-import-reuse-existing-openregister-infrastructure
 	 */
 	public function testTriggerInitialImportCoversAllOptedInSchemas(): void {
 		$optedIn = $this->optedInSchema(10);

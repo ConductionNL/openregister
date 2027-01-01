@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Controller\Support;
 
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use Psr\Log\LoggerInterface;
 
 /**

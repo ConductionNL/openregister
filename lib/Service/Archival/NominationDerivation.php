@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\RetentionClock;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
@@ -71,17 +72,8 @@ class NominationDerivation {
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function derive(NominationRun $run): array {
-		// The schema's category, unless this record names its own (DECISIONS
-		// row 48). The same resolver decides it at creation, so a record is
-		// created and nominated under one category.
-		$archive = $run->archive;
-		$declaration = new CategoryDeclaration(archive: $archive);
-		$classification = (new ClassificationOverride())->effectiveForRecord(
-			declaration: $declaration,
-			data: $run->object->getObject(),
-			retention: $run->object->getRetention()
-		);
-		$run->classification = $classification;
+		$archive        = $run->archive;
+		$classification = $this->noteClassification(run: $run);
 
 		$found = $this->fromSelectionList(classification: $classification);
 		if ($found['appraisal'] === null) {
@@ -96,6 +88,27 @@ class NominationDerivation {
 
 		return $this->dated(run: $run, found: $found);
 	}//end derive()
+
+	/**
+	 * Decide the record's effective category and note it on the run.
+	 *
+	 * The schema's category, unless this record names its own (DECISIONS
+	 * row 48). The same resolver decides it at creation, so a record is
+	 * created and nominated under one category.
+	 *
+	 * @param NominationRun $run The record and its archiving declaration.
+	 *
+	 * @return string|null The effective category.
+	 */
+	private function noteClassification(NominationRun $run): ?string {
+		$run->classification = (new ClassificationOverride())->effectiveForRecord(
+			declaration: new CategoryDeclaration(archive: $run->archive),
+			data: $run->object->getObject(),
+			retention: $run->object->getRetention()
+		);
+
+		return $run->classification;
+	}//end noteClassification()
 
 	/**
 	 * What the selectielijst row for this category decides, if there is one.
@@ -274,4 +287,58 @@ class NominationDerivation {
 			);
 		}
 	}//end assertKnownCategory()
+
+	/**
+	 * The schema's `final` declaration: an explicit one, else the graph block's.
+	 *
+	 * @param Schema $schema The object's schema.
+	 *
+	 * @return array<mixed>|null The declaration, or null when the schema declares no end.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function finalDeclaration(Schema $schema): ?array {
+		$configuration = ($schema->getConfiguration() ?? []);
+		$annotation = ($configuration['x-openregister-lifecycle'] ?? null);
+		if (is_array($annotation) === false) {
+			return null;
+		}
+
+		$final = ($annotation['final'] ?? $this->graphFinal(annotation: $annotation));
+		if (is_array($final) === false) {
+			return null;
+		}
+
+		return $final;
+	}//end finalDeclaration()
+
+	/**
+	 * The reference a graph-mode annotation already declares, read as `final`.
+	 *
+	 * A graph block names `schema` and `finalField`: the sibling schema its
+	 * states live in, and the property on a state row that marks the last one.
+	 * That is the reference form written in different words, so a graph-mode
+	 * schema gets the same answer without declaring `final` twice. An explicit
+	 * `final` still wins, because an author who wrote one meant it.
+	 *
+	 * @param array<string, mixed> $annotation The `x-openregister-lifecycle` block.
+	 *
+	 * @return array<string, mixed>|null The reference form, or null when the annotation is not graph mode.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function graphFinal(array $annotation): ?array {
+		$graph = ($annotation['graph'] ?? null);
+		if (is_array($graph) === false) {
+			return null;
+		}
+
+		$from = ArchivalText::fromStringOrInt(value: ($graph['schema'] ?? null));
+		$field = ArchivalText::fromStringOrInt(value: ($graph['finalField'] ?? null));
+		if ($from === null || $field === null) {
+			return null;
+		}
+
+		return ['from' => $from, 'field' => $field];
+	}//end graphFinal()
 }//end class

@@ -206,10 +206,15 @@ final class GroupRightsBlockRepair {
 	 * @return list<array{group: string, action: string, direction: string}>
 	 */
 	private function describeRepair(array $repair, string $action): array {
-		return array_merge(
-			$this->describe(rules: $repair['restored'], action: $action, direction: GroupRightsReconciler::RESTORED),
-			$this->describe(rules: $repair['removed'], action: $action, direction: GroupRightsReconciler::REMOVED)
-		);
+		$changes = [];
+		// The directions name the repair's own keys: `restored` and `removed`.
+		foreach ([GroupRightsReconciler::RESTORED, GroupRightsReconciler::REMOVED] as $direction) {
+			foreach ($repair[$direction] as $rule) {
+				$changes[] = ['group' => (string)$this->rights->groupOf(rule: $rule), 'action' => $action, 'direction' => $direction];
+			}
+		}
+
+		return $changes;
 	}//end describeRepair()
 
 	/**
@@ -227,22 +232,4 @@ final class GroupRightsBlockRepair {
 
 		return isset($live[$action]) === false || is_array($live[$action]) === true;
 	}//end isRightsAction()
-
-	/**
-	 * One change per rule, naming its group.
-	 *
-	 * @param list<mixed> $rules     The rules.
-	 * @param string      $action    The action.
-	 * @param string      $direction Restored or removed.
-	 *
-	 * @return list<array{group: string, action: string, direction: string}>
-	 */
-	private function describe(array $rules, string $action, string $direction): array {
-		$changes = [];
-		foreach ($rules as $rule) {
-			$changes[] = ['group' => (string)$this->rights->groupOf(rule: $rule), 'action' => $action, 'direction' => $direction];
-		}
-
-		return $changes;
-	}//end describe()
 }//end class

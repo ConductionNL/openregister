@@ -85,8 +85,88 @@ class AuditRetentionResolverTest extends TestCase {
 			}
 		);
 
-		return new AuditRetentionResolver($container, new NullLogger());
+		// The golden values below predate the ten-year floor; the floor is tested on its own.
+		$appConfig = $this->createMock(\OCP\IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('P30D');
+
+		return new AuditRetentionResolver($container, new NullLogger(), $appConfig);
 	}//end makeResolver()
+
+	/**
+	 * A resolver whose floor setting holds the given value, or none.
+	 *
+	 * @param string|null $floor The stored `audit.domainRetentionFloor`, or null for no app config.
+	 */
+	private function makeFlooredResolver(?string $floor): AuditRetentionResolver {
+		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$schemaMapper->method('find')->willReturn($this->schema);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($schemaMapper);
+
+		$appConfig = null;
+		if ($floor !== null) {
+			$appConfig = $this->createMock(\OCP\IAppConfig::class);
+			$appConfig->method('getValueString')->willReturn($floor);
+		}
+
+		return new AuditRetentionResolver($container, new NullLogger(), $appConfig);
+	}//end makeFlooredResolver()
+
+	/**
+	 * A register without a setting and a one-year schema still keeps the row ten years.
+	 */
+	public function testOneYearSchemaRowIsKeptTenYearsByDefault(): void {
+		$this->schema = new Schema();
+		$this->schema->setArchive(['enabled' => true, 'defaultBewaartermijn' => 'P1Y']);
+		$createdAt = new DateTimeImmutable('2026-01-01T00:00:00+00:00');
+
+		$resolved = $this->makeFlooredResolver(null)->resolve(object: $this->makeObject([]), createdAt: $createdAt);
+
+		$this->assertSame('2036-01-01T00:00:00+00:00', $resolved['expires']->format('c'));
+		$this->assertSame('schema.archive.defaultBewaartermijn+floor', $resolved['source']);
+	}//end testOneYearSchemaRowIsKeptTenYearsByDefault()
+
+	/**
+	 * A longer period than the floor is untouched.
+	 */
+	public function testLongerPeriodThanTheFloorStillApplies(): void {
+		$this->schema = new Schema();
+		$this->schema->setArchive(['enabled' => true, 'defaultBewaartermijn' => 'P20Y']);
+		$createdAt = new DateTimeImmutable('2026-01-01T00:00:00+00:00');
+
+		$resolved = $this->makeFlooredResolver(null)->resolve(object: $this->makeObject([]), createdAt: $createdAt);
+
+		$this->assertSame('2046-01-01T00:00:00+00:00', $resolved['expires']->format('c'));
+		$this->assertSame('schema.archive.defaultBewaartermijn', $resolved['source']);
+	}//end testLongerPeriodThanTheFloorStillApplies()
+
+	/**
+	 * Legal hold and bewaren stay indefinite under the floor.
+	 */
+	public function testLegalHoldAndBewarenStayIndefiniteUnderTheFloor(): void {
+		$this->schema = new Schema();
+		$createdAt = new DateTimeImmutable('2026-01-01T00:00:00+00:00');
+		$resolver  = $this->makeFlooredResolver(null);
+
+		$hold = $resolver->resolve(object: $this->makeObject(['legalHold' => ['active' => true]]), createdAt: $createdAt);
+		$keep = $resolver->resolve(object: $this->makeObject(['archiefnominatie' => 'bewaren']), createdAt: $createdAt);
+
+		$this->assertNull($hold['expires']);
+		$this->assertNull($keep['expires']);
+	}//end testLegalHoldAndBewarenStayIndefiniteUnderTheFloor()
+
+	/**
+	 * An administrator who lowered the floor gets the lowered floor.
+	 */
+	public function testLoweredFloorSettingApplies(): void {
+		$this->schema = new Schema();
+		$this->schema->setArchive(['enabled' => true, 'defaultBewaartermijn' => 'P1Y']);
+		$createdAt = new DateTimeImmutable('2026-01-01T00:00:00+00:00');
+
+		$resolved = $this->makeFlooredResolver('P2Y')->resolve(object: $this->makeObject([]), createdAt: $createdAt);
+
+		$this->assertSame('2028-01-01T00:00:00+00:00', $resolved['expires']->format('c'));
+	}//end testLoweredFloorSettingApplies()
 
 	/**
 	 * Build an object carrying the given retention metadata.

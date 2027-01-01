@@ -110,6 +110,15 @@ final class TokenGrantRateLimiterTest extends TestCase {
 		self::assertSame(1_800_000_060, $third['resetAt']);
 	}//end testCallsUpToTheLimitAreAllowedAndTheNextIsNot()
 
+	public function testACallOverTheLimitReportsNothingLeftAndTheWindowsEnd(): void {
+		$limiter = new TokenGrantRateLimiter($this->cacheFactory());
+
+		$limiter->consume($this->grant(1), 1_800_000_065);
+		$over = $limiter->consume($this->grant(1), 1_800_000_119);
+
+		self::assertSame(['allowed' => false, 'limit' => 1, 'remaining' => 0, 'resetAt' => 1_800_000_120], $over);
+	}//end testACallOverTheLimitReportsNothingLeftAndTheWindowsEnd()
+
 	public function testANewMinuteStartsANewCount(): void {
 		$limiter = new TokenGrantRateLimiter($this->cacheFactory());
 

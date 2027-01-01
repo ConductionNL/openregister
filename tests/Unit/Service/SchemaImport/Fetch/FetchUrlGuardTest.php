@@ -38,7 +38,7 @@ class FetchUrlGuardTest extends TestCase {
 	 * @return SchemaFetchException
 	 */
 	private static function refusal(InvalidArgumentException $thrown): SchemaFetchException {
-		$guard = new FetchUrlGuard(static function (string $url) use ($thrown): void {
+		$guard = new FetchUrlGuard(check: static function (string $url) use ($thrown): void {
 			throw $thrown;
 		});
 
@@ -48,30 +48,30 @@ class FetchUrlGuardTest extends TestCase {
 			return $exception;
 		}
 
-		self::fail('The guard let the URL through');
+		self::fail(message: 'The guard let the URL through');
 	}//end refusal()
 
 	public function testAnUnresolvedHostIsHostUnresolvedNotUnsafe(): void {
-		$refusal = self::refusal(new UnresolvedHostException('URL host could not be resolved.'));
+		$refusal = self::refusal(thrown: new UnresolvedHostException(message: 'URL host could not be resolved.'));
 
-		$this->assertSame('host_unresolved', $refusal->errorCode);
-		$this->assertSame(502, $refusal->httpStatus);
-		$this->assertSame('This address could not be looked up. Try again in a moment.', $refusal->getMessage());
-		$this->assertSame(['url' => 'https://static.example.org/a.json'], $refusal->detail);
+		$this->assertSame(expected: 'host_unresolved', actual: $refusal->errorCode);
+		$this->assertSame(expected: 502, actual: $refusal->httpStatus);
+		$this->assertSame(expected: 'This address could not be looked up. Try again in a moment.', actual: $refusal->getMessage());
+		$this->assertSame(expected: ['url' => 'https://static.example.org/a.json'], actual: $refusal->detail);
 	}//end testAnUnresolvedHostIsHostUnresolvedNotUnsafe()
 
 	public function testANonPublicAddressStaysUnsafeUrl(): void {
-		$refusal = self::refusal(new InvalidArgumentException('URL resolves to a non-public address and cannot be fetched.'));
+		$refusal = self::refusal(thrown: new InvalidArgumentException('URL resolves to a non-public address and cannot be fetched.'));
 
-		$this->assertSame('unsafe_url', $refusal->errorCode);
-		$this->assertSame(400, $refusal->httpStatus);
-		$this->assertSame('This address cannot be fetched: it is not a public http or https address.', $refusal->getMessage());
+		$this->assertSame(expected: 'unsafe_url', actual: $refusal->errorCode);
+		$this->assertSame(expected: 400, actual: $refusal->httpStatus);
+		$this->assertSame(expected: 'This address cannot be fetched: it is not a public http or https address.', actual: $refusal->getMessage());
 	}//end testANonPublicAddressStaysUnsafeUrl()
 
 	public function testAPublicAddressPasses(): void {
-		(new FetchUrlGuard(static function (string $url): void {
+		(new FetchUrlGuard(check: static function (string $url): void {
 		}))->assertSafe('https://static.example.org/a.json');
 
-		$this->addToAssertionCount(1);
+		$this->addToAssertionCount(count: 1);
 	}//end testAPublicAddressPasses()
 }//end class

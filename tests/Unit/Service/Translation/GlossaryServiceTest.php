@@ -45,7 +45,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Translation\GlossaryMatch::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\RegisterSchemaSlugs::class)]
 class GlossaryServiceTest extends TestCase {
 
 	/**

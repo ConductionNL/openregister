@@ -64,7 +64,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingCommit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRunLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepInput::class)]

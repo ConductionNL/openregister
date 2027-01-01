@@ -26,14 +26,13 @@ use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\LazySchemaCatalog;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class CatalogPortCallersTest extends TestCase {
 
 	/**

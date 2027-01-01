@@ -31,6 +31,7 @@ All create, update, and delete operations on register objects MUST generate an a
   - `registerUuid`: the UUID of the register
   - `data`: full snapshot of the created object
   - `hash`: SHA-256 hash of (previous_hash + entry_data)
+- @e2e exclude covered by tests/Unit/Db/AuditTrailMapperObjectChangeEntryTest.php::testACreateWritesACreateRowForTheSignedInUser and tests/Unit/Db/AuditTrailMapperObjectChangeEntryTest.php::testACreateRowHoldsTheFullNewState, with the hash from tests/Unit/Service/AuditHashSealRowsTest.php::testSealRowsChainsFromGenesisAndUpdatesOnce (phpunit)
 
 #### Scenario: Audit entry for object update
 - GIVEN object `melding-1` with title `Overlast` is updated to title `Geluidsoverlast`
@@ -69,14 +70,12 @@ Each audit trail entry MUST include a hash that chains to the previous entry, ma
 - WHEN an auditor verifies the hash chain
 - THEN each entry's hash MUST equal SHA-256(previous_entry_hash + current_entry_json)
 - AND the first entry's hash MUST use a known genesis hash
-- @e2e exclude covered by tests/Unit/Service/AuditHashChainConsistencyTest.php::testComputeHashMatchesExactFormula and tests/Unit/Service/AuditHashServiceTest.php::testGetGenesisHash (phpunit)
 
 #### Scenario: Detect tampered entry
 - GIVEN an audit trail where entry #50 has been modified after creation
 - WHEN the hash chain is verified
 - THEN verification MUST fail at entry #50
 - AND the verification report MUST identify the exact entry where the chain broke
-- @e2e exclude covered by tests/Unit/Service/AuditHashVerifyPagingTest.php::testTamperedRowAtWindowBoundaryIsDetected (phpunit)
 
 ### Requirement: Audit trail entries MUST NOT be deletable or modifiable
 No user, including administrators, MUST be able to modify or delete audit trail entries through the application.
@@ -138,7 +137,7 @@ Read operations on schemas marked as containing sensitive data MUST also produce
 ### Requirement: Audit-Trail Access, Export, and Administrative Deletion Surface
 The service MUST expose audit-trail retrieval scoped to a single object with register/schema membership validation that still succeeds when the register or schema has been soft-deleted, MUST count and list entries with the same filters/pagination, and MUST export entries in CSV, JSON, XML, and TXT formats. Deletion of audit entries, single or in bulk, MUST be refused: `DELETE /api/audit-trails/{id}`, the bulk deletion and clearing the trail answer 405, for administrators too, as the requirement "Audit trail entries MUST NOT be deletable or modifiable" asks.
 
-`LogService::getLogs()` and `LogService::count()` MUST resolve the object across all sources including soft-deleted objects, MUST validate the object belongs to the requested register/schema by comparing stored IDs while tolerating a soft-deleted (unresolvable) register or schema, and MUST restrict results to the object's UUID. `LogService::exportLogs()` MUST emit `{ content, filename, contentType }` for each of the `csv`, `json`, `xml`, and `txt` formats and MUST reject an unsupported format with `InvalidArgumentException`.
+`LogService::getLogs()` and `LogService::count()` MUST resolve the object across all sources including soft-deleted objects, MUST validate the object belongs to the requested register/schema by comparing stored IDs while tolerating a soft-deleted (unresolvable) register or schema, and MUST restrict results to the object's UUID. `LogService::exportLogs()` MUST emit `{ content, filename, contentType }` for each of the `csv`, `json`, `xml`, and `txt` formats and MUST reject an unsupported format with `InvalidArgumentException`. Removing audit content is only possible through a destruction scope that declares `auditContent`.
 
 #### Scenario: Audit trail readable after register soft-delete
 - **GIVEN** an object whose register has been soft-deleted
@@ -219,6 +218,7 @@ File-attachment lifecycle events (bulk downloads as ZIP archives, and namespaced
 
 - **WHEN** an admin opens the statistics section of the settings page
 - **THEN** the audit trails row MUST NOT offer a clear action, while the search trails row keeps its own
+- @e2e tests/e2e/ci/audit-trail-admin-page-ui.spec.ts
 
 ### Requirement: The audit trail is readable within a caller's own scope
 
@@ -495,7 +495,6 @@ An app that writes its own audit rows, such as portaliq's proof records (`portal
 - **GIVEN** the same rows
 - **WHEN** the audit trail is listed with `action=portaliq.*`
 - **THEN** it answers the four `portaliq.` rows only
-- @e2e exclude query building with no screen of its own; asserted by phpunit:Db\AuditTrailActionPrefixTest::testFindAllFiltersOnAnActionPrefix and Controller\AuditTrailActionPrefixTest::testWildcardActionBecomesPrefix
 
 ### Requirement: The audit history of one object is read through an index
 
@@ -556,12 +555,14 @@ paging.
 - WHEN the administrator clicks the Title header
 - THEN the list reads "adres", "Besluit", "Zaak"
 - AND a second click reverses it
+- @e2e tests/e2e/ci/schemas-list-sort-by-title-ui.spec.ts
 
 #### Scenario: Sort the audit trail by user and page on
 
 - GIVEN the audit trail sorted by User ascending
 - WHEN the administrator opens page 2
 - THEN the request asks for `sort=user_name&order=ASC`
+- @e2e tests/e2e/ci/audit-trail-admin-page-ui.spec.ts
 
 ### Requirement: Read entries are shown only to the groups named for them
 
@@ -791,6 +792,7 @@ Every create, update and delete of a schema or a register SHALL write one audit 
 - **WHEN** a functional administrator changes `maxLength` to 80 in the schema editor
 - **THEN** the audit trail holds a row with action `schema.updated`, the administrator as user, and a field entry with path `properties.omschrijving.maxLength`, old 200 and new 80
 - **AND** `GET /api/audit-trails/verify` still reports the chain as valid
+- @e2e exclude covered by tests/Unit/Service/Audit/EntityEditAuditorTest.php::testANarrowedMaxLengthIsOnePathWithBothValues (phpunit)
 
 #### Scenario: an import names itself as the cause
 
@@ -804,7 +806,6 @@ Every create, update and delete of a schema or a register SHALL write one audit 
 - **GIVEN** register `archief-oud` with three schemas
 - **WHEN** a functional administrator deletes it
 - **THEN** a row with action `register.deleted` names its slug, title and version and carries the sha256 of its definition
-- @e2e exclude an audit row written on a delete, no screen of its own; asserted by phpunit:Service\Audit\EntityEditAuditorTest::testARegisterDeleteKeepsOnlyTheHashOfItsDefinition
 
 ### Requirement: An edit audit row never carries a credential or a bulk copy
 
@@ -827,6 +828,7 @@ An entity edit row SHALL record a changed value under a key named `password`, `s
 - **GIVEN** schema `melding` edited three times
 - **WHEN** a functional administrator opens the schema detail page and chooses the "Changes" tab
 - **THEN** the page lists three entries, newest first, each with who, when, cause and the changed paths with old and new values
+- @e2e tests/e2e/ci/audit-trail-admin-page-ui.spec.ts
 
 #### Scenario: a caseworker cannot read the change history
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -841,7 +843,6 @@ An entity edit row SHALL record a changed value under a key named `password`, `s
 Every create, update and delete of an OpenRegister `Organisation` SHALL write one audit trail row through the sealing insert path, with action `organisation.created`, `organisation.updated` or `organisation.deleted`, the organisation's uuid, the acting user or `system`, the cause and run, and for an update each changed field as a path with old and new value. The same masking and size cap as schema rows SHALL apply. A save that changes nothing SHALL write no row.
 
 #### Scenario: a renamed organisation is recorded with who and when
-<!-- @e2e exclude Covered by PHPUnit OrganisationLifecycleAuditTest::testAnEditWritesTheFieldsThatChanged (row, user, moment, name old/new) and AuditTrailActionPrefixTest (administrative view filter). -->
 - **GIVEN** organisation `Gemeente Voorbeeld` and a functional administrator
 - **WHEN** the administrator renames it to `Gemeente Voorbeeld-Noord` on the organisation page
 - **THEN** the audit trail holds a row with action `organisation.updated`, the administrator as user, the moment, and a field entry with path `name`, the old and the new name
@@ -863,6 +864,7 @@ Every audit row SHALL carry `category` `domain` or `administrative`. Rows for sc
 - **WHEN** an administrator opens the audit log page and chooses "Administrative changes"
 - **THEN** exactly the schema and organisation rows are listed
 - **AND** the default view lists the five object updates and neither administrative row
+- @e2e tests/e2e/ci/audit-trail-admin-page-ui.spec.ts
 
 #### Scenario: an object reader does not see administrative rows
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job

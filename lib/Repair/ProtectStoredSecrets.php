@@ -103,13 +103,8 @@ class ProtectStoredSecrets implements IRepairStep {
 	private function sealWebhookSecrets(): int {
 		$sealed = 0;
 		foreach ($this->rows(table: 'openregister_webhooks', columns: ['id', 'secret']) as $row) {
-			$secret = $row['secret'];
-			if (is_string($secret) === false || $secret === '') {
-				continue;
-			}
-
-			$sealedSecret = $this->secrets->seal(value: $secret);
-			if ($sealedSecret === $secret) {
+			$sealedSecret = $this->newlySealed(secret: $row['secret']);
+			if ($sealedSecret === null) {
 				continue;
 			}
 
@@ -119,6 +114,26 @@ class ProtectStoredSecrets implements IRepairStep {
 
 		return $sealed;
 	}//end sealWebhookSecrets()
+
+	/**
+	 * A stored secret in its sealed form, or null when there is nothing to seal: no secret, or one already sealed.
+	 *
+	 * @param mixed $secret The stored value.
+	 *
+	 * @return string|null The sealed secret.
+	 */
+	private function newlySealed(mixed $secret): ?string {
+		if (is_string($secret) === false || $secret === '') {
+			return null;
+		}
+
+		$sealed = $this->secrets->seal(value: $secret);
+		if ($sealed === $secret) {
+			return null;
+		}
+
+		return $sealed;
+	}//end newlySealed()
 
 	/**
 	 * Seal the secret values of every consumer configuration that still holds one in clear.

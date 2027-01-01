@@ -59,6 +59,8 @@ final class FlowRunMapperActiveStatusGoldenTest extends TestCase {
 	 * findActive() lists active runs newest first, narrowed to an organisation and a subject.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-still-going-means-every-non-terminal-status
 	 */
 	public function testFindActive(): void {
 		$this->results[] = [['id' => 9], ['id' => 4]];

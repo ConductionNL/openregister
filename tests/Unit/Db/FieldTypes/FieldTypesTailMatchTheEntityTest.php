@@ -67,8 +67,8 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\Task\TaskFieldTypes;
 use OCA\OpenRegister\Db\TaskSequence;
 use OCA\OpenRegister\Db\TaskSequence\TaskSequenceFieldTypes;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit\VerwerkingsactiviteitFieldTypes;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivity\ProcessingActivityFieldTypes;
 use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\Webhook\WebhookFieldTypes;
 use OCA\OpenRegister\Db\WebhookLog;
@@ -113,7 +113,7 @@ class FieldTypesTailMatchTheEntityTest extends TestCase
             'SubjectExport' => [SubjectExport::class, SubjectExportFieldTypes::types()],
             'Task' => [Task::class, TaskFieldTypes::types()],
             'TaskSequence' => [TaskSequence::class, TaskSequenceFieldTypes::types()],
-            'Verwerkingsactiviteit' => [Verwerkingsactiviteit::class, VerwerkingsactiviteitFieldTypes::types()],
+            'ProcessingActivity' => [ProcessingActivity::class, ProcessingActivityFieldTypes::types()],
             'Webhook' => [Webhook::class, WebhookFieldTypes::types()],
             'WebhookLog' => [WebhookLog::class, WebhookLogFieldTypes::types()],
         ];

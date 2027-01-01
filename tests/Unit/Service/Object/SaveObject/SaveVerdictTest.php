@@ -35,12 +35,12 @@ class SaveVerdictTest extends TestCase {
 	 */
 	public function testStartsEmptyAndKeepsWhatIsWritten(): void {
 		$verdict = new SaveVerdict();
-		self::assertNull($verdict->outcome);
-		self::assertFalse($verdict->previewing);
+		self::assertNull(actual: $verdict->outcome);
+		self::assertFalse(condition: $verdict->previewing);
 
 		$verdict->outcome    = 'unchanged';
 		$verdict->previewing = true;
-		self::assertSame('unchanged', $verdict->outcome);
-		self::assertTrue($verdict->previewing);
+		self::assertSame(expected: 'unchanged', actual: $verdict->outcome);
+		self::assertTrue(condition: $verdict->previewing);
 	}//end testStartsEmptyAndKeepsWhatIsWritten()
 }//end class

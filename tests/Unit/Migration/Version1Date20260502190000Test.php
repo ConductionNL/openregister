@@ -1,0 +1,82 @@
+<?php
+
+/**
+ * Unit tests for Version1Date20260502190000: the notification read-state table.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ */
+
+declare(strict_types=1);
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
+namespace OCA\OpenRegister\Tests\Unit\Migration;
+
+use OCA\OpenRegister\Migration\Version1Date20260502190000;
+use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
+use OCP\DB\ISchemaWrapper;
+use OCP\Migration\IOutput;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The read-state table is created once, with one row per user and notification.
+ *
+ */
+class Version1Date20260502190000Test extends TestCase {
+	use SchemaTableMockTrait;
+
+	private const TABLE = 'openregister_notification_readstate';
+
+	public function testTheTableIsCreatedWithItsKeys(): void {
+		$columns = [];
+		$unique  = [];
+		$index   = [];
+		$table   = $this->createTableMock();
+		$table->method('addColumn')->willReturnCallback(function (string $name, string $type, array $options = []) use (&$columns) {
+			$columns[$name] = ['type' => $type] + $options;
+			return $this->createColumnMock();
+		});
+		$table->expects($this->once())->method('setPrimaryKey')->with(['id']);
+		$table->method('addUniqueIndex')->willReturnCallback(function (array $cols, string $name) use (&$unique, $table) {
+			$unique[$name] = $cols;
+			return $table;
+		});
+		$table->method('addIndex')->willReturnCallback(function (array $cols, string $name) use (&$index, $table) {
+			$index[$name] = $cols;
+			return $table;
+		});
+
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->with(self::TABLE)->willReturn(false);
+		$schema->expects($this->once())->method('createTable')->with(self::TABLE)->willReturn($table);
+
+		$this->assertSame($schema, (new Version1Date20260502190000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []));
+
+		$this->assertSame(['id', 'user_id', 'notification_id', 'read_at'], array_keys($columns));
+		$this->assertTrue($columns['id']['autoincrement']);
+		$this->assertSame(128, $columns['notification_id']['length']);
+		$this->assertTrue($columns['read_at']['notnull']);
+		$this->assertSame(
+			[
+				'idx_or_readstate_uid_nid' => ['user_id', 'notification_id'],
+			],
+			$unique
+		);
+		$this->assertSame(
+			[
+				'idx_or_readstate_user_id' => ['user_id'],
+			],
+			$index
+		);
+	}
+
+	public function testAPresentTableIsLeftAlone(): void {
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturn(true);
+		$schema->expects($this->never())->method('createTable');
+
+		$this->assertSame($schema, (new Version1Date20260502190000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []));
+	}
+}

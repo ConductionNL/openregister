@@ -173,7 +173,7 @@ class OrganisationSpecialRightsEditTest extends TestCase {
 	 * @param array<string, mixed> $authorization The block the owner or an administrator sends.
 	 */
 	#[DataProvider('changes')]
-	public function testTheOwnerOrAnAdministratorChangesIt(array $authorization): void {
+	public function testTheOwnerOrAnAdministratorChangesIt(array $authorization, string $right): void {
 		$this->organisationService->method('isOrganisationAdmin')->with('org-1')->willReturn(true);
 		$this->request->method('getParams')->willReturn(['authorization' => $authorization]);
 

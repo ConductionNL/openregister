@@ -208,6 +208,11 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testShowAnonymousUnpublishedRegisterReturns401(): void {
 		// Anonymous (no user) + register without public read → 401 (RBAC visibility guard).
 		// Use a real Register entity so getAuthorization() (a __call magic) works without mocking.
@@ -223,6 +228,11 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(401, $result->getStatus());
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testShowAnonymousPublishedRegisterReturns200(): void {
 		// Anonymous + register with public read authorization → 200.
 		// Use a real Register entity so getAuthorization() (a __call magic) works without mocking.
@@ -250,6 +260,11 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(200, $this->controller->show(1)->getStatus());
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testIndexAnonymousFiltersUnpublishedRegisters(): void {
 		// Anonymous list returns only registers whose authorization grants public read.
 		// Use real Register entities so getAuthorization() (a __call magic) works without mocking.

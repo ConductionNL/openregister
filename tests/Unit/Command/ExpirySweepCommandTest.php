@@ -27,7 +27,7 @@ use OCA\OpenRegister\Command\ExpirySweepCommand;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface;
 use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper;
 use OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes;
@@ -55,7 +55,6 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredTableSweep::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes::class)]
 final class ExpirySweepCommandTest extends TestCase {
 
 	/**

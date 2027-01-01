@@ -66,23 +66,23 @@ final class JourneyPaymentStepCheck {
 
 		return array_map(
 			static fn (string $message): array => ['step' => $id, 'code' => self::PAYMENT_STEP, 'message' => $message],
-			$this->problems(step: $step, stepId: $id, written: $written)
+			$this->problems(step: (['id' => $id] + $step), written: $written)
 		);
 	}//end findings()
 
 	/**
 	 * The messages of every rule the step breaks, in rule order.
 	 *
-	 * @param array<string, mixed> $step    The payment step.
-	 * @param string               $stepId  Its id or position.
+	 * @param array<string, mixed> $step    The payment step, its `id` set to its id or position.
 	 * @param list<string>         $written The write names of the steps before it.
 	 *
 	 * @return list<string> The messages.
 	 */
-	private function problems(array $step, string $stepId, array $written): array {
+	private function problems(array $step, array $written): array {
+		$stepId   = (string)$step['id'];
 		$messages = [
 			$this->providerProblem(step: $step, stepId: $stepId),
-			$this->subjectProblem(step: (['id' => $stepId] + $step), written: $written),
+			$this->subjectProblem(step: $step, written: $written),
 			$this->amountProblem(step: $step, stepId: $stepId),
 			$this->gateProblem(step: $step, stepId: $stepId),
 		];

@@ -28,12 +28,11 @@ use OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineRowsInte
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewRowsInterface;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
 use OCA\OpenRegister\Service\ContractBindings;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class K07InterfaceBindingsTest extends TestCase {
 
 	/**

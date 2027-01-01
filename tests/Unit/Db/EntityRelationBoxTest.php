@@ -28,7 +28,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Db\EntityRelation::class)]
-#[UsesClass(\OCA\OpenRegister\Db\EntityRelation\EntityRelationFieldTypes::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class EntityRelationBoxTest extends TestCase {
 

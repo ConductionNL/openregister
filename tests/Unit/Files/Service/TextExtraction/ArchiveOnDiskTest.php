@@ -26,12 +26,12 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveOnDisk;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\ArchiveOnDisk
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveOnDisk::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ArchiveOnDiskTest extends TestCase {
 
 	public function testANamedTypeIsKept(): void {

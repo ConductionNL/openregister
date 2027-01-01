@@ -94,7 +94,7 @@ final class DeclarationExceptionsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('declarationRefusals')]
-	public function testNoErrorsLeaveThePrefixAlone(string $class, string $prefix): void {
+	public function testNoErrorsLeaveThePrefixAlone(string $class, string $prefix, bool $coded): void {
 		$this->assertSame($prefix, (new $class([]))->getMessage());
 	}//end testNoErrorsLeaveThePrefixAlone()
 
