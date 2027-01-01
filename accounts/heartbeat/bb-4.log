@@ -2007,3 +2007,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T14:05:32Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T14:12:43Z bb-4 end ConductionNL/dossiq#10439 first half built: PR dossiq#11289 (consultation template, spec change, parity test); claim kept for the screen and route half
 - 2027-01-01T14:12:43Z bb-4 run-end 20m reason:other: took dossiq#10439 first half; dossiq#10441 second half left to bb-8 who started it, it needs engine features missing (median, rework, bottleneck) stories:ConductionNL/dossiq#10439,ConductionNL/dossiq#10441
+2027-01-01T15:04:20Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T15:11:10Z bb-4 end ConductionNL/openregister#23582 approved (promo, 2 no-PR commits read); #23602 review post refused by safety check, unclaimed
+- 2027-01-01T15:11:10Z bb-4 run-end 12m reason:other: auto mode refused review post on openregister#23602 (deception classifier) stories:none
