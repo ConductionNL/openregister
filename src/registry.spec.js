@@ -9,6 +9,14 @@ jest.mock('vue', () => ({
 }))
 
 // Every lazily-loaded page resolves to a stand-in that names its registry key.
+jest.mock('./components/organisation/ActiveOrganisationBanner.vue', () => ({
+	__esModule: true,
+	default: { name: 'ActiveOrganisationBanner' },
+}))
+jest.mock('./components/organisation/OrganisationUsagePanel.vue', () => ({
+	__esModule: true,
+	default: { name: 'OrganisationUsagePanel' },
+}))
 jest.mock('./views/dashboard/DashboardIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'Dashboard' },
@@ -203,22 +211,32 @@ const EXPECTED = [
 	['MergeOperationsIndex', 'MergeOperationsIndex'],
 ]
 
+// Registry entries that fill a page's slot rather than routing a page.
+const WIDGETS = [
+	['ActiveOrganisationBanner', 'ActiveOrganisationBanner'],
+	['OrganisationUsagePanel', 'OrganisationUsagePanel'],
+]
+
 describe('page registry', () => {
-	it('registers exactly the expected page keys', () => {
+	it('registers exactly the expected page and widget keys', () => {
 		expect(Object.keys(registry).sort()).toEqual(
-			EXPECTED.map(([key]) => key).sort(),
+			[...EXPECTED, ...WIDGETS].map(([key]) => key).sort(),
 		)
 	})
 
-	it('wraps every lazy loader in defineAsyncComponent as a page entry', () => {
-		expect(defineAsyncComponent).toHaveBeenCalledTimes(EXPECTED.length)
-		Object.values(registry).forEach((entry) => {
-			expect(entry.kind).toBe('page')
-			expect(typeof entry.component.asyncLoader).toBe('function')
+	it('wraps every lazy loader in defineAsyncComponent, pages as page entries', () => {
+		expect(defineAsyncComponent).toHaveBeenCalledTimes(EXPECTED.length + WIDGETS.length)
+		EXPECTED.forEach(([key]) => {
+			expect(registry[key].kind).toBe('page')
+			expect(typeof registry[key].component.asyncLoader).toBe('function')
+		})
+		WIDGETS.forEach(([key]) => {
+			expect(registry[key].kind).toBe('widget')
+			expect(typeof registry[key].component.asyncLoader).toBe('function')
 		})
 	})
 
-	it.each(EXPECTED)('%s lazily loads its own view module', async (key, name) => {
+	it.each([...EXPECTED, ...WIDGETS])('%s lazily loads its own module', async (key, name) => {
 		const mod = await registry[key].component.asyncLoader()
 		expect(mod.default).toEqual({ name })
 	})

@@ -1,12 +1,18 @@
 {
     "translations": {
+        "Add user": "Gebruiker toevoegen",
+        "Add user to organisation": "Gebruiker toevoegen aan organisatie",
         "Chat": "Chat",
+        "Create organisation": "Organisatie aanmaken",
         "Direct message": "Direct bericht",
         "Group": "Groep",
+        "Lock": "Vergrendelen",
+        "Set as active": "Instellen als actief",
         "System": "Systeem",
         "Note to self": "Notitie aan jezelf",
         "Flow to run": "Flow om uit te voeren",
         "It receives this step's items and runs as a run of its own, with its own log.": "Hij krijgt de items van deze stap en draait als een eigen run, met een eigen log.",
+        "Unlock": "Ontgrendelen",
         "Wait for it to finish": "Wacht tot hij klaar is",
         "On by default: the flow's result becomes this step's items. Off queues the flow and carries on with the items as they were.": "Standaard aan: het resultaat van de flow wordt de items van deze stap. Uit zet de flow in de wachtrij en gaat door met de items zoals ze waren.",
         "Run once per item": "Eén keer per item uitvoeren",

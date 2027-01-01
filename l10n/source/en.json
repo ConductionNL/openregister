@@ -1,8 +1,13 @@
 {
     "translations": {
+        "Add user": "Add user",
+        "Add user to organisation": "Add user to organisation",
         "Chat": "Chat",
+        "Create organisation": "Create organisation",
         "Direct message": "Direct message",
         "Group": "Group",
+        "Lock": "Lock",
+        "Set as active": "Set as active",
         "System": "System",
         "Note to self": "Note to self",
         "The key needs a value for: %s.": "The key needs a value for: %s.",
@@ -14,6 +19,7 @@
         "A \"reference\" identifying the %s type/objecttype to import is required.": "A \"reference\" identifying the %s type/objecttype to import is required.",
         "counts must be a list of at most %s inbox queries": "counts must be a list of at most %s inbox queries",
         "status must be one of: %s": "status must be one of: %s",
+        "Unlock": "Unlock",
         "URL is not an OpenRegister object reference": "URL is not an OpenRegister object reference",
         "object not found": "object not found",
         "force and deleteObjects are mutually exclusive: force orphans the objects, deleteObjects removes them. Pick one.": "force and deleteObjects are mutually exclusive: force orphans the objects, deleteObjects removes them. Pick one.",

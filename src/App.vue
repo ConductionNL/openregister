@@ -15,6 +15,7 @@
 		:aiCompanion="true"
 		:manifest="manifest"
 		:registry="registry"
+		:cellWidgets="cellWidgets"
 		:pageTypes="pageTypes"
 		:requiresApps="[]"
 		:translate="translateForApp">
@@ -89,6 +90,7 @@ import Dialogs from './dialogs/Dialogs.vue'
 import Modals from './modals/Modals.vue'
 import MainMenu from './navigation/MainMenu.vue'
 import SideBars from './sidebars/SideBars.vue'
+import cellWidgets from './cellWidgets.js'
 import { initializeAppData } from './services/AppInitializationService.js'
 import { setupDashboardStoreWatchers } from './store/modules/dashboard.js'
 
@@ -192,6 +194,18 @@ export default {
 				hiddenTabs: [],
 			}),
 		}
+	},
+
+	computed: {
+		/**
+		 * OpenRegister's cell widgets, named by manifest columns.
+		 *
+		 * @return {object} The widgets by name
+		 * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
+		 */
+		cellWidgets() {
+			return cellWidgets
+		},
 	},
 
 	/**

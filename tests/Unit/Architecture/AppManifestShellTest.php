@@ -213,7 +213,9 @@ class AppManifestShellTest extends TestCase {
 
 	/**
 	 * Every entry of the default export in src/registry.js is built by the
-	 * page() helper, and that helper returns a kind:"page" entry.
+	 * page() helper, and that helper returns a kind:"page" entry. The only
+	 * other entries are the kind:"widget" components that fill a page's slot
+	 * (the organisation pages' banner and usage panel, story #21665).
 	 *
 	 * @spec openspec/specs/openregister-app-manifest/spec.md#scenario-registry-uses-kindpage-wrapping
 	 *
@@ -229,8 +231,15 @@ class AppManifestShellTest extends TestCase {
 		$entries = (string) preg_replace(['#^\s*//.*$#m', '#/\*.*?\*/#s'], '', $body[1]);
 		preg_match_all('/^\t([A-Za-z_$][\w$]*):\s*(\S+)/m', $entries, $matches, PREG_SET_ORDER);
 
+		preg_match_all("/^\t([A-Za-z_$][\w$]*): \{\n\t\tkind: 'widget',\n(?:\t\t_note: .*\n)?\t\tcomponent: defineAsyncComponent\(/m", $entries, $widgets);
+		$this->assertSame(['ActiveOrganisationBanner', 'OrganisationUsagePanel'], $widgets[1], 'the slot widgets are kind:"widget" entries');
+
 		$this->assertGreaterThan(30, count($matches), 'every page component of the manifest is registered');
 		foreach ($matches as $match) {
+			if (in_array($match[1], $widgets[1], true) === true) {
+				continue;
+			}
+
 			$this->assertStringStartsWith('page(', $match[2], $match[1] . ' is wrapped by page()');
 		}
 	}//end testEveryRegistryEntryIsAKindPageEntry()

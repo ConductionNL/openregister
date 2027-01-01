@@ -14,11 +14,14 @@
 
 import AccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.vue'
 import AccountMultipleOutline from 'vue-material-design-icons/AccountMultipleOutline.vue'
+import AccountMultiplePlus from 'vue-material-design-icons/AccountMultiplePlus.vue'
 import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
+import AccountPlus from 'vue-material-design-icons/AccountPlus.vue'
 import Api from 'vue-material-design-icons/Api.vue'
 import ApplicationOutline from 'vue-material-design-icons/ApplicationOutline.vue'
 import BookOpenVariantOutline from 'vue-material-design-icons/BookOpenVariantOutline.vue'
 import ChartBoxOutline from 'vue-material-design-icons/ChartBoxOutline.vue'
+import Check from 'vue-material-design-icons/Check.vue'
 import ClipboardListOutline from 'vue-material-design-icons/ClipboardListOutline.vue'
 import ClipboardPulseOutline from 'vue-material-design-icons/ClipboardPulseOutline.vue'
 import Cog from 'vue-material-design-icons/Cog.vue'
@@ -40,6 +43,8 @@ import Gavel from 'vue-material-design-icons/Gavel.vue'
 import History from 'vue-material-design-icons/History.vue'
 import InformationOutline from 'vue-material-design-icons/InformationOutline.vue'
 import KeyChainVariant from 'vue-material-design-icons/KeyChainVariant.vue'
+import LockOpenOutline from 'vue-material-design-icons/LockOpenOutline.vue'
+import LockOutline from 'vue-material-design-icons/LockOutline.vue'
 import Magnify from 'vue-material-design-icons/Magnify.vue'
 import MagnifyPlus from 'vue-material-design-icons/MagnifyPlus.vue'
 import MapMarkerPath from 'vue-material-design-icons/MapMarkerPath.vue'
@@ -47,6 +52,8 @@ import Merge from 'vue-material-design-icons/Merge.vue'
 import MessageTextOutline from 'vue-material-design-icons/MessageTextOutline.vue'
 import MonitorDashboard from 'vue-material-design-icons/MonitorDashboard.vue'
 import OfficeBuildingOutline from 'vue-material-design-icons/OfficeBuildingOutline.vue'
+import OpenInNew from 'vue-material-design-icons/OpenInNew.vue'
+import PencilOutline from 'vue-material-design-icons/PencilOutline.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import PowerPlugOutline from 'vue-material-design-icons/PowerPlugOutline.vue'
 import Regex from 'vue-material-design-icons/Regex.vue'
@@ -65,14 +72,17 @@ import Webhook from 'vue-material-design-icons/Webhook.vue'
 export default {
 	AccountGroupOutline,
 	AccountMultipleOutline,
+	AccountMultiplePlus,
 	AccountOutline,
+	AccountPlus,
 	Api,
 	ApplicationOutline,
 	BookOpenVariantOutline,
 	ChartBoxOutline,
+	Check,
+	ClipboardListOutline,
 	ClipboardPulseOutline,
 	Cog,
-	ClipboardListOutline,
 	CogOutline,
 	ContentDuplicate,
 	DatabaseArrowRightOutline,
@@ -91,13 +101,17 @@ export default {
 	History,
 	InformationOutline,
 	KeyChainVariant,
+	LockOpenOutline,
+	LockOutline,
 	Magnify,
 	MagnifyPlus,
 	MapMarkerPath,
 	Merge,
-	MonitorDashboard,
 	MessageTextOutline,
+	MonitorDashboard,
 	OfficeBuildingOutline,
+	OpenInNew,
+	PencilOutline,
 	Plus,
 	PowerPlugOutline,
 	Regex,

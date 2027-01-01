@@ -127,13 +127,152 @@
     {
       "id": "organisation",
       "route": "/organisation",
-      "type": "custom",
+      "type": "index",
       "title": "Organisations",
-      "component": "OrganisationsIndex",
-      "config": {
-        "documentationUrl": "https://openregister.conduction.nl/docs/Features/organisations/"
+      "_note": "Index over the organisations entity source (story #21665), which replaced the hand-written OrganisationsIndex view. Status is the source's own enum column drawn as a badge, quota is OpenRegister's organisationQuota cell widget (src/cellWidgets.js), and the active-organisation banner with its switch fills below-header. Row actions are named handlers in src/organisationRowActions.js: Set as active hides on the active row (isActive, nextcloud-vue#3801), Edit opens the form for an admin or the owner. Delete is left out until #21798 gives it a route. A row opens organisationDetail, which carries the lifecycle actions and the usage panel.",
+      "slots": {
+        "below-header": "ActiveOrganisationBanner"
       },
-      "_note": "Tenant-aware organisation management with bespoke widgets; not a generic object list."
+      "config": {
+        "entitySource": "organisations",
+        "rowRoute": "organisationDetail",
+        "description": "Manage your organisations and switch between them",
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/organisations/",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Name",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "label": "Status",
+            "widget": "badge"
+          },
+          {
+            "key": "quota",
+            "label": "Quota",
+            "widget": "organisationQuota"
+          }
+        ],
+        "headerActions": [
+          {
+            "id": "create-organisation",
+            "label": "Create organisation",
+            "icon": "Plus",
+            "handler": "createOrganisation"
+          },
+          {
+            "id": "add-user",
+            "label": "Add user to organisation",
+            "icon": "AccountPlus",
+            "handler": "addUserToOrganisation"
+          }
+        ],
+        "actions": [
+          {
+            "id": "set-active",
+            "label": "Set as active",
+            "icon": "Check",
+            "handler": "setActiveOrganisation",
+            "visibleWhen": {
+              "field": "isActive",
+              "op": "eq",
+              "value": false
+            }
+          },
+          {
+            "id": "edit",
+            "label": "Edit",
+            "icon": "PencilOutline",
+            "handler": "editOrganisation"
+          },
+          {
+            "id": "go-to",
+            "label": "Go to organisation",
+            "icon": "OpenInNew",
+            "handler": "goToOrganisation",
+            "visibleWhen": {
+              "field": "website",
+              "op": "notEmpty"
+            }
+          },
+          {
+            "id": "add-user",
+            "label": "Add user",
+            "icon": "AccountMultiplePlus",
+            "handler": "addUserToOrganisation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "organisationDetail",
+      "route": "/organisation/:id",
+      "type": "detail",
+      "title": "Organisation",
+      "_note": "One organisation, read through the organisations entity source (story #21665). The usage panel with the admin-only lifecycle actions is OpenRegister's OrganisationUsagePanel widget, mounted through the widget-usage slot under the Quota title, which hands it the record as `object`; after an action it emits cn:page:refresh, so the page re-reads the organisation.",
+      "slots": {
+        "widget-usage": "OrganisationUsagePanel"
+      },
+      "config": {
+        "entitySource": "organisations",
+        "statusPill": {
+          "field": "status"
+        },
+        "breadcrumb": {
+          "label": "Organisations",
+          "route": "organisation"
+        },
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/organisations/",
+        "notFoundRoute": "/organisation",
+        "notFoundRouteLabel": "Organisations",
+        "layout": [
+          {
+            "id": "1",
+            "widgetId": "facts",
+            "gridX": 0,
+            "gridY": 0,
+            "gridWidth": 6
+          },
+          {
+            "id": "2",
+            "widgetId": "usage",
+            "gridX": 6,
+            "gridY": 0,
+            "gridWidth": 6
+          }
+        ],
+        "widgets": [
+          {
+            "id": "facts",
+            "type": "facts",
+            "title": "Details",
+            "content": {
+              "fields": [
+                {
+                  "path": "description",
+                  "label": "Description"
+                },
+                {
+                  "path": "slug",
+                  "label": "Slug"
+                },
+                {
+                  "path": "created",
+                  "label": "Created",
+                  "format": "date"
+                }
+              ]
+            }
+          },
+          {
+            "id": "usage",
+            "type": "custom",
+            "title": "Quota"
+          }
+        ]
+      }
     },
     {
       "id": "applications",
@@ -156,11 +295,37 @@
     },
     {
       "id": "objects",
-      "route": "/objects",
-      "type": "custom",
+      "route": "/objects/:register?/:schema?",
+      "type": "index",
       "title": "Objects",
-      "component": "ObjectsIndex",
-      "_note": "Cross-register object browser with bespoke filters; there is no single register+schema slug for the built-in index renderer to target."
+      "_note": "Index over the objects of the register and schema named in the address (story #21665), which replaced the hand-written ObjectsIndex view. Opened without both, the page shows nextcloud-vue's register and schema picker (nextcloud-vue#3799), and choosing a schema goes to /objects/<register>/<schema>. A row opens objectDetail, whose address carries the same register and schema.",
+      "config": {
+        "register": "@route.register",
+        "schema": "@route.schema",
+        "rowRoute": "objectDetail",
+        "actions": [
+          {
+            "id": "lock",
+            "label": "Lock",
+            "icon": "LockOutline",
+            "handler": "lockObject",
+            "visibleWhen": {
+              "field": "@self.locked",
+              "op": "empty"
+            }
+          },
+          {
+            "id": "unlock",
+            "label": "Unlock",
+            "icon": "LockOpenOutline",
+            "handler": "unlockObject",
+            "visibleWhen": {
+              "field": "@self.locked",
+              "op": "notEmpty"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "objectDetail",

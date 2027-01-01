@@ -252,13 +252,14 @@ test.describe('core-list-pages — real UI render + actions', () => {
 		expect(e.http, `5xx: ${e.http.join(' | ')}`).toHaveLength(0)
 	})
 
-	test('Objects page: Add Object + list surface', async ({ page }) => {
+	// @e2e openregister-app-manifest::the-objects-page-asks-for-a-register-and-schema
+	test('Objects page: asks for a register and schema first', async ({ page }) => {
 		const e = trackErrors(page)
 		await gotoPage(page, ObjectsIndex)
-		// NOTE: ObjectsIndex renders no page <h1> when no register/schema is
-		// selected — assert the primary action + list surface instead.
-		await expectButton(page, /Add Object/i)
-		await expectListSurface(page)
+		// The objects page is an index over the register and schema in the
+		// address (#21665); on bare /objects it shows the source picker.
+		await expect(page.getByTestId('cn-page-source-picker')).toBeVisible()
+		await expect(page.getByText('Choose a register and schema')).toBeVisible()
 		expect(e.console, `console errors: ${e.console.join(' | ')}`).toHaveLength(0)
 		expect(e.http, `5xx: ${e.http.join(' | ')}`).toHaveLength(0)
 	})

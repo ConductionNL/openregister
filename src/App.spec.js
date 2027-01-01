@@ -26,7 +26,7 @@ const mockRestart = jest.fn()
 jest.mock('@conduction/nextcloud-vue', () => ({
 	CnAppRoot: {
 		name: 'CnAppRoot',
-		props: ['manifest', 'registry', 'pageTypes', 'translate', 'appId'],
+		props: ['manifest', 'registry', 'pageTypes', 'translate', 'appId', 'cellWidgets'],
 		data: () => ({
 			userSettingsOpen: false,
 			walkthroughEnabled: false,
@@ -110,6 +110,11 @@ describe('App', () => {
 		const root = wrapper.findComponent({ name: 'CnAppRoot' })
 		expect(root.props('manifest')).toEqual(MANIFEST)
 		expect(root.props('translate')('Objects')).toBe('openregister:Objects')
+	})
+
+	it('hands the OpenRegister cell widgets to the app root', () => {
+		const root = mountApp().findComponent({ name: 'CnAppRoot' })
+		expect(Object.keys(root.props('cellWidgets'))).toEqual(['organisationQuota'])
 	})
 
 	it('asks the app root to blur only its navigation, as a shell without a #menu override does', () => {

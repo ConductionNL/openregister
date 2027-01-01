@@ -1010,5 +1010,39 @@ exports[`default shapes golden registers every page as an async component 1`] = 
       "setup",
     ],
   ],
+  [
+    "ActiveOrganisationBanner",
+    [
+      "kind",
+      "_note",
+      "component",
+    ],
+    "widget",
+    "object",
+    [
+      "__asyncHydrate",
+      "__asyncLoader",
+      "__asyncResolved",
+      "name",
+      "setup",
+    ],
+  ],
+  [
+    "OrganisationUsagePanel",
+    [
+      "kind",
+      "_note",
+      "component",
+    ],
+    "widget",
+    "object",
+    [
+      "__asyncHydrate",
+      "__asyncLoader",
+      "__asyncResolved",
+      "name",
+      "setup",
+    ],
+  ],
 ]
 `;
