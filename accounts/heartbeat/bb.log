@@ -3528,3 +3528,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T15:45:13Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T15:50:59Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T16:02:56Z bb-2 note keepiq#2958 psalm bump: phpstan red was inherited (by-ref tally); fixed in 76d8e92, FIXED posted
+- 2027-01-01T17:12:03Z bb-7 note openregister#23603 merged (story #23597); to do: archive PR for openspec changes report-status-history-percentiles and report-status-history-rework (fix rework tasks wording: flag and section option, docs; add docs line that a total counts all rework moves)
