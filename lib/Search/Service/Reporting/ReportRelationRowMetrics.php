@@ -333,9 +333,9 @@ final class ReportRelationRowMetrics {
 	 * The metric over each bucket's values, and over each bucket and column's values.
 	 *
 	 * @param array<string, mixed> $call   As seriesMetric() takes it.
-	 * @param array<string, mixed> $values `{totals, cells}` as bucketValues() gives them.
+	 * @param array<string, mixed> $values `{totals, cells, columns}` as bucketValues() gives them.
 	 *
-	 * @return array{totals: array<string, int|float|null>, cells: list<array{row: string, column: string, value: int|float|null}>}
+	 * @return array{totals: array<string, int|float|null>, cells: list<array{row: string, column: string, value: int|float|null}>, columns: array<string, int|float|null>}
 	 *
 	 * @spec openspec/changes/report-series-relation-sums/specs/rapportage-bi-export/spec.md
 	 */
@@ -348,7 +348,11 @@ final class ReportRelationRowMetrics {
 			}
 		}
 
-		return ['totals' => ReportRelationAggregates::aggregated(metric: $metric, values: $values['totals']), 'cells' => $flat];
+		return [
+			'totals' => ReportRelationAggregates::aggregated(metric: $metric, values: $values['totals']),
+			'cells' => $flat,
+			'columns' => ReportRelationAggregates::aggregated(metric: $metric, values: $values['columns']),
+		];
 	}//end answered()
 
 	/**
@@ -357,14 +361,14 @@ final class ReportRelationRowMetrics {
 	 * @param array<int, array<string, mixed>> $rows The filled, kept rows.
 	 * @param array<string, mixed>             $call As seriesMetric() takes it.
 	 *
-	 * @return array{totals: array<string, list<int|float>>, cells: array<string, array<string, list<int|float>>>}
+	 * @return array{totals: array<string, list<int|float>>, cells: array<string, array<string, list<int|float>>>, columns: array<string, list<int|float>>}
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportPeriods::label() is pure.
 	 *
 	 * @spec openspec/changes/report-series-relation-sums/specs/rapportage-bi-export/spec.md
 	 */
 	private static function bucketValues(array $rows, array $call): array {
-		$values = ['totals' => [], 'cells' => []];
+		$values = ['totals' => [], 'cells' => [], 'columns' => []];
 		foreach ($rows as $row) {
 			$date = ($row[(string)$call['dateField']] ?? null);
 			if (is_string($date) === true && $date !== '') {
@@ -379,7 +383,7 @@ final class ReportRelationRowMetrics {
 	/**
 	 * One row's values added to its bucket, and to its column of the bucket.
 	 *
-	 * @param array<string, mixed> $values `{totals, cells}` so far.
+	 * @param array<string, mixed> $values `{totals, cells, columns}` so far.
 	 * @param array<string, mixed> $entry  `{label, row, call}`: the bucket label, the row and the series call.
 	 *
 	 * @return array<string, mixed> The values with the row added.
@@ -396,6 +400,7 @@ final class ReportRelationRowMetrics {
 		if ($columnBy !== null) {
 			$column = ReportRelationAggregates::groupKey(value: ($entry['row'][$columnBy] ?? null));
 			$values['cells'][$label][$column] = array_merge(($values['cells'][$label][$column] ?? []), $own);
+			$values['columns'][$column] = array_merge(($values['columns'][$column] ?? []), $own);
 		}
 
 		return $values;

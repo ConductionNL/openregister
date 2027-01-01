@@ -497,7 +497,7 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$relations->expects($this->never())->method('seriesCounts');
 		$relations->expects($this->once())->method('seriesMetric')
 			->with($this->anything(), $this->callback(static fn (array $call): bool => $call['metric'] === 'sum' && $call['field'] === 'amount' && $call['columnBy'] === 'side'))
-			->willReturn(['totals' => ['2026-02' => 7], 'cells' => [['row' => '2026-02', 'column' => 'credit', 'value' => 3], ['row' => '2026-02', 'column' => 'debit', 'value' => 4]]]);
+			->willReturn(['totals' => ['2026-02' => 7], 'cells' => [['row' => '2026-02', 'column' => 'credit', 'value' => 3], ['row' => '2026-02', 'column' => 'debit', 'value' => 4]], 'columns' => ['credit' => 3, 'debit' => 4]]);
 		$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
 		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
 		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line'], 'dateField' => 'transaction.settledAt'], []);
@@ -507,6 +507,24 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertSame([['2026-01', 0], ['2026-02', 7], ['2026-03', 0]], array_map(static fn (array $group): array => [$group['key'], $group['value']], $data['groups']));
 		$this->assertSame(['credit', 'debit'], $data['pivot']['columns']);
 		$this->assertSame(['credit' => 3, 'debit' => 4], ['credit' => $data['pivot']['columnTotals'][0]['value'], 'debit' => $data['pivot']['columnTotals'][1]['value']]);
+	}
+	public function testASplitSeriesColumnTotalIsTheAnswersColumnValueNotAnAverageOfItsCells(): void {
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->method('seriesMetric')->willReturn(
+			[
+				'totals' => ['2026-02' => 15, '2026-03' => 20],
+				'cells' => [['row' => '2026-02', 'column' => 'Sales', 'value' => 10], ['row' => '2026-03', 'column' => 'Sales', 'value' => 20]],
+				'columns' => ['Sales' => 19.0],
+			]
+		);
+		$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
+		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line'], 'dateField' => 'transaction.settledAt'], []);
+
+		$data = $query->data($source, ['type' => 'series', 'interval' => 'month', 'metric' => 'avg', 'field' => 'amount', 'columnBy' => 'side'], self::period());
+
+		$this->assertSame([['key' => 'Sales', 'value' => 19.0]], $data['pivot']['columnTotals']);
 	}
 	public function testAPivotFilteredThroughARelationRoutesToTheRelationPivot(): void {
 		$pivot = ['rows' => ['Sales'], 'columns' => ['credit'], 'cells' => [['row' => 'Sales', 'column' => 'credit', 'value' => 4]], 'rowTotals' => [['key' => 'Sales', 'value' => 4]], 'columnTotals' => [['key' => 'credit', 'value' => 4]]];

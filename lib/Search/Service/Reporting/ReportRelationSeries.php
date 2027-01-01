@@ -72,7 +72,7 @@ final class ReportRelationSeries {
 			return ['groups' => $series];
 		}
 
-		return self::split(read: $read, parts: ['series' => $series, 'cells' => $answer['cells']]);
+		return self::split(read: $read, parts: ['series' => $series, 'cells' => $answer['cells'], 'columnValues' => $answer['columns']]);
 	}//end data()
 
 	/**
@@ -171,7 +171,7 @@ final class ReportRelationSeries {
 	 * A series split by `columnBy`: the buckets with their total, and the pivot and table of the split.
 	 *
 	 * @param array<string, mixed> $read  The series read.
-	 * @param array<string, mixed> $parts `{series, cells}`: the buckets with their total, and the metric per bucket and column value.
+	 * @param array<string, mixed> $parts `{series, cells, columnValues}`: the buckets with their total, the metric per bucket and column value, and the metric per column over all its rows.
 	 *
 	 * @return array<string, mixed> The section's data: its `groups`, `pivot` and `table`.
 	 *
@@ -193,10 +193,12 @@ final class ReportRelationSeries {
 	}//end split()
 
 	/**
-	 * The metric of each column over its cells.
+	 * The metric of each column over all its rows, as the answer worked it out from the raw values.
+	 *
+	 * An average of the per-bucket averages would weight a bucket of one row like a bucket of nine.
 	 *
 	 * @param array<string, mixed> $read  The series read.
-	 * @param array<string, mixed> $parts `{cells, columns}`.
+	 * @param array<string, mixed> $parts `{columnValues, columns}`.
 	 *
 	 * @return list<array{key: string, value: int|float|null}>
 	 *
@@ -205,9 +207,7 @@ final class ReportRelationSeries {
 	private static function columnTotals(array $read, array $parts): array {
 		$totals = [];
 		foreach ($parts['columns'] as $column) {
-			$cells = array_filter($parts['cells'], static fn (array $cell): bool => $cell['column'] === $column);
-			$values = array_values(array_filter(array_column($cells, 'value'), 'is_numeric'));
-			$totals[] = ['key' => $column, 'value' => ReportRelationAggregates::aggregate(metric: (string)$read['metric'], values: $values)];
+			$totals[] = ['key' => $column, 'value' => ($parts['columnValues'][$column] ?? ReportRelationAggregates::aggregate(metric: (string)$read['metric'], values: []))];
 		}
 
 		return $totals;
