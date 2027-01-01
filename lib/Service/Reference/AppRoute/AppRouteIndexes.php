@@ -94,23 +94,34 @@ final class AppRouteIndexes {
 			return null;
 		}
 
-		$key    = $appId.'-'.$this->appManager->getAppVersion($appId).'-'.md5($manifest);
-		$cached = $this->cache()->get($key);
+		$cached = $this->cache()->get($this->keyOf(appId: $appId, manifest: $manifest));
 		if (is_array($cached) === true) {
 			return AppRouteIndex::fromArray(data: $cached);
 		}
 
+		return $this->compiled(appId: $appId, manifest: $manifest);
+	}//end forPath()
+
+	/**
+	 * Compile a raw manifest and keep the index in the cache under its key.
+	 *
+	 * @param string $appId    The app.
+	 * @param string $manifest The raw manifest.
+	 *
+	 * @return AppRouteIndex|null The index, or null when the manifest is not a JSON object.
+	 */
+	private function compiled(string $appId, string $manifest): ?AppRouteIndex {
 		$decoded = json_decode($manifest, true);
 		if (is_array($decoded) === false) {
 			$this->logger->warning('[AppRouteIndexes] The manifest of '.$appId.' is not a JSON object.');
 			return null;
 		}
 
-		$index = AppRouteIndex::fromManifest(appId: $appId, manifest: $decoded, logger: $this->logger);
-		$this->cache()->set($key, $index->toArray(), self::TTL);
+		$index = (new AppRouteCompiler(appId: $appId, logger: $this->logger))->compile(manifest: $decoded);
+		$this->cache()->set($this->keyOf(appId: $appId, manifest: $manifest), $index->toArray(), self::TTL);
 
 		return $index;
-	}//end forPath()
+	}//end compiled()
 
 	/**
 	 * The raw manifest of an app, or null when it has none or it cannot be read.
@@ -120,14 +131,8 @@ final class AppRouteIndexes {
 	 * @return string|null
 	 */
 	private function manifestOf(string $appId): ?string {
-		try {
-			$file = $this->appManager->getAppPath($appId).self::MANIFEST;
-		} catch (Throwable $exception) {
-			$this->logger->debug('[AppRouteIndexes] No path for '.$appId, ['exception' => $exception]);
-			return null;
-		}
-
-		if (is_readable($file) === false) {
+		$file = $this->pathOf(appId: $appId);
+		if ($file === null || is_readable($file) === false) {
 			return null;
 		}
 
@@ -138,6 +143,34 @@ final class AppRouteIndexes {
 
 		return $contents;
 	}//end manifestOf()
+
+	/**
+	 * The path of an app's manifest file, or null when the app has no path.
+	 *
+	 * @param string $appId The app.
+	 *
+	 * @return string|null
+	 */
+	private function pathOf(string $appId): ?string {
+		try {
+			return $this->appManager->getAppPath($appId).self::MANIFEST;
+		} catch (Throwable $exception) {
+			$this->logger->debug('[AppRouteIndexes] No path for '.$appId, ['exception' => $exception]);
+			return null;
+		}
+	}//end pathOf()
+
+	/**
+	 * The cache key of an app's index: its id, version and manifest hash.
+	 *
+	 * @param string $appId    The app.
+	 * @param string $manifest The raw manifest.
+	 *
+	 * @return string
+	 */
+	private function keyOf(string $appId, string $manifest): string {
+		return $appId.'-'.$this->appManager->getAppVersion($appId).'-'.md5($manifest);
+	}//end keyOf()
 
 	/**
 	 * The distributed cache of compiled indexes.

@@ -63,42 +63,65 @@ final class AppRouteObjects {
 	 */
 	public function resolve(string $path): ?array {
 		$match = $this->indexes->forPath(path: $path)?->match(path: $path);
-		if ($match === null || $match->isObject() === false || $match->identifier === null || $match->identifier === ''
-			|| $match->registerSlug === null || $match->schemaSlug === null
-		) {
+		if (self::namesObject(match: $match) === false) {
 			return null;
 		}
 
-		$registerIds = self::idsOf(found: $this->registers->findIdsBySlugs([$match->registerSlug]), slug: $match->registerSlug);
-		$schemaIds   = self::idsOf(found: $this->schemas->findIdsBySlugs([$match->schemaSlug]), slug: $match->schemaSlug);
+		return $this->firstHolding(match: $match);
+	}//end resolve()
+
+	/**
+	 * Whether a match names an object: an object route with an identifier, a register slug and a schema slug.
+	 *
+	 * @param AppRouteMatch|null $match The match, or null when the link matched nothing.
+	 *
+	 * @return bool
+	 */
+	private static function namesObject(?AppRouteMatch $match): bool {
+		if ($match === null || $match->isObject() === false || in_array($match->identifier, [null, ''], true) === true) {
+			return false;
+		}
+
+		return $match->registerSlug !== null && $match->schemaSlug !== null;
+	}//end namesObject()
+
+	/**
+	 * The first schema candidate whose register the slugs name, with that register.
+	 *
+	 * With one register and one schema candidate the pair is taken as declared, without a read.
+	 *
+	 * @param AppRouteMatch $match A match that names an object.
+	 *
+	 * @return array{registerId: int, schemaId: int, uuid: string}|null
+	 */
+	private function firstHolding(AppRouteMatch $match): ?array {
+		$registerIds = self::idsOf(found: $this->registers->findIdsBySlugs([(string)$match->registerSlug]), slug: (string)$match->registerSlug);
+		$schemaIds   = self::idsOf(found: $this->schemas->findIdsBySlugs([(string)$match->schemaSlug]), slug: (string)$match->schemaSlug);
+		if (count($schemaIds) === 1 && count($registerIds) === 1) {
+			return ['registerId' => $registerIds[0], 'schemaId' => $schemaIds[0], 'uuid' => (string)$match->identifier];
+		}
+
 		foreach ($schemaIds as $schemaId) {
-			$registerId = $this->registerHolding(schemaId: $schemaId, registerIds: $registerIds, onlyPair: count($schemaIds) === 1);
+			$registerId = $this->registerHolding(schemaId: $schemaId, registerIds: $registerIds);
 			if ($registerId !== null) {
-				return ['registerId' => $registerId, 'schemaId' => $schemaId, 'uuid' => $match->identifier];
+				return ['registerId' => $registerId, 'schemaId' => $schemaId, 'uuid' => (string)$match->identifier];
 			}
 		}
 
 		return null;
-	}//end resolve()
+	}//end firstHolding()
 
 	/**
 	 * The register among the candidates that holds the schema, or null.
 	 *
-	 * With one register and one schema candidate the pair is taken as declared, without a read.
-	 *
 	 * @param int        $schemaId    The schema.
 	 * @param array<int> $registerIds The registers the slug names.
-	 * @param bool       $onlyPair    Whether this schema is the only schema candidate.
 	 *
 	 * @return int|null
 	 */
-	private function registerHolding(int $schemaId, array $registerIds, bool $onlyPair): ?int {
+	private function registerHolding(int $schemaId, array $registerIds): ?int {
 		if ($registerIds === []) {
 			return null;
-		}
-
-		if ($onlyPair === true && count($registerIds) === 1) {
-			return $registerIds[0];
 		}
 
 		$holding = array_map('intval', $this->registers->getAllRegisterIdsWithSchema($schemaId));

@@ -91,29 +91,63 @@ final class AppRoutePattern
      */
     private static function fromParts(array $parts): ?array
     {
-        $regex  = '';
+        $params = self::paramsOf(parts: $parts);
+        if ($params === null) {
+            return null;
+        }
+
+        return [
+            'regex'      => '~^(?:/index\.php)?'.self::regexOf(parts: $parts).'/?$~',
+            'identifier' => self::identifierOf(params: $params),
+            'params'     => $params,
+        ];
+    }//end fromParts()
+
+    /**
+     * The placeholder names of a split template, in order, or null when one repeats.
+     *
+     * @param array<int, string> $parts Literal text at even indexes, placeholders at odd ones.
+     *
+     * @return list<string>|null
+     */
+    private static function paramsOf(array $parts): ?array
+    {
         $params = [];
+        foreach ($parts as $index => $part) {
+            $name = trim($part, '{}:');
+            if ($index % 2 === 1 && in_array($name, $params, true) === true) {
+                return null;
+            }
+
+            if ($index % 2 === 1) {
+                $params[] = $name;
+            }
+        }
+
+        return $params;
+    }//end paramsOf()
+
+    /**
+     * The regex body of a split template: literal text quoted, each placeholder a named group.
+     *
+     * @param array<int, string> $parts Literal text at even indexes, placeholders at odd ones.
+     *
+     * @return string
+     */
+    private static function regexOf(array $parts): string
+    {
+        $regex = '';
         foreach ($parts as $index => $part) {
             if ($index % 2 === 0) {
                 $regex .= preg_quote($part, '~');
                 continue;
             }
 
-            $name = trim($part, '{}:');
-            if (in_array($name, $params, true) === true) {
-                return null;
-            }
-
-            $params[] = $name;
-            $regex   .= '(?P<'.$name.'>[^/?&#]+)';
+            $regex .= '(?P<'.trim($part, '{}:').'>[^/?&#]+)';
         }
 
-        return [
-            'regex'      => '~^(?:/index\.php)?'.$regex.'/?$~',
-            'identifier' => self::identifierOf(params: $params),
-            'params'     => $params,
-        ];
-    }//end fromParts()
+        return $regex;
+    }//end regexOf()
 
     /**
      * The first placeholder that names the object, or null.

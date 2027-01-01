@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Reference\AppRoute;
 
 use OCA\OpenRegister\Service\Reference\AppRoute\AppRoute;
+use OCA\OpenRegister\Service\Reference\AppRoute\AppRouteCompiler;
 use OCA\OpenRegister\Service\Reference\AppRoute\AppRouteIndex;
 use OCA\OpenRegister\Service\Reference\AppRoute\AppRouteMatch;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -30,6 +31,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
  */
 #[CoversClass(AppRouteIndex::class)]
+#[CoversClass(AppRouteCompiler::class)]
 #[CoversClass(AppRoute::class)]
 #[CoversClass(AppRouteMatch::class)]
 final class AppRouteIndexTest extends TestCase {
@@ -89,7 +91,7 @@ final class AppRouteIndexTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('debug')->with(self::stringContains('twice'));
 
-		$index   = AppRouteIndex::fromManifest(appId: 'dossiq', manifest: self::dossiq(), logger: $logger);
+		$index   = (new AppRouteCompiler(appId: 'dossiq', logger: $logger))->compile(manifest: self::dossiq());
 		$sources = array_map(static fn (AppRoute $route): string => $route->pattern, $index->routes);
 
 		self::assertCount(count(array_unique($sources)), $sources);
@@ -178,7 +180,7 @@ final class AppRouteIndexTest extends TestCase {
 			['registerSlug' => 'planninq', 'schemaSlug' => 'label', 'urlTemplate' => '/apps/planninq/projects'],
 			['registerSlug' => 'planninq', 'schemaSlug' => 'task', 'urlTemplate' => '/apps/deck/cards/{uuid}'],
 		]];
-		$index    = AppRouteIndex::fromManifest(appId: 'planninq', manifest: $manifest, logger: $logger);
+		$index    = (new AppRouteCompiler(appId: 'planninq', logger: $logger))->compile(manifest: $manifest);
 
 		self::assertSame([], $index->routes);
 	}//end testTemplateWithoutIdentifierIsSkipped()
