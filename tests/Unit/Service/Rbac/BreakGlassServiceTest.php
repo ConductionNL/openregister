@@ -65,6 +65,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassRuntime::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassAsk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassMoments::class)]
 class BreakGlassServiceTest extends TestCase {
 
 	/**

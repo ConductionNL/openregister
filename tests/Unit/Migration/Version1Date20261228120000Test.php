@@ -33,11 +33,6 @@ use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Migration\Version1Date20261228120000
- *
- * @uses \OCA\OpenRegister\Migration\TargetedMigrationStep
- */
 class Version1Date20261228120000Test extends TestCase {
 
 	private const OLD = 'openregister_verwerkingsactiviteiten';
@@ -71,10 +66,8 @@ class Version1Date20261228120000Test extends TestCase {
 	 * @return ISchemaWrapper
 	 */
 	private function schemaWith(array $tables): ISchemaWrapper {
-		$columns = array_flip(array_map(
-			static fn ($column): string => trim($column->getName(), '"`'),
-			$this->database->connection()->createSchemaManager()->listTableColumns(self::OLD)
-		));
+		// What Nextcloud's table wrapper returns: a list of Column objects, not a map keyed by name.
+		$columns = array_values($this->database->connection()->createSchemaManager()->listTableColumns(self::OLD));
 		$table   = $this->createMock(ITable::class);
 		$table->method('getColumns')->willReturn($columns);
 

@@ -48,14 +48,13 @@ use OCA\OpenRegister\Service\Quality\UniqueHintWarnings;
 use OCA\OpenRegister\Service\Quality\UniqueHintWarningsInterface;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolverInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C03AuditInterfaceBindingsTest extends TestCase {
 
 	/**

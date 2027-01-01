@@ -24,6 +24,7 @@ use Exception;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\TagAlreadyExistsException;
+use OCP\SystemTag\TagNotFoundException;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -99,8 +100,17 @@ final class NamedTagResolver {
 	 * @return ISystemTag|null The tag, or null when no tag has this name.
 	 */
 	private function findTagByName(string $tagName): ?ISystemTag {
-		$allTags = $this->systemTagManager->getAllTags(visibilityFilter: null, nameSearchPattern: $tagName);
-		foreach ($allTags as $tag) {
+		// Exact lookups on Nextcloud's name-and-flags key, one per flag pair, instead of a
+		// substring search over every tag: there is one object tag per object, so that search
+		// grew with the register (openregister#21438).
+		$internal = str_starts_with($tagName, TaggingHandler::OBJECT_TAG_PREFIX);
+		foreach (self::flagPairs(internal: $internal) as [$userVisible, $userAssignable]) {
+			try {
+				$tag = $this->systemTagManager->getTag(tagName: $tagName, userVisible: $userVisible, userAssignable: $userAssignable);
+			} catch (TagNotFoundException) {
+				continue;
+			}
+
 			if ($tag->getName() === $tagName) {
 				return $this->internalTags->hideIfExposed(tag: $tag);
 			}
@@ -108,6 +118,21 @@ final class NamedTagResolver {
 
 		return null;
 	}//end findTagByName()
+
+	/**
+	 * Every visible and assignable flag pair, the pair a new tag of this kind gets first.
+	 *
+	 * @param bool $internal Whether the tag is an internal object tag (created hidden).
+	 *
+	 * @return array<int, array{0: bool, 1: bool}> The pairs to look the tag up under, in order.
+	 */
+	private static function flagPairs(bool $internal): array {
+		if ($internal === true) {
+			return [[false, false], [true, true], [true, false], [false, true]];
+		}
+
+		return [[true, true], [false, false], [true, false], [false, true]];
+	}//end flagPairs()
 
 	/**
 	 * Create a tag by name.

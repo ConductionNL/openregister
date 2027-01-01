@@ -2732,6 +2732,7 @@
         "Tools respect the agent's views, permissions, and organization boundaries.": "Työkalut noudattavat agentin näkymiä, oikeuksia ja organisaation rajoja.",
         "Top Deleters": "Eniten poistaneet",
         "Total": "Yhteensä",
+        "(no value)": "(ei arvoa)",
         "Total Audit Trails": "Tarkastusjälkiä yhteensä",
         "Total Chunks Available:": "Saatavilla olevia lohkoja yhteensä:",
         "Total Deleted Items": "Poistettuja kohteita yhteensä",

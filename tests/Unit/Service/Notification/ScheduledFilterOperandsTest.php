@@ -34,6 +34,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/notificatie-engine/spec.md
  */
 #[CoversClass(ScheduledFilterOperands::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar::class)]
 final class ScheduledFilterOperandsTest extends TestCase {
 
 	/**

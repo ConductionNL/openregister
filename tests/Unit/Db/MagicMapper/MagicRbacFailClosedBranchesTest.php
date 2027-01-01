@@ -124,6 +124,10 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\AuthorizationUnresolvableException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityProperties::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationClearanceRules::class)]
 final class MagicRbacFailClosedBranchesTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

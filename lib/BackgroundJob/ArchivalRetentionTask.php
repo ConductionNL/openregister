@@ -51,6 +51,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -598,7 +599,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 * @return IUser[]
 	 */
 	private function archivists(): array {
-		$group = $this->container->get(IGroupManager::class)->get('archivaris');
+		$group = $this->container->get(IGroupManager::class)->get(ArchivistRole::GROUP);
 		if ($group === null) {
 			return [];
 		}

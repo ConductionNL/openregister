@@ -51,6 +51,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Chat\ChatFeedbackWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Chat\OrganisationChatStats::class)]
 class ChatControllerFeedbackGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/chat-feedback-golden.json';
 

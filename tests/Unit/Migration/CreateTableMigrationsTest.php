@@ -79,53 +79,6 @@ use PHPUnit\Framework\TestCase;
  * The schema is a small stateful fake: what the step adds is there for its later checks, as
  * on a real schema, and a column or index added twice is recorded so a test fails on it.
  *
- * @covers \OCA\OpenRegister\Migration\Version002003000Date20251013000000
- * @covers \OCA\OpenRegister\Migration\Version002004000Date20251013000000
- * @covers \OCA\OpenRegister\Migration\Version002006000Date20251013000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20240924200009
- * @covers \OCA\OpenRegister\Migration\Version1Date20241216094112
- * @covers \OCA\OpenRegister\Migration\Version1Date20250712080102
- * @covers \OCA\OpenRegister\Migration\Version1Date20251101120000
- * @covers \OCA\OpenRegister\Migration\Version1Date20251102140000
- * @covers \OCA\OpenRegister\Migration\Version1Date20251102160000
- * @covers \OCA\OpenRegister\Migration\Version1Date20251107150000
- * @covers \OCA\OpenRegister\Migration\Version1Date20251120210000
- * @covers \OCA\OpenRegister\Migration\Version1Date20251128120000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260106000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260306000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260306100000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260307000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260325000001
- * @covers \OCA\OpenRegister\Migration\Version1Date20260325000002
- * @covers \OCA\OpenRegister\Migration\Version1Date20260430120000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260430160000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260501100000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260502190000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260502200000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260511100000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260511120000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260524120000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260611000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260612000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260614000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260614110000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260614120000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260615000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260615130000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260625000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260706000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260710000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260712120000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260713000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260714100000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260724120000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260731080000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260810140000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260824220000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260901130000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260901160000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260922123000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261024200000
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */

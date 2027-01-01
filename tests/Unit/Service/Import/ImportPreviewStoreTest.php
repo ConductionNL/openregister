@@ -32,6 +32,9 @@ use Psr\Log\NullLogger;
  * @spec openspec/specs/data-import-export/spec.md
  */
 #[CoversClass(ImportPreviewStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\SourceRowReader::class)]
 class ImportPreviewStoreTest extends TestCase {
 
 	/**

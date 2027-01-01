@@ -40,6 +40,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(TimelineSearch::class)]
 #[UsesClass(TimelineEntryScope::class)]
 #[UsesClass(ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class TimelineEntrySearchServiceTailTest extends TestCase {
 
 	/**

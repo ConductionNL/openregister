@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the RFC Message-ID column, with its index, to the email links table, once.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261106100000
  */
 final class Version1Date20261106100000Test extends TestCase {
 	use SchemaTableMockTrait;

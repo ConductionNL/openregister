@@ -148,6 +148,11 @@ describe('useSchemaImportStore', () => {
 		expect(parseErrorText(error)).toBe('unexpected end of input')
 	})
 
+	it('says the function is not available on a 404, not that the file was unreadable', () => {
+		const error = new SchemaImportError({ message: 'The file could not be read.' }, 404)
+		expect(parseErrorText(error)).toBe('Not available')
+	})
+
 	it('says an unresolved host could not be looked up, not that it is unsafe', () => {
 		const error = new SchemaImportError(
 			{

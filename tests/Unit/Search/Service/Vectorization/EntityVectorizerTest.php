@@ -30,21 +30,22 @@ use OCA\OpenRegister\Search\Service\Vectorization\EntityVectorizer;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddingsInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorizationRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * One entity's items are embedded serially or in batches, stored, and tallied.
- *
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\EntityVectorizer
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVectorFactory
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\VectorizationRun
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\VectorizedEntity
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\EntityVectorizer::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVectorFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\VectorizationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\VectorizedEntity::class)]
 final class EntityVectorizerTest extends TestCase {
 
 	/**

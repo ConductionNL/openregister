@@ -80,6 +80,8 @@ final class TestLeadSearchProvider extends AbstractSchemaSearchProvider {
 #[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLanguage::class)]
 class AbstractSchemaSearchProviderTest extends TestCase {
 
 	/**

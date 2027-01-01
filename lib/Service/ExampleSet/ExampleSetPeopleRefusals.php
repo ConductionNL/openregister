@@ -171,52 +171,64 @@ final class ExampleSetPeopleRefusals {
 	 * @return array<int, string>
 	 */
 	private function personRefusals(array $plan, string $key): array {
-		$castFile = 'openregister/'.ExampleSetCatalogue::FOLDER.'/'.$plan['set'].'.json';
-		$person   = $plan['cast']['people'][$key];
+		$where  = 'openregister/'.ExampleSetCatalogue::FOLDER.'/'.$plan['set'].'.json: cast "'.$key.'"';
+		$person = $plan['cast']['people'][$key];
 
 		return array_merge(
-			self::bsnRefusals(person: $person, key: $key, castFile: $castFile),
-			self::castGroupRefusals(plan: $plan, person: $person, key: $key, castFile: $castFile)
+			self::bsnRefusals(person: $person, where: $where),
+			self::castGroupRefusals(groupKeys: self::unknownGroups(plan: $plan, person: $person), where: $where)
 		);
 	}//end personRefusals()
 
 	/**
 	 * The refusal for a cast person whose BSN fails the eleven test, or none.
 	 *
-	 * @param array<string,mixed> $person   The cast person.
-	 * @param string              $key      The person's cast key.
-	 * @param string              $castFile The cast file, for the message.
+	 * @param array<string,mixed> $person The cast person.
+	 * @param string              $where  The cast file and the person's cast key, for the message.
 	 *
 	 * @return list<string>
 	 */
-	private static function bsnRefusals(array $person, string $key, string $castFile): array {
+	private static function bsnRefusals(array $person, string $where): array {
 		$bsn = (string) ($person['bsn'] ?? '');
 		if ($bsn !== '' && self::passesElevenTest(bsn: $bsn) === false) {
-			return [$castFile.': cast "'.$key.'": BSN '.$bsn.' fails the eleven test'];
+			return [$where.': BSN '.$bsn.' fails the eleven test'];
 		}
 
 		return [];
 	}//end bsnRefusals()
 
 	/**
-	 * The refusals for the groups a cast person names that are not cast groups.
+	 * The groups a cast person names that are not cast groups, in the order the person names them.
 	 *
-	 * @param array<string,mixed> $plan     The install plan.
-	 * @param array<string,mixed> $person   The cast person.
-	 * @param string              $key      The person's cast key.
-	 * @param string              $castFile The cast file, for the message.
+	 * @param array<string,mixed> $plan   The install plan.
+	 * @param array<string,mixed> $person The cast person.
 	 *
-	 * @return list<string>
+	 * @return list<mixed>
 	 */
-	private static function castGroupRefusals(array $plan, array $person, string $key, string $castFile): array {
-		$refusals = [];
+	private static function unknownGroups(array $plan, array $person): array {
+		$unknown = [];
 		foreach ((array) ($person['groups'] ?? []) as $groupKey) {
 			if (isset($plan['cast']['groups'][$groupKey]) === false) {
-				$refusals[] = $castFile.': cast "'.$key.'": group "'.$groupKey.'" is not a cast group';
+				$unknown[] = $groupKey;
 			}
 		}
 
-		return $refusals;
+		return $unknown;
+	}//end unknownGroups()
+
+	/**
+	 * The refusals for the groups a cast person names that are not cast groups.
+	 *
+	 * @param list<mixed> $groupKeys The groups that are not cast groups.
+	 * @param string      $where     The cast file and the person's cast key, for the message.
+	 *
+	 * @return list<string>
+	 */
+	private static function castGroupRefusals(array $groupKeys, string $where): array {
+		return array_map(
+			static fn (mixed $groupKey): string => $where.': group "'.$groupKey.'" is not a cast group',
+			$groupKeys
+		);
 	}//end castGroupRefusals()
 
 	/**
@@ -249,7 +261,10 @@ final class ExampleSetPeopleRefusals {
 		$refusals = [];
 		foreach ($plan['fragments'] as $fragment) {
 			foreach ($fragment['groups'] as $group) {
-				$refusals = array_merge($refusals, self::groupMemberRefusals(plan: $plan, file: $fragment['file'], group: $group));
+				$where = $fragment['file'].': group "'.($group['group'] ?? '').'"';
+				foreach (self::membersWithoutAccount(plan: $plan, group: $group) as $member) {
+					$refusals[] = self::memberRefusal(where: $where, member: $member);
+				}
 			}
 		}
 
@@ -257,36 +272,34 @@ final class ExampleSetPeopleRefusals {
 	}//end memberRefusals()
 
 	/**
-	 * The refusals for the members of one fragment group that are not cast people with an account.
+	 * The members of one fragment group that are not cast people with an account, in order.
 	 *
 	 * @param array<string,mixed> $plan  The install plan.
-	 * @param string              $file  The fragment file, for the message.
 	 * @param array<string,mixed> $group The declared group.
 	 *
-	 * @return list<string>
+	 * @return list<mixed>
 	 */
-	private static function groupMemberRefusals(array $plan, string $file, array $group): array {
-		$refusals = [];
+	private static function membersWithoutAccount(array $plan, array $group): array {
+		$members = [];
 		foreach ((array) ($group['members'] ?? []) as $member) {
 			if (($plan['cast']['people'][$member]['uid'] ?? '') === '') {
-				$refusals[] = self::memberRefusal(file: $file, group: $group, member: $member);
+				$members[] = $member;
 			}
 		}
 
-		return $refusals;
-	}//end groupMemberRefusals()
+		return $members;
+	}//end membersWithoutAccount()
 
 	/**
 	 * The refusal message for a group member that is not a cast person with an account.
 	 *
-	 * @param string              $file   The fragment file.
-	 * @param array<string,mixed> $group  The declared group.
-	 * @param mixed               $member The member's cast key.
+	 * @param string $where  The fragment file and the group, for the message.
+	 * @param mixed  $member The member's cast key.
 	 *
 	 * @return string
 	 */
-	private static function memberRefusal(string $file, array $group, mixed $member): string {
-		return $file.': group "'.($group['group'] ?? '').'": "'.$member.'" is not a cast person with an account';
+	private static function memberRefusal(string $where, mixed $member): string {
+		return $where.': "'.$member.'" is not a cast person with an account';
 	}//end memberRefusal()
 
 	/**

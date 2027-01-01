@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the nullable flows column to the configurations table, once.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261106140000
  */
 final class Version1Date20261106140000CoverageTest extends TestCase {
 	use SchemaTableMockTrait;

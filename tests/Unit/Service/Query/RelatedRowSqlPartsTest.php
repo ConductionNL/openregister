@@ -51,6 +51,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowLookups::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubqueries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\PropertyReadGuard::class)]
 class RelatedRowSqlPartsTest extends TestCase {
 
 	/**

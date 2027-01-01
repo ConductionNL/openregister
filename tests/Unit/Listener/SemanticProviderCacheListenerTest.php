@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SemanticProviderCacheListener::class)]
 #[UsesClass(SchemaUpdatedEvent::class)]
 #[UsesClass(Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SemanticProviderCacheListenerTest extends TestCase {
 
 	public function testASchemaUpdateClearsTheList(): void {

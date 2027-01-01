@@ -17,7 +17,7 @@
  *
  * That cache is local (APCu), so a process that starts empty, as every cron
  * run does, still loads the whole route table for its first URL. A caller
- * may therefore pass a distributed cache: the template is then kept there,
+ * may therefore build it with a distributed cache: the template is then kept there,
  * keyed by the route, the parameter names, the base URL, the SAPI and a
  * caller scope (the app version), and built through the router only on a miss.
  *
@@ -65,42 +65,41 @@ final class RouteUrlTemplate {
 	private const TEMPLATE_TTL = 3600;
 
 	/**
+	 * Bundle what every URL is built with.
+	 *
+	 * @param IURLGenerator $urls      The URL generator.
+	 * @param ICache|null   $templates A cache shared between processes to keep the templates in, or null.
+	 * @param string        $scope     What else a template depends on, such as the app version.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 */
+	public function __construct(
+		private readonly IURLGenerator $urls,
+		private readonly ?ICache $templates=null,
+		private readonly string $scope='',
+	) {
+	}//end __construct()
+
+	/**
 	 * The relative URL of a route, as IURLGenerator::linkToRoute() gives it.
 	 *
-	 * @param IURLGenerator                    $urls      The URL generator.
-	 * @param string                           $route     The route name.
-	 * @param array<string, string|int|null>   $params    The route parameters.
-	 * @param ICache|null                      $templates A cache shared between processes to keep the template in, or null.
-	 * @param string                           $scope     What else the template depends on, such as the app version.
+	 * @param string                         $route  The route name.
+	 * @param array<string, string|int|null> $params The route parameters.
 	 *
 	 * @return string The URL.
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
 	 */
-	public static function link(IURLGenerator $urls, string $route, array $params, ?ICache $templates=null, string $scope=''): string {
+	public function link(string $route, array $params): string {
 		$values = self::unchangedValues(params: $params);
 		if ($values === null) {
-			return $urls->linkToRoute($route, $params);
+			return $this->urls->linkToRoute($route, $params);
 		}
 
 		$placeholders = self::placeholdersFor(values: $values);
-
-		$key      = self::templateKey(urls: $urls, route: $route, params: $params, templates: $templates, scope: $scope);
-		$template = self::cachedTemplate(templates: $templates, key: $key, placeholders: $placeholders);
+		$template     = $this->template(route: $route, placeholderParams: array_combine(array_keys($params), $placeholders));
 		if ($template === null) {
-			try {
-				$template = $urls->linkToRoute($route, array_combine(array_keys($params), $placeholders));
-			} catch (Throwable) {
-				return $urls->linkToRoute($route, $params);
-			}
-
-			if (self::eachOccursOnce(template: $template, placeholders: $placeholders) === false) {
-				return $urls->linkToRoute($route, $params);
-			}
-
-			if ($key !== null) {
-				$templates?->set($key, $template, self::TEMPLATE_TTL);
-			}
+			return $this->urls->linkToRoute($route, $params);
 		}
 
 		return strtr($template, array_combine($placeholders, $values));
@@ -112,73 +111,132 @@ final class RouteUrlTemplate {
 	 * With a cache shared between processes the URL is kept there under the same key a template
 	 * gets, so a process that starts with an empty local cache does not load the route table for it.
 	 *
-	 * @param IURLGenerator $urls      The URL generator.
-	 * @param string        $route     The route name.
-	 * @param ICache|null   $templates A cache shared between processes to keep the URL in, or null.
-	 * @param string        $scope     What else the URL depends on, such as the app version.
+	 * @param string $route The route name.
 	 *
 	 * @return string The absolute URL.
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
 	 */
-	public static function absolute(IURLGenerator $urls, string $route, ?ICache $templates=null, string $scope=''): string {
-		$key = self::templateKey(urls: $urls, route: 'absolute:'.$route, params: [], templates: $templates, scope: $scope);
-		if ($key !== null) {
-			$cached = $templates?->get($key);
-			if (is_string($cached) === true && $cached !== '') {
-				return $cached;
-			}
+	public function absolute(string $route): string {
+		$key    = $this->templateKey(route: 'absolute:'.$route, names: []);
+		$cached = $this->cachedUrl(key: $key);
+		if ($cached !== null) {
+			return $cached;
 		}
 
-		$url = $urls->linkToRouteAbsolute($route);
+		$url = $this->urls->linkToRouteAbsolute($route);
 		if ($key !== null && $url !== '') {
-			$templates?->set($key, $url, self::TEMPLATE_TTL);
+			$this->templates?->set($key, $url, self::TEMPLATE_TTL);
 		}
 
 		return $url;
 	}//end absolute()
 
 	/**
-	 * The shared-cache key of a route's template, or null without a cache.
+	 * A route's URL with placeholders for its values, from the shared cache or built and kept
+	 * there, or null when the router cannot build one that carries each placeholder once.
 	 *
-	 * @param IURLGenerator                  $urls      The URL generator, for the base URL.
-	 * @param string                         $route     The route name.
-	 * @param array<string, string|int|null> $params    The route parameters; only their names count.
-	 * @param ICache|null                    $templates The shared cache, or null.
-	 * @param string                         $scope     The caller's scope.
+	 * @param string                $route             The route name.
+	 * @param array<string, string> $placeholderParams Each route parameter's placeholder.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 */
+	private function template(string $route, array $placeholderParams): ?string {
+		$key    = $this->templateKey(route: $route, names: array_keys($placeholderParams));
+		$cached = $this->cachedTemplate(key: $key, placeholders: array_values($placeholderParams));
+		if ($cached !== null) {
+			return $cached;
+		}
+
+		$built = $this->builtTemplate(route: $route, placeholderParams: $placeholderParams);
+		if ($built !== null && $key !== null) {
+			$this->templates?->set($key, $built, self::TEMPLATE_TTL);
+		}
+
+		return $built;
+	}//end template()
+
+	/**
+	 * The router's URL for the placeholders, or null when it fails or does not carry each placeholder once.
+	 *
+	 * @param string                $route             The route name.
+	 * @param array<string, string> $placeholderParams Each route parameter's placeholder.
 	 *
 	 * @return string|null
 	 */
-	private static function templateKey(IURLGenerator $urls, string $route, array $params, ?ICache $templates, string $scope): ?string {
-		if ($templates === null) {
+	private function builtTemplate(string $route, array $placeholderParams): ?string {
+		try {
+			$template = $this->urls->linkToRoute($route, $placeholderParams);
+		} catch (Throwable) {
+			return null;
+		}
+
+		if (self::eachOccursOnce(template: $template, placeholders: array_values($placeholderParams)) === false) {
+			return null;
+		}
+
+		return $template;
+	}//end builtTemplate()
+
+	/**
+	 * The shared-cache key of a route's template, or null without a cache.
+	 *
+	 * @param string       $route The route name.
+	 * @param list<string> $names The route parameters' names.
+	 *
+	 * @return string|null
+	 */
+	private function templateKey(string $route, array $names): ?string {
+		if ($this->templates === null) {
 			return null;
 		}
 
 		// The SAPI is part of the key: the CLI and the web server may build a route differently (front controller).
-		return 'route-template-'.sha1(implode('|', [PHP_SAPI, $urls->getBaseUrl(), $scope, $route, implode(',', array_keys($params))]));
+		return 'route-template-'.sha1(implode('|', [PHP_SAPI, $this->urls->getBaseUrl(), $this->scope, $route, implode(',', $names)]));
 	}//end templateKey()
 
 	/**
 	 * The template the shared cache holds under the key, when it carries every placeholder.
 	 *
-	 * @param ICache|null  $templates    The shared cache, or null.
-	 * @param string|null  $key          The key, or null.
+	 * @param string|null  $key          The key, or null without a cache.
 	 * @param list<string> $placeholders The placeholders the template must carry.
 	 *
 	 * @return string|null
 	 */
-	private static function cachedTemplate(?ICache $templates, ?string $key, array $placeholders): ?string {
-		if ($templates === null || $key === null) {
+	private function cachedTemplate(?string $key, array $placeholders): ?string {
+		if ($this->templates === null || $key === null) {
 			return null;
 		}
 
-		$cached = $templates->get($key);
+		$cached = $this->templates->get($key);
 		if (is_string($cached) === true && self::eachOccursOnce(template: $cached, placeholders: $placeholders) === true) {
 			return $cached;
 		}
 
 		return null;
 	}//end cachedTemplate()
+
+	/**
+	 * The absolute URL the shared cache holds under the key, or null when there is none.
+	 *
+	 * @param string|null $key The key, or null without a cache.
+	 *
+	 * @return string|null
+	 */
+	private function cachedUrl(?string $key): ?string {
+		if ($this->templates === null || $key === null) {
+			return null;
+		}
+
+		$cached = $this->templates->get($key);
+		if (is_string($cached) === true && $cached !== '') {
+			return $cached;
+		}
+
+		return null;
+	}//end cachedUrl()
 
 	/**
 	 * One numbered placeholder per value, in order.

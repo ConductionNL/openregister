@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
 use PhpParser\ParserFactory;
@@ -36,9 +37,8 @@ use Throwable;
 
 /**
  * Structural: explicit factories against the constructors they call.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ExplicitFactoriesPassOptionalDependenciesTest extends TestCase
 {
     private const NS = 'OCA\\OpenRegister\\';

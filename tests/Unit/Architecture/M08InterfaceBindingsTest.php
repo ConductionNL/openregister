@@ -21,12 +21,11 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Files\BackgroundJob\ChunkAsVectorSource;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorSourceInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class M08InterfaceBindingsTest extends TestCase {
 
 	/**

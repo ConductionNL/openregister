@@ -57,6 +57,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectGrantResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
 class RbacWiringGoldenTest extends TestCase {
 
 	/**

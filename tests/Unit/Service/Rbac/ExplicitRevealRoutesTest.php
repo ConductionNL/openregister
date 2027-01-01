@@ -97,6 +97,10 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Service\Object\RowRedaction::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkSubject::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Service\Sharing\AccessLinkProjector::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class ExplicitRevealRoutesTest extends TestCase {
 
 	private const BSN = '123457609';

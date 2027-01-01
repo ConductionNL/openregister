@@ -1,0 +1,303 @@
+{
+	"info": {
+		"_postman_id": "openregister-empty-array-round-trip-v1",
+		"name": "OpenRegister empty array round trip",
+		"description": "An empty array property survives a create, a read, a list and a save of the unchanged body (ConductionNL/openregister#17740).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"pm.request.headers.upsert({ key: 'OCS-APIRequest', value: 'true' });"
+				]
+			}
+		}
+	],
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{admin_user}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{admin_password}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		}
+	],
+	"item": [
+		{
+			"name": "Setup: a schema with a required and an optional array",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"Empty array round trip {{ear_suffix}}\",\"slug\":\"ear-sheet-{{ear_suffix}}\",\"required\":[\"rubrieken\"],\"properties\":{\"name\":{\"type\":\"string\"},\"rubrieken\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"notes\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}"
+				}
+			},
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.collectionVariables.set('ear_suffix', Date.now().toString(36));"
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('schema created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"pm.collectionVariables.set('ear_schema_id', pm.response.json().id);"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Setup: a register holding the schema",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"Empty array round trip {{ear_suffix}}\",\"slug\":\"ear-reg-{{ear_suffix}}\",\"schemas\":[{{ear_schema_id}}]}"
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('register created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"pm.collectionVariables.set('ear_register_id', pm.response.json().id);"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Create an object whose arrays are empty",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/ear-reg-{{ear_suffix}}/ear-sheet-{{ear_suffix}}",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"name\":\"balance sheet\",\"rubrieken\":[],\"notes\":[]}"
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('object created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"pm.collectionVariables.set('ear_object_id', pm.response.json()['@self'].id);"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Read: the required and the optional empty array come back as []",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/ear-reg-{{ear_suffix}}/ear-sheet-{{ear_suffix}}/{{ear_object_id}}"
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"const body = pm.response.json();",
+							"pm.test('read answers 200', () => pm.response.to.have.status(200));",
+							"pm.test('required array is []', () => pm.expect(body.rubrieken).to.eql([]));",
+							"pm.test('optional array is [], not missing or null', () => pm.expect(body.notes).to.eql([]));",
+							"delete body['@self'];",
+							"pm.collectionVariables.set('ear_read_body', JSON.stringify(body));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "List: the empty arrays come back as [] on every listed object",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/ear-reg-{{ear_suffix}}/ear-sheet-{{ear_suffix}}"
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"const row = pm.response.json().results[0];",
+							"pm.test('list answers 200', () => pm.response.to.have.status(200));",
+							"pm.test('listed required array is []', () => pm.expect(row.rubrieken).to.eql([]));",
+							"pm.test('listed optional array is []', () => pm.expect(row.notes).to.eql([]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Save the body read back, unchanged",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/ear-reg-{{ear_suffix}}/ear-sheet-{{ear_suffix}}/{{ear_object_id}}",
+				"body": {
+					"mode": "raw",
+					"raw": "{{ear_read_body}}"
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the unchanged body saves without a validation error', () => pm.response.to.have.status(200));",
+							"pm.test('the required array is still []', () => pm.expect(pm.response.json().rubrieken).to.eql([]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Clean up: the object",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/ear-reg-{{ear_suffix}}/ear-sheet-{{ear_suffix}}/{{ear_object_id}}"
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('object deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Clean up: the register",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{ear_register_id}}"
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('register deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Clean up: the schema",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{ear_schema_id}}"
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('schema deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+						]
+					}
+				}
+			]
+		}
+	]
+}
