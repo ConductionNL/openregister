@@ -38,6 +38,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\GetObject;
 use OCA\OpenRegister\Service\Object\ObjectFindRequest;
+use OCA\OpenRegister\Service\Object\ObjectReadChecks;
 use OCA\OpenRegister\Service\Object\ReadScope;
 use OCA\OpenRegister\Service\Object\RelationHandler;
 use OCA\OpenRegister\Service\Object\RelationLookup;
@@ -157,7 +158,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		$this->objects->objectService->setSchema($schema);
 
 		return $this->objects->getObject->find(
-			request: new ObjectFindRequest(id: $id, extend: [], files: false, rbac: true, multitenancy: true, audit: true),
+			request: new ObjectFindRequest(id: $id, extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: true)),
 			scope: new ReadScope(register: $register, schema: $schema)
 		);
 	}//end findForRead()
@@ -346,7 +347,12 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	 */
 	private function refuseUnwritableFields(ReadScope $scope, array $args): void {
 		$stored = $this->objects->getObject->find(
-			request: new ObjectFindRequest(id: (string) $args['id'], extend: [], files: false, rbac: true, multitenancy: true, audit: false),
+			request: new ObjectFindRequest(
+				id: (string) $args['id'],
+				extend: [],
+				files: false,
+				checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: false)
+			),
 			scope: $scope
 		);
 		$this->refuseForbiddenFields(

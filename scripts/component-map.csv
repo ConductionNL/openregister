@@ -3603,6 +3603,7 @@ Service/Object/NotSuppliedHandler.php,140,Service,Service,Service/Object/NotSupp
 Service/Object/ObjectDeleteRequest.php,17,Service,Service,Service/Object/ObjectDeleteRequest.php,0,,Core
 Service/Object/ObjectEventGate.php,50,Service,Service,Service/Object/ObjectEventGate.php,0,394,Core
 Service/Object/ObjectFindRequest.php,13,Service,Service,Service/Object/ObjectFindRequest.php,0,,Core
+Service/Object/ObjectReadChecks.php,10,Service,Service,Service/Object/ObjectReadChecks.php,0,,Core
 Service/Object/ObjectFindScope.php,11,Service,Service,Service/Object/ObjectFindScope.php,0,,Core
 Service/Object/ObjectMove.php,22,Service,Service,Service/Object/ObjectMove.php,0,,Core
 Service/Object/ObjectReadAccess.php,73,Service,Service,Service/Object/ObjectReadAccess.php,0,,Core
