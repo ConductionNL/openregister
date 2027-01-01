@@ -2588,9 +2588,21 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T17:48:05Z rc-7 end ConductionNL/openregister#23621 in progress, branch feature/23621/app-route-references head c16b5cb06, claim kept
 - 2027-01-01T17:48:05Z rc-7 run-end 44m reason:other: run time used stories:ConductionNL/decidiq#3682,ConductionNL/keepiq#3279,ConductionNL/thematiq#4654,ConductionNL/openregister#23621
 2027-01-01T17:51:24Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T17:59:09Z rc-4 end ConductionNL/nextcloud-vue#3974 already built by #3984; resolved its conflict with development (pushed)
+2027-01-01T18:08:15Z rc-4 end ConductionNL/dossiq#11254 PR #11353 opened
 2027-01-01T17:58:53Z rc-5 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T18:30:34Z rc-5 end ConductionNL/learniq#4626 draft PR #4652 ready for review: skills gap endpoint + dashboard page, view removed
 - 2027-01-01T18:30:34Z rc-5 end ConductionNL/nextcloud-vue#3988 PR #3990: picker page starts from the session pick
 - 2027-01-01T18:30:34Z rc-5 end ConductionNL/nextcloud-vue#3965 closed: already merged in #3983
 - 2027-01-01T18:30:34Z rc-5 end ConductionNL/launchpad#5112 released not-buildable: needs the running conduction demo
 - 2027-01-01T18:30:34Z rc-5 run-end 42m reason:other: search rate limit (secondary) ended story picking; reviews posted buildiq#2978, integriq#6286, pipelinq#7010 (approve); openregister#16499 and #19604 left, too large for one run stories:ConductionNL/learniq#4626,ConductionNL/nextcloud-vue#3988,ConductionNL/nextcloud-vue#3965
+2027-01-01T18:03:22Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T18:12:03Z rc-4 end ConductionNL/learniq#4627 step 1 (endpoint) in PR #4651, claim kept
+2027-01-01T18:11:32Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T18:21:40Z rc-7 end ConductionNL/openregister#23621 route index built and merged with the earlier pattern slice, branch pushed at cd93d45ef, claim kept
+- 2027-01-01T18:21:40Z rc-7 run-end 45m reason:other: run time used, story continues next run stories:ConductionNL/openregister#23621
+2027-01-01T18:16:07Z rc-4 end ConductionNL/learniq#4627 PR #4651 complete
+- 2027-01-01T18:16:07Z rc-4 run-end 26m reason:other: context-full before the 45 minute mark was not the case; ended at the tool-limit of what I could still verify, stories:ConductionNL/nextcloud-vue#3974,ConductionNL/dossiq#11254,ConductionNL/learniq#4627
+2027-01-01T18:21:24Z rc-4 end ConductionNL/learniq#4629 slice 1 (free-text endpoint) in PR #4653, claim kept
+- 2027-01-01T18:21:24Z rc-4 run-end 36m reason:other: the next story slice (a sidebar-filtered page with no example in this app) did not fit the time left and was left as a progress comment; an earlier run-end line at 18:16 was written too early and is superseded by this one stories:ConductionNL/nextcloud-vue#3974,ConductionNL/dossiq#11254,ConductionNL/learniq#4627,ConductionNL/learniq#4629
+2027-01-01T18:18:31Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
