@@ -491,17 +491,7 @@ class HierarchyDescender {
 	 * @return bool True when the register holds it.
 	 */
 	private function registerHolds(object $register, int $schemaId): bool {
-		try {
-			$schemas = $register->getSchemas();
-		} catch (Throwable $e) {
-			return false;
-		}
-
-		if (is_array($schemas) === false) {
-			return false;
-		}
-
-		foreach ($schemas as $entry) {
+		foreach ($this->schemasOf(register: $register) as $entry) {
 			if ((string)$this->schemaIdOf(entry: $entry) === (string)$schemaId) {
 				return true;
 			}
@@ -509,6 +499,27 @@ class HierarchyDescender {
 
 		return false;
 	}//end registerHolds()
+
+	/**
+	 * The entries of a register's schemas list, or none when it cannot be read or is not a list.
+	 *
+	 * @param object $register The register.
+	 *
+	 * @return array<mixed> The entries.
+	 */
+	private function schemasOf(object $register): array {
+		try {
+			$schemas = $register->getSchemas();
+		} catch (Throwable $e) {
+			return [];
+		}
+
+		if (is_array($schemas) === false) {
+			return [];
+		}
+
+		return $schemas;
+	}//end schemasOf()
 
 	/**
 	 * The schema id one entry of a register's schemas list names.
