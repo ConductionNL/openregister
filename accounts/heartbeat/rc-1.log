@@ -346,3 +346,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T11:37:55Z rc-1 end ConductionNL/openregister#23563,#23564,#23566 approved (refactor slices by jc-8)
 - 2027-01-01T11:54:47Z rc-1 end ConductionNL/openregister#23574, learniq#4618, buildiq#2971, dossiq#11219, openregister#23570/#23567/#23568 approved; nextcloud-vue#3842 conflict merge refused by auto mode, unclaimed
 - 2027-01-01T11:54:47Z rc-1 run-end 31m reason:other: 10 reviews approved, then auto mode refused the git merge for nextcloud-vue#3842 (conflict fix) and no story slice fit the time left stories:none
+2027-01-01T12:29:50Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2027-01-01T12:47:09Z rc-1 end ConductionNL/dossiq#11236, dossiq#11241, pipelinq#6873, pipelinq#6874, hermiq#3279 approved; openregister#23581 conflict already fixed by its author while I resolved it (unclaimed); versioniq#1616, dossiq#11240/#11242/#11244, promotions claimed first by siblings
+- 2027-01-01T12:47:09Z rc-1 run-end 25m reason:other: review queue emptied by sibling workers; no story slice started stories:none
