@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TalkSendException;
+
 /**
  * An attributed Talk post in flight, and the named failure for each way it can
  * fail to deliver. Built by TalkSender::postViaTalkApp() and never leaves it.
@@ -58,7 +60,7 @@ final class TalkUserPost {
 		$class = get_class($error);
 		if (str_contains($class, 'ParticipantNotFound') === true || str_contains($class, 'RoomNotFound') === true) {
 			return new TalkSendException(
-				sprintf(
+				message: sprintf(
 					'User "%s" is not a participant of Talk conversation "%s"; the message was not sent and the user was not auto-joined.',
 					$this->actorUid,
 					$this->talkMessage->token
@@ -67,7 +69,7 @@ final class TalkUserPost {
 		}
 
 		return new TalkSendException(
-			sprintf('Talk post to "%s" as "%s" failed: %s', $this->talkMessage->token, $this->actorUid, $error->getMessage())
+			message: sprintf('Talk post to "%s" as "%s" failed: %s', $this->talkMessage->token, $this->actorUid, $error->getMessage())
 		);
 	}//end failure()
 }//end class
