@@ -40,10 +40,14 @@ class SkillMarker(unittest.TestCase):
         self.switch("on\n")
         self.assertEqual(rq.skill_refusal("APPROVE", MARKED), "")
         self.assertEqual(rq.skill_refusal("APPROVE", MARKED.replace("ef1c8c6", "unversioned").replace(" ran", " skipped")), "")
+        self.assertEqual(rq.skill_refusal("APPROVE", MARKED.replace(" ran", " ci")), "")
+        signed = MARKED.replace(" ran", " ci") + "\n\nReviewed by cb-8 at 012cc92ac3a1."
+        self.assertEqual(rq.skill_refusal("APPROVE", signed), "")
 
     def test_on_rejects_a_malformed_marker(self):
         self.switch("on\n")
         self.assertNotEqual(rq.skill_refusal("APPROVE", MARKED.replace("Standard", "Normal")), "")
+        self.assertNotEqual(rq.skill_refusal("APPROVE", MARKED.replace(" ran", " cached")), "")
 
     def test_on_leaves_changes_fixed_and_promotions_alone(self):
         self.switch("on\n")
