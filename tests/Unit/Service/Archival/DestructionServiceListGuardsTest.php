@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\DestructionService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -30,10 +32,10 @@ use ReflectionMethod;
 /**
  * The service is built without its collaborators: the three units under test
  * read only their arguments.
- *
- * @covers \OCA\OpenRegister\Service\Archival\DestructionService
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ApprovalChoice::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DestructionServiceListGuardsTest extends TestCase {
 
 	/**

@@ -151,14 +151,10 @@ final class ExpiredDraftLister {
 		for ($page = 0; $page < $pages; $page++) {
 			$found = $this->readPage(run: $run, page: $page);
 			if ($found === null) {
-				$scan['failed'] = true;
-				break;
+				return ['failed' => true] + $scan;
 			}
 
-			$scan['pages']++;
-			$scan['rows'] += count($found);
-			array_push($scan['uuids'], ...$this->expiredUuids(found: $found, cutoff: $run->pair->cutoff));
-
+			$scan = $this->withPage(scan: $scan, found: $found, run: $run);
 			if (count($found) < DraftExpiry::PAGE_SIZE) {
 				return $scan;
 			}
@@ -168,6 +164,23 @@ final class ExpiredDraftLister {
 
 		return $scan;
 	}//end scan()
+
+	/**
+	 * The scan with one more page counted: its rows, and the uuids on it that expired.
+	 *
+	 * @param array{uuids: array<int, string>, pages: int, rows: int, full: bool, failed: bool} $scan  The scan so far.
+	 * @param array                                                                             $found The page read.
+	 * @param ExpiredDraftListRun                                                               $run   The cutoff the drafts are compared with.
+	 *
+	 * @return array{uuids: array<int, string>, pages: int, rows: int, full: bool, failed: bool}
+	 */
+	private function withPage(array $scan, array $found, ExpiredDraftListRun $run): array {
+		$scan['pages']++;
+		$scan['rows'] += count($found);
+		array_push($scan['uuids'], ...$this->expiredUuids(found: $found, cutoff: $run->pair->cutoff));
+
+		return $scan;
+	}//end withPage()
 
 	/**
 	 * Read one page of drafts, or null (logged) when the list cannot be read.

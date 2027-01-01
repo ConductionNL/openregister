@@ -28,6 +28,8 @@ use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,15 +38,14 @@ use RuntimeException;
  * A caller without a Nextcloud user gets `object:` and allow-listed app tags created
  * as openregister's file account, and nothing else; a signed-in caller is unchanged.
  *
- * @covers \OCA\OpenRegister\Files\Service\File\TagCaller
- * @covers \OCA\OpenRegister\Files\Service\File\TaggingHandler
- * @uses \OCA\OpenRegister\Files\Service\File\TagColour
- * @uses \OCA\OpenRegister\Files\Service\File\InternalTagHider
- * @uses \OCA\OpenRegister\Files\Service\File\NamedTagResolver
- *
  * @spec openspec/specs/file-actions/spec.md
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\TagCaller::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\TaggingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\TagColour::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\InternalTagHider::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\NamedTagResolver::class)]
 class TaggingHandlerAnonymousCreateTest extends TestCase {
 
 	/**

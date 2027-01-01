@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\Service\Import\ImportValueCaster;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\ImportValueCaster
- * @uses   \OCA\OpenRegister\Db\ObjectHandling
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\ImportValueCaster::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectHandling::class)]
 class ImportValueCasterTest extends TestCase {
 
 	/**

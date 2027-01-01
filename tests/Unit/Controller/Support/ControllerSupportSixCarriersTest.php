@@ -45,29 +45,29 @@ use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\CopyRun
- * @covers \OCA\OpenRegister\Controller\Support\DerivedLineage
- * @covers \OCA\OpenRegister\Controller\Support\MachineCredentialGrantServices
- * @covers \OCA\OpenRegister\Controller\Support\MachineCredentialPlatformServices
- * @covers \OCA\OpenRegister\Controller\Support\MachineCredentialsServices
- * @covers \OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices
- * @covers \OCA\OpenRegister\Controller\Support\PersonalTokenGrantCallers
- * @covers \OCA\OpenRegister\Controller\Support\PersonalTokenGrantIssuing
- * @covers \OCA\OpenRegister\Controller\Support\PersonalTokenGrantPreviewing
- * @covers \OCA\OpenRegister\Controller\Support\RecordImportTargets
- * @covers \OCA\OpenRegister\Controller\Support\TaskCompletionCommand
- * @uses \OCA\OpenRegister\Controller\Support\ObjectCreate
- * @uses \OCA\OpenRegister\Controller\Support\ObjectCreateControls
- * @uses \OCA\OpenRegister\Controller\Support\WriteCaller
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Task\TaskAnswer
- * @uses \OCA\OpenRegister\Service\Task\TaskAnswerPayload
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\CopyRun::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\DerivedLineage::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\MachineCredentialGrantServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\MachineCredentialPlatformServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\MachineCredentialsServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantCallers::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantIssuing::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantPreviewing::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RecordImportTargets::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TaskCompletionCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectCreate::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectCreateControls::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WriteCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAnswerPayload::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ControllerSupportSixCarriersTest extends TestCase {
 
 	/**

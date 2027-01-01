@@ -730,11 +730,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	public static function objectNameSource(mixed $register, mixed $schema): ?string {
-		if (is_numeric($register) === false || is_numeric($schema) === false) {
-			return null;
-		}
-
-		return (int)$register . ':' . (int)$schema;
+		return ObjectNameSource::of(register: $register, schema: $schema);
 	}//end objectNameSource()
 
 	/**

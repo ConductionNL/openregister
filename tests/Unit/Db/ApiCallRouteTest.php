@@ -18,13 +18,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRoute;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ApiCallRoute
- * @covers \OCA\OpenRegister\Db\ApiCallKey
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\ApiCallRoute::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ApiCallKey::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ApiCallRouteTest extends TestCase {
 
 	public function testTheRouteCarriesItsPatternAndMethod(): void {

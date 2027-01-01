@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaSaveCheckState;
 use OCA\OpenRegister\Tests\Support\CheckedSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -34,18 +36,18 @@ use ReflectionMethod;
 use ReflectionProperty;
 
 /**
- * @covers \OCA\OpenRegister\Db\SchemaMapper
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations
- * @uses   \OCA\OpenRegister\Db\Schema
- *
  * @spec openspec/specs/annotation-validation-surfacing/spec.md#requirement-a-dropped-configuration-key-is-named-in-the-warnings-of-a-save-and-an-import
- * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\LinkedTypesRule
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaSaveCheckState::class)]
 class SchemaMapperDroppedConfigurationWarningsTest extends TestCase {
 
 	/**

@@ -53,6 +53,11 @@ final class FlowTimerFactory {
 	private readonly FlowTimerAnchors $anchors;
 
 	/**
+	 * The metadata key a lifecycle timer names its transition under (LifecycleScheduleReconciler::METADATA_TRANSITION).
+	 */
+	private const LIFECYCLE_MARK = 'lifecycleTransition';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowTimerArithmetic $arithmetic The calendar resolution, the business-time arithmetic and the ladder.
@@ -83,7 +88,7 @@ final class FlowTimerFactory {
 		$this->applyBudget(timer: $timer, sla: $sla);
 		$this->applyProvenance(timer: $timer, config: $config);
 		$timer->setEscalationRules($this->arithmetic->ladder->normaliseRules(rules: ($config['escalationRules'] ?? []), sla: $sla));
-		$this->applyStart(timer: $timer, actor: $act->actor);
+		$this->applyAct(timer: $timer, act: $act);
 
 		$eventAt = ($this->values->dateOrNull(value: ($config['anchorEventAt'] ?? null), field: 'anchorEventAt') ?? $act->now);
 		$timer->setAnchorAt($this->values->mutable(value: $eventAt));
@@ -148,7 +153,7 @@ final class FlowTimerFactory {
 	}//end applySubject()
 
 	/**
-	 * Validate and set the purpose, the legal effect and the enforcing outcome.
+	 * Validate and set the purpose and the legal effect, and set the configured outcome ({@see applyAct()} validates it).
 	 *
 	 * @param FlowTimer            $timer  The timer being built.
 	 * @param array<string, mixed> $config The configuration.
@@ -172,22 +177,49 @@ final class FlowTimerFactory {
 
 		$timer->setPurpose($purpose);
 		$timer->setLegalEffect($legalEffect);
-		$timer->setOnExpiry($this->validOnExpiry(timer: $timer, onExpiry: $this->values->stringOrNull(value: ($config['onExpiry'] ?? null))));
+		$timer->setOnExpiry($this->values->stringOrNull(value: ($config['onExpiry'] ?? null)));
 	}//end applyKind()
 
 	/**
-	 * The enforcing outcome, permitted ONLY on an expiry timer with legal effect wettelijk.
+	 * Apply the arming identity: start the timer as it, validate the outcome against what it allows,
+	 * and keep the lifecycle-transition mark only on a timer the lifecycle reconciler arms.
 	 *
-	 * @param FlowTimer   $timer    The timer being built, its purpose and legal effect set.
-	 * @param string|null $onExpiry The configured outcome.
+	 * @param FlowTimer    $timer The timer being built, its kind and metadata set.
+	 * @param FlowTimerAct $act   The arming identity.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowTimerValidationException When an outcome is given where none may be.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
+	 */
+	private function applyAct(FlowTimer $timer, FlowTimerAct $act): void {
+		$this->applyStart(timer: $timer, actor: $act->actor);
+		$timer->setOnExpiry($this->validOnExpiry(timer: $timer, act: $act));
+		$this->dropLifecycleMark(timer: $timer, act: $act);
+	}//end applyAct()
+
+	/**
+	 * The enforcing outcome, permitted ONLY on an expiry timer with legal effect wettelijk, or on
+	 * an expiry timer OpenRegister arms from a lifecycle declaration with a `transition:` outcome.
+	 *
+	 * @param FlowTimer    $timer The timer being built, its purpose, legal effect and configured outcome set.
+	 * @param FlowTimerAct $act   The arming identity, which says whether OpenRegister arms it from a lifecycle declaration.
 	 *
 	 * @return string|null The outcome, or null for an advisory timer.
 	 *
 	 * @throws FlowTimerValidationException When an outcome is given where none may be.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
 	 */
-	private function validOnExpiry(FlowTimer $timer, ?string $onExpiry): ?string {
+	private function validOnExpiry(FlowTimer $timer, FlowTimerAct $act): ?string {
+		$onExpiry = $timer->getOnExpiry();
 		if ($onExpiry === null) {
 			return null;
+		}
+
+		if ($this->armsLifecycleTransition(timer: $timer, act: $act) === true) {
+			return $onExpiry;
 		}
 
 		$this->refuseAdvisory(timer: $timer, onExpiry: $onExpiry);
@@ -195,6 +227,20 @@ final class FlowTimerFactory {
 
 		return $onExpiry;
 	}//end validOnExpiry()
+
+	/**
+	 * Whether OpenRegister arms this expiry timer from a lifecycle declaration with a `transition:` outcome.
+	 *
+	 * @param FlowTimer    $timer The timer being built, with its purpose and configured outcome.
+	 * @param FlowTimerAct $act   The arming identity.
+	 *
+	 * @return bool
+	 */
+	private function armsLifecycleTransition(FlowTimer $timer, FlowTimerAct $act): bool {
+		return $act->isLifecycle() === true
+			&& $timer->getPurpose() === FlowTimer::PURPOSE_EXPIRY
+			&& str_starts_with((string) $timer->getOnExpiry(), 'transition:') === true;
+	}//end armsLifecycleTransition()
 
 	/**
 	 * Refuse an outcome outside the vocabulary.
@@ -255,6 +301,29 @@ final class FlowTimerFactory {
 		$timer->setRollToWorkingDay(($sla['rollToWorkingDay'] ?? SlaCalculatorInterface::ROLL_NONE));
 		$timer->setConsumedValue(0.0);
 	}//end applyBudget()
+
+	/**
+	 * Drop the lifecycle-transition mark from a timer that OpenRegister's lifecycle reconciler does not arm.
+	 *
+	 * The mark lets a fired timer move its object on the system path, so a configuration from the API
+	 * or a flow must not be able to set it.
+	 *
+	 * @param FlowTimer    $timer The timer being built, its metadata set.
+	 * @param FlowTimerAct $act   The arming identity.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
+	 */
+	private function dropLifecycleMark(FlowTimer $timer, FlowTimerAct $act): void {
+		$metadata = $timer->getMetadata();
+		if ($act->isLifecycle() === true || is_array($metadata) === false || array_key_exists(self::LIFECYCLE_MARK, $metadata) === false) {
+			return;
+		}
+
+		unset($metadata[self::LIFECYCLE_MARK]);
+		$timer->setMetadata($metadata);
+	}//end dropLifecycleMark()
 
 	/**
 	 * Set where the timer comes from and which calendar and ladder it uses.

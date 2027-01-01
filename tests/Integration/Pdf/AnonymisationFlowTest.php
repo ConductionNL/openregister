@@ -40,7 +40,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/pdf-anonymisation/specs/pdf-anonymisation/spec.md
+ * @spec openspec/specs/pdf-anonymisation/spec.md
  */
 
 declare(strict_types=1);
@@ -166,7 +166,7 @@ class AnonymisationFlowTest extends TestCase {
 						. '(GDPR-anonymisation invariant — see spec REQ %s).',
 						basename($pdfPath),
 						json_encode($needle),
-						'openspec/changes/pdf-anonymisation/specs/pdf-anonymisation/spec.md'
+						'openspec/specs/pdf-anonymisation/spec.md'
 					)
 				);
 			}

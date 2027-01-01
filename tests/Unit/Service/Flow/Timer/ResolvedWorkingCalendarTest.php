@@ -14,13 +14,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 use OCA\OpenRegister\Service\Flow\Timer\ResolvedWorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\ResolvedWorkingCalendar
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\ResolvedWorkingCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ResolvedWorkingCalendarTest extends TestCase {
 
 	/**

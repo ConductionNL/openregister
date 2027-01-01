@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\Service\Import\RefusedRowNumbers;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\RefusedRowNumbers
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\RefusedRowNumbers::class)]
 final class RefusedRowNumbersTest extends TestCase {
 	/**
 	 * The four-row CSV of data-import-export::validation-errors-with-partial-success.
@@ -110,4 +109,16 @@ final class RefusedRowNumbersTest extends TestCase {
 		self::assertNull(actual: $rows->rowOf(refused: ['tags' => ['b', 'a']]));
 		self::assertNull(actual: $rows->rowOf(refused: ['tags' => 'a,b']));
 	}//end testANonScalarValueMatchesOnlyWhenIdentical()
+
+	/**
+	 * A parsed row with only empty or metadata values carries nothing, so no refusal is matched to it.
+	 *
+	 * @return void
+	 */
+	public function testARowWithNothingToCompareIsNeverMatched(): void {
+		$rows = new RefusedRowNumbers(objects: [['title' => '', 'tags' => [], '@self' => ['id' => 'x']], ['title' => 'Bank']], rows: [2, 3]);
+
+		self::assertNull(actual: $rows->rowOf(refused: ['title' => 'Stoel', '@self' => ['id' => 'x']]));
+		self::assertSame(expected: 3, actual: $rows->rowOf(refused: ['title' => 'Bank', 'tags' => []]));
+	}//end testARowWithNothingToCompareIsNeverMatched()
 }//end class

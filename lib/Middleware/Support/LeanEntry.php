@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Middleware\Support;
 
-use Psr\Log\LoggerInterface;
-
 /**
  * Serves a lean request, or hands it to Nextcloud's own front controller in this same process.
  *
@@ -260,7 +258,7 @@ final class LeanEntry {
 				self::completeAndHandle(reason: $reason);
 			}
 		} catch (\Throwable $exception) {
-			LeanBoot::container()->get(LoggerInterface::class)->error($exception->getMessage(), ['app' => 'openregister', 'exception' => $exception]);
+			LeanBoot::logException(container: LeanBoot::container(), exception: $exception);
 			self::fail(message: '');
 		}
 

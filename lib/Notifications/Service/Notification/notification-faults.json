@@ -52,6 +52,14 @@
             "notification-talk-no-token",
             "Notification \"%s\" declares the `talk` channel but talk.token is missing or not a string."
         ],
+        "sms-no-source": [
+            "notification-sms-no-source",
+            "Notification \"%s\" declares the `sms` channel but source is missing or not a string."
+        ],
+        "sms-no-phone-field": [
+            "notification-sms-no-phone-field",
+            "Notification \"%s\" declares the `sms` channel but phoneField is missing or not a string."
+        ],
         "domain-malformed": [
             "notification-domain-malformed",
             "Notification \"%s\" domain must be a non-empty string."

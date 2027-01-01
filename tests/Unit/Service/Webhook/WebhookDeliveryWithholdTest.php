@@ -82,6 +82,20 @@ class WebhookDeliveryWithholdTest extends TestCase {
 	private ?string $withholdWith = null;
 
 	/**
+	 * A listener that throws with this message, or null for one that does not.
+	 *
+	 * @var string|null
+	 */
+	private ?string $throwWith = null;
+
+	/**
+	 * A configuration key that, when true, makes the listener let the delivery pass.
+	 *
+	 * @var string|null
+	 */
+	private ?string $withholdUnless = null;
+
+	/**
 	 * A listener withholds the delivery: no request is sent, no delivery log is
 	 * opened, and the skip is logged with the listener's reason.
 	 *
@@ -100,6 +114,44 @@ class WebhookDeliveryWithholdTest extends TestCase {
 			$this->debug
 		);
 	}//end testAListenerWithholdsOneDelivery()
+
+	/**
+	 * A listener that throws withholds the delivery and the skip is logged with its error.
+	 *
+	 * @return void
+	 */
+	public function testAListenerThatThrowsWithholdsTheDeliveryAndIsLogged(): void {
+		$this->throwWith = 'listener exploded';
+
+		$sent = $this->service(withhold: true)->deliverWebhook($this->delivery(webhook: $this->webhook(configuration: [])));
+
+		$this->assertFalse($sent);
+		$this->assertSame(0, $this->requests);
+		$this->assertSame(0, $this->logRows);
+		$this->assertSame(
+			['[WebhookService] Delivery withheld because a listener failed, skipping delivery: listener exploded'],
+			$this->debug
+		);
+	}//end testAListenerThatThrowsWithholdsTheDeliveryAndIsLogged()
+
+	/**
+	 * Withholding one webhook leaves the other alone: only the one without ownSystem is held back.
+	 *
+	 * @return void
+	 */
+	public function testWithholdingOneWebhookLeavesTheOtherAlone(): void {
+		$this->withholdWith = 'not an own system';
+		$this->withholdUnless = 'ownSystem';
+		$service = $this->service(withhold: true);
+
+		$held = $service->deliverWebhook($this->delivery(webhook: $this->webhook(configuration: [])));
+		$sent = $service->deliverWebhook($this->delivery(webhook: $this->webhook(configuration: ['ownSystem' => true])));
+
+		$this->assertFalse($held);
+		$this->assertTrue($sent);
+		$this->assertSame(1, $this->requests);
+		$this->assertCount(2, $this->asked);
+	}//end testWithholdingOneWebhookLeavesTheOtherAlone()
 
 	/**
 	 * A listener that does not withhold lets the delivery go as before.
@@ -228,6 +280,14 @@ class WebhookDeliveryWithholdTest extends TestCase {
 		$events->method('dispatchTyped')->willReturnCallback(function (Event $event): void {
 			if ($event instanceof WebhookDeliveryRequestedEvent) {
 				$this->asked[] = $event;
+				if ($this->throwWith !== null) {
+					throw new \RuntimeException($this->throwWith);
+				}
+
+				if ($this->withholdUnless !== null && ($event->configuration()[$this->withholdUnless] ?? false) === true) {
+					return;
+				}
+
 				if ($this->withholdWith !== null) {
 					$event->withhold(reason: $this->withholdWith);
 				}

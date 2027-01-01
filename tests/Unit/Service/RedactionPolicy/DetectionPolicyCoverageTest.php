@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md
+ * @spec openspec/specs/redaction-policy/spec.md
  */
 
 declare(strict_types=1);
@@ -38,6 +38,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(DetectionPatternRunner::class)]
 #[UsesClass(PolicyIndex::class)]
 #[UsesClass(TermDetection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\PolicyLookup::class)]
 final class DetectionPolicyCoverageTest extends TestCase {
 
 	/**

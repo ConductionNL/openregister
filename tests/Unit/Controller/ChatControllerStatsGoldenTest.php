@@ -24,6 +24,8 @@ use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,15 +41,16 @@ use RuntimeException;
  * only, so a forged userId, requestedBy, owner or organisation request value
  * cannot move the counts to another tenant. Set UPDATE_GOLDEN=1 to rewrite
  * the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\ChatController
- * @uses \OCA\OpenRegister\Controller\Support\ChatMappers
- * @uses \OCA\OpenRegister\Controller\Support\ChatDomain
- * @uses \OCA\OpenRegister\Controller\Support\ChatPlatform
- * @uses \OCA\OpenRegister\Controller\Support\ChatControllerServices
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ChatController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Chat\ChatFeedbackWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Chat\OrganisationChatStats::class)]
 class ChatControllerStatsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/chat-stats-golden.json';
 

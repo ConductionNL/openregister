@@ -134,4 +134,60 @@ class ObjectActionValidatorTest extends TestCase {
 
 		$this->assertSame(['Action "x": flow "missing" does not exist.'], $this->validator()->refusals($schema));
 	}//end testTheBoundFlowIsStillVerified()
+
+	/**
+	 * A schema whose "take" action self-assigns the given field, with the given properties.
+	 *
+	 * @param array<string, mixed> $properties The schema's properties.
+	 *
+	 * @return Schema
+	 */
+	private function selfAssignSchema(array $properties): Schema {
+		$schema = new Schema();
+		$schema->setConfiguration(
+			['x-openregister-action' => ['take' => ['name' => 'Take', 'description' => 'Take it.', 'selfAssign' => ['field' => 'handler']]]]
+		);
+		$schema->setProperties($properties);
+		return $schema;
+	}//end selfAssignSchema()
+
+	/**
+	 * A self-assign action naming a field the schema does not declare is refused.
+	 *
+	 * @return void
+	 */
+	public function testASelfAssignFieldThatIsNotAPropertyIsRefused(): void {
+		$this->macros->expects($this->never())->method('refusals');
+
+		$this->assertSame(
+			['Action "take": "selfAssign" names "handler", which is not a property of this schema.'],
+			$this->validator()->refusals($this->selfAssignSchema(['title' => ['type' => 'string']]))
+		);
+	}//end testASelfAssignFieldThatIsNotAPropertyIsRefused()
+
+	/**
+	 * A self-assign action naming a property that holds no string is refused.
+	 *
+	 * @return void
+	 */
+	public function testASelfAssignFieldThatHoldsNoStringIsRefused(): void {
+		$this->macros->expects($this->never())->method('refusals');
+
+		$this->assertSame(
+			['Action "take": "selfAssign" names "handler", which does not hold a string.'],
+			$this->validator()->refusals($this->selfAssignSchema(['handler' => ['type' => 'integer']]))
+		);
+	}//end testASelfAssignFieldThatHoldsNoStringIsRefused()
+
+	/**
+	 * A self-assign action naming a string property, typed or untyped, passes.
+	 *
+	 * @return void
+	 */
+	public function testASelfAssignFieldThatHoldsAStringPasses(): void {
+		$this->macros->method('refusals')->willReturn([]);
+
+		$this->assertSame([], $this->validator()->refusals($this->selfAssignSchema(['handler' => ['type' => 'string']])));
+		$this->assertSame([], $this->validator()->refusals($this->selfAssignSchema(['handler' => []])));
+	}//end testASelfAssignFieldThatHoldsAStringPasses()
 }//end class

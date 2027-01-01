@@ -20,15 +20,15 @@ use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\NotificationsServiceRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\NotificationsServiceRegistrar
- * @covers \OCA\OpenRegister\Service\NotificationsServiceBindings
- * @uses   \OCA\OpenRegister\Db\DbRegistrar
- * @uses \OCA\OpenRegister\Db\ServiceAliases
- */
+#[CoversClass(\OCA\OpenRegister\Service\NotificationsServiceRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Service\NotificationsServiceBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DbRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ServiceAliases::class)]
 final class NotificationsServiceRegistrarTest extends TestCase {
 
 	/**

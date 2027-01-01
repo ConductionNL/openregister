@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+ * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use InvalidArgumentException;
  * second, `to` ends at its last. A refusal names the parameter it is about,
  * so the caller can answer 400 with that message.
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+ * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
  */
 final class FlowProgressPeriod {
 
@@ -76,7 +76,7 @@ final class FlowProgressPeriod {
 	 *
 	 * @throws InvalidArgumentException When a parameter does not parse, or the window is reversed or too long.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	public function __construct(string|null $from, string|null $to, DateTime $now) {
 		$end = (clone $now);
@@ -89,6 +89,23 @@ final class FlowProgressPeriod {
 			$start = $this->moment(name: 'from', value: (string)$from);
 		}
 
+		self::checkSpan(start: $start, end: $end);
+
+		$this->from = $start;
+		$this->to = $end;
+	}//end __construct()
+
+	/**
+	 * Refuse a reversed window and one longer than MAX_DAYS.
+	 *
+	 * @param DateTime $start The first moment counted.
+	 * @param DateTime $end   The last moment counted.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the window is reversed or too long.
+	 */
+	private static function checkSpan(DateTime $start, DateTime $end): void {
 		if ($start > $end) {
 			throw new InvalidArgumentException('Parameter "from" must not be after "to".');
 		}
@@ -99,10 +116,7 @@ final class FlowProgressPeriod {
 				sprintf('Parameter "from" is too early: a window spans at most %s days.', self::MAX_DAYS)
 			);
 		}
-
-		$this->from = $start;
-		$this->to = $end;
-	}//end __construct()
+	}//end checkSpan()
 
 	/**
 	 * Whether a parameter was given at all.

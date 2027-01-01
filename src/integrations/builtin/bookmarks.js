@@ -15,7 +15,7 @@
  * already installed a bookmarks descriptor in the same page load.
  *
  * @see ADR-019 — Pluggable Integration Registry
- * @see openspec/changes/integration-bookmarks/specs/integration-bookmarks/spec.md
+ * @see openspec/specs/integration-bookmarks/spec.md
  */
 import { bookmarksIntegration } from '@conduction/nextcloud-vue/dist/esm/integrations/builtin/bookmarks.js'
 import { t } from '@nextcloud/l10n'

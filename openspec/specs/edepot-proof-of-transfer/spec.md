@@ -29,6 +29,7 @@ partially failed, failed) MUST be written through the audited object write path.
 
 #### Scenario: Status history is audited
 
+<!-- @e2e exclude covered by tests/Unit/BackgroundJob/TransferExecutionJobTest.php::testFirstAttemptSavesInProgressBeforeTheTransportAndCompletedAfter (phpunit) — the job saves the list as in_progress before the transport is called and as completed afterwards; a list already in progress is not written twice -->
 
 - **WHEN** a list moves through review → approved → in-progress → completed
 - **THEN** each transition is a persisted, audited write on the transfer-list object

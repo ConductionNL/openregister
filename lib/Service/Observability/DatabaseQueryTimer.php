@@ -114,22 +114,33 @@ class DatabaseQueryTimer implements QueryTimerInterface {
 		try {
 			$slow = $durationMs >= $this->thresholdMs();
 			$this->recorder->recordQuery(operation: $operation, durationMs: $durationMs, slow: $slow);
-			if ($slow === false) {
-				return;
+			if ($slow === true) {
+				$this->logSlowQuery(operation: $operation, durationMs: $durationMs, table: $table);
 			}
-
-			$this->logger->warning(
-				'[Observability] slow database query',
-				[
-					'duration_ms' => $durationMs,
-					'query_type' => $operation,
-					'table' => $this->tableName(table: $table),
-				]
-			);
 		} catch (Throwable $e) {
 			$this->logger->debug('[Observability] database query timing not recorded: '.$e->getMessage());
 		}
 	}//end record()
+
+	/**
+	 * Log one slow query with its operation, duration and table.
+	 *
+	 * @param string        $operation  The operation.
+	 * @param int           $durationMs The duration in milliseconds.
+	 * @param callable|null $table      Gives the table name for the slow-query log.
+	 *
+	 * @return void
+	 */
+	private function logSlowQuery(string $operation, int $durationMs, ?callable $table): void {
+		$this->logger->warning(
+			'[Observability] slow database query',
+			[
+				'duration_ms' => $durationMs,
+				'query_type' => $operation,
+				'table' => $this->tableName(table: $table),
+			]
+		);
+	}//end logSlowQuery()
 
 	/**
 	 * The slow-query threshold in milliseconds, at least 1.

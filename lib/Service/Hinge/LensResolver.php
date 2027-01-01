@@ -210,19 +210,30 @@ class LensResolver {
 			return null;
 		}
 
-		$reference = $target->reference;
-
-		$referenced = $this->referenced(reference: $reference);
+		$referenced = $this->referenced(reference: $target->reference);
 		if ($referenced === null) {
 			return null;
 		}
 
+		return $this->readReferenced(referenced: $referenced, property: $target->property, _rbac: $_rbac);
+	}//end resolveOne()
+
+	/**
+	 * Read one property of a referenced object, or answer the withheld marker.
+	 *
+	 * @param ObjectEntity $referenced The referenced object.
+	 * @param string       $property   The property to read, dot-separated for nesting.
+	 * @param bool         $_rbac      Whether the caller's access is being enforced.
+	 *
+	 * @return mixed The value, or the withheld marker when the caller may not read the object.
+	 */
+	private function readReferenced(ObjectEntity $referenced, string $property, bool $_rbac): mixed {
 		if ($this->mayRead(referenced: $referenced, _rbac: $_rbac) === false) {
 			return self::WITHHELD;
 		}
 
-		return $this->readPath(data: $referenced->getObject(), path: $target->property);
-	}//end resolveOne()
+		return $this->readPath(data: $referenced->getObject(), path: $property);
+	}//end readReferenced()
 
 	/**
 	 * The referenced object, read once per request, or null when it cannot be read.
@@ -237,7 +248,7 @@ class LensResolver {
 				$this->referencedMemo = [];
 			}
 
-			$this->referencedMemo[$reference] = $this->readReferenced(reference: $reference);
+			$this->referencedMemo[$reference] = $this->fetchReferenced(reference: $reference);
 		}
 
 		$referenced = $this->referencedMemo[$reference];
@@ -255,7 +266,7 @@ class LensResolver {
 	 *
 	 * @return ObjectEntity|false The referenced object, or false.
 	 */
-	private function readReferenced(string $reference): ObjectEntity|false {
+	private function fetchReferenced(string $reference): ObjectEntity|false {
 		try {
 			// Read the referenced object WITHOUT the access filter, then decide.
 			// A filtered read cannot tell "there is no besluit" from "you may not
@@ -273,7 +284,7 @@ class LensResolver {
 			);
 			return false;
 		}
-	}//end readReferenced()
+	}//end fetchReferenced()
 
 	/**
 	 * Whether the caller may read the referenced object.
@@ -314,15 +325,9 @@ class LensResolver {
 	 */
 	private function decideRead(ObjectEntity $referenced, ?string $userId): bool {
 		try {
-			$schema = $this->lookups->schemaMapper->find(
-				id: $referenced->getSchema(),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$schema = $this->lookups->schemaMapper->find(id: $referenced->getSchema(), _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
-			$this->logger->debug(
-				sprintf('[LensResolver] Schema of a referenced object could not be read: %s', $e->getMessage())
-			);
+			$this->logger->debug(sprintf('[LensResolver] Schema of a referenced object could not be read: %s', $e->getMessage()));
 			return false;
 		}
 

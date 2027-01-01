@@ -149,17 +149,10 @@ final class IntegrationProviderInvoker {
 	 */
 	private function call(array $target, array $arguments): mixed {
 		[$provider, $operation] = $target;
-		if (method_exists($provider, $operation) === false) {
-			throw new NotImplementedException(
-				message: sprintf('Provider %s does not support %s()', $provider->getId(), $operation)
-			);
-		}
+		$this->assertDeclared(provider: $provider, operation: $operation);
 
 		$method = [$provider, $operation];
-		if ($provider instanceof RefIntegrationProvider
-			|| ($provider instanceof LegacyIntegrationProvider === false
-			&& $this->form->takesObject(target: $method, parameterClass: ObjectRef::class) === true)
-		) {
+		if ($this->takesRef(provider: $provider, method: $method) === true) {
 			return $method(...$arguments);
 		}
 
@@ -167,4 +160,39 @@ final class IntegrationProviderInvoker {
 
 		return $method((string)$ref->register, (string)$ref->schema, $ref->id, ...array_slice($arguments, 1));
 	}//end call()
+
+	/**
+	 * Refuse an operation the provider does not declare.
+	 *
+	 * @param IntegrationProvider $provider  The provider.
+	 * @param string              $operation The operation name.
+	 *
+	 * @return void
+	 *
+	 * @throws NotImplementedException When the provider does not declare the operation.
+	 */
+	private function assertDeclared(IntegrationProvider $provider, string $operation): void {
+		if (method_exists($provider, $operation) === false) {
+			throw new NotImplementedException(
+				message: sprintf('Provider %s does not support %s()', $provider->getId(), $operation)
+			);
+		}
+	}//end assertDeclared()
+
+	/**
+	 * Whether the operation is called with the owning ObjectRef rather than register, schema and id.
+	 *
+	 * @param IntegrationProvider      $provider The provider.
+	 * @param array{0: object, 1: string} $method   The provider and its operation as a callable.
+	 *
+	 * @return bool True when the provider takes the ref.
+	 */
+	private function takesRef(IntegrationProvider $provider, array $method): bool {
+		if ($provider instanceof RefIntegrationProvider) {
+			return true;
+		}
+
+		return ($provider instanceof LegacyIntegrationProvider === false
+			&& $this->form->takesObject(target: $method, parameterClass: ObjectRef::class) === true);
+	}//end takesRef()
 }//end class

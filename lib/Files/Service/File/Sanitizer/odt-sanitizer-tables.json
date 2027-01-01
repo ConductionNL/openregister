@@ -1,0 +1,46 @@
+{
+    "_about": "OdtSanitizer's surgery tables: the ODF namespace URIs by prefix, the report counters a run starts from, the meta.xml person-identity fields scrubbed to the sentinel and the descriptive fields a masking run masks (each as a namespace prefix and a local name).",
+    "namespaces": {
+        "office": "urn:oasis:names:tc:opendocument:xmlns:office:1.0",
+        "text": "urn:oasis:names:tc:opendocument:xmlns:text:1.0",
+        "meta": "urn:oasis:names:tc:opendocument:xmlns:meta:1.0",
+        "dc": "http://purl.org/dc/elements/1.1/",
+        "xlink": "http://www.w3.org/1999/xlink"
+    },
+    "zeroCounts": {
+        "commentsRemoved": 0,
+        "trackedChangesAccepted": 0,
+        "trackedChangesDropped": 0,
+        "hyperlinksFlattened": 0,
+        "metadataFieldsScrubbed": 0,
+        "fieldCodesStripped": 0
+    },
+    "identityFields": [
+        [
+            "dc",
+            "creator"
+        ],
+        [
+            "meta",
+            "initial-creator"
+        ]
+    ],
+    "descriptiveFields": [
+        [
+            "dc",
+            "title"
+        ],
+        [
+            "dc",
+            "subject"
+        ],
+        [
+            "meta",
+            "keyword"
+        ],
+        [
+            "dc",
+            "description"
+        ]
+    ]
+}

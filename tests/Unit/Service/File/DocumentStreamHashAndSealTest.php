@@ -24,15 +24,15 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectAuditSealInterface;
 use OCA\OpenRegister\Service\File\DocumentStreamHash;
 use OCA\OpenRegister\Service\File\PublishedDigestTrail;
 use OCP\FilesMetadata\IFilesMetadataManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\DocumentStreamHash
- * @covers \OCA\OpenRegister\Service\File\PublishedDigestTrail
- * @uses \OCA\OpenRegister\Db\FileDigest
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentStreamHash::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DocumentStreamHashAndSealTest extends TestCase {
 
 	/**

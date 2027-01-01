@@ -1,4 +1,4 @@
-/**
+/*!
  * The tenant lifecycle actions the organisations page offers an administrator
  * in the usage panel (board OrOrganisations: Heractiveren, Opheffen), and the
  * request that runs one.

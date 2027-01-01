@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Controller\Support;
 
 
 use OCA\OpenRegister\AppHost\Controller\Support\ResolvedStoreItem;
-use OCA\OpenRegister\AppHost\Controller\Support\StoreInstallPlan;
+use OCA\OpenRegister\AppHost\Store\StoreInstallPlan;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCA\OpenRegister\AppHost\Service\StoreListing;
 use OCA\OpenRegister\AppHost\Service\StoreSharing;

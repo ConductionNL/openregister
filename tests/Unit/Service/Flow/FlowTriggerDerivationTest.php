@@ -28,12 +28,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Service\Flow\FlowTriggerDerivation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerDerivation
- * @uses \OCA\OpenRegister\Db\Flow
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerDerivation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
 class FlowTriggerDerivationTest extends TestCase {
 
 	private FlowTriggerDerivation $derivation;

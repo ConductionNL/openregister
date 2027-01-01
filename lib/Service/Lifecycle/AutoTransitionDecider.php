@@ -96,15 +96,40 @@ final class AutoTransitionDecider {
 			return null;
 		}
 
-		$write = new AutoTransitionWrite(objectData: $object->getObject(), previous: $previous, schemaSlug: $declaration[1]);
-		$candidate = $this->selector->select(annotation: $declaration[0], write: $write);
+		$candidate = $this->candidateFor(object: $object, previous: $previous, declaration: $declaration);
 		if ($candidate === null) {
 			return null;
 		}
 
-		$subject = new AutoTransitionSubject(uuid: $entry['uuid'], register: $entry['register'], schema: $entry['schema'], schemaSlug: $declaration[1]);
+		$subject = $this->subjectOf(entry: $entry, schemaSlug: $declaration[1]);
 		return new AutoTransitionDecision(subject: $subject, candidate: $candidate, version: $object->getVersion(), updated: $object->getUpdated());
 	}//end decide()
+
+	/**
+	 * The one eligible move for the object as written, or null.
+	 *
+	 * @param ObjectEntity                                    $object      The object as stored.
+	 * @param array<string, mixed>                            $previous    The object as it was before the write.
+	 * @param array{0: array<string, mixed>, 1: string} $declaration The schema's annotation and slug.
+	 *
+	 * @return AutoTransitionCandidate|null The move, or null.
+	 */
+	private function candidateFor(ObjectEntity $object, array $previous, array $declaration): ?AutoTransitionCandidate {
+		$write = new AutoTransitionWrite(objectData: $object->getObject(), previous: $previous, schemaSlug: $declaration[1]);
+		return $this->selector->select(annotation: $declaration[0], write: $write);
+	}//end candidateFor()
+
+	/**
+	 * The object a decision is about, named by its identity and its schema's slug.
+	 *
+	 * @param array{uuid: string, register: string, schema: string} $entry      The object's identity.
+	 * @param string                                                $schemaSlug The schema's slug.
+	 *
+	 * @return AutoTransitionSubject The subject.
+	 */
+	private function subjectOf(array $entry, string $schemaSlug): AutoTransitionSubject {
+		return new AutoTransitionSubject(uuid: $entry['uuid'], register: $entry['register'], schema: $entry['schema'], schemaSlug: $schemaSlug);
+	}//end subjectOf()
 
 	/**
 	 * Re-read the object as stored, or null when it is gone or soft-deleted.

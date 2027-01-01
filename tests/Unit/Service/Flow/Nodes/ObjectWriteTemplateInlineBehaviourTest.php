@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate::class)]
 class ObjectWriteTemplateInlineBehaviourTest extends TestCase {
 
 	public function testAnInlineTemplateWithOneMissingPartIsUnresolved(): void {

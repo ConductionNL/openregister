@@ -53,15 +53,13 @@ class WebhookDeliveryWithhold {
 	 * @spec openspec/changes/webhook-delivery-withhold/specs/webhook-payload-mapping/spec.md#requirement-an-app-can-withhold-one-webhook-delivery-before-it-is-sent
 	 */
 	public function reason(WebhookDelivery $delivery): ?string {
-		$webhook = $delivery->webhook;
-		$request = new WebhookDeliveryRequestedEvent(
-			webhookId: $webhook->getId(),
-			url: (string) $webhook->getUrl(),
-			configuration: $webhook->getConfigurationArray(),
-			eventName: $delivery->event->name,
-			payload: $delivery->event->payload
-		);
-		$this->events->dispatchTyped($request);
+		$request = $this->requestFor(delivery: $delivery);
+		try {
+			$this->events->dispatchTyped($request);
+		} catch (\Throwable $exception) {
+			// Fail closed: a listener that breaks may have been about to withhold, so the delivery waits.
+			return '[WebhookService] Delivery withheld because a listener failed, skipping delivery: '.$exception->getMessage();
+		}
 
 		if ($request->isWithheld() === false) {
 			return null;
@@ -69,4 +67,23 @@ class WebhookDeliveryWithhold {
 
 		return '[WebhookService] Delivery withheld by a listener, skipping delivery: '.$request->withheldReason();
 	}//end reason()
+
+	/**
+	 * The event that asks the listeners about one delivery.
+	 *
+	 * @param WebhookDelivery $delivery The delivery about to be sent.
+	 *
+	 * @return WebhookDeliveryRequestedEvent The event, carrying the target and the payload.
+	 */
+	private function requestFor(WebhookDelivery $delivery): WebhookDeliveryRequestedEvent {
+		$webhook = $delivery->webhook;
+
+		return new WebhookDeliveryRequestedEvent(
+			webhookId: $webhook->getId(),
+			url: (string) $webhook->getUrl(),
+			configuration: $webhook->getConfigurationArray(),
+			eventName: $delivery->event->name,
+			payload: $delivery->event->payload
+		);
+	}//end requestFor()
 }//end class

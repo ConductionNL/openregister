@@ -385,11 +385,7 @@ class CreateFileHandler {
 		$fileName = $run->upload->fileName;
 		$reason = $error->getMessage();
 		if ($error instanceof NotPermittedException) {
-			$this->logger->error(
-				message: '[CreateFileHandler] Permission denied '.self::ACTION_GERUNDS[$action]." file $fileName: $reason",
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return new NotPermittedException("Cannot $action file $fileName: $reason");
+			return $this->permissionRefusal(error: $error, run: $run);
 		}
 
 		$this->logger->error(
@@ -398,5 +394,24 @@ class CreateFileHandler {
 		);
 		return new Exception("Failed to $action file $fileName: $reason");
 	}//end failure()
+
+	/**
+	 * Log a permission refusal and build the NotPermittedException that reports it.
+	 *
+	 * @param NotPermittedException $error The refusal.
+	 * @param FileUploadRun         $run   The run: its action (`create` or `save`) and file name.
+	 *
+	 * @return NotPermittedException The exception to throw.
+	 */
+	private function permissionRefusal(NotPermittedException $error, FileUploadRun $run): NotPermittedException {
+		$action   = $run->action;
+		$fileName = $run->upload->fileName;
+		$reason   = $error->getMessage();
+		$this->logger->error(
+			message: '[CreateFileHandler] Permission denied '.self::ACTION_GERUNDS[$action]." file $fileName: $reason",
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+		return new NotPermittedException("Cannot $action file $fileName: $reason");
+	}//end permissionRefusal()
 
 }//end class

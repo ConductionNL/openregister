@@ -16,6 +16,8 @@ use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
 use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\AppFramework\IAppContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -27,25 +29,25 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Records the mapper calls, log lines and result of massValidate(), per scenario,
  * against fixtures/settings-mass-validate-golden.json. Set UPDATE_GOLDEN=1 to rewrite the fixture.
  * Clock and memory readings are replaced by a fixed marker before comparing.
- *
- * @covers \OCA\OpenRegister\Service\SettingsService
- * @uses   \OCA\OpenRegister\Service\MassValidationRun
- * @uses \OCA\OpenRegister\Service\MassValidationOutcome
- * @uses \OCA\OpenRegister\Service\MassValidationLog
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\MassValidationRequest
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\ValidationChunkResult
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Service\Settings\SettingsOperationHandlers
- * @uses \OCA\OpenRegister\Service\Settings\SettingsStoreHandlers
  */
+#[CoversClass(\OCA\OpenRegister\Service\SettingsService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MassValidationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MassValidationOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MassValidationLog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\MassValidationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ValidationChunkResult::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsOperationHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsStoreHandlers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SettingsServiceMassValidateGoldenTest extends TestCase {
 
 	/**

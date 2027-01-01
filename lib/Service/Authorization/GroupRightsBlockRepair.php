@@ -56,26 +56,40 @@ final class GroupRightsBlockRepair {
 	 */
 	public function repairRules(array $live, array $want): array {
 		$declared = $want['declared'];
-		$managed = $want['groups'];
-		$declaredKeys = array_map($this->rights->ruleKey(...), $declared);
-		$rules = [];
-		$removed = [];
-		$present = [];
+		$kept     = $this->partitionLive(
+			live: $live,
+			managed: $want['groups'],
+			declaredKeys: array_map($this->rights->ruleKey(...), $declared)
+		);
+		$restored = $this->missingRules(declared: $declared, present: $kept['present']);
+
+		return ['rules' => array_merge($kept['rules'], $restored), 'restored' => $restored, 'removed' => $kept['removed']];
+	}//end repairRules()
+
+	/**
+	 * Split the live rules into those kept and those an app-managed group holds without declaring them.
+	 *
+	 * @param list<mixed> $live         The live rules.
+	 * @param string[]    $managed      The groups the app declares.
+	 * @param array       $declaredKeys The keys of the declared rules.
+	 *
+	 * @return array{rules: list<mixed>, removed: list<mixed>, present: list<mixed>} The kept rules, the removed rules and the kept rules' keys.
+	 */
+	private function partitionLive(array $live, array $managed, array $declaredKeys): array {
+		$out = ['rules' => [], 'removed' => [], 'present' => []];
 		foreach ($live as $rule) {
 			$key = $this->rights->ruleKey(rule: $rule);
 			if ($this->isManaged(rule: $rule, managed: $managed) === true && in_array($key, $declaredKeys, true) === false) {
-				$removed[] = $rule;
+				$out['removed'][] = $rule;
 				continue;
 			}
 
-			$rules[] = $rule;
-			$present[] = $key;
+			$out['rules'][]   = $rule;
+			$out['present'][] = $key;
 		}
 
-		$restored = $this->missingRules(declared: $declared, present: $present);
-
-		return ['rules' => array_merge($rules, $restored), 'restored' => $restored, 'removed' => $removed];
-	}//end repairRules()
+		return $out;
+	}//end partitionLive()
 
 	/**
 	 * Whether a rule names one of the groups an app declares.
@@ -123,31 +137,70 @@ final class GroupRightsBlockRepair {
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
 	public function repairBlock(array $live, array $want): array {
-		$declared = $want['declared'];
-		$block = $live;
+		$result  = $this->repairActions(live: $live, want: $want);
+		$emptied = array_values(array_diff(array_keys($live), array_keys($result['block'])));
+
+		return ['block' => self::closeEmptied(block: $result['block'], emptied: $emptied), 'changes' => $result['changes']];
+	}//end repairBlock()
+
+	/**
+	 * Repair every action of a block that holds rules.
+	 *
+	 * @param array<string, mixed>                                          $live The live block.
+	 * @param array{declared: array<string, list<mixed>>, groups: string[]} $want The declared rights, by action, and the groups the app declares.
+	 *
+	 * @return array{block: array<string, mixed>, changes: list<array{group: string, action: string, direction: string}>}
+	 */
+	private function repairActions(array $live, array $want): array {
+		$block   = $live;
 		$changes = [];
-		$emptied = [];
-		foreach (self::rightsActions(live: $live, declared: $declared) as $action) {
-			$repair = $this->repairRules(
-				live: array_values($live[$action] ?? []),
-				want: ['declared' => ($declared[$action] ?? []), 'groups' => $want['groups']]
-			);
+		foreach (self::rightsActions(live: $live, declared: $want['declared']) as $action) {
+			$repair = $this->repairAction(action: $action, live: $live, want: $want);
 			if (self::isUnchanged(repair: $repair) === true) {
 				continue;
 			}
 
-			$block[$action] = $repair['rules'];
-			if ($repair['rules'] === [] && array_key_exists($action, $declared) === false) {
-				// The action was not declared at all: it goes back to absent, not to an empty list.
-				unset($block[$action]);
-				$emptied[] = $action;
-			}
-
+			$block   = self::settle(block: $block, repair: $repair, action: $action, declared: $want['declared']);
 			$changes = array_merge($changes, $this->describeRepair(repair: $repair, action: $action));
-		}//end foreach
+		}
 
-		return ['block' => self::closeEmptied(block: $block, emptied: $emptied), 'changes' => $changes];
-	}//end repairBlock()
+		return ['block' => $block, 'changes' => $changes];
+	}//end repairActions()
+
+	/**
+	 * Repair the rules of one action of a block.
+	 *
+	 * @param string                                                        $action The action.
+	 * @param array<string, mixed>                                          $live   The live block.
+	 * @param array{declared: array<string, list<mixed>>, groups: string[]} $want   The declared rights, by action, and the groups the app declares.
+	 *
+	 * @return array{rules: list<mixed>, restored: list<mixed>, removed: list<mixed>}
+	 */
+	private function repairAction(string $action, array $live, array $want): array {
+		return $this->repairRules(
+			live: array_values($live[$action] ?? []),
+			want: ['declared' => ($want['declared'][$action] ?? []), 'groups' => $want['groups']]
+		);
+	}//end repairAction()
+
+	/**
+	 * Write a repaired action into the block; an action that was not declared at all and ends empty goes back to absent.
+	 *
+	 * @param array<string, mixed>       $block    The block so far.
+	 * @param array{rules: list<mixed>}  $repair   The repair of the action.
+	 * @param string                     $action   The action.
+	 * @param array<string, list<mixed>> $declared The declared rights, by action.
+	 *
+	 * @return array<string, mixed> The block with the action settled.
+	 */
+	private static function settle(array $block, array $repair, string $action, array $declared): array {
+		$block[$action] = $repair['rules'];
+		if ($repair['rules'] === [] && array_key_exists($action, $declared) === false) {
+			unset($block[$action]);
+		}
+
+		return $block;
+	}//end settle()
 
 	/**
 	 * The keys of a live or declared block that hold rules, live order first.

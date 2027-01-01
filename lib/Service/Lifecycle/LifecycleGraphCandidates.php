@@ -46,6 +46,13 @@ final class LifecycleGraphCandidates
 	private readonly GraphMoveCatalogue $graphMoves;
 
 	/**
+	 * Publishes a move's form and checks the values posted to it.
+	 *
+	 * @var GraphMoveForms
+	 */
+	private readonly GraphMoveForms $moveForms;
+
+	/**
 	 * The read of a graph's ordered siblings.
 	 *
 	 * @var GraphSiblingRead
@@ -66,7 +73,8 @@ final class LifecycleGraphCandidates
 		private readonly LifecycleCallerPermission $permission,
 		private readonly Closure $loadSchema
 	) {
-		$this->graphMoves = new GraphMoveCatalogue();
+		$this->moveForms  = new GraphMoveForms();
+		$this->graphMoves = new GraphMoveCatalogue(forms: $this->moveForms);
 		$this->siblings   = new GraphSiblingRead(objectService: $objectService);
 	}//end __construct()
 
@@ -80,6 +88,17 @@ final class LifecycleGraphCandidates
 	public function moves(): GraphMoveCatalogue {
 		return $this->graphMoves;
 	}//end moves()
+
+	/**
+	 * Publishes a move's form and checks the values posted to it, for the apply path.
+	 *
+	 * @return GraphMoveForms
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function forms(): GraphMoveForms {
+		return $this->moveForms;
+	}//end forms()
 
 	/**
 	 * Derive the candidate transitions for a graph-mode object.
@@ -342,7 +361,7 @@ final class LifecycleGraphCandidates
 		$form = $this->graphMoves->moveForm(graph: $graph, targetFinal: $targetFinal);
 
 		return [
-			'published' => $this->graphMoves->withForm(action: $this->buildGraphAction(sibling: $sibling), form: $form),
+			'published' => $this->moveForms->withForm(action: $this->buildGraphAction(sibling: $sibling), form: $form),
 			'write' => [$field => (string)$sibling->getUuid()],
 			'form' => $form,
 		];
@@ -369,17 +388,28 @@ final class LifecycleGraphCandidates
 			return [];
 		}
 
-		return [
-			[
-				'published' => $this->graphMoves->withForm(
-					action: $this->reopenAction(target: $target, reopen: $reopen),
-					form: $reopen['form']
-				),
-				'write' => [$at['field'] => (string)$target->getUuid()],
-				'form' => $reopen['form'],
-			],
-		];
+		return [$this->reopenCandidate(target: $target, reopen: $reopen, field: $at['field'])];
 	}//end reopenCandidates()
+
+	/**
+	 * The one candidate a reopen offers: its published action, the write that performs it and its form.
+	 *
+	 * @param ObjectEntity         $target The sibling the object reopens to.
+	 * @param array<string, mixed> $reopen The declared reopen.
+	 * @param string               $field  The lifecycle field.
+	 *
+	 * @return array{published: array<string, mixed>, write: array<string, mixed>, form: array|null}
+	 */
+	private function reopenCandidate(ObjectEntity $target, array $reopen, string $field): array {
+		return [
+			'published' => $this->moveForms->withForm(
+				action: $this->reopenAction(target: $target, reopen: $reopen),
+				form: $reopen['form']
+			),
+			'write' => [$field => (string)$target->getUuid()],
+			'form' => $reopen['form'],
+		];
+	}//end reopenCandidate()
 
 	/**
 	 * Whether the caller holds the action a reopen requires on this object; false without a schema.

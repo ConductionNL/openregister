@@ -173,7 +173,6 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
-	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
 	 */
 	#[\Override]
 	public function findSubjectObjects(SubjectQuery $query, bool $rbac = true, bool $multitenancy = true): array {
@@ -210,7 +209,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 *
 	 * @return array<string, array{object_id: int, object_uuid: string, gdprEntities: array, subjectFields: array}>
 	 *
-	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	private function discover(SubjectQuery $query, SubjectReadScope $scope): array {
 		$merged = [];

@@ -19,12 +19,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 
 use OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused;
 use OCA\OpenRegister\Service\Integration\McpAnswer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\McpAnswer
- * @uses   \OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\McpAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused::class)]
 class McpAnswerTest extends TestCase {
 
 	public function testPlainJsonAnswerGivesItsResult(): void {

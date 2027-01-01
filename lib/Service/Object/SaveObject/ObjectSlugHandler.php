@@ -420,12 +420,23 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 			return $clash->suffixed;
 		}
 
-		if ($decision->log === true) {
-			$this->log->collision(clash: $clash);
-		}
-
+		$this->logCollision(clash: $clash, log: $decision->log);
 		return null;
 	}//end decide()
+
+	/**
+	 * Log a clash that leaves the object without a slug, when the decision asks for it.
+	 *
+	 * @param ObjectSlugClash $clash The wanted slug, its holder and the suffixed slug tried.
+	 * @param bool            $log   Whether this decision logs a clash.
+	 *
+	 * @return void
+	 */
+	private function logCollision(ObjectSlugClash $clash, bool $log): void {
+		if ($log === true) {
+			$this->log->collision(clash: $clash);
+		}
+	}//end logCollision()
 
 	/**
 	 * The suffixed slug to try when the wanted one is held, or null when the schema has no suffix.

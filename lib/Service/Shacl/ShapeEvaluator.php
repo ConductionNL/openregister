@@ -44,6 +44,12 @@ use EasyRdf\Resource;
  * EVALUATION_CAP shape evaluations in one `validate()`, it throws
  * PathLimitExceededException (`shacl_limits_exceeded`), never a silent pass.
  *
+ * The counters, the depth, the compiled shapes and the data graph of one
+ * `validate()` live in fields that every call resets, so one instance runs
+ * one validation at a time: a `validate()` started from inside another on the
+ * same instance (a listener, a nested check) resets the outer call's state.
+ * Use a separate instance for a nested validation.
+ *
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
  */
 final class ShapeEvaluator {
@@ -155,6 +161,24 @@ final class ShapeEvaluator {
 			$values = $this->paths->values(data: $this->data, focus: $focus, path: $shape['path']);
 		}
 
+		$results = $this->constraintResults(shape: $shape, focus: $focus, values: $values);
+		foreach ($shape['properties'] as $property) {
+			$results = array_merge($results, $this->nested(property: $property, values: $values));
+		}
+
+		return $results;
+	}//end evaluate()
+
+	/**
+	 * The results of a shape's own constraints on its value nodes, one per offending value.
+	 *
+	 * @param array<string, mixed>         $shape  The shape.
+	 * @param Resource|Literal             $focus  The focus node.
+	 * @param array<int, Resource|Literal> $values The shape's value nodes.
+	 *
+	 * @return array<int, ShaclResult>
+	 */
+	private function constraintResults(array $shape, Resource|Literal $focus, array $values): array {
 		$results = [];
 		foreach ($shape['constraints'] as [$iri, $parameters]) {
 			foreach ($this->registry->component(iri: $iri)->validate($this->data, $focus, $values, $parameters) as $value) {
@@ -169,12 +193,8 @@ final class ShapeEvaluator {
 			}
 		}
 
-		foreach ($shape['properties'] as $property) {
-			$results = array_merge($results, $this->nested(property: $property, values: $values));
-		}
-
 		return $results;
-	}//end evaluate()
+	}//end constraintResults()
 
 	/**
 	 * The results of one `sh:property` shape on each value node, one level deeper.

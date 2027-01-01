@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use InvalidArgumentException;
 use LengthException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
 /**
  * A total, grouped or series section whose template's `dataSource.type` is
@@ -213,7 +214,8 @@ class ReportAuditTrailCounts {
 	}//end series()
 
 	/**
-	 * A grouped section's rows: largest first, then by key, with the listed rows kept.
+	 * A grouped section's rows: largest first, then by key, with the listed rows kept,
+	 * then ordered and cut as the section asks.
 	 *
 	 * @param ReportSectionRun       $run    The section.
 	 * @param array<int|string, int> $counts The entries per group.
@@ -232,34 +234,28 @@ class ReportAuditTrailCounts {
 			static fn (array $left, array $right): int => [$right['value'], $left['key']] <=> [$left['value'], $right['key']]
 		);
 
-		return (new ReportSectionRows())->withListedRows(groups: self::limited(run: $run, groups: $groups), rows: ($run->section['rows'] ?? []));
+		return self::shaped(run: $run, groups: $groups);
 	}//end ranked()
 
 	/**
-	 * The largest groups a section's `limit` keeps; all of them without one.
+	 * The groups with the listed rows kept, then ordered and cut; without `other` the trail keeps only the `limit` largest groups.
 	 *
 	 * @param ReportSectionRun                 $run    The section.
-	 * @param array<int, array<string, mixed>> $groups The groups, largest first.
+	 * @param array<int, array<string, mixed>> $groups The groups, largest first, then by key.
 	 *
-	 * @return array<int, array<string, mixed>> The groups kept.
+	 * @return array<int, array<string, mixed>>
 	 *
-	 * @throws InvalidArgumentException When `limit` is not a positive integer.
+	 * @throws InvalidArgumentException When `limit` or another ordering option is malformed.
 	 *
 	 * @spec openspec/changes/report-audit-trail-entries/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-can-keep-its-largest-groups
 	 */
-	private static function limited(ReportSectionRun $run, array $groups): array {
-		if (array_key_exists('limit', $run->section) === false) {
-			return $groups;
-		}
+	private static function shaped(ReportSectionRun $run, array $groups): array {
+		$section = ['metric' => AggregationQuery::METRIC_COUNT] + $run->section + ['other' => false];
+		$rows    = new ReportSectionRows();
+		$rows->assertRanking(section: $section, index: (string)($run->section['title'] ?? 'audit trail'));
 
-		$limit = $run->section['limit'];
-		if (is_int($limit) === false || $limit < 1) {
-			throw new InvalidArgumentException('The `limit` of a grouped section MUST be a positive integer');
-		}
-
-		return array_slice($groups, 0, $limit);
-	}//end limited()
-
+		return $rows->shaped(groups: $groups, section: $section);
+	}//end shaped()
 
 	/**
 	 * The column filters of the walk: register, schema, the section's filters and the period.

@@ -124,7 +124,7 @@ final class LifecycleGraphMode {
 	 */
 	private function saveMatch(TransitionRequest $request, array $match): ObjectEntity {
 		$field      = $match['field'];
-		$accepted   = $this->candidates->moves()->acceptedValues(form: $match['form'], data: $request->data, action: $request->action);
+		$accepted   = $this->candidates->forms()->acceptedValues(form: $match['form'], data: $request->data, action: $request->action);
 		$objectData = $request->object->getObject();
 		$from       = (string)($objectData[$field] ?? '');
 		$objectData = array_merge($objectData, $accepted, $match['write']);

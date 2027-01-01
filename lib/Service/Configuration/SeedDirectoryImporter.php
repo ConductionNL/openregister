@@ -317,21 +317,33 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 		}
 
 		try {
-			$result = (new WriteCause())->runAs(
-				frame: new CauseFrame(cause: WriteCause::SEED, run: 'seed-' . substr($digest, 0, 12)),
-				operation: fn (): array => $this->importer->importApp(import: new AppImport(
-					appId: self::APP_ID_PREFIX . $this->baseName(name: $entry['name']),
-					data: $data,
-					version: $this->version(data: $data),
-					force: false
-				))
-			);
+			$result = $this->runImport(seed: ['name' => $entry['name'], 'data' => $data], digest: $digest);
 		} catch (Throwable $e) {
 			return SeedFileEntry::failed(file: $entry['name'], reason: $entry['name'] . ' could not be imported: ' . $e->getMessage());
 		}
 
 		return SeedFileEntry::fromResult(file: $entry['name'], result: $result);
 	}//end importEntry()
+
+	/**
+	 * Import one decoded seed file as the seed cause of this directory's digest.
+	 *
+	 * @param array{name: string, data: array<string, mixed>} $seed   The file name and its decoded content.
+	 * @param string                                          $digest The directory's digest.
+	 *
+	 * @return array The import result.
+	 */
+	private function runImport(array $seed, string $digest): array {
+		return (new WriteCause())->runAs(
+			frame: new CauseFrame(cause: WriteCause::SEED, run: 'seed-' . substr($digest, 0, 12)),
+			operation: fn (): array => $this->importer->importApp(import: new AppImport(
+				appId: self::APP_ID_PREFIX . $this->baseName(name: $seed['name']),
+				data: $seed['data'],
+				version: $this->version(data: $seed['data']),
+				force: false
+			))
+		);
+	}//end runImport()
 
 	/**
 	 * The file name without `.json`, lower-cased and limited to safe characters.

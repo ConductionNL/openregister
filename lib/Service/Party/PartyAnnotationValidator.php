@@ -149,7 +149,7 @@ class PartyAnnotationValidator {
 	 *
 	 * @return array<int, array{code: string, message: string}> Errors.
 	 *
-	 * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
 	 */
 	private function validateProfile(array $annotation, array $schema): array {
 		if (array_key_exists('profile', $annotation) === false) {
@@ -157,20 +157,40 @@ class PartyAnnotationValidator {
 		}
 
 		$name    = $annotation['profile'];
-		$profile = null;
-		if (is_string($name) === true) {
-			$profile = (new PartyProfiles())->find(name: trim($name));
-		}
-
+		$profile = self::shippedProfile(name: $name);
 		if ($profile === null) {
-			return [
-				[
-					'code' => 'party.unknown-profile',
-					'message' => sprintf('x-openregister-party "profile" names %s, which is not a profile OpenRegister ships.', json_encode($name)),
-				],
-			];
+			return [self::unknownProfile(name: $name)];
 		}
 
 		return $profile->departures(declared: (array) ($schema['properties'] ?? []));
 	}//end validateProfile()
+
+	/**
+	 * The error for a declared profile OpenRegister does not ship.
+	 *
+	 * @param mixed $name The declared profile name.
+	 *
+	 * @return array{code: string, message: string} The error.
+	 */
+	private static function unknownProfile(mixed $name): array {
+		return [
+			'code' => 'party.unknown-profile',
+			'message' => sprintf('x-openregister-party "profile" names %s, which is not a profile OpenRegister ships.', json_encode($name)),
+		];
+	}//end unknownProfile()
+
+	/**
+	 * The shipped profile a declared name points at, or null when the name is not a string or not shipped.
+	 *
+	 * @param mixed $name The declared profile name.
+	 *
+	 * @return PartyProfile|null The profile.
+	 */
+	private static function shippedProfile(mixed $name): ?PartyProfile {
+		if (is_string($name) === false) {
+			return null;
+		}
+
+		return (new PartyProfiles())->find(name: trim($name));
+	}//end shippedProfile()
 }//end class

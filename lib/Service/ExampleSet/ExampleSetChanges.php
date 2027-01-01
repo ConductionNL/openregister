@@ -229,11 +229,9 @@ class ExampleSetChanges {
 	public function follow(array $change, array $entry, array $context, bool $refresh): array {
 		$entry  = $this->follower->heldOnly(change: $change, entry: $entry);
 		$gained = $this->follower->gained(change: $change, entry: $entry);
-		$unchanged = ['error' => '', 'entry' => $entry, 'wrote' => false];
-		$idle      = self::isIdle(refresh: $refresh, gained: $gained);
-		$gone      = $this->isGoneWhileIdle(idle: $idle, entry: $entry);
-		if ($idle === true && $gone === false) {
-			return $unchanged;
+		$gone   = $this->isGoneWhileIdle(idle: self::isIdle(refresh: $refresh, gained: $gained), entry: $entry);
+		if (self::isIdle(refresh: $refresh, gained: $gained) === true && $gone === false) {
+			return self::unchanged(entry: $entry);
 		}
 
 		$resolved = $this->resolve(change: $change, context: $context);
@@ -241,14 +239,21 @@ class ExampleSetChanges {
 			return $this->madeAfresh(change: $change, resolved: $resolved, entry: $entry);
 		}
 
-		if ($gone === true) {
-			return $unchanged;
-		}
-
 		$held = new ExampleSetHeldChange(change: $change, entry: $entry, resolved: $resolved, refresh: $refresh);
 
-		return $this->follower->write(held: $held, gained: $gained);
+		return match ($gone) { true => self::unchanged(entry: $entry), false => $this->follower->write(held: $held, gained: $gained) };
 	}//end follow()
+
+	/**
+	 * The result of a follow that writes nothing: the entry to hold, unchanged.
+	 *
+	 * @param array<string, mixed> $entry The held entry.
+	 *
+	 * @return array{error: string, entry: array<string, mixed>, wrote: bool}
+	 */
+	private static function unchanged(array $entry): array {
+		return ['error' => '', 'entry' => $entry, 'wrote' => false];
+	}//end unchanged()
 
 	/**
 	 * Whether, with nothing to refresh or gain, the held object is gone.

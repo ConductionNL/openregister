@@ -10,6 +10,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Controller\Support\ObjectRequestParams;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -20,10 +21,9 @@ use ReflectionClass;
  * Every case feeds one value to one parser and compares the answer with
  * fixtures/objects-request-params-golden.json. Set UPDATE_GOLDEN=1 to rewrite
  * the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @covers \OCA\OpenRegister\Controller\Support\ObjectRequestParams
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectRequestParams::class)]
 class ObjectsControllerRequestParamsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-request-params-golden.json';
 

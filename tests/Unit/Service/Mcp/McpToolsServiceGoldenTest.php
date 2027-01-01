@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Mcp;
 use Exception;
 use OCA\OpenRegister\Mcp\IMcpToolProvider;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,9 +36,8 @@ use TypeError;
  * result (JSON-encoded, so an empty object stays distinct from an empty list),
  * every provider invocation and every log entry are compared with
  * fixtures/mcp-tools-service-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService::class)]
 class McpToolsServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/mcp-tools-service-golden.json';
 

@@ -80,7 +80,7 @@ class ExportGate implements ExportGateInterface {
 	 * @return JSONResponse|null The refusal, or null when the export may run.
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-export-is-its-own-permission-verb-req-exp-001
-	 * @spec openspec/changes/archive/2026-12-07-export-row-grants-for-a-named-object/specs/authorization-rbac/spec.md
+	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
 	#[\Override]
 	public function refusalFor(Schema|null $schema, string $profile, int|null $registerId = null, ObjectEntity|null $object = null): JSONResponse|null {

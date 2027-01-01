@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectNoteAsRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -71,9 +72,8 @@ class ObjectNoteAsRights implements ObjectNoteAsRightsInterface {
 			return false;
 		}
 
-		$schema   = $this->schemas->find((string)$object->getSchema());
-		$declared = ($this->permissions->resolveAuthorization(schema: $schema, object: $object)[self::VERB] ?? null);
-		if (is_array($declared) === false || $declared === []) {
+		$schema = $this->schemas->find((string)$object->getSchema());
+		if ($this->declaresNoteAs(schema: $schema, object: $object) === false) {
 			return false;
 		}
 
@@ -83,4 +83,18 @@ class ObjectNoteAsRights implements ObjectNoteAsRightsInterface {
 				->about(object: $object, register: null)
 		);
 	}//end mayNoteAsOnObject()
+
+	/**
+	 * Whether the object's block declares `noteAs` with at least one rule.
+	 *
+	 * @param Schema       $schema The object's schema.
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return bool True when the verb is declared and not empty.
+	 */
+	private function declaresNoteAs(Schema $schema, ObjectEntity $object): bool {
+		$declared = ($this->permissions->resolveAuthorization(schema: $schema, object: $object)[self::VERB] ?? null);
+
+		return is_array($declared) === true && $declared !== [];
+	}//end declaresNoteAs()
 }//end class

@@ -18,15 +18,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 
 use OCA\OpenRegister\Service\Integration\ActivityFeedExport;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A row that is no array is skipped; an undated row exports an empty moment.
- *
- * @covers \OCA\OpenRegister\Service\Integration\ActivityFeedExport
- * @uses   \OCA\OpenRegister\Service\Export\SpreadsheetCell
- * @uses   \OCA\OpenRegister\Kernel\Contracts\CsvCell
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\ActivityFeedExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
 class ActivityFeedExportRowsTest extends TestCase {
 
 	/**

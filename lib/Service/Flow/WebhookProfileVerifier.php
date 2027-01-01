@@ -71,17 +71,11 @@ class WebhookProfileVerifier {
 	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-may-verify-with-alternative-credentials
 	 */
 	public function admits(array $config, WebhookCall $call): bool {
-		try {
-			$profiles = WebhookVerificationProfile::allFromConfig(config: $config);
-		} catch (InvalidArgumentException) {
-			return false;
-		}
-
 		if (trim($call->actingUserId) === '') {
 			return false;
 		}
 
-		foreach ($profiles as $profile) {
+		foreach (self::profilesOf(config: $config) as $profile) {
 			if ($this->verify(profile: $profile, call: $call) === true) {
 				return true;
 			}
@@ -89,6 +83,21 @@ class WebhookProfileVerifier {
 
 		return false;
 	}//end admits()
+
+	/**
+	 * The profile and its alternatives a trigger's config declares; none when the profile is malformed.
+	 *
+	 * @param array<string, mixed> $config The trigger node's config.
+	 *
+	 * @return list<WebhookVerificationProfile> The profiles, so a malformed one admits no call.
+	 */
+	private static function profilesOf(array $config): array {
+		try {
+			return WebhookVerificationProfile::allFromConfig(config: $config);
+		} catch (InvalidArgumentException) {
+			return [];
+		}
+	}//end profilesOf()
 
 	/**
 	 * Whether the call carries a valid signature under the profile.
@@ -101,13 +110,12 @@ class WebhookProfileVerifier {
 	 * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-verifies-a-signature-by-a-profile
 	 */
 	public function verify(WebhookVerificationProfile $profile, WebhookCall $call): bool {
-		$message = $profile->messageOf(raw: $call->raw, headers: $call->headers);
-		$given   = $profile->givenOf(headers: $call->headers);
-		if ($message === null || $given === '' || $profile->isFresh(headers: $call->headers, now: $this->time->getTime()) === false) {
+		$parts = $this->signedParts(profile: $profile, call: $call);
+		if ($parts === null) {
 			return false;
 		}
 
-		$signature = new HmacSignature(scheme: $profile->rule->scheme, message: $message, given: $given);
+		$signature = new HmacSignature(scheme: $profile->rule->scheme, message: $parts[0], given: $parts[1]);
 
 		return $this->broker->verifyHmac(
 			check: new HmacCheck(
@@ -118,6 +126,24 @@ class WebhookProfileVerifier {
 			)
 		);
 	}//end verify()
+
+	/**
+	 * The signed message and the signature the call carries, or null when a part is missing or the timestamp is stale.
+	 *
+	 * @param WebhookVerificationProfile $profile The trigger's profile.
+	 * @param WebhookCall                $call    The call and the flow's credential identity.
+	 *
+	 * @return array{0: string, 1: string}|null The message and the given signature.
+	 */
+	private function signedParts(WebhookVerificationProfile $profile, WebhookCall $call): ?array {
+		$message = $profile->messageOf(raw: $call->raw, headers: $call->headers);
+		$given   = $profile->givenOf(headers: $call->headers);
+		if ($message === null || $given === '' || $profile->isFresh(headers: $call->headers, now: $this->time->getTime()) === false) {
+			return null;
+		}
+
+		return [$message, $given];
+	}//end signedParts()
 
 	/**
 	 * The app the broker checks the credential's allowedApps against: the flow's owning app, else {@see APP_ID}.

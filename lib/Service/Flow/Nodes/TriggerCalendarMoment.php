@@ -41,7 +41,7 @@ use RuntimeException;
  * outside the calendar's working hours moves to the next opening. A date
  * without a time is midnight in the calendar's zone, or in UTC without one.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class TriggerCalendarMoment {
 
@@ -79,7 +79,7 @@ final class TriggerCalendarMoment {
 	 *
 	 * @throws \InvalidArgumentException When the offset is not an ISO 8601 duration.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function moment(mixed $value, string $offset, ?WorkingCalendar $calendar): ?DateTimeImmutable {
 		$date = self::date(value: $value, zone: self::zoneOf(calendar: $calendar));
@@ -186,20 +186,11 @@ final class TriggerCalendarMoment {
 	 * @throws \RuntimeException When the calendar has no working day within the horizon.
 	 */
 	private static function opening(DateTimeImmutable $moment, WorkingCalendar $calendar): DateTimeImmutable {
-		$opens  = $calendar->getDayStartsAtMinute();
-		$closes = $calendar->getDayEndsAtMinute();
 		$cursor = $moment;
 		for ($day = 0; $day < self::OPENING_HORIZON_DAYS; $day++) {
-			if ($calendar->isWorkingDay($cursor) === true) {
-				$opening = $cursor->setTime(intdiv($opens, 60), ($opens % 60));
-				$closing = $cursor->setTime(intdiv($closes, 60), ($closes % 60));
-				if ($cursor < $opening) {
-					return $opening;
-				}
-
-				if ($cursor < $closing) {
-					return $cursor;
-				}
+			$found = self::openingOn(cursor: $cursor, calendar: $calendar);
+			if ($found !== null) {
+				return $found;
 			}
 
 			$cursor = $cursor->modify('+1 day')->setTime(0, 0);
@@ -209,6 +200,29 @@ final class TriggerCalendarMoment {
 			sprintf('The working calendar "%s" has no working day in the next %d days.', $calendar->getSlug(), self::OPENING_HORIZON_DAYS)
 		);
 	}//end opening()
+
+	/**
+	 * The cursor itself when it falls in working hours, the day's opening when it falls before it, else null.
+	 *
+	 * @param DateTimeImmutable $cursor   The moment, in the calendar's zone.
+	 * @param WorkingCalendar   $calendar The calendar.
+	 *
+	 * @return DateTimeImmutable|null Null when the day has no working time left at the cursor.
+	 */
+	private static function openingOn(DateTimeImmutable $cursor, WorkingCalendar $calendar): ?DateTimeImmutable {
+		if ($calendar->isWorkingDay($cursor) === false) {
+			return null;
+		}
+
+		$opens   = $calendar->getDayStartsAtMinute();
+		$closes  = $calendar->getDayEndsAtMinute();
+		$opening = $cursor->setTime(intdiv($opens, 60), ($opens % 60));
+		if ($cursor < $opening) {
+			return $opening;
+		}
+
+		return ($cursor < $cursor->setTime(intdiv($closes, 60), ($closes % 60))) ? $cursor : null;
+	}//end openingOn()
 
 	/**
 	 * The date a property value holds, or null.

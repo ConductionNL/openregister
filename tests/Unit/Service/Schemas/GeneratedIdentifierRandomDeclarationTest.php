@@ -26,21 +26,23 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use DateTimeImmutable;
 use LogicException;
+use OCA\OpenRegister\Service\Schemas\SequenceDraw;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
 use OCA\OpenRegister\Service\Schemas\RandomSequenceCode;
-use OCA\OpenRegister\Service\Schemas\SequenceDraw;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-GID-004: a sequence declared random renders `{seq}` as a code.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
- * @uses   \OCA\OpenRegister\Service\Schemas\RandomSequenceCode
- * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RandomSequenceCode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SequenceDraw::class)]
 final class GeneratedIdentifierRandomDeclarationTest extends TestCase {
 
 	/**

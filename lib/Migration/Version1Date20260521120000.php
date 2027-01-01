@@ -130,16 +130,14 @@ class Version1Date20260521120000 extends SimpleMigrationStep {
 	 */
 	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
-		$isPostgres = ($this->connection->getDatabaseProvider() === IDBConnection::PLATFORM_POSTGRES);
-
-		$affectedTables = $this->findAffectedTables(isPostgres: $isPostgres);
+		$affectedTables = $this->findAffectedTables(isPostgres: $this->isPostgres());
 
 		if (\count($affectedTables) === 0) {
 			$output->info(message: 'No dynamic openregister tables have the bare `_uuid` index — nothing to repair.');
 			return;
 		}
 
-		$dropped = $this->dropBareUuidIndexes(output: $output, affectedTables: $affectedTables, isPostgres: $isPostgres);
+		$dropped = $this->dropBareUuidIndexes(output: $output, affectedTables: $affectedTables);
 		$output->info(message: sprintf('Dropped bare `_uuid` index on %d of %d dynamic openregister table(s).', $dropped, \count($affectedTables)));
 	}//end postSchemaChange()
 
@@ -148,17 +146,25 @@ class Version1Date20260521120000 extends SimpleMigrationStep {
 	 *
 	 * @param IOutput $output Output for the migration process
 	 * @param string[] $affectedTables Tables carrying a bare `_uuid` index
-	 * @param bool $isPostgres Whether the platform is PostgreSQL
 	 *
 	 * @return int Number of indexes actually dropped
 	 */
-	private function dropBareUuidIndexes(IOutput $output, array $affectedTables, bool $isPostgres): int {
-		if ($isPostgres === true) {
+	private function dropBareUuidIndexes(IOutput $output, array $affectedTables): int {
+		if ($this->isPostgres() === true) {
 			return $this->dropBareUuidIndexesPostgres(output: $output, affectedTables: $affectedTables);
 		}
 
 		return $this->dropBareUuidIndexesMysql(output: $output, affectedTables: $affectedTables);
 	}//end dropBareUuidIndexes()
+
+	/**
+	 * Whether the database is PostgreSQL.
+	 *
+	 * @return bool
+	 */
+	private function isPostgres(): bool {
+		return $this->connection->getDatabaseProvider() === IDBConnection::PLATFORM_POSTGRES;
+	}//end isPostgres()
 
 	/**
 	 * Drop the bare `_uuid` index on PostgreSQL.

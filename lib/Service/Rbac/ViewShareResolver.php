@@ -177,7 +177,7 @@ class ViewShareResolver implements ViewShareResolverInterface, ViewShareRulesInt
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-10-30-saved-view-user-shares/tasks.md#task-1
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-can-be-shared-with-users-in-read-or-write-mode
 	 */
 	private function shareNames(array $share, ViewerReach $reach): bool {
 		if (isset($share['user']) === true) {
@@ -355,7 +355,6 @@ class ViewShareResolver implements ViewShareResolverInterface, ViewShareRulesInt
 	 * @return array<int, array{code: string, message: string}> The findings.
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
-	 * @spec openspec/changes/archive/2026-10-30-saved-view-user-shares/tasks.md#task-2
 	 */
 	public function validateShares(mixed $sharedWith, ShareTargetLookup $lookup): array {
 		return (new ViewShareListValidator())->findings(

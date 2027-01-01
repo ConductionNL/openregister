@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.1
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-nothing-is-written-until-a-person-has-checked-it-req-rrs-002-carried-from-filinq-req-rwb-02
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -40,26 +40,28 @@ use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Decisions on an entity relation are explicit and name who took them.
- *
- * @covers \OCA\OpenRegister\Db\EntityRelationMapper
- * @covers \OCA\OpenRegister\Db\EntityRelation
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114100100
- * @uses   \OCA\OpenRegister\Db\DecisionMetadataEdit
- * @uses   \OCA\OpenRegister\Db\DecisionMetadataChange
- * @uses   \OCA\OpenRegister\Db\EntityRelation\EntityRelationFieldTypes
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses   \OCA\OpenRegister\Exception\CustomValidationException
- * @uses   \OCA\OpenRegister\Service\Registers\EntityEventPublisher
- * @uses   \OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent
- * @uses   \OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261114100100::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DecisionMetadataEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DecisionMetadataChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation\EntityRelationFieldTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelationDecisionNotices::class)]
 class EntityRelationDecisionTest extends TestCase {
 
 	/**

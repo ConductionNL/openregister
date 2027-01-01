@@ -623,7 +623,7 @@ class FlowRunAttributionTest extends TestCase {
 			// send an operator to different places, and reporting a revocation
 			// as a permission error against the acted-as user sends them to the
 			// RBAC configuration of somebody who did nothing wrong.
-			$this->assertSame(DelegationVerdict::REASON_REVOKED, $e->getVerdict()->reason);
+			$this->assertSame(DelegationVerdict::REASON_REVOKED, $e->getVerdict()->reason());
 			$this->assertSame('alice', $e->getPrincipal());
 			$this->assertSame('carol', $e->getActingAs());
 		}
@@ -676,7 +676,7 @@ class FlowRunAttributionTest extends TestCase {
 			$this->service($this->delegatingFlow())->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: 'schedule'));
 			$this->fail('an unverifiable delegation must not run');
 		} catch (DelegationRefused $e) {
-			$this->assertSame(DelegationVerdict::REASON_UNREADABLE, $e->getVerdict()->reason);
+			$this->assertSame(DelegationVerdict::REASON_UNREADABLE, $e->getVerdict()->reason());
 		}
 	}
 }
