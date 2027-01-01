@@ -185,7 +185,9 @@ class ReportRowSections {
 	 * @return boolean
 	 */
 	private static function isGroupedWithMetrics(array $section): bool {
-		return (string)($section['type'] ?? 'grouped') === 'grouped' && isset($section['metrics']) === true && is_string($section['condition'] ?? null) === true;
+		$hasCondition = is_string($section['condition'] ?? null) === true;
+
+		return (string)($section['type'] ?? 'grouped') === 'grouped' && isset($section['metrics']) === true && $hasCondition === true;
 	}//end isGroupedWithMetrics()
 
 	/**
