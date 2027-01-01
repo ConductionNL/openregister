@@ -20,11 +20,13 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
+use OCA\OpenRegister\Search\Service\Reporting\InstancePairAnswer;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceRoute;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportInstanceRoute::class)]
@@ -33,7 +35,10 @@ use PHPUnit\Framework\TestCase;
 final class ReportInstanceRouteTest extends TestCase {
 
 	private function runner(): ReportInstanceObjects {
-		return new ReportInstanceObjects($this->createMock(RegisterSchemaPairsInterface::class), $this->createMock(AdhocAggregationInterface::class));
+		return new ReportInstanceObjects(
+			$this->createMock(RegisterSchemaPairsInterface::class),
+			new InstancePairAnswer($this->createMock(AdhocAggregationInterface::class), $this->createMock(LoggerInterface::class))
+		);
 	}//end runner()
 
 	public function testAnInstanceWideSectionGoesToTheInstanceRunner(): void {

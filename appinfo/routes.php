@@ -1079,6 +1079,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'photoLinks#index',        'url' => '/api/objects/{register}/{schema}/{id}/photos',         'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
         ['name' => 'photoLinks#createAndLink','url' => '/api/objects/{register}/{schema}/{id}/photos/new',     'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         ['name' => 'photoLinks#link',         'url' => '/api/objects/{register}/{schema}/{id}/photos',         'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
+        ['name' => 'photoExif#files',         'url' => '/api/objects/{register}/{schema}/{id}/photos/{albumId}/files', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+', 'albumId' => '[0-9]+']],
         ['name' => 'photoExif#exif',          'url' => '/api/objects/{register}/{schema}/{id}/photos/{albumId}/files/{fileId}/exif', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+', 'albumId' => '[0-9]+', 'fileId' => '[0-9]+']],
         ['name' => 'photoLinks#destroy',      'url' => '/api/objects/{register}/{schema}/{id}/photos/{albumId}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+', 'albumId' => '[0-9]+']],
 

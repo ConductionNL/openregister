@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\Configuration\DescriptorConfigIds;
-use OCA\OpenRegister\Service\Configuration\DescriptorConfigIdsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -86,7 +86,7 @@ final class F12DescriptorConfigIdsInterfaceTest extends TestCase {
 	}//end hiddenClasses()
 
 	/**
-	 * The class implements the interface, and the interface lives in the class's own component.
+	 * The class implements the interface, and the interface is a Configuration contract in the Kernel.
 	 *
 	 * @param class-string $contract The interface.
 	 *
@@ -97,9 +97,27 @@ final class F12DescriptorConfigIdsInterfaceTest extends TestCase {
 		[$class] = self::BINDINGS[$contract];
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-		$this->assertSame(explode('\\', $class)[2], explode('\\', $contract)[2], 'Declared in its own component');
+		$this->assertSame(
+			expected: 'OCA\\OpenRegister\\Kernel\\Contracts\\Configuration',
+			actual: (new \ReflectionClass(objectOrClass: $contract))->getNamespaceName(),
+			message: 'Declared as a Configuration contract'
+		);
 		$this->assertSame((new \ReflectionClass($contract))->getConstants(), array_intersect_key((new \ReflectionClass($class))->getConstants(), (new \ReflectionClass($contract))->getConstants()), 'Every id still resolves on the class');
 	}//end testTheClassImplementsTheInterface()
+
+	/**
+	 * The name the interface had in lib/Service/Configuration still resolves to the contract.
+	 *
+	 * @return void
+	 */
+	public function testTheFormerNameResolvesToTheContract(): void {
+		$formerName = 'OCA\\OpenRegister\\Service\\Configuration\\DescriptorConfigIdsInterface';
+		$this->assertTrue(condition: interface_exists(interface: $formerName), message: $formerName . ' still resolves');
+		$this->assertSame(
+			expected: DescriptorConfigIdsInterface::class,
+			actual: (new \ReflectionClass(objectOrClass: $formerName))->getName()
+		);
+	}//end testTheFormerNameResolvesToTheContract()
 
 	/**
 	 * No lib file outside the class's component names the class.

@@ -20,6 +20,7 @@ use OCA\OpenRegister\Service\Photos\PhotoRef;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -85,6 +86,43 @@ final class AlbumPhotoFileTest extends TestCase {
 	}//end testWithoutPhotosNothingIsFound()
 
 	/**
+	 * A linked album lists its photos in the album's order, with name, type and preview URL.
+	 *
+	 * @return void
+	 */
+	public function testALinkedAlbumListsItsPhotosInOrder(): void {
+		$photos = $this->subject(linked: true, albumFiles: [43, 41, 42], node: null)->listIn(objectUuid: 'obj-1', albumId: 7);
+
+		$this->assertSame(expected: [43, 41, 42], actual: array_column(array: $photos, column_key: 'fileId'));
+		$this->assertSame(expected: 'photo-43.jpg', actual: $photos[0]['name']);
+		$this->assertSame(expected: 'image/jpeg', actual: $photos[0]['mimetype']);
+		$this->assertSame(expected: '/preview/43', actual: $photos[0]['previewUrl']);
+	}//end testALinkedAlbumListsItsPhotosInOrder()
+
+	/**
+	 * An album that is not linked to the object is not listed at all.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlinkedAlbumIsNotListed(): void {
+		$this->assertNull(actual: $this->subject(linked: false, albumFiles: [42], node: null)->listIn(objectUuid: 'obj-1', albumId: 7));
+	}//end testAnUnlinkedAlbumIsNotListed()
+
+	/**
+	 * A linked album Photos cannot read lists no photos.
+	 *
+	 * @return void
+	 */
+	public function testWithoutPhotosALinkedAlbumListsNothing(): void {
+		$links = $this->createMock(type: PhotoLinkMapperInterface::class);
+		$links->method('findByObjectAndAlbum')->willReturn($this->link(owner: 'anna'));
+		$container = $this->createMock(type: ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('no Photos'));
+
+		$this->assertSame(expected: [], actual: (new AlbumPhotoFile(links: $links, container: $container))->listIn(objectUuid: 'obj-1', albumId: 7));
+	}//end testWithoutPhotosALinkedAlbumListsNothing()
+
+	/**
 	 * The subject with a link, an album and a node.
 	 *
 	 * @param bool        $linked     Whether the album is linked to the object.
@@ -111,6 +149,14 @@ final class AlbumPhotoFileTest extends TestCase {
 						public function getFileId(): int {
 							return $this->id;
 						}
+
+						public function getName(): string {
+							return 'photo-'.$this->id.'.jpg';
+						}
+
+						public function getMimeType(): string {
+							return 'image/jpeg';
+						}
 					},
 					$this->ids
 				);
@@ -121,8 +167,17 @@ final class AlbumPhotoFileTest extends TestCase {
 		$root = $this->createMock(type: IRootFolder::class);
 		$root->method('getUserFolder')->with($owner)->willReturn($folder);
 
+		$urls = $this->createMock(type: IURLGenerator::class);
+		$urls->method('linkToRoute')->willReturnCallback(static fn (string $route, array $args): string => '/preview/'.$args['fileId']);
+
 		$container = $this->createMock(type: ContainerInterface::class);
-		$container->method('get')->willReturnCallback(static fn (string $id): object => ($id === AlbumPhotoFile::ALBUM_MAPPER) ? $mapper : $root);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => match ($id) {
+				AlbumPhotoFile::ALBUM_MAPPER => $mapper,
+				IURLGenerator::class => $urls,
+				default => $root,
+			}
+		);
 
 		return new AlbumPhotoFile(links: $links, container: $container);
 	}//end subject()

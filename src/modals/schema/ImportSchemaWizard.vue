@@ -49,7 +49,7 @@
 							}}</span>
 						</button>
 					</li>
-					<li>
+					<li v-if="uploadAvailable">
 						<button
 							type="button"
 							class="or-import-wizard__card"
@@ -463,6 +463,7 @@ import {
 	propertyWarnings,
 	resultRows,
 	targetFields,
+	UPLOAD_AVAILABLE,
 	UPLOAD_SOURCE,
 	uploadPayload,
 	warningText,
@@ -499,6 +500,7 @@ export default {
 		const transfer = navigationStore.transferData || {}
 		return {
 			UPLOAD_SOURCE,
+			uploadAvailable: UPLOAD_AVAILABLE,
 			navigationStore,
 			importStore: useSchemaImportStore(),
 			...wizardStart(transfer),
