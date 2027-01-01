@@ -509,7 +509,7 @@
         "description": "Operator-defined dashboards and scheduled reports. Each dashboard is a first-class object in the `reports` register; widgets are declared in the dashboard's `widgets` array and rendered live from aggregations / GraphQL.",
         "emptyLabel": "Import the report-bundle.json template to get the `reports` register, then create your first dashboard via the standard object UI. Dashboards declare their widgets in JSON and the renderer feeds each widget live aggregation data.",
         "cardSource": {
-          "url": "/apps/openregister/api/objects/reports/dashboard",
+          "url": "/apps/openregister/api/objects/reports/dashboard?_limit=200",
           "responsePath": "results",
           "fields": { "label": "titel", "description": "beschrijving", "category": "category", "meta": "widgets" },
           "route": "reportView",
