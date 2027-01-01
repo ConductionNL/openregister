@@ -285,7 +285,10 @@ class ReportRowSections {
 			static function (array $group) use ($totals): array {
 				$count    = (int)($totals[(string)($group['key'] ?? '')]['count'] ?? 0);
 				$matching = (int)($totals[(string)($group['key'] ?? '')]['matching'] ?? 0);
-				$share    = ($count > 0) ? round(($matching / $count), 4) : 0.0;
+				$share    = 0.0;
+				if ($count > 0) {
+					$share = round(($matching / $count), 4);
+				}
 
 				return $group + ['count' => $count, 'conditionalCount' => $matching, 'conditionalShare' => $share];
 			},
