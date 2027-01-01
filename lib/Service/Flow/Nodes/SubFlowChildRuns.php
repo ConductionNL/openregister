@@ -160,11 +160,7 @@ final class SubFlowChildRuns {
 	 * @spec openspec/changes/flow-child-payload-reference/specs/flow-sub-flow/spec.md#requirement-a-waited-child-that-does-not-read-payload-gets-a-reference-req-fcpr-001
 	 */
 	private function withPayloadReference(SubFlowRun $run, array $childCtx): array {
-		if ($run->fansOut() === true
-			|| ($run->config['wait'] ?? true) !== true
-			|| array_key_exists('payload', $childCtx) === false
-			|| (new SubFlowPayloadUse())->reads(flow: $run->target->flow) === true
-		) {
+		if ($this->childKeepsPayload(run: $run, childCtx: $childCtx) === true) {
 			return $childCtx;
 		}
 
@@ -176,6 +172,24 @@ final class SubFlowChildRuns {
 
 		return $childCtx;
 	}//end withPayloadReference()
+
+	/**
+	 * Whether the child keeps the parent's payload: a fanned-out or fire-and-forget
+	 * child, a context without one, or a child flow that reads it.
+	 *
+	 * @param SubFlowRun           $run      The step's call: target, configuration and run context.
+	 * @param array<string, mixed> $childCtx The child run's context so far.
+	 *
+	 * @return bool True when the payload stays.
+	 *
+	 * @spec openspec/changes/flow-child-payload-reference/specs/flow-sub-flow/spec.md#requirement-a-waited-child-that-does-not-read-payload-gets-a-reference-req-fcpr-001
+	 */
+	private function childKeepsPayload(SubFlowRun $run, array $childCtx): bool {
+		return $run->fansOut() === true
+			|| ($run->config['wait'] ?? true) !== true
+			|| array_key_exists('payload', $childCtx) === false
+			|| (new SubFlowPayloadUse())->reads(flow: $run->target->flow) === true;
+	}//end childKeepsPayload()
 
 	/**
 	 * Queue the child run against the parent's subject.
