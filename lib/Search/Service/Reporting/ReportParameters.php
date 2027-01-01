@@ -301,7 +301,7 @@ final class ReportParameters {
 	 * A data source or section with the markers in its filters, and in its roll-up's filters, replaced.
 	 *
 	 * @param mixed                $entry The data source or section.
-	 * @param array{bound: array<string, mixed>, unset: array<int, string>, expressions: ReportExpressionParameters} $scope The typed values, and the optional parameters without a value whose filter entries are dropped.
+	 * @param array{bound: array<string, mixed>, unset: array<int, string>, expressions: ReportExpressionParameters} $scope The binding scope.
 	 *
 	 * @return mixed The entry, unchanged when it has no filters.
 	 */
@@ -321,7 +321,7 @@ final class ReportParameters {
 	 * Replace every marker in a filter tree.
 	 *
 	 * @param array<mixed, mixed>  $node  The filter tree.
-	 * @param array{bound: array<string, mixed>, unset: array<int, string>, expressions: ReportExpressionParameters} $scope The typed values and the unset optional parameters.
+	 * @param array{bound: array<string, mixed>, unset: array<int, string>, expressions: ReportExpressionParameters} $scope The binding scope.
 	 *
 	 * @return array<mixed, mixed> The tree, without the entries of an unset optional parameter.
 	 *
@@ -360,7 +360,7 @@ final class ReportParameters {
 	 * A filter value that is a marker as its parameter's value, else the value with its own markers replaced.
 	 *
 	 * @param array<mixed, mixed>  $value The filter value.
-	 * @param array{bound: array<string, mixed>, unset: array<int, string>, expressions: ReportExpressionParameters} $scope The typed values and the unset optional parameters.
+	 * @param array{bound: array<string, mixed>, unset: array<int, string>, expressions: ReportExpressionParameters} $scope The binding scope.
 	 *
 	 * @return mixed
 	 *
