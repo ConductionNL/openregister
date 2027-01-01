@@ -1,6 +1,7 @@
 #!/bin/bash
 # feature-promote.sh (REST only, for the cloud coordinator). Daily promotion of the workstream branches into main.
-#   sync   merge main into feature/{performance,refactoring,test-coverage} and open their PR to main (non-draft)
+#   sync   merge main into feature/{performance,refactoring,test-coverage} and, when none is open, cut a snapshot
+#          feature/promote/<stream>-<stamp> within 1,000 lines (bin/promo-cut.py) and open its PR to main
 #   merge  merge a promotion PR (merge commit) when bin/no-new-red.sh passes, GitHub says it is mergeable and another
 #          worker approved its current head (bin/review-queue.py gate; a promotion's author worker is "coordinator")
 # A red promotion stays open. Once per head SHA its red checks go as a comment on the app's epic (accounts/coord/
@@ -38,13 +39,20 @@ for r in $apps; do for s in performance refactoring test-coverage; do
   b=feature/$s; R=ConductionNL/$r
   ahead=$(gh api "repos/$R/compare/main...$b" --jq .ahead_by 2>/dev/null) || continue
   [ "${ahead:-0}" -gt 0 ] || continue
-  pr=$(gh api "repos/$R/pulls?state=open&base=main&head=ConductionNL:$b&per_page=5" --jq '.[0].number // empty' 2>/dev/null)
+  # A promotion is a PR from a frozen snapshot feature/promote/<stream>-<stamp> (Ruben, 30 Dec 2026); an old PR straight
+  # from the live stream branch still counts, so a second promotion is never opened next to one.
+  pr=$(gh api "repos/$R/pulls?state=open&base=main&per_page=100" --jq "[.[]|select(.head.ref==\"$b\" or (.head.ref|startswith(\"feature/promote/$s-\")))|.number]|first // empty" 2>/dev/null)
   if [ "$mode" = sync ]; then
     code=$(gh api -X POST repos/$R/merges -f base=$b -f head=main -f commit_message="chore: merge main into $b (daily promotion)" -i 2>/dev/null | head -1 | awk '{print $2}')
     [ "$code" = 409 ] && echo "$(date -u +%FT%TZ) $r $b CONFLICT merging main in" >> "$log"
     if [ -z "$pr" ]; then
-      pr=$(gh api -X POST repos/$R/pulls -f base=main -f head=$b -f title="feat: promote $b" -f body="Daily promotion of the $s workstream branch into main (branch model, 14 Dec 2026). Merged by the coordinator with a merge commit once every check is green." -F draft=false --jq .number 2>/dev/null)
-      echo "$(date -u +%FT%TZ) $r $b opened PR #$pr ($ahead commits)" >> "$log"
+      # Cut the snapshot at the newest stream commit within 1,000 hand-written lines of main, never above 2,000
+      # (Ruben, 30-31 Dec 2026); bin/promo-cut.py prints "<sha> <lines> <taken> <total>", or SPLIT and exits 5.
+      cut=$(python3 "$st/bin/promo-cut.py" $r $b 2>>"$log") || { echo "$(date -u +%FT%TZ) $r $b no snapshot: ${cut:-cut failed}" >> "$log"; continue; }
+      read -r sha lines taken total <<< "$cut"; stamp=$(date -u +%Y%m%d-%H%M)
+      gh api -X POST repos/$R/git/refs -f ref=refs/heads/feature/promote/$s-$stamp -f sha=$sha >/dev/null 2>&1 || continue
+      pr=$(gh api -X POST repos/$R/pulls -f base=main -f head=feature/promote/$s-$stamp -f title="feat: promote $b (snapshot $stamp)" -f body="Snapshot of $b at $sha: $taken of $total first-parent commits, $lines hand-written lines (aim 1,000, never above 2,000; Ruben 31 Dec 2026). Reviewed by its parts with bin/review-queue.py promo-check; merged with a merge commit once approved and green." -F draft=false --jq .number 2>/dev/null)
+      echo "$(date -u +%FT%TZ) $r $b opened snapshot PR #$pr ($taken of $total commits, $lines lines)" >> "$log"
     fi
   else
     [ -n "$pr" ] || continue
