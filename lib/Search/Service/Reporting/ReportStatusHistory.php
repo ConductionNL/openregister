@@ -222,22 +222,15 @@ class ReportStatusHistory {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public static function transitions(array $changes): array {
-		$transitions = [];
-		$current = null;
-		$visited = [];
+		[$transitions, $current, $visited] = [[], null, []];
 		foreach ($changes as $change) {
 			if ($current !== null && $change['value'] === $current['value']) {
 				continue;
 			}
 
 			if ($current !== null) {
-				$transitions[] = [
-					'from' => $current['value'],
-					'to' => $change['value'],
-					'duration' => max(0, $change['at'] - $current['at']),
-					// Rework: the object moves into a status it was in before.
-					'rework' => isset($visited[$change['value']]),
-				];
+				// Rework: the object moves into a status it was in before.
+				$transitions[] = self::transitionOf(from: $current, to: $change) + ['rework' => isset($visited[$change['value']])];
 			}
 
 			$visited[$change['value']] = true;
@@ -246,6 +239,18 @@ class ReportStatusHistory {
 
 		return $transitions;
 	}//end transitions()
+
+	/**
+	 * One move between two consecutive status values.
+	 *
+	 * @param array{value: string, at: int} $from The value that was left.
+	 * @param array{value: string, at: int} $to   The value that was taken.
+	 *
+	 * @return array{from: string, to: string, duration: int}
+	 */
+	private static function transitionOf(array $from, array $to): array {
+		return ['from' => $from['value'], 'to' => $to['value'], 'duration' => max(0, $to['at'] - $from['at'])];
+	}//end transitionOf()
 
 	/**
 	 * The section's grouping, metric and unit, checked before anything is read.
