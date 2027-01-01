@@ -65,6 +65,10 @@ jest.mock('./views/application/ApplicationDetails.vue', () => ({
 	__esModule: true,
 	default: { name: 'ApplicationDetails' },
 }))
+jest.mock('./views/object/ObjectsIndex.vue', () => ({
+	__esModule: true,
+	default: { name: 'ObjectsIndex' },
+}))
 jest.mock('./views/search/SearchIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'SearchIndex' },
@@ -179,6 +183,7 @@ const EXPECTED = [
 	['OrganisationsIndex', 'OrganisationsIndex'],
 	['ApplicationsIndex', 'ApplicationsIndex'],
 	['ApplicationDetails', 'ApplicationDetails'],
+	['ObjectsIndex', 'ObjectsIndex'],
 	['SearchIndex', 'SearchIndex'],
 	['FilesIndex', 'FilesIndex'],
 	['ConfigurationsIndex', 'ConfigurationsIndex'],

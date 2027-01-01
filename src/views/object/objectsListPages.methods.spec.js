@@ -1,10 +1,12 @@
+import ObjectsIndex from './ObjectsIndex.vue'
 import ObjectsList from './ObjectsList.vue'
 import { liveCollectionMethods } from '../../composables/liveCollectionSubscription.js'
 import { openAddObjectModal } from '../../composables/openAddObject.js'
 import { objectStore } from '../../store/store.js'
 
 /**
- * The objects list's reloads: paging, page size, the debounced search and the mount without a
+ * The objects page's route check and add button, and the objects list's
+ * reloads: paging, page size, the debounced search and the mount without a
  * register and schema in scope.
  *
  * @spec exclude Client-side behaviour of the objects list pages.
@@ -69,6 +71,21 @@ beforeEach(() => {
 	jest.useRealTimers()
 	objectStore.filters = {}
 	objectStore.refreshObjectList.mockImplementation(() => Promise.resolve())
+})
+
+describe('ObjectsIndex', () => {
+	it.each([
+		[{ path: '/objects', name: 'objects' }, true],
+		[{ path: '/objects/1/2/3', name: 'objectDetail' }, false],
+		[{ path: '/registers/1', name: 'registerDetail' }, false],
+	])('treats %j as an objects route: %s', ($route, expected) => {
+		expect(bare(ObjectsIndex, { $route }).isObjectsRoute).toBe(expected)
+	})
+
+	it('opens the add-object modal', () => {
+		bare(ObjectsIndex).addObject()
+		expect(openAddObjectModal).toHaveBeenCalledTimes(1)
+	})
 })
 
 describe('ObjectsList', () => {

@@ -79,6 +79,7 @@ export default {
 	ApplicationDetails: page(
 		() => import('./views/application/ApplicationDetails.vue'),
 	),
+	ObjectsIndex: page(() => import('./views/object/ObjectsIndex.vue')),
 	SearchIndex: page(() => import('./views/search/SearchIndex.vue')),
 	FilesIndex: page(() => import('./views/files/FilesIndex.vue')),
 	ConfigurationsIndex: page(
