@@ -1859,7 +1859,10 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T16:28:58Z ag-1 end ConductionNL/thematiq#4653 analysis only, progress comment posted, claim kept; openregister#16919 handed back waits for ag-6 to accept
 - 2027-01-01T16:28:58Z ag-1 run-end 45m reason:other: story needed a computed-style stack this sandbox lacks; progress comment posted stories:ConductionNL/thematiq#4653
 2027-01-01T16:30:39Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T17:01:05Z ag-2 end ConductionNL/nextcloud-vue#3976,ConductionNL/nextcloud-vue#3972,ConductionNL/portaliq#5225 built PRs nextcloud-vue#3978, #3979, portaliq#6211; reviewed portaliq#5828, pipelinq#6479, #6970, shillinq#5517, decidiq#3732, fixed portaliq#5514
+- 2027-01-01T17:01:05Z ag-2 run-end 34m reason:other: review queue empty, remaining stories need a rendered stack (/opt/stack missing) or are held by siblings stories:nextcloud-vue#3976,nextcloud-vue#3972,portaliq#5225
 2027-01-01T16:39:01Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T16:51:32Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T17:03:20Z ag-5 end ConductionNL/stackiq#3736 PR #3740 opened, parity tests green
 - 2027-01-01T17:03:20Z ag-5 run-end 50m reason:story-done-next-taken stories:ConductionNL/stackiq#3736,ConductionNL/nextcloud-vue#3929,ConductionNL/openregister#22635
+- 2027-01-01T16:58:41Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes

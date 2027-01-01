@@ -5,6 +5,8 @@
   bin/stories-pick.py claim <owner/repo#n> --worker <name> --assignee <your login>
   bin/stories-pick.py release <owner/repo#n> --worker <name> [--assignee <login> --stale|--unassign]
   bin/stories-pick.py stale [--hours 2]           # claimed stories with no comment for 2 h
+  bin/stories-pick.py next --worker <name> --assignee <your login> [--model sonnet|opus]   # claim the next story, print it
+  bin/stories-pick.py release <owner/repo#n> --worker <name> --not-buildable "<why>"      # out of the pool for triage
 
 REST only. `list` searches open `story` issues labelled `status:ready` and
 not `status:claimed`, `status:needs-ruben`, `status:in-review` or
@@ -75,7 +77,7 @@ def search(q, pages=10):
 # Ruben, a PR in review, or another story. Listing it sends every worker to check the same story again. `needs-stack`
 # marks a story that needs a live Nextcloud or browser, which the cloud sandbox has not (30 Dec 2026: cc runs ended on
 # "remaining ready stories need a browser/stack").
-WAITING = ("status:needs-ruben", "status:in-review", "status:blocked", "needs-stack")
+WAITING = ("status:needs-ruben", "status:in-review", "status:blocked", "needs-stack", "needs-triage")
 NOT_WAITING = " ".join(f"-label:{w}" for w in WAITING)
 
 
@@ -87,8 +89,9 @@ def ready(extra, model="opus", pages=10):
             pts = [int(l["name"].split(":")[1]) for l in i["labels"] if re.match(r"points:\d+$", l["name"])]
             return bool(pts) and pts[0] <= 3
         items = [i for i in items if not any(l["name"] == "model:opus" for l in i["labels"]) or small(i)]
-    # Within a priority, the biggest story first: big work is often the foundation others wait on (Ruben, 26 Dec 2026).
-    return sorted(items, key=lambda i: (prio(i), -points(i), i["created_at"]))
+    # Within a priority, stories one run can finish (at most 3 points, Ruben 1 Jan 2027) come first, and among those the
+    # biggest: big work is often the foundation others wait on (Ruben, 26 Dec 2026).
+    return sorted(items, key=lambda i: (prio(i), points(i) > 3, -points(i), i["created_at"]))
 
 
 def points(i):
@@ -172,6 +175,33 @@ def cmd_claim(a):
     print(f"claimed {a.story} as {a.worker} ({a.assignee})")
 
 
+def cmd_next(a):
+    """Claim the next story in `list` order (continue, assigned, open) and print its body, so a worker takes work instead
+    of browsing the list and stopping on "nothing buildable" (1 Jan 2027: 42 of 83 runs in three hours ended before 35
+    minutes while 517 stories were ready). Exit 0 with a story, 2 when none is left."""
+    a.login = a.login or a.assignee
+    cont = []
+    for i in search(f"org:{ORG} is:issue is:open label:story label:status:claimed {NOT_WAITING} assignee:{a.assignee}", 1):
+        h = claimlock.holder(ref(i), CLAIM_HOURS)
+        if not h or h[0] == a.worker:
+            cont.append(i)
+    candidates = cont + ready(f"assignee:{a.assignee}", a.model, 1) + ready("no:assignee", a.model)
+    for i in candidates[:30]:
+        a.story = ref(i)
+        try:
+            cmd_claim(a)
+        except SystemExit as e:
+            if e.code == 3:
+                continue
+            raise
+        o, r, n = parse(a.story)
+        issue = gh(f"repos/{o}/{r}/issues/{n}")
+        print(f"\n{a.story}: {issue['title']}\n{issue.get('html_url', '')}\n\n{issue.get('body') or ''}")
+        return
+    print("none: no ready story left for this model; take a cleanup-stream story (WORKER.md ladder step 6)")
+    sys.exit(2)
+
+
 def cmd_release(a):
     """Give a story back: drop status:claimed and your lock. The account assignment stays (the coordinator assigned it),
     unless --stale or --unassign."""
@@ -186,6 +216,16 @@ def cmd_release(a):
         except RuntimeError:
             pass
     claimlock.release(f"{o}/{r}#{n}", a.worker)
+    if a.not_buildable:
+        # Out of the ready pool until a groomer fixes it, so the next worker is not sent to the same story again.
+        try:
+            gh(f"repos/{o}/{r}/issues/{n}/labels/status:ready", "-X", "DELETE")
+        except RuntimeError:
+            pass
+        gh(f"repos/{o}/{r}/issues/{n}/labels", "-X", "POST", data={"labels": ["needs-triage"]})
+        gh(f"repos/{o}/{r}/issues/{n}/comments", "-X", "POST",
+           data={"body": f"Not buildable in a worker run: {a.not_buildable}\n\nReleased by {a.worker} and labelled "
+                         "`needs-triage`; a groomer makes it buildable and puts it back to `status:ready`."})
     print("released")
 
 
@@ -201,7 +241,7 @@ def cmd_stale(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["list", "claim", "release", "stale"])
+    ap.add_argument("cmd", choices=["list", "claim", "release", "stale", "next"])
     ap.add_argument("story", nargs="?")
     ap.add_argument("--worker", default=os.environ.get("WORKER", "worker"))
     ap.add_argument("--assignee", default="")
@@ -211,8 +251,9 @@ def main():
     ap.add_argument("--hours", type=float, default=2)
     ap.add_argument("--stale", action="store_true")
     ap.add_argument("--unassign", action="store_true", help="release: also remove your account's assignment")
+    ap.add_argument("--not-buildable", default="", help="release: why this story cannot be built in a worker run")
     a = ap.parse_args()
-    {"list": cmd_list, "claim": cmd_claim, "release": cmd_release, "stale": cmd_stale}[a.cmd](a)
+    {"list": cmd_list, "claim": cmd_claim, "release": cmd_release, "stale": cmd_stale, "next": cmd_next}[a.cmd](a)
 
 
 if __name__ == "__main__":
