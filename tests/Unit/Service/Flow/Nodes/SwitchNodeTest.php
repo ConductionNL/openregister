@@ -31,7 +31,6 @@ use OCP\WorkflowEngine\IManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The switch node: a pass-through gateway whose conditions live on its edges.
