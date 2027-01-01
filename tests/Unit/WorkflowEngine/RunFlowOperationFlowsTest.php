@@ -29,7 +29,6 @@ use OCA\OpenRegister\WorkflowEngine\RunFlowOperationFlows;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * RunFlowOperationFlows carries the flow mapper and the run service.

@@ -29,7 +29,6 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(SchemaAnnotation::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]

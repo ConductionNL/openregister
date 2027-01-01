@@ -31,7 +31,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The reader on its own: the names of a schema's objects or of an address book's contacts,

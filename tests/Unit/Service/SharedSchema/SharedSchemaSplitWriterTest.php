@@ -41,7 +41,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A split creates the register's own schema (imported from its configuration, else cloned from the

@@ -23,7 +23,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]

@@ -33,7 +33,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Oas\OasIntegrityValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]

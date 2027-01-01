@@ -21,7 +21,6 @@ use OCA\OpenRegister\Service\Configuration\ImportedSchemaUpdate;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaUpdate::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]

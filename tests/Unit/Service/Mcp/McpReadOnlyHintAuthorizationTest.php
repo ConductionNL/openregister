@@ -29,7 +29,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]

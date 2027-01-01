@@ -25,7 +25,6 @@ use OCA\OpenRegister\Service\SchemaImport\UpstreamVersion;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * LastCheck builds each lastCheck block with the run's time, and keeps what an earlier check knew.

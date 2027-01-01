@@ -28,7 +28,6 @@ use OCA\OpenRegister\Service\Sync\HarvestSourceRules;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The fields a harvested record may not set itself: protected fields and the provenance properties.

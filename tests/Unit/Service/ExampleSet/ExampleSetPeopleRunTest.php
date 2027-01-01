@@ -26,7 +26,6 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRun;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The record a people run keeps of the group names it changed.

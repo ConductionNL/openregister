@@ -30,7 +30,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A readable card gives its fields mapped; a card whose getter is missing or fails gives null or an empty list, logged at debug.

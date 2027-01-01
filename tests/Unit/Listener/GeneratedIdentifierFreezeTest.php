@@ -39,7 +39,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Listener\GeneratedIdentifierFreeze::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]

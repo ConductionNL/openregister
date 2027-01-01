@@ -32,7 +32,6 @@ use OCA\OpenRegister\Service\Sync\HarvestClaimLookup;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The lookup finds the local object that already claims a harvested external id.

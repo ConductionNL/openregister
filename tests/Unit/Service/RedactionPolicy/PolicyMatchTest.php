@@ -18,7 +18,6 @@ use OCA\OpenRegister\Service\RedactionPolicy\TermRule;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\RedactionPolicy\PolicyMatch::class)]
 #[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\TermRule::class)]

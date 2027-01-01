@@ -27,7 +27,6 @@ use OCA\OpenRegister\Service\Audit\ReadableTrailPageRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(ReadableTrailPageRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailQuery::class)]

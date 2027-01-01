@@ -32,7 +32,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(LinkedTaskCreator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]

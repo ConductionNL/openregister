@@ -28,7 +28,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each imported schema gets its magic table; a failed one is logged and the rest still run.

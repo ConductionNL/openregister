@@ -20,7 +20,6 @@ use OCA\OpenRegister\Service\SchemaImport\Ref\SchemaBoundLookup;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(SchemaBoundLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]

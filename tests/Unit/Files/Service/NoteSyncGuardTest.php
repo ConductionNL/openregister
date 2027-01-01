@@ -28,7 +28,6 @@ use OCP\Comments\IComment;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Files\Service\NoteSyncGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\NoteSyncOrder::class)]

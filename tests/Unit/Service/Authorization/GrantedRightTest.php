@@ -27,7 +27,6 @@ use OCA\OpenRegister\Service\Authorization\GrantedRight;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins how a granted right names its register, schema and action.

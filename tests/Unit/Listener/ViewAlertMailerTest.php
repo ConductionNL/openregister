@@ -36,7 +36,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each recipient gets the subject and body in their own language; an undelivered email is logged.

@@ -34,7 +34,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2AuthorizationUrls::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2AuthorizationRequest::class)]

@@ -22,7 +22,6 @@ use OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]

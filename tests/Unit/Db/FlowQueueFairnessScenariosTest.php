@@ -31,7 +31,6 @@ use OCA\OpenRegister\Db\FlowRunQueueExpiry;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Scenarios of openspec/specs/flow-queue-fairness/spec.md, against the mapper's

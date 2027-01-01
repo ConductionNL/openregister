@@ -31,7 +31,6 @@ use OCA\OpenRegister\Service\Survivorship\TrustTuple;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * SurvivorshipTrustLookup::tierOf asks the resolver for a tuple at the lookup's own instant and rows.

@@ -27,7 +27,6 @@ use OCA\OpenRegister\Db\Schema\ShaclConfigurationRule;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A refused shacl block on a hydrated configuration (the updateFromArray path the

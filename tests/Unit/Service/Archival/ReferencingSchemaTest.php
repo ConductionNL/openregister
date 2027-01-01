@@ -14,7 +14,6 @@ use OCA\OpenRegister\Service\Archival\ReferencingSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A referencing schema moved to another register keeps its schema and fields.

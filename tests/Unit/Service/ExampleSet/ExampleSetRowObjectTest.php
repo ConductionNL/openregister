@@ -26,7 +26,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObject::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]

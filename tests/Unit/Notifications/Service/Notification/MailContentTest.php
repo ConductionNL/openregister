@@ -24,7 +24,6 @@ use OCA\OpenRegister\Notifications\Service\Notification\MailContent;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\MailContent::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\MailObjectBinding::class)]
