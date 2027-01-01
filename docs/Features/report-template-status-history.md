@@ -23,4 +23,14 @@ The history comes from each object's audit trail. Every change of the field from
 
 `median` and `p90` interpolate between the two nearest visits, as the spreadsheet PERCENTILE.INC rule does: the median of 1, 2, 3 and 4 days is 2.5 days.
 
+## Working hours
+
+Set `workingClock` next to `statusHistory` (on the `dataSource` or on one section) to measure time in working hours instead of calendar time:
+
+```json
+"workingClock": { "days": [1, 2, 3, 4, 5], "from": "09:00", "to": "17:00", "timezone": "Europe/Amsterdam" }
+```
+
+`days` are week days from 1 (Monday) to 7 (Sunday), by default Monday to Friday. `from` and `to` are `HH:MM` (by default 09:00 and 17:00) and `timezone` defaults to UTC. A visit from Friday 16:00 to Monday 10:00 then lasts 2 hours. Without `workingClock` durations stay calendar time. A clock that is not usable (no days, an end before the start, an unknown time zone) is refused before anything is read.
+
 A status history section of type `series` or `metric`, with another `groupBy`, with a `columnBy`, or with an unknown metric or unit is refused before anything is read.

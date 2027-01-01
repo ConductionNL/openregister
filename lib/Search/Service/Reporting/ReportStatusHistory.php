@@ -109,7 +109,7 @@ class ReportStatusHistory {
 
 		$transitions = [];
 		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $span->narrowedFilter(), fields: [$field]) as $row) {
-			array_push($transitions, ...$this->transitionsOf(row: $row, field: $field));
+			array_push($transitions, ...$this->transitionsOf(row: $row, field: $field, clock: $span->source->workingClock));
 		}
 
 		return $transitions;
@@ -152,18 +152,19 @@ class ReportStatusHistory {
 	/**
 	 * The transitions of one object's field, oldest first.
 	 *
-	 * @param array<string, mixed> $row   The rendered object.
-	 * @param string               $field The status field.
+	 * @param array<string, mixed>   $row   The rendered object.
+	 * @param string                 $field The status field.
+	 * @param ReportWorkingClock|null $clock The working clock durations are measured on, null for calendar time.
 	 *
 	 * @return list<array{from: string, to: string, duration: int}>
 	 */
-	private function transitionsOf(array $row, string $field): array {
+	private function transitionsOf(array $row, string $field, ?ReportWorkingClock $clock=null): array {
 		$uuid = self::uuidOf(row: $row);
 		if ($uuid === '') {
 			return [];
 		}
 
-		return self::transitions(changes: self::changesOf(entries: $this->trail->findChangesForObject(objectUuid: $uuid), field: $field));
+		return self::transitions(changes: self::changesOf(entries: $this->trail->findChangesForObject(objectUuid: $uuid), field: $field), clock: $clock);
 	}//end transitionsOf()
 
 	/**
@@ -217,12 +218,13 @@ class ReportStatusHistory {
 	 * Consecutive changes as transitions: each change to another value ends the previous one.
 	 *
 	 * @param list<array{value: string, at: int}> $changes The changes, oldest first.
+	 * @param ReportWorkingClock|null             $clock   The working clock durations are measured on, null for calendar time.
 	 *
 	 * @return list<array{from: string, to: string, duration: int}>
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public static function transitions(array $changes): array {
+	public static function transitions(array $changes, ?ReportWorkingClock $clock=null): array {
 		$transitions = [];
 		$current = null;
 		foreach ($changes as $change) {
@@ -231,7 +233,8 @@ class ReportStatusHistory {
 			}
 
 			if ($current !== null) {
-				$transitions[] = ['from' => $current['value'], 'to' => $change['value'], 'duration' => max(0, $change['at'] - $current['at'])];
+				$duration      = self::durationBetween(start: $current['at'], end: $change['at'], clock: $clock);
+				$transitions[] = ['from' => $current['value'], 'to' => $change['value'], 'duration' => $duration];
 			}
 
 			$current = $change;
@@ -239,6 +242,23 @@ class ReportStatusHistory {
 
 		return $transitions;
 	}//end transitions()
+
+	/**
+	 * The seconds between two changes: calendar time, or the working seconds of a clock.
+	 *
+	 * @param int                     $start The moment the status was set.
+	 * @param int                     $end   The moment it was left.
+	 * @param ReportWorkingClock|null $clock The working clock, null for calendar time.
+	 *
+	 * @return int
+	 */
+	private static function durationBetween(int $start, int $end, ?ReportWorkingClock $clock): int {
+		if ($clock === null) {
+			return max(0, ($end - $start));
+		}
+
+		return $clock->secondsBetween(start: $start, end: $end);
+	}//end durationBetween()
 
 	/**
 	 * The section's grouping, metric and unit, checked before anything is read.

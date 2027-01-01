@@ -79,6 +79,13 @@ final class ReportSectionSource {
 	public readonly ?string $statusField;
 
 	/**
+	 * The working-hours clock durations are measured on (`workingClock`), null for calendar time.
+	 *
+	 * @var ReportWorkingClock|null
+	 */
+	public readonly ?ReportWorkingClock $workingClock;
+
+	/**
 	 * Whether an `objects` section counts across every register and schema the reader may read (`scope: instance`).
 	 *
 	 * @var bool
@@ -113,6 +120,7 @@ final class ReportSectionSource {
 		$this->filter    = array_merge(self::inheritedFilters(section: $section, dataSource: $dataSource), self::map(value: ($section['filters'] ?? [])));
 		$this->dateField = self::firstText(key: 'dateField', sources: [$section, $template, ['dateField' => ReportTemplateGenerator::DEFAULT_DATE_FIELD]]);
 		$this->statusField = self::statusFieldOf(value: ($section['statusHistory'] ?? $dataSource['statusHistory'] ?? null));
+		$this->workingClock = ReportWorkingClock::fromDeclaration(value: ($section['workingClock'] ?? $dataSource['workingClock'] ?? null));
 	}//end __construct()
 
 	/**
