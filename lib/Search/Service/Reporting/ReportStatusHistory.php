@@ -321,6 +321,8 @@ class ReportStatusHistory {
 	 * @param array{groupBy: string|null, metric: string, unit: int} $plan      The plan.
 	 *
 	 * @return int|float|null Null when a duration metric has no durations.
+	 *
+	 * @spec openspec/changes/report-status-history-percentiles/specs/rapportage-bi-export/spec.md#requirement-a-status-history-section-may-take-the-median-and-p90-of-the-time-per-status
 	 */
 	private static function measure(array $durations, array $plan): int|float|null {
 		if ($plan['metric'] === 'count') {
