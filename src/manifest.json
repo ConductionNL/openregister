@@ -183,13 +183,22 @@
     {
       "id": "tables",
       "route": "/tables",
-      "type": "custom",
+      "type": "index",
       "title": "Search / views",
-      "component": "SearchIndex",
       "config": {
-        "documentationUrl": "https://openregister.conduction.nl/docs/Features/objects/"
-      },
-      "_note": "Faceted cross-schema search via OR's bespoke SearchIndex; the built-in search page would change behaviour."
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/objects/",
+        "sourcePicker": true,
+        "viewModes": [
+          "table",
+          "cards",
+          "map",
+          "board",
+          "calendar",
+          "tree",
+          "gallery"
+        ],
+        "actionsFrom": "openregister"
+      }
     },
     {
       "id": "files",
