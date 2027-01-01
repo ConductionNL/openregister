@@ -67,12 +67,27 @@ class OdtWriter implements OdtWriterInterface {
 		$parts = [
 			'content.xml' => $this->contentPart(text: $text, houseStyle: $houseStyle),
 			'styles.xml' => $this->styles(landscape: $layout->landscape, houseStyle: $houseStyle),
-			'meta.xml' => $this->metaPart(title: (($title === '') ? 'Document' : $title)),
+			'meta.xml' => $this->metaPart(title: $this->titleOrDefault(title: $title)),
 			'META-INF/manifest.xml' => $this->manifestPart(houseStyle: $houseStyle),
 		];
 
 		return (new OdtPackage())->bytes(parts: $parts + ($houseStyle?->packageParts() ?? []));
 	}//end fromHtml()
+
+	/**
+	 * The document title, or the fallback name when the HTML carries none.
+	 *
+	 * @param string $title The title the converter found, possibly empty.
+	 *
+	 * @return string
+	 */
+	private function titleOrDefault(string $title): string {
+		if ($title === '') {
+			return 'Document';
+		}
+
+		return $title;
+	}//end titleOrDefault()
 
 	/**
 	 * The content part: the converted text under the document's styles.
