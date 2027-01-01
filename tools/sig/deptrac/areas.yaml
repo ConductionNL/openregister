@@ -7458,7 +7458,7 @@ deptrac:
         - type: directory
           value: 'lib/Db/SubjectExport/[^/]*$'
         - type: directory
-          value: 'lib/Event/(MdtoInformatieobjectSupplementEvent)[.]php$'
+          value: 'lib/Event/(DataSubjectErasedEvent|MdtoInformatieobjectSupplementEvent)[.]php$'
         - type: directory
           value: 'lib/Exception/(CorrectionRefusedException)[.]php$'
         - type: directory

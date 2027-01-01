@@ -62,20 +62,35 @@ final class ReportInstanceObjects {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function assertCountable(ReportSectionSource $source, array $section): void {
-		$expression = (string)($section['expression'] ?? '');
-		$refused = [
-			$source->statusField !== null,
-			(string)($section['type'] ?? 'grouped') === 'series',
-			isset($section['currentValue']) === true,
-			($section['metric'] ?? null) === ReportMetricExpression::SUMEXPR,
-			preg_match('/\\b(DATEDIFF|SUMPRODUCT|SUMEXPR)\\s*\\(/i', $expression) === 1,
-		];
-		if (in_array(needle: true, haystack: $refused, strict: true) === true) {
+		if ($this->refusesCounting(source: $source, section: $section) === true) {
 			throw new InvalidArgumentException(
-				'A report section with `scope: instance` can only count: a series, a status history, `currentValue` and per-object metrics are not available.'
+				'A report section with `scope: instance` can only count: a series, a histogram, a status history, '
+				.'`currentValue`, percentiles and per-object metrics are not available.'
 			);
 		}
 	}//end assertCountable()
+
+	/**
+	 * Whether the section asks for more than a count.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function refusesCounting(ReportSectionSource $source, array $section): bool {
+		$refusedMetrics = [ReportMetricExpression::SUMEXPR, ReportMetricExpression::PERCENTILE];
+		$refusedCalls   = '/\\b(DATEDIFF|SUMPRODUCT|SUMEXPR|MEDIAN|P[1-9][0-9]?)\\s*\\(/i';
+		$type           = (string)($section['type'] ?? 'grouped');
+
+		return $source->statusField !== null
+			|| in_array(needle: $type, haystack: ['series', 'histogram'], strict: true) === true
+			|| isset($section['currentValue']) === true
+			|| in_array(needle: ($section['metric'] ?? null), haystack: $refusedMetrics, strict: true) === true
+			|| preg_match($refusedCalls, (string)($section['expression'] ?? '')) === 1;
+	}//end refusesCounting()
 
 	/**
 	 * Run the query on every pair and add the answers up.
