@@ -85,6 +85,32 @@ class ReportTaskCountsTest extends TestCase {
 	}
 
 	/**
+	 * An entries section lists each task as a row in the named columns.
+	 *
+	 * @return void
+	 */
+	public function testAnEntriesSectionListsTheTasks(): void {
+		$data = (new ReportTaskCounts(tasks: $this->reader()))->data(run: $this->sectionRun(section: ['type' => 'entries', 'columns' => ['object', 'status', 'completed']]));
+
+		$this->assertSame(['object', 'status', 'completed'], $data['table']['columns']);
+		$this->assertSame(
+			[['c1', 'NEEDS-ACTION', ''], ['c1', 'COMPLETED', '2027-01-04'], ['c2', 'NEEDS-ACTION', '']],
+			$data['table']['rows']
+		);
+	}
+
+	/**
+	 * An entries column that is not a task field is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownEntriesColumnIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+
+		(new ReportTaskCounts(tasks: $this->reader()))->data(run: $this->sectionRun(section: ['type' => 'entries', 'columns' => ['assignee']]));
+	}
+
+	/**
 	 * The date window keeps only the tasks whose date falls in the period.
 	 *
 	 * @return void

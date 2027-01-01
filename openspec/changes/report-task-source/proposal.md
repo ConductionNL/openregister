@@ -14,8 +14,8 @@ Story: ConductionNL/openregister#23815.
 - A data source of type `tasks` in a report template: `"dataSource": {"type": "tasks", "register": ..., "schema": ...}`.
   Each task linked to an object of that register and schema is a row with the fields `object`,
   `status`, `summary`, `due`, `completed` and `created`.
-- The engine's `total`, `grouped` and `rows` sections work over those rows like over objects, with
-  the same conditions and date window (`dateField` is one of `due`, `completed`, `created`).
+- The engine's `total`, `grouped` (by `object` or `status`) and `entries` sections work over those
+  rows, with a date window (`dateField` is one of `due`, `completed`, `created`).
 - The reader sits behind a Kernel contract (`TaskSourceReaderInterface`) in
   `lib/Search/Service/Reporting/`, so the engine does not depend on the CalDAV backend directly.
 - Only the caller's readable tasks count: the reader reads through the caller's own calendars.
