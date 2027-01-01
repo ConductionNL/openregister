@@ -32,7 +32,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;

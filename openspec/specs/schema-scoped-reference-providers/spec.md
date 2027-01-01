@@ -160,6 +160,7 @@ The existing `openregister_objects` search provider and `openregister-ref-object
 - **GIVEN** a schema that no consuming app has exposed via a schema-scoped provider
 - **WHEN** its objects are searched or referenced
 - **THEN** they continue to appear only through the generic `openregister_objects` / `openregister-ref-objects` providers, exactly as before this change
+- @e2e exclude covered by tests/Unit/Reference/ObjectReferenceProviderTest.php::testGetIdReturnsCorrectIdentifier, ::testGetSupportedSearchProviderIds and ::testResolveReferenceSuccess (phpunit; the generic provider keeps its two ids and resolves an object of a schema with no scoped provider)
 
 ### Requirement: Any object URL resolves to a reference card, per reader (REQ-PRP-001)
 

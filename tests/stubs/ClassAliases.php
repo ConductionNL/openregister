@@ -51,6 +51,16 @@ namespace OCA\OpenRegister\Listener {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Aggregation {
+	interface AggregationRunnerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Configuration {
+	interface DescriptorConfigIdsInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}
@@ -111,6 +121,11 @@ namespace OCA\OpenRegister\Service\ObjectSource {
 	}
 }
 
+namespace OCA\OpenRegister\Service\ObjectSource {
+	interface TablesSchemaReconcilerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaReconcilerInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service {
 	interface PropertyRbacHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface {
 	}
@@ -128,6 +143,11 @@ namespace OCA\OpenRegister\Service\Retention {
 
 namespace OCA\OpenRegister\Service\Schemas {
 	interface SemanticRoleHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface SettingsServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface {
 	}
 }
 

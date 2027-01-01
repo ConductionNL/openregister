@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 76346,
+	'jsonSize' => 77171,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -412,6 +412,7 @@ return [
 		'OCA\\OpenRegister\\Service\\Schemas\\SemanticRoleHandlerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SemanticRoleHandlerInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Integration\\Providers\\MessageDispatcherInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\MessageDispatcherInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Integration\\Providers\\OutboundMessage' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\OutboundMessage', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Configuration\\DescriptorConfigIdsInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\DescriptorConfigIdsInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\PropertyRbacHandlerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\PropertyRbacHandlerInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Integration\\LeafRegistryInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\LeafRegistryInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Integration\\IntegrationCatalogueInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\IntegrationCatalogueInterface', 'eager' => false, 'service' => true],
@@ -422,7 +423,10 @@ return [
 		'OCA\\OpenRegister\\Db\\TranslationSourceLanguageBackfillInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationSourceLanguageBackfillInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Retention\\ExpiredObjectStoreInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ExpiredObjectStoreInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\MdiIconSvgInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\MdiIconSvgInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\ObjectSource\\TablesSchemaReconcilerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TablesSchemaReconcilerInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Aggregation\\AggregationRunnerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AggregationRunnerInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\TranslationStatusServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationStatusServiceInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\SettingsServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SettingsServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Interaction\\ReadStateServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ReadStateServiceInterface', 'eager' => false, 'service' => true],
 	],
 ];
