@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectStepRights;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -42,6 +43,8 @@ use RuntimeException;
  * Every right check of a flow step fails closed.
  */
 #[CoversClass(ObjectStepRights::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ObjectStepRightsTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;

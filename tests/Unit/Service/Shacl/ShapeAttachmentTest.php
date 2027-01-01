@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Shacl\ShapeSlicer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]

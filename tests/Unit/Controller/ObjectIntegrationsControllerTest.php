@@ -67,6 +67,7 @@ class _ControllerStubProvider extends AbstractIntegrationProvider {
 		private bool $listThrowsNotImplemented = false,
 		private bool $createThrowsUnavailable = false,
 		private ?array $listEnvelope = null,
+		private string $unavailableCause = ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN,
 	) {
 	}//end __construct()
 
@@ -115,7 +116,7 @@ class _ControllerStubProvider extends AbstractIntegrationProvider {
 		if ($this->createThrowsUnavailable === true) {
 			throw new ProviderUnavailableException(
 				'upstream down',
-				ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN
+				$this->unavailableCause
 			);
 		}
 		return ['id' => 'new-id'];
@@ -846,6 +847,57 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$body = $response->getData();
 		$this->assertSame(ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN, $body['details']['cause']);
 	}//end testProviderUnavailableReturns503WithCause()
+
+	/**
+	 * A provider refusal (the upstream answered 401 or 403) answers 403, not 503.
+	 *
+	 * @spec openspec/changes/integrations-refusal-403/specs/generic-integrations/spec.md#requirement-the-object-integrations-endpoint-answers-a-provider-refusal-with-403
+	 */
+	public function testProviderAuthRefusalReturns403WithCause(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider(
+			new _ControllerStubProvider(
+				id: 'stub',
+				createThrowsUnavailable: true,
+				unavailableCause: ProviderUnavailableException::CAUSE_PROVIDER_AUTH
+			)
+		);
+
+		$request = $this->buildRequest([]);
+		$controller = $this->buildController($registry, $request);
+		$response = $controller->create('r', 's', 'o', 'stub');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$body = $response->getData();
+		$this->assertSame(Http::STATUS_FORBIDDEN, $body['code']);
+		$this->assertSame(ProviderUnavailableException::CAUSE_PROVIDER_AUTH, $body['details']['cause']);
+	}//end testProviderAuthRefusalReturns403WithCause()
+
+	/**
+	 * Every cause other than provider-auth still answers 503 (AD-23).
+	 *
+	 * @spec openspec/changes/integrations-refusal-403/specs/generic-integrations/spec.md#requirement-the-object-integrations-endpoint-answers-a-provider-refusal-with-403
+	 */
+	public function testOtherUnavailableCausesStill503(): void {
+		$causes = [
+			ProviderUnavailableException::CAUSE_OPENCONNECTOR_DOWN,
+			ProviderUnavailableException::CAUSE_OPENCONNECTOR_SOURCE_MISSING,
+			ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN,
+			ProviderUnavailableException::CAUSE_CONNECTOR_CANNOT_WITHHOLD_BODIES,
+		];
+		foreach ($causes as $cause) {
+			$registry = new IntegrationRegistry(new NullLogger());
+			$registry->addProvider(
+				new _ControllerStubProvider(id: 'stub', createThrowsUnavailable: true, unavailableCause: $cause)
+			);
+
+			$controller = $this->buildController($registry, $this->buildRequest([]));
+			$response = $controller->create('r', 's', 'o', 'stub');
+
+			$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus(), $cause);
+			$this->assertSame($cause, $response->getData()['details']['cause']);
+		}
+	}//end testOtherUnavailableCausesStill503()
 
 
 	/**
