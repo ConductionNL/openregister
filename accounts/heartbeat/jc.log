@@ -2775,3 +2775,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T21:15:27Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T21:40:11Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T21:47:40Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T22:19:35Z jc-4 end ConductionNL/pipelinq#6877 slice 1 open as pipelinq#7115; 6 reviews approved (hermiq#3294, filinq#3568, launchpad#5391, dossiq#11360, openregister#24384, humaniq#2287, pipelinq#7089)
+- 2027-01-01T22:19:35Z jc-4 run-end 32m reason:other: review queue empty and the next story task needs a dashboard tabs primitive in nextcloud-vue stories:ConductionNL/pipelinq#6877
