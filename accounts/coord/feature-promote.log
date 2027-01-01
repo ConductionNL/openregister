@@ -2013,3 +2013,16 @@
 2027-01-01T07:17:32Z launchpad feature/refactoring #5365 held: needs-review: needs a reviewer (author coordinator, head 24048cae)
 2027-01-01T07:17:53Z versioniq feature/refactoring #1603 held: needs-review: needs a reviewer (author coordinator, head 58723f9f)
 2027-01-01T07:17:58Z versioniq feature/test-coverage #1604 held: needs-review: needs a reviewer (author coordinator, head c5628a5e)
+2027-01-01T08:17:26Z shillinq feature/test-coverage #5460 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T08:17:28Z shillinq story shillinq#5482 not linked under epic #4219
+2027-01-01T08:17:29Z shillinq feature/test-coverage #5460 red told on shillinq#4219 (story #5482)
+2027-01-01T08:17:49Z learniq feature/refactoring #4611 held: needs-review: needs a reviewer (author coordinator, head f3c158ec)
+2027-01-01T08:18:08Z humaniq feature/test-coverage #2246 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite) Quality Report;
+2027-01-01T08:18:11Z humaniq feature/test-coverage #2246 red told on humaniq#1737 (story #2253)
+2027-01-01T08:18:24Z filinq feature/test-coverage #3494 held: needs-review: needs a reviewer (author coordinator, head 54663cf4)
+2027-01-01T08:18:43Z stackiq feature/test-coverage #3726 held: needs-review: needs a reviewer (author coordinator, head 98921a05)
+2027-01-01T08:18:59Z launchpad feature/refactoring #5365 held: needs-review: needs a reviewer (author coordinator, head 24048cae)
+2027-01-01T08:19:06Z larpinq feature/refactoring #1764 held: needs-review: needs a reviewer (author coordinator, head 13121111)
+2027-01-01T08:19:10Z larpinq feature/test-coverage #1765 held: needs-review: needs a reviewer (author coordinator, head 973f1cfe)
+2027-01-01T08:19:15Z versioniq feature/refactoring #1603 held: needs-review: needs a reviewer (author coordinator, head 58723f9f)
+2027-01-01T08:19:19Z versioniq feature/test-coverage #1604 held: needs-review: needs a reviewer (author coordinator, head e1016f52)
