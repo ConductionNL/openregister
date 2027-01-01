@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\Object\RouteUrlTemplate;
+use OCA\OpenRegister\Kernel\Contracts\Core\RouteUrlTemplate;
 use Psr\Log\LoggerInterface;
 
 /**

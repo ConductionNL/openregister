@@ -585,7 +585,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Db\\MagicMapper\\OrderParameter', 'OCA\\OpenRegister\\Support\\OrderParameter');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\PdfPageTreeGuard', 'OCA\\OpenRegister\\Support\\Pdf\\PdfPageTreeGuard');
 	class_alias('OCA\\OpenRegister\\Db\\MagicMapper\\QueryLimit', 'OCA\\OpenRegister\\Support\\QueryLimit');
-	class_alias('OCA\\OpenRegister\\Service\\Object\\RouteUrlTemplate', 'OCA\\OpenRegister\\Support\\RouteUrlTemplate');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RouteUrlTemplate', 'OCA\\OpenRegister\\Support\\RouteUrlTemplate');
 	class_alias('OCA\\OpenRegister\\Mcp\\Tool\\AbstractTool', 'OCA\\OpenRegister\\Tool\\AbstractTool');
 	class_alias('OCA\\OpenRegister\\Mcp\\Tool\\AgentTool', 'OCA\\OpenRegister\\Tool\\AgentTool');
 	class_alias('OCA\\OpenRegister\\Mcp\\Tool\\ApplicationTool', 'OCA\\OpenRegister\\Tool\\ApplicationTool');

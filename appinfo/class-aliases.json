@@ -1932,7 +1932,7 @@
 			"service": true
 		},
 		"OCA\\OpenRegister\\Support\\RouteUrlTemplate": {
-			"class": "OCA\\OpenRegister\\Service\\Object\\RouteUrlTemplate",
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RouteUrlTemplate",
 			"eager": false,
 			"service": true
 		},

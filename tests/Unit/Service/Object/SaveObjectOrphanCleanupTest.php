@@ -176,7 +176,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\RouteUrlTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\RouteUrlTemplate::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]

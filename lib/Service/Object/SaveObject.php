@@ -158,7 +158,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Service\Object\RouteUrlTemplate;
+use OCA\OpenRegister\Kernel\Contracts\Core\RouteUrlTemplate;
 use LogicException;
 
 /**

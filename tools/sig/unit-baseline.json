@@ -9716,7 +9716,7 @@
   "lib/Service/Object/RevertHandlerInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "4943b55a33c1"},
   "lib/Service/Object/RevertPoint.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "37939303fec0"},
   "lib/Service/Object/RevertStores.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "d63ffb6d58fe"},
-  "lib/Service/Object/RouteUrlTemplate.php": {"c": [47, 0, 0], "i": [53, 29, 0], "lang": "php", "loc": 82, "s": [23, 0, 0], "sha": "e0c400670af4"},
+  "lib/Kernel/Contracts/Core/RouteUrlTemplate.php": {"c": [47, 0, 0], "i": [53, 29, 0], "lang": "php", "loc": 82, "s": [23, 0, 0], "sha": "e0c400670af4"},
   "lib/Service/Object/RowFailure.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "83083ea57e8b"},
   "lib/Service/Object/RowRedaction.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "aeb300f69387"},
   "lib/Service/Object/RunLockRegistry.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 120, "s": [0, 0, 0], "sha": "510dfaf741fb"},

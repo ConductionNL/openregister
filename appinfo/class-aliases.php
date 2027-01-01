@@ -401,7 +401,7 @@ return [
 		'OCA\\OpenRegister\\Support\\NullFilter' => ['class' => 'OCA\\OpenRegister\\Db\\MagicMapper\\NullFilter', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Support\\OrderParameter' => ['class' => 'OCA\\OpenRegister\\Db\\MagicMapper\\OrderParameter', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Support\\QueryLimit' => ['class' => 'OCA\\OpenRegister\\Db\\MagicMapper\\QueryLimit', 'eager' => false, 'service' => true],
-		'OCA\\OpenRegister\\Support\\RouteUrlTemplate' => ['class' => 'OCA\\OpenRegister\\Service\\Object\\RouteUrlTemplate', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Support\\RouteUrlTemplate' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RouteUrlTemplate', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Support\\ContentDisposition' => ['class' => 'OCA\\OpenRegister\\Files\\Service\\File\\ContentDisposition', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Support\\Pdf\\PdfPageTreeGuard' => ['class' => 'OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\PdfPageTreeGuard', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Support\\AppConfigValue' => ['class' => 'OCA\\OpenRegister\\Service\\Outbound\\AppConfigValue', 'eager' => false, 'service' => true],

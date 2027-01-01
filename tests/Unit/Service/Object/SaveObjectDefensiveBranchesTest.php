@@ -152,7 +152,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\RouteUrlTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\RouteUrlTemplate::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal::class)]
