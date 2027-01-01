@@ -125,4 +125,32 @@ class SearchLeafTest extends TestCase {
 		$this->assertTrue($scope->hasColumn('title'));
 		$this->assertFalse($scope->hasColumn('summary'));
 	}//end testTheScopeKnowsItsColumnsOnlyWhenTheyWereRead()
+
+	public function testAPlainTermAsksTheFoldingForItsNonNullSafeMatch(): void {
+		$folding = new SearchFolding(platform: SearchFolding::PLATFORM_POSTGRES, folded: true);
+		$scope   = self::scope(isPostgres: true, folding: $folding);
+
+		$this->assertSame(
+			$folding->match(quotedColumn: '"title"', quotedPattern: ':p', nullSafe: false),
+			$scope->term(pattern: '%e%', literal: 'e')->columnMatch(column: '"title"', likePattern: ':p')
+		);
+		$this->assertNotSame(
+			$folding->match(quotedColumn: '"title"', quotedPattern: ':p', nullSafe: true),
+			$scope->term(pattern: '%e%', literal: 'e')->columnMatch(column: '"title"', likePattern: ':p')
+		);
+	}//end testAPlainTermAsksTheFoldingForItsNonNullSafeMatch()
+
+	public function testAPlainTermsFoldedSimilarityUsesThePlainColumn(): void {
+		$folding = new SearchFolding(platform: SearchFolding::PLATFORM_POSTGRES, folded: true);
+		$leaf    = self::scope(isPostgres: true, folding: $folding)->term(pattern: '%e%', literal: 'e');
+
+		$this->assertSame(
+			$folding->similarity(textExpression: 'title', quotedLiteral: "'e'"),
+			$leaf->similarity(plain: 'title', text: 'title::text')
+		);
+	}//end testAPlainTermsFoldedSimilarityUsesThePlainColumn()
+
+	public function testQuoteGoesThroughTheScopesConnection(): void {
+		$this->assertSame("'o''brien'", self::scope(isPostgres: false)->term(pattern: '%', literal: 'x')->quote(value: "o'brien"));
+	}//end testQuoteGoesThroughTheScopesConnection()
 }//end class
