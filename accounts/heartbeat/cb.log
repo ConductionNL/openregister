@@ -2484,3 +2484,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T09:20:46Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T09:28:13Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T09:45:58Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T10:02:28Z cb-2 end ConductionNL/dossiq#11015 slice system-integration: PR dossiq#11203 (6 scenarios proven); own openregister#23451 red only on inherited gate 67 (.github#1441 fixes)
+- 2027-01-01T10:02:28Z cb-2 run-end 38m reason:other: review queue held by other workers, search rate limit slowed picking; one coverage slice opened stories:ConductionNL/dossiq#11015
