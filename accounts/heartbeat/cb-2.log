@@ -320,3 +320,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T17:46:01Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 - 2026-12-31T18:10:29Z cb-2 end ConductionNL/opencatalogi#4074 PR opencatalogi#4209 opened with auto-merge (decline button on the federation step); approved openregister#23204
 - 2026-12-31T18:10:29Z cb-2 run-end 36m reason:other: auto mode refused the review post on hermiq#3262 (unclaimed) stories:ConductionNL/opencatalogi#4074
+- 2027-01-01T02:46:00Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T02:59:00Z cb-2 end ConductionNL/keepiq#2978 pushed ee97e01 (handover rows list actions), progress comment posted; accepted design-system#1652; CHANGES on nextcloud-vue#3842 (duplicate of feature already on development); openregister#23460 read in full (clean) but unclaimed: review-pr skill's interactive flow not completed so no marker line
+- 2027-01-01T02:59:00Z cb-2 run-end 25m reason:other: review skill marker unavailable for APPROVE, context use high stories:ConductionNL/keepiq#2978
