@@ -2373,3 +2373,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T03:14:24Z cb-6 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:no reviewskill:no
 2027-01-01T03:30:47Z cb-6 end ConductionNL/learniq#4157 admissions review board is a manifest index page over a joined endpoint (fcf0faae, no PR yet, about 2,300 changed lines so the PR needs a split or the next page first)
 - 2027-01-01T03:30:47Z cb-6 run-end 25m reason:other: review queue empty; one story slice done (learniq#4157 board); the next slices need a library gap story or the coverage measure tool, and I stopped rather than write tests for already covered scenarios; stories:ConductionNL/learniq#4157
+- 2027-01-01T03:20:02Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T03:26:26Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
