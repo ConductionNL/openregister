@@ -271,17 +271,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 			throw new \InvalidArgumentException(sprintf('A search trail count groups by one of: %s', implode(', ', self::GROUPABLE_COLUMNS)));
 		}
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->select($column)
-			->selectAlias($qb->func()->count('*'), 'total')
-			->from($this->getTableName())
-			->groupBy($column)
-			->orderBy('total', 'DESC')
-			->addOrderBy($column, 'ASC');
-
-		$this->applyCriteria(qb: $qb, criteria: ($criteria ?? new SearchTrailCriteria()));
-
-		$result = $qb->executeQuery();
+		$result = $this->groupedQuery(column: $column, criteria: ($criteria ?? new SearchTrailCriteria()))->executeQuery();
 		$counts = [];
 		while (($row = $result->fetch()) !== false) {
 			$counts[(string)($row[$column] ?? '')] = (int)$row['total'];
@@ -291,6 +281,28 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 
 		return $counts;
 	}//end countGrouped()
+
+	/**
+	 * The grouped count query on one column: a total per value, largest first, then by value.
+	 *
+	 * @param string              $column   A column from GROUPABLE_COLUMNS.
+	 * @param SearchTrailCriteria $criteria Filters, search term and created window.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function groupedQuery(string $column, SearchTrailCriteria $criteria): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($column)
+			->selectAlias($qb->func()->count('*'), 'total')
+			->from($this->getTableName())
+			->groupBy($column)
+			->orderBy('total', 'DESC')
+			->addOrderBy($column, 'ASC');
+
+		$this->applyCriteria(qb: $qb, criteria: $criteria);
+
+		return $qb;
+	}//end groupedQuery()
 
 	/**
 	 * Create a new search trail entry

@@ -13,4 +13,4 @@
 - [x] Limit `before` to `expires`
 - [x] Refuse `expires` together with `expired: true`
 - [x] Caption the group with no value
-- [ ] Bring the new units inside the unit-ratchet bounds
+- [x] Bring the new units inside the unit-ratchet bounds
