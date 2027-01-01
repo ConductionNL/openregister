@@ -268,11 +268,6 @@ final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
 	public function actEntry(AnonymisationPlan $plan): AuditTrail {
-		$changed = $this->redaction->entryFor(plan: $plan);
-		$changed['anonymisation']['decision']         = $this->authority->decision;
-		$changed['anonymisation']['redactedEntries']  = array_keys($this->redacted);
-		$changed['anonymisation']['chainBeforeRedaction'] = $this->verdict;
-
 		$entry = new AuditTrail();
 		$entry->setUuid((string)new UuidV4());
 		$entry->setAction(self::ACTION);
@@ -283,9 +278,28 @@ final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 
 		$entry->setUser($this->authority->actorId);
 		$entry->setUserName($this->authority->actorName);
-		$entry->setChanged($changed);
+		$entry->setChanged($this->actRecord(plan: $plan));
 		$entry->setCreated(new DateTime());
 
 		return $entry;
 	}//end actEntry()
+
+	/**
+	 * What the act entry records: the plan's entry with the decision, the redacted
+	 * entries and the chain's verdict before the redaction.
+	 *
+	 * @param AnonymisationPlan $plan The plan.
+	 *
+	 * @return array<string, mixed> The entry's changed record.
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+	 */
+	private function actRecord(AnonymisationPlan $plan): array {
+		$changed = $this->redaction->entryFor(plan: $plan);
+		$changed['anonymisation']['decision']             = $this->authority->decision;
+		$changed['anonymisation']['redactedEntries']      = array_keys($this->redacted);
+		$changed['anonymisation']['chainBeforeRedaction'] = $this->verdict;
+
+		return $changed;
+	}//end actRecord()
 }//end class
