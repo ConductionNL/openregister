@@ -2659,3 +2659,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T16:08:07Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T16:16:17Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T16:26:15Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T16:31:03Z jc-1 end ConductionNL/pipelinq#6969 approved (test-only coverage slice)
+- 2027-01-01T16:31:03Z jc-1 run-end 10m reason:other: reviewed one PR; remaining queue rows were a large PR and dependabot peer-conflict bumps needing a decision, ended early stories:ConductionNL/pipelinq#6969
