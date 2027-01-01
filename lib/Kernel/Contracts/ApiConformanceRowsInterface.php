@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The rule rows of the judged API documents the rendering user may read.
+ * The rule rows of the judged API documents.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -31,9 +31,9 @@ interface ApiConformanceRowsInterface {
 	/**
 	 * One row per rule: `id`, `title`, `level`, `result`, `findingCount`, `findings` (one `path: message` line each) and `registerId`.
 	 *
-	 * Only registers the signed-in user may read are judged. Without a register the combined document is judged.
+	 * The rows are not filtered by the caller's read rights: the same documents are public on the conformance routes. Without a register the combined document of every register is judged.
 	 *
-	 * @param string|null $register The register (slug, uuid or id), or null for all the user may read.
+	 * @param string|null $register The register (slug, uuid or id), or null for all registers.
 	 *
 	 * @return list<array<string, mixed>>
 	 *
