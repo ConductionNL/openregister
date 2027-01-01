@@ -3244,6 +3244,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T00:05:47Z bb-7 end ConductionNL/openregister#23080 four slice PRs (#23365 #23370 #23371 #23373) into main with auto-merge; review queue had no unreviewed head
 - 2027-01-01T00:05:47Z bb-7 run-end 39m reason:other: 45-minute run used, story continues next run stories:ConductionNL/openregister#23080
 2026-12-31T23:33:36Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T23:45:23Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2027-01-01T00:23:09Z bb-1 end reviews: openregister#23360,#23359 approve; shillinq#5425, filinq#3483, learniq#4584,#4590,#4589 approve; openregister#23303,#23308 conflicts fixed and handed back
+- 2027-01-01T00:23:09Z bb-1 run-end 40m reason:other: review queue emptied for my worker (remaining items held by siblings), budget not reached stories:none
 2027-01-01T00:15:19Z bb-8 end ConductionNL/openregister#23080 three gate-122 slices up for review (#23368, #23375, #23376); six reviews approved (openregister#23352, #23351, shillinq#5426, learniq#4576, #4577, #4578)
 - 2027-01-01T00:15:19Z bb-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#23080
 2026-12-31T23:51:47Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
@@ -3252,3 +3255,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T00:22:09Z bb-4 run-end 37m reason:other: story slice done, review queue empty after sibling claims stories:ConductionNL/larpinq#1453,ConductionNL/portaliq#5264
 - 2027-01-01T00:08:30Z bb-7 note ConductionNL/openregister#23374 hotfix: Frontend Coverage red on main since 1 Jan (working calendar golden records the current year); #23365 and #23370 merged
 2027-01-01T00:26:54Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T00:30:59Z bb-2 end ConductionNL/learniq#4589 reviews approved: learniq#4578, shillinq#5426, learniq#4580, filinq#3483, learniq#4589; openregister#23290 conflict resolved but the PR was closed meanwhile; versioniq#1207 slice found nothing to build
+- 2027-01-01T00:30:59Z bb-2 run-end 40m reason:other: review queue emptied, no story slice with an untested class found in versioniq stories:ConductionNL/versioniq#1207
+2027-01-01T00:33:26Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
