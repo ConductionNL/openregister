@@ -3483,3 +3483,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T13:30:42Z bb-6 run-end 17m reason:other: review post refused by auto mode classifier (portaliq#6161), unclaimed per rule; stories:none
 2027-01-01T13:26:08Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T13:32:09Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T13:49:50Z bb-8 review openregister#21186 APPROVE; decidiq#3731 put on hold until nextcloud-vue#3957 is released
+- 2027-01-01T13:49:50Z bb-8 end ConductionNL/pipelinq#6889 template lead-pipeline and OpenSpec change pushed (eac62697), parity test next; claim kept
+- 2027-01-01T13:49:50Z bb-8 run-end 38m reason:other: time budget nearly used, story continued next run stories:ConductionNL/pipelinq#6889,ConductionNL/decidiq#3731
