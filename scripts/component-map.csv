@@ -7661,3 +7661,5 @@ Service/File/EmbeddedImageDocument.php,,Service,,,,,Files
 Db/FlowRunFlows.php,,Db,,,,,Processes
 Service/WebhookDeliveryGuards.php,,Service,,,,,Integrations
 Service/Flow/Nodes/SubFlowPayloadUse.php,,Service,,,,,Processes
+Service/Object/RouteUrls.php,,Service,,,,,Core
+Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
