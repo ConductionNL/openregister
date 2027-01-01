@@ -207,7 +207,11 @@ class ReportRelationGroups {
 	 * @param ReportSectionSource  $source Where the section counts.
 	 * @param array<string, mixed> $call   `{filter, rows, period, dateField, gap, metric, field, columnBy}`.
 	 *
-	 * @return array{totals: array<string, int|float|null>, cells: list<array{row: string, column: string, value: int|float|null}>}
+	 * @return array{
+	 *     totals: array<string, int|float|null>,
+	 *     cells: list<array{row: string, column: string, value: int|float|null}>,
+	 *     columns: array<string, int|float|null>
+	 * }
 	 *
 	 * @spec openspec/changes/report-series-relation-sums/specs/rapportage-bi-export/spec.md
 	 */

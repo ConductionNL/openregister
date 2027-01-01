@@ -294,7 +294,11 @@ final class ReportRelationRowMetrics {
 	 * @param array<string, mixed> $call   `{filter, rows, period, dateField, gap, metric, field, columnBy}`: as seriesCounts()
 	 *                                     takes it, plus the metric, its plain field (null for a count) and the column field or path (or null).
 	 *
-	 * @return array{totals: array<string, int|float|null>, cells: list<array{row: string, column: string, value: int|float|null}>}
+	 * @return array{
+	 *     totals: array<string, int|float|null>,
+	 *     cells: list<array{row: string, column: string, value: int|float|null}>,
+	 *     columns: array<string, int|float|null>
+	 * }
 	 *         The metric over every row of a bucket, and its metric per bucket and column value.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportPeriods::label() and ReportRelationPaths::split() are pure.
