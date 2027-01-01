@@ -44,9 +44,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use OCP\IUser;
 use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -97,6 +99,8 @@ final class ShareGrantProbe {
 	 * @param int[]  $shareTypes The principal share types the resolver reads.
 	 *
 	 * @return bool False only when no candidate share row exists for this caller.
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
 	public function mayHoldGrants(string $userId, array $shareTypes): bool {
 		try {
@@ -105,28 +109,23 @@ final class ShareGrantProbe {
 				return true;
 			}
 
-			return $this->candidateRowExists(userId: $userId, principals: $principals, shareTypes: $shareTypes);
+			return $this->candidateRowExists(principals: $principals, shareTypes: $shareTypes);
 		} catch (Throwable $e) {
 			return true;
 		}
 	}//end mayHoldGrants()
 
 	/**
-	 * The ids a share to this caller can name: the user and their groups.
+	 * The ids a share to this caller can name: the user first, then their groups.
 	 *
 	 * @param string $userId The caller.
 	 *
 	 * @return string[]|null The principal ids, or null when they cannot be known completely.
 	 */
 	private function principalsOf(string $userId): ?array {
-		$users  = $this->container->get(IUserManager::class);
+		$user   = $this->userOf(userId: $userId);
 		$groups = $this->container->get(IGroupManager::class);
-		if (($users instanceof IUserManager) === false || ($groups instanceof IGroupManager) === false) {
-			return null;
-		}
-
-		$user = $users->get($userId);
-		if ($user === null) {
+		if ($user === null || ($groups instanceof IGroupManager) === false) {
 			return null;
 		}
 
@@ -139,38 +138,37 @@ final class ShareGrantProbe {
 	}//end principalsOf()
 
 	/**
+	 * The caller's user, or null when the user manager or the user is not there.
+	 *
+	 * @param string $userId The caller.
+	 *
+	 * @return IUser|null The user.
+	 */
+	private function userOf(string $userId): ?IUser {
+		$users = $this->container->get(IUserManager::class);
+		if (($users instanceof IUserManager) === false) {
+			return null;
+		}
+
+		return $users->get($userId);
+	}//end userOf()
+
+	/**
 	 * Whether a share row exists that the resolver could turn into a grant.
 	 *
-	 * Received: shared with the caller or one of their groups. Issued: initiated
-	 * or owned by the caller (wider than the resolver's own issued read). Either
-	 * way on a folder whose file-cache name is UUID-shaped.
-	 *
-	 * @param string   $userId     The caller.
-	 * @param string[] $principals The caller and their groups.
+	 * @param string[] $principals The caller first, then their groups ({@see principalsOf()}).
 	 * @param int[]    $shareTypes The principal share types.
 	 *
 	 * @return bool True when at least one such row exists, or the database is unavailable.
 	 */
-	private function candidateRowExists(string $userId, array $principals, array $shareTypes): bool {
+	private function candidateRowExists(array $principals, array $shareTypes): bool {
 		$db = $this->container->get(IDBConnection::class);
 		if (($db instanceof IDBConnection) === false) {
 			return true;
 		}
 
-		$qb = $db->getQueryBuilder();
-		$qb->select('s.id')
-			->from('share', 's')
-			->innerJoin('s', 'filecache', 'f', $qb->expr()->eq('f.fileid', 's.file_source'))
-			->where($qb->expr()->eq('s.item_type', $qb->createNamedParameter('folder')))
-			->andWhere($qb->expr()->in('s.share_type', $qb->createNamedParameter($shareTypes, IQueryBuilder::PARAM_INT_ARRAY)))
-			->andWhere($qb->expr()->like('f.name', $qb->createNamedParameter(self::UUID_SHAPED_NAME)))
-			->andWhere(
-				$qb->expr()->orX(
-					$qb->expr()->in('s.share_with', $qb->createNamedParameter($principals, IQueryBuilder::PARAM_STR_ARRAY)),
-					$qb->expr()->eq('s.uid_initiator', $qb->createNamedParameter($userId)),
-					$qb->expr()->eq('s.uid_owner', $qb->createNamedParameter($userId))
-				)
-			)
+		$qb = $this->uuidFolderShares(db: $db, shareTypes: $shareTypes);
+		$qb->andWhere($this->receivedOrIssued(qb: $qb, principals: $principals))
 			->setMaxResults(1);
 
 		$result = $qb->executeQuery();
@@ -179,4 +177,44 @@ final class ShareGrantProbe {
 
 		return $row !== false;
 	}//end candidateRowExists()
+
+	/**
+	 * Shares of the given types on a folder whose file-cache name is UUID-shaped.
+	 *
+	 * @param IDBConnection $db         The database.
+	 * @param int[]         $shareTypes The principal share types.
+	 *
+	 * @return IQueryBuilder The query, still without the principal condition.
+	 */
+	private function uuidFolderShares(IDBConnection $db, array $shareTypes): IQueryBuilder {
+		$qb = $db->getQueryBuilder();
+		$qb->select('s.id')
+			->from('share', 's')
+			->innerJoin('s', 'filecache', 'f', $qb->expr()->eq('f.fileid', 's.file_source'))
+			->where($qb->expr()->eq('s.item_type', $qb->createNamedParameter('folder')))
+			->andWhere($qb->expr()->in('s.share_type', $qb->createNamedParameter($shareTypes, IQueryBuilder::PARAM_INT_ARRAY)))
+			->andWhere($qb->expr()->like('f.name', $qb->createNamedParameter(self::UUID_SHAPED_NAME)));
+
+		return $qb;
+	}//end uuidFolderShares()
+
+	/**
+	 * Received by the caller or one of their groups, or issued (initiated or owned) by the caller.
+	 *
+	 * The issued side is wider than the resolver's own issued read, which keeps the probe a superset.
+	 *
+	 * @param IQueryBuilder $qb         The query the condition is for.
+	 * @param string[]      $principals The caller first, then their groups.
+	 *
+	 * @return ICompositeExpression The condition.
+	 */
+	private function receivedOrIssued(IQueryBuilder $qb, array $principals): ICompositeExpression {
+		$userId = $principals[0];
+
+		return $qb->expr()->orX(
+			$qb->expr()->in('s.share_with', $qb->createNamedParameter($principals, IQueryBuilder::PARAM_STR_ARRAY)),
+			$qb->expr()->eq('s.uid_initiator', $qb->createNamedParameter($userId)),
+			$qb->expr()->eq('s.uid_owner', $qb->createNamedParameter($userId))
+		);
+	}//end receivedOrIssued()
 }//end class
