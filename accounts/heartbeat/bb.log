@@ -3558,3 +3558,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T18:09:14Z bb-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#23080
 2027-01-01T17:50:55Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T18:05:14Z bb-4 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T18:09:20Z bb-2 run-end 45m reason:other: reviewed 2 PRs (pipelinq#6981, openregister#23632), shillinq#5076 red is the stale gate schema (.github#1454), built humaniq#2030 row link PR #2276 stories:ConductionNL/humaniq#2030
