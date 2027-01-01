@@ -132,6 +132,29 @@ final class SchemaMigrationActions {
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function migrate(int $id): JSONResponse {
+		$checked = $this->checkedInput(id: $id);
+		if ($checked instanceof JSONResponse) {
+			return $checked;
+		}
+
+		$run = $this->start(
+			request: new MigrationRequest(schemaId: $id, registerId: $checked['registerId'], plan: $checked['plan'], options: $this->input->options())
+		);
+		if ($run instanceof JSONResponse) {
+			return $run;
+		}
+
+		return $this->enqueued(run: $run);
+	}//end migrate()
+
+	/**
+	 * The requested plan and the schema's register, or the refusal that answers a bad request.
+	 *
+	 * @param int $id The schema id.
+	 *
+	 * @return JSONResponse|array{plan: mixed, registerId: mixed} The refusal, or the plan and the register id.
+	 */
+	private function checkedInput(int $id): JSONResponse|array {
 		$plan = $this->input->requestedPlan(id: $id);
 		if ($plan instanceof JSONResponse) {
 			return $plan;
@@ -142,15 +165,8 @@ final class SchemaMigrationActions {
 			return $registerId;
 		}
 
-		$run = $this->start(
-			request: new MigrationRequest(schemaId: $id, registerId: $registerId, plan: $plan, options: $this->input->options())
-		);
-		if ($run instanceof JSONResponse) {
-			return $run;
-		}
-
-		return $this->enqueued(run: $run);
-	}//end migrate()
+		return ['plan' => $plan, 'registerId' => $registerId];
+	}//end checkedInput()
 
 	/**
 	 * Start a migration run, or the refusal: 422 for an invalid plan, 409 while another run holds the schema.
