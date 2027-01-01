@@ -3478,3 +3478,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T12:31:56Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T12:48:57Z bb-8 end ConductionNL/integriq#6264 closed (main green); decidiq#3647 linked to nextcloud-vue#3950 and released; opened nextcloud-vue#3954 and decidiq#3731 for decidiq#3660
 - 2027-01-01T12:48:57Z bb-8 run-end 46m reason:story-done-next-taken stories:ConductionNL/integriq#6264,ConductionNL/decidiq#3647,ConductionNL/decidiq#3660
+2027-01-01T13:11:41Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T13:26:57Z bb-5 reviews posted: openregister#16492 APPROVE, humaniq#2260 APPROVE, dossiq#11246 APPROVE, dossiq#11280 APPROVE, humaniq#2261 APPROVE
+- 2027-01-01T13:32:37Z bb-5 end ConductionNL/versioniq#1207 slice PR #1617 (ApiController input parsers test); also reviews: pipelinq#6900, #6901 APPROVE
+- 2027-01-01T13:32:37Z bb-5 run-end 25m reason:other: budget of steps used, queue mostly claimed by siblings stories:ConductionNL/versioniq#1207
