@@ -37,8 +37,8 @@ class LifecycleFireMomentTest extends TestCase {
 	public function testADateFiresAtTheStartOfTheNextDay(): void {
 		$moment = (new LifecycleFireMoment(zone: 'Europe/Amsterdam'))->of(value: ' 2027-03-15 ', format: 'date');
 
-		self::assertNotNull($moment);
-		self::assertSame('2027-03-16T00:00:00+01:00', $moment->format(DATE_ATOM));
+		self::assertNotNull(actual: $moment);
+		self::assertSame(expected: '2027-03-16T00:00:00+01:00', actual: $moment->format(DATE_ATOM));
 	}//end testADateFiresAtTheStartOfTheNextDay()
 
 	/**
@@ -49,8 +49,8 @@ class LifecycleFireMomentTest extends TestCase {
 	public function testADateTimeFiresAtItsOwnMoment(): void {
 		$fire = new LifecycleFireMoment(zone: 'Europe/Amsterdam');
 
-		self::assertSame('2027-03-15T14:30:00+00:00', $fire->of(value: '2027-03-15T14:30:00+00:00', format: 'date-time')?->format(DATE_ATOM));
-		self::assertSame('2027-03-15T14:30:00+01:00', $fire->of(value: '2027-03-15 14:30', format: 'date-time')?->format(DATE_ATOM));
+		self::assertSame(expected: '2027-03-15T14:30:00+00:00', actual: $fire->of(value: '2027-03-15T14:30:00+00:00', format: 'date-time')?->format(DATE_ATOM));
+		self::assertSame(expected: '2027-03-15T14:30:00+01:00', actual: $fire->of(value: '2027-03-15 14:30', format: 'date-time')?->format(DATE_ATOM));
 	}//end testADateTimeFiresAtItsOwnMoment()
 
 	/**
@@ -79,7 +79,7 @@ class LifecycleFireMomentTest extends TestCase {
 	 */
 	#[DataProvider('noMoment')]
 	public function testAValueThatNamesNoMomentGivesNull(mixed $value, ?string $format): void {
-		self::assertNull((new LifecycleFireMoment(zone: 'Europe/Amsterdam'))->of(value: $value, format: $format));
+		self::assertNull(actual: (new LifecycleFireMoment(zone: 'Europe/Amsterdam'))->of(value: $value, format: $format));
 	}//end testAValueThatNamesNoMomentGivesNull()
 
 	/**
@@ -89,12 +89,12 @@ class LifecycleFireMomentTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAZoneTheInstanceDefaultTimeZoneIsRead(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->with('default_timezone', '')->willReturn('Europe/Amsterdam');
 
 		$moment = (new LifecycleFireMoment(config: $config))->of(value: '2027-03-15', format: 'date');
 
-		self::assertSame('2027-03-16T00:00:00+01:00', $moment?->format('c'));
+		self::assertSame(expected: '2027-03-16T00:00:00+01:00', actual: $moment?->format('c'));
 	}//end testWithoutAZoneTheInstanceDefaultTimeZoneIsRead()
 
 	/**
@@ -105,12 +105,12 @@ class LifecycleFireMomentTest extends TestCase {
 	public function testAnUnsetOrUnknownInstanceZoneFallsBackToTheServerZone(): void {
 		$server = date_default_timezone_get();
 		foreach (['', 'Not/AZone'] as $configured) {
-			$config = $this->createMock(IConfig::class);
+			$config = $this->createMock(type: IConfig::class);
 			$config->method('getSystemValueString')->willReturn($configured);
 
 			$moment = (new LifecycleFireMoment(config: $config))->of(value: '2027-03-15', format: 'date');
 
-			self::assertSame($server, $moment?->getTimezone()->getName(), 'configured zone: "'.$configured.'"');
+			self::assertSame(expected: $server, actual: $moment?->getTimezone()->getName(), message: 'configured zone: "'.$configured.'"');
 		}
 	}//end testAnUnsetOrUnknownInstanceZoneFallsBackToTheServerZone()
 }//end class

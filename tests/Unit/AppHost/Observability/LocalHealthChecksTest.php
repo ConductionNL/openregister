@@ -26,15 +26,15 @@ use OCA\OpenRegister\AppHost\Observability\HealthCheckTarget;
 use OCA\OpenRegister\AppHost\Observability\LocalHealthChecks;
 use OCA\OpenRegister\AppHost\Observability\StorageHealthChecks;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each check type reaches its own probe, with the app and descriptor it needs, and an unknown type
  * is not answered locally.
- *
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthCheckTarget
  */
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthCheckTarget::class)]
 #[CoversClass(\OCA\OpenRegister\AppHost\Observability\LocalHealthChecks::class)]
 class LocalHealthChecksTest extends TestCase {
 

@@ -443,7 +443,7 @@ class ScheduledReportServiceHelpersTest extends TestCase {
 	 */
 	public function testAFailedOutcomeWriteIsLogged(): void {
 		$report = $this->report('csv');
-		$this->mapper->method('update')->willThrowException(new RuntimeException('db down'));
+		$this->mapper->method('updateReport')->willThrowException(new RuntimeException('db down'));
 		$this->logger->expects($this->once())->method('error')
 			->with(
 				'[ScheduledReportService] Failed to persist run outcome',

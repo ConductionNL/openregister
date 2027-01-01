@@ -35,6 +35,7 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -73,9 +74,9 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\InversedByNormaliser::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractSchemaEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]

@@ -41,8 +41,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\AccessFlags::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 class ObjectServiceBulkSaveContextTest extends TestCase {
 
 	/**

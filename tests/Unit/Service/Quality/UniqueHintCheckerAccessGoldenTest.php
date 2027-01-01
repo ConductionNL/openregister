@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Quality\UniqueHintLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Quality\UniqueHintScope::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Quality\UniqueHintWarnings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class UniqueHintCheckerAccessGoldenTest extends TestCase {
 
 	/**

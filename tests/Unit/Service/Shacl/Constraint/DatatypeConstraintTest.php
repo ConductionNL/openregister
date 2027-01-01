@@ -63,6 +63,16 @@ final class DatatypeConstraintTest extends TestCase {
 			'an ill-formed integer'           => ['"5a"^^xsd:integer', 'xsd:integer', ['5a']],
 			'a byte out of range'             => ['"300"^^xsd:byte , "-5"^^xsd:byte , "c"^^xsd:byte', 'xsd:byte', ['300', 'c']],
 			'a boolean'                       => ['true , "yes"^^xsd:boolean', 'xsd:boolean', ['yes']],
+			'24:00:00 ends the day'           => [
+				'"24:00:00"^^xsd:time , "24:00:00.000Z"^^xsd:time , "24:00:01"^^xsd:time , "24:30:00"^^xsd:time',
+				'xsd:time',
+				['24:00:01', '24:30:00'],
+			],
+			'a dateTime at 24:00:00'          => [
+				'"2026-12-28T24:00:00"^^xsd:dateTime , "2026-12-28T24:00:00.5"^^xsd:dateTime',
+				'xsd:dateTime',
+				['2026-12-28T24:00:00.5'],
+			],
 		];
 	}//end cases()
 

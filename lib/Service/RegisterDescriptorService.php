@@ -82,6 +82,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	 * @param RegisterMapperInterface       $registerMapper       Reads the registers that actually exist.
 	 * @param RegisterImporters $importers Performs the mock import, runs a counted re-import and the app's real, forced import.
 	 * @param LoggerInterface         $logger               Records unreadable descriptors.
+	 * @param RegisterSchemaCompleteness|null $completeness Names the shipped schemas a register misses; none are checked without it.
 	 *
 	 * @return void
 	 */
@@ -90,6 +91,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 		private readonly RegisterMapperInterface $registerMapper,
 		private readonly RegisterImporters $importers,
 		LoggerInterface $logger,
+		private readonly ?RegisterSchemaCompleteness $completeness = null,
 	) {
 		$this->imports = new DescriptorImports(importers: $importers, logger: $logger);
 		$this->descriptors = new ShippedDescriptorFiles(appManager: $appManager, logger: $logger);
@@ -109,12 +111,16 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	public function inventory(): array {
 		$installed = $this->installedRegisterVersions();
 		$rows      = [];
+		$shipped   = [];
 
 		foreach ($this->appManager->getInstalledApps() as $appId) {
 			foreach ($this->descriptors->descriptorsFor(appId: $appId) as $descriptor) {
 				$rows = array_merge($rows, $this->descriptorRows(descriptor: $descriptor, installed: $installed));
+				$shipped = $this->withShipped(shipped: $shipped, descriptor: $descriptor);
 			}
 		}
+
+		$rows = $this->withMissingSchemas(rows: $rows, shipped: $shipped);
 
 		usort($rows, static fn (array $a, array $b): int => [$a['appId'], $a['slug']] <=> [$b['appId'], $b['slug']]);
 
@@ -156,6 +162,95 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 
 		return $rows;
 	}//end descriptorRows()
+
+	/**
+	 * The shipped schema slugs so far, with those of one more descriptor added up.
+	 *
+	 * @param array<string, array<int, string>> $shipped    Lowercased register slug to the schema slugs so far.
+	 * @param array<string, mixed>              $descriptor The descriptor; a mock adds nothing.
+	 *
+	 * @return array<string, array<int, string>> The slugs, two descriptors of one register added up.
+	 */
+	private function withShipped(array $shipped, array $descriptor): array {
+		if (($descriptor['data']['x-openregister']['type'] ?? '') === 'mock') {
+			return $shipped;
+		}
+
+		foreach ($this->shippedSchemas(descriptor: $descriptor) as $registerSlug => $slugs) {
+			$shipped[$registerSlug] = array_values(array_unique(array_merge(($shipped[$registerSlug] ?? []), $slugs)));
+		}
+
+		return $shipped;
+	}//end withShipped()
+
+	/**
+	 * The schema slugs a descriptor ships for each register it declares.
+	 *
+	 * An app's own `<app>_register.json` is read with its `register.d` fragments, the
+	 * way the import reads it, so a schema a fragment adds counts as shipped.
+	 *
+	 * @param array<string, mixed> $descriptor The descriptor (file, data, registers, owner).
+	 *
+	 * @return array<string, array<int, string>> Lowercased register slug to the schema slugs it ships.
+	 */
+	private function shippedSchemas(array $descriptor): array {
+		$data = $descriptor['data'];
+		if ($descriptor['file'] === $descriptor['owner'] . '_register.json') {
+			$document = $this->importers->importRunner->document(appId: $descriptor['owner']);
+			if ($document['data'] !== null) {
+				$data = $document['data'];
+			}
+		}
+
+		if ($this->completeness === null) {
+			return [];
+		}
+
+		return $this->completeness->shippedSlugs(document: $data);
+	}//end shippedSchemas()
+
+	/**
+	 * Mark the rows of registers that miss a schema their app ships.
+	 *
+	 * 🔴 A REGISTER THAT HOLDS ITS VERSION CAN STILL MISS A SCHEMA. An import that
+	 * refuses one schema carries on and stamps the version, so the version alone
+	 * says `current`. An absent register is left as it is: nothing is missing from
+	 * what is not there. A register that is behind is listed as incomplete
+	 * too, because the missing schemas are the finding that matters.
+	 *
+	 * @param array<int, array<string, mixed>>  $rows    The inventory rows.
+	 * @param array<string, array<int, string>> $shipped Lowercased register slug to the schema slugs it ships.
+	 *
+	 * @return array<int, array<string, mixed>> The rows, with `incomplete` rows carrying `missingSchemas`.
+	 */
+	private function withMissingSchemas(array $rows, array $shipped): array {
+		if ($this->completeness === null || $shipped === []) {
+			return $rows;
+		}
+
+		$missing = $this->completeness->missing(shipped: $shipped);
+
+		return array_map(
+			fn (array $row): array => $this->markIncomplete(row: $row, missing: ($missing[strtolower((string)$row['slug'])] ?? [])),
+			$rows
+		);
+	}//end withMissingSchemas()
+
+	/**
+	 * One row, marked incomplete when its register is on the instance and misses schemas.
+	 *
+	 * @param array<string, mixed> $row     The inventory row.
+	 * @param array<int, string>   $missing The schema slugs its register misses.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function markIncomplete(array $row, array $missing): array {
+		if ($row['state'] === self::STATE_ABSENT || $missing === []) {
+			return $row;
+		}
+
+		return ['state' => self::STATE_INCOMPLETE, 'missingSchemas' => $missing] + $row;
+	}//end markIncomplete()
 
 	/**
 	 * The slug and title of one declared register.
