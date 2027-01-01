@@ -167,24 +167,31 @@ class ReportStatusHistory {
 			return [];
 		}
 
-		$until = null;
-		if ($spec['current'] === true) {
-			$until = (self::endOf(row: $row, field: $spec['endField']) ?? time());
-		}
+		$changes = self::changesOf(entries: $this->trail->findChangesForObject(objectUuid: $uuid), field: $spec['field']);
 
-		$changes     = self::changesOf(entries: $this->trail->findChangesForObject(objectUuid: $uuid), field: $spec['field']);
-		$transitions = self::transitions(changes: $changes);
-		$open        = null;
-		if ($until !== null) {
-			$open = self::openVisit(changes: $changes, until: $until);
-		}
-
-		if ($open !== null) {
-			$transitions[] = $open;
-		}
-
-		return $transitions;
+		return array_merge(self::transitions(changes: $changes), self::openVisits(row: $row, spec: ($spec + ['changes' => $changes])));
 	}//end transitionsOf()
+
+	/**
+	 * The object's current status as a one-item list when the source counts it, else an empty list.
+	 *
+	 * @param array<string, mixed> $row  The rendered object.
+	 * @param array<string, mixed> $spec The source spec (`endField`, `current`) with the object's `changes`, oldest first.
+	 *
+	 * @return list<array{from: string, to: string, duration: int}>
+	 */
+	private static function openVisits(array $row, array $spec): array {
+		if ($spec['current'] !== true) {
+			return [];
+		}
+
+		$visit = self::openVisit(changes: $spec['changes'], until: (self::endOf(row: $row, field: $spec['endField']) ?? time()));
+		if ($visit === null) {
+			return [];
+		}
+
+		return [$visit];
+	}//end openVisits()
 
 	/**
 	 * Where the current status of an object ends: its end date, null when it has none.
