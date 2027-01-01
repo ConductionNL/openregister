@@ -83,4 +83,106 @@ final class UntypedProperty {
 
 		return $json;
 	}//end stored()
+
+	/**
+	 * The property type a filter or facet reads a property definition as: `untyped` when it declares none.
+	 *
+	 * @param mixed  $config  The property definition.
+	 * @param string $default The type of a typed property that names none.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-an-untyped-property-keeps-the-json-type-of-its-values-req-mtc-006
+	 */
+	public static function readType(mixed $config, string $default='string'): string {
+		if (self::applies(config: $config) === true) {
+			return 'untyped';
+		}
+
+		if (is_array($config) === false || is_string($config['type'] ?? null) === false) {
+			return $default;
+		}
+
+		return $config['type'];
+	}//end readType()
+
+	/**
+	 * The JSON text a filter value matches in an untyped column: `true`, `12`, or a JSON string.
+	 *
+	 * A bare word or number is the JSON literal of that name; anything else is a JSON string.
+	 * A stored string that spells `true` is therefore found by `"true"` only through a typed column.
+	 *
+	 * @param mixed $value The filter value as passed.
+	 *
+	 * @return mixed The JSON text, or the value itself when it is no scalar.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-an-untyped-property-keeps-the-json-type-of-its-values-req-mtc-006
+	 */
+	public static function filterText(mixed $value): mixed {
+		if (is_bool($value) === true) {
+			return var_export($value, true);
+		}
+
+		if (is_int($value) === true || is_float($value) === true) {
+			return (string) json_encode($value);
+		}
+
+		if (is_string($value) === false) {
+			return $value;
+		}
+
+		$isLiteral = in_array($value, ['true', 'false', 'null'], true) === true
+			|| preg_match('/^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$/', $value) === 1;
+		if ($isLiteral === true) {
+			return $value;
+		}
+
+		return (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+	}//end filterText()
+
+	/**
+	 * The facet bucket key of one stored JSON text: a string as itself, `true` and `false` as their words.
+	 *
+	 * @param string $text The column's JSON text.
+	 *
+	 * @return string|null The key, or null for JSON null and text that is no JSON.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-an-untyped-property-keeps-the-json-type-of-its-values-req-mtc-006
+	 */
+	public static function facetKey(string $text): ?string {
+		$decoded = json_decode($text, true);
+		if ($decoded === null) {
+			return null;
+		}
+
+		if (is_bool($decoded) === true) {
+			return var_export($decoded, true);
+		}
+
+		if (is_scalar($decoded) === true) {
+			return (string) $decoded;
+		}
+
+		return $text;
+	}//end facetKey()
+
+	/**
+	 * A column compared or grouped as its JSON text: a json column has no equality on PostgreSQL.
+	 *
+	 * @param string $ref        The column reference as written in the SQL.
+	 * @param bool   $isPostgres Whether the platform is PostgreSQL.
+	 *
+	 * @return string
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The platform is the one fact the cast depends on.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-an-untyped-property-keeps-the-json-type-of-its-values-req-mtc-006
+	 */
+	public static function textCast(string $ref, bool $isPostgres): string {
+		if ($isPostgres === true) {
+			return $ref.'::text';
+		}
+
+		return 'CAST('.$ref.' AS CHAR)';
+	}//end textCast()
 }//end class

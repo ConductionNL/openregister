@@ -72,7 +72,7 @@ final class ObjectFilterRun
 		return new ObjectFieldFilter(
 			qb: $this->table->qb,
 			columnName: $this->sanitizeColumnName(name: $field),
-			propertyType: ($this->properties[$field]['type'] ?? 'string'),
+			propertyType: UntypedProperty::readType(config: $this->properties[$field]),
 			isPostgres: $this->isPostgres,
 			translatable: (($this->properties[$field]['translatable'] ?? false) === true)
 		);

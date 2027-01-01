@@ -1833,6 +1833,9 @@ class MagicFacetHandler {
 
 		// Split JSON array values into individual values and merge their counts.
 		$normalizedBuckets = $this->normalizeArrayFacetBuckets(rawBuckets: $rawBuckets);
+		if ($this->isUntypedFacet(facet: $facet) === true) {
+			$normalizedBuckets = $this->untypedFacetBuckets(rawBuckets: $rawBuckets);
+		}
 
 		return [
 			'type' => 'terms',
@@ -1840,6 +1843,81 @@ class MagicFacetHandler {
 			'missing' => ['results' => $missingCount],
 		];
 	}//end countTableTerms()
+
+	/**
+	 * Whether the faceted column holds an untyped property, stored as JSON text.
+	 *
+	 * @param TableTermsFacet $facet The table, column and filters of the facet.
+	 *
+	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
+	 */
+	private function isUntypedFacet(TableTermsFacet $facet): bool {
+		foreach ($facet->schema->getProperties() as $name => $config) {
+			if ($this->sanitizeColumnName(name: (string) $name) === $facet->field) {
+				return UntypedProperty::applies(config: $config);
+			}
+		}
+
+		return false;
+	}//end isUntypedFacet()
+
+	/**
+	 * The column of a terms facet as the query groups it: an untyped property by its JSON text.
+	 *
+	 * @param TableTermsFacet $facet The table, column and filters of the facet.
+	 * @param string          $ref   The column reference as the query writes it.
+	 *
+	 * @return string
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
+	 */
+	private function facetColumnRef(TableTermsFacet $facet, string $ref): string {
+		if ($this->isUntypedFacet(facet: $facet) === false) {
+			return $ref;
+		}
+
+		return UntypedProperty::textCast(ref: $ref, isPostgres: $this->db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform);
+	}//end facetColumnRef()
+
+	/**
+	 * A facet column to select: a plain column stays a name the builder quotes, a cast is an expression.
+	 *
+	 * @param IQueryBuilder $queryBuilder The query the column is selected in.
+	 * @param string        $ref          The column reference the facet groups by.
+	 * @param string        $plain        The reference of the column without a cast.
+	 *
+	 * @return string|\OCP\DB\QueryBuilder\IQueryFunction
+	 */
+	private function selectableRef(IQueryBuilder $queryBuilder, string $ref, string $plain): string|\OCP\DB\QueryBuilder\IQueryFunction {
+		if ($ref === $plain) {
+			return $ref;
+		}
+
+		return $queryBuilder->createFunction($ref);
+	}//end selectableRef()
+
+	/**
+	 * The buckets of an untyped column: one per JSON value, counted once, in count order.
+	 *
+	 * @param array $rawBuckets Buckets of ['key' => JSON text, 'count' => int].
+	 *
+	 * @return array Buckets of ['key' => value, 'count' => int].
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
+	 */
+	private function untypedFacetBuckets(array $rawBuckets): array {
+		$valueCounts = [];
+		foreach ($rawBuckets as $bucket) {
+			$key = UntypedProperty::facetKey(text: (string) $bucket['key']);
+			if ($key !== null) {
+				$valueCounts[$key] = ($valueCounts[$key] ?? 0) + $bucket['count'];
+			}
+		}
+
+		return $this->countedBuckets(valueCounts: $valueCounts);
+	}//end untypedFacetBuckets()
 
 	/**
 	 * The grouped query of a single-table terms facet.
@@ -1868,9 +1946,9 @@ class MagicFacetHandler {
 	 * @return IQueryBuilder The query, grouped per value.
 	 */
 	private function unscopedTermsQuery(TableTermsFacet $facet): IQueryBuilder {
-		$field = $facet->field;
+		$field = $this->facetColumnRef(facet: $facet, ref: $facet->field);
 		$queryBuilder = $this->db->getQueryBuilder();
-		$queryBuilder->selectAlias($field, 'facet_value')
+		$queryBuilder->selectAlias($this->selectableRef(queryBuilder: $queryBuilder, ref: $field, plain: $facet->field), 'facet_value')
 			->addSelect($queryBuilder->createFunction('COUNT(*) as doc_count'))
 			->from($facet->tableName)
 			->groupBy($field);
@@ -1898,8 +1976,8 @@ class MagicFacetHandler {
 			query: $facet->baseQuery,
 			table: new MagicReadTable(schema: $facet->schema, registerId: $facet->register->getId(), tableName: $facet->tableName)
 		);
-		$columnRef = "t.{$facet->field}";
-		$queryBuilder->selectAlias($columnRef, 'facet_value')
+		$columnRef = $this->facetColumnRef(facet: $facet, ref: "t.{$facet->field}");
+		$queryBuilder->selectAlias($this->selectableRef(queryBuilder: $queryBuilder, ref: $columnRef, plain: "t.{$facet->field}"), 'facet_value')
 			->addSelect($queryBuilder->createFunction('COUNT(*) as doc_count'))
 			->groupBy($columnRef);
 		$this->orderFacetGroups(queryBuilder: $queryBuilder, columnRef: $columnRef);
@@ -2529,7 +2607,7 @@ class MagicFacetHandler {
 			}
 
 			$filter = new FacetColumnFilter(queryBuilder: $queryBuilder, columnName: $columnName);
-			$filter->matchesProperty(value: $value, propertyType: $properties[$key]['type'] ?? 'string');
+			$filter->matchesProperty(value: $value, propertyType: UntypedProperty::readType(config: $properties[$key] ?? null));
 		}
 	}//end applyObjectFieldFilters()
 

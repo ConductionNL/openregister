@@ -72,6 +72,11 @@ final class ComparableFilterValue {
 			return $this->booleanColumnValue(value: $value);
 		}
 
+		// An untyped property is stored as JSON text, so a value is compared as that text.
+		if ($propertyType === 'untyped') {
+			return UntypedProperty::filterText(value: $value);
+		}
+
 		if (is_bool($value) === false) {
 			return $value;
 		}

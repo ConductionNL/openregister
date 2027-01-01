@@ -3453,7 +3453,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 
 		return new RawObjectFieldFilter(
 			quotedCol: $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $key), isPostgres: $run->isPostgres),
-			propertyType: $properties[$key]['type'] ?? 'string',
+			propertyType: UntypedProperty::readType(config: $properties[$key]),
 			connection: $run->connection,
 			isPostgres: $run->isPostgres,
 			translatable: (($properties[$key]['translatable'] ?? false) === true)
@@ -8004,6 +8004,10 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 */
 	private function buildFilterColumnRef(TypedColumnRef $column, mixed $value): string {
 		$columnRef = $column->ref;
+		if ($column->propertyType === 'untyped') {
+			return UntypedProperty::textCast(ref: $columnRef, isPostgres: $column->isPostgres);
+		}
+
 		if ($this->isNumericColumnType(propertyType: $column->propertyType) === false || $this->needsTextCast(value: $value) === false) {
 			return $columnRef;
 		}
