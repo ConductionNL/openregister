@@ -89,6 +89,24 @@ class RdfShapeMapperTest extends TestCase {
 		$this->assertContains(needle: ['path' => 'properties.hoogte', 'message' => 'sh:or offers alternatives; the first is used.'], haystack: $draft['warnings']);
 	}
 
+	/**
+	 * A fetched document whose sh:or list points back at its own shape is typed as text
+	 * with a warning, instead of recursing until the request runs out of memory.
+	 */
+	public function testACyclicShOrIsTypedAsTextWithAWarning(): void {
+		$graph = (new RdfDocumentParser())->parse(
+			"@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix ex: <https://example.org/v#> .\n"
+			."ex:A a sh:NodeShape ; sh:property _:p .\n_:p sh:path ex:x ; sh:maxCount 1 ; sh:or ( _:p ) .",
+			['format' => 'turtle']
+		);
+		$draft = (new RdfShapeMapper())->map($graph, 'https://example.org/v#A');
+
+		$this->assertSame(expected: ['type' => 'string'], actual: $draft['properties']['x']);
+		$this->assertContains(needle: ['path' => 'properties.x', 'message' => 'sh:or nests too deep or loops; the property is typed as text.'], haystack: $draft['warnings']);
+		$this->assertCount(expectedCount: 2, haystack: $draft['warnings']);
+$this->assertContains(needle: ['path' => 'properties.x', 'message' => 'sh:or offers alternatives; the first is used.'], haystack: $draft['warnings']);
+	}
+
 	public function testAComplexPathIsLeftOutWithAWarning(): void {
 		$draft = (new RdfShapeMapper())->map($this->graph(), self::EX.'Boom');
 

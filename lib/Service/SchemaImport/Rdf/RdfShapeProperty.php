@@ -50,6 +50,14 @@ class RdfShapeProperty {
 	private const CONSTRAINTS = ['pattern' => 'pattern', 'maxLength' => 'maxLength', 'minLength' => 'minLength'];
 
 	/**
+	 * How many nested sh:or first members are followed before the shape is typed as text.
+	 * A fetched document can make an sh:or list point back at its own shape.
+	 *
+	 * @var integer
+	 */
+	private const MAX_OR_DEPTH = 10;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param XsdDatatypeMap $datatypes The XSD table.
@@ -88,12 +96,13 @@ class RdfShapeProperty {
 	 * The class a shape points at, or its datatype's schema.
 	 *
 	 * @param Resource $shape The property shape.
+	 * @param int      $depth How many sh:or first members were followed to reach this shape.
 	 *
 	 * @return array{class: string|null, schema: array<string, string>, warnings: array<int, string>} The type.
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
-	private function type(Resource $shape): array {
+	private function type(Resource $shape, int $depth=0): array {
 		$target = $shape->getResource('<'.self::SH.'class>') ?? $shape->getResource('<'.self::SH.'node>');
 		if ($target !== null) {
 			return ['class' => (string) $target->getUri(), 'schema' => [], 'warnings' => []];
@@ -101,8 +110,12 @@ class RdfShapeProperty {
 
 		$alternatives = $this->members(list: $shape->getResource('<'.self::SH.'or>'));
 		if ($alternatives !== [] && $alternatives[0] instanceof Resource) {
-			$first = $this->type(shape: $alternatives[0]);
-			return ['warnings' => ['sh:or offers alternatives; the first is used.']] + $first;
+			if ($depth >= self::MAX_OR_DEPTH) {
+				return ['class' => null, 'schema' => ['type' => 'string'], 'warnings' => ['sh:or nests too deep or loops; the property is typed as text.']];
+			}
+
+			$first = $this->type(shape: $alternatives[0], depth: $depth + 1);
+			return ['warnings' => array_values(array_unique(array_merge(['sh:or offers alternatives; the first is used.'], $first['warnings'])))] + $first;
 		}
 
 		return ['class' => null, 'schema' => $this->datatype(shape: $shape), 'warnings' => []];
