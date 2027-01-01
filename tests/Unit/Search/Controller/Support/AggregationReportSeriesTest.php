@@ -32,7 +32,7 @@ use OCA\OpenRegister\Search\Controller\Support\AggregationReportSpec;
 use OCA\OpenRegister\Search\Controller\Support\AggregationRun;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;

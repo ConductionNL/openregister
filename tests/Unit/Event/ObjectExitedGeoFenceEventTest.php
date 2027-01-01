@@ -59,6 +59,6 @@ class ObjectExitedGeoFenceEventTest extends TestCase {
 		$before = new DateTimeImmutable();
 		$event = new ObjectExitedGeoFenceEvent(object: new ObjectEntity(), geoFence: ['name' => 'a', 'boundaryId' => 'a']);
 
-		$this->assertGreaterThanOrEqual(expected: $before->getTimestamp(), actual: $event->getOccurredAt()->getTimestamp());
+		$this->assertGreaterThanOrEqual(minimum: $before->getTimestamp(), actual: $event->getOccurredAt()->getTimestamp());
 	}//end testTheTimeDefaultsToNow()
 }//end class

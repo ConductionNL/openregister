@@ -45,8 +45,8 @@ class ImportedFlowsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->transfer = $this->createMock(originalClassName: ConfigurationFlowTransferInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->transfer = $this->createMock(type: ConfigurationFlowTransferInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->flows = new ImportedFlows(flowTransfer: $this->transfer, logger: $this->logger);
 	}//end setUp()
 

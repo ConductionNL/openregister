@@ -49,6 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 
 /**
  * Property-level RBAC handler for fine-grained access control
@@ -58,6 +59,10 @@ use Psr\Log\LoggerInterface;
  * Condition matching and operator evaluation are delegated to ConditionMatcher.
  *
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) Every public method is a method of a contract this handler
+ *   implements (PropertyRbacHandlerInterface, PropertyAccessInterface); maySummariseValues(), maySummarise()
+ *   and mayReadOnSomeRow() are one-line delegations to AggregateVisibility, so callers outside Core ask
+ *   this handler instead of building the rule check themselves.
  */
 class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAccessInterface {
 	use PropertyRbacPortMethods;

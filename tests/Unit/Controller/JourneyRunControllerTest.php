@@ -64,7 +64,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingCommit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRunLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepInput::class)]
@@ -72,6 +71,11 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\JourneyRunServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\JourneyRunSubject::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRunStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyFieldNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyItemStamps::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyRunResume::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepCommit::class)]
 class JourneyRunControllerTest extends TestCase {
 
 	/**

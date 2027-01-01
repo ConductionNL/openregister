@@ -2385,7 +2385,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		$report->setUpdatedAt(new DateTime());
 
 		try {
-			$this->mapper->update(entity: $report);
+			$this->mapper->updateReport(report: $report);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				message: '[ScheduledReportService] Failed to persist run outcome',

@@ -11,13 +11,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Archival\ReferencingSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A referencing schema moved to another register keeps its schema and fields.
- *
- * @covers \OCA\OpenRegister\Service\Archival\ReferencingSchema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\ReferencingSchema::class)]
 final class ReferencingSchemaTest extends TestCase {
 
 	public function testInRegisterChangesOnlyTheRegister(): void {

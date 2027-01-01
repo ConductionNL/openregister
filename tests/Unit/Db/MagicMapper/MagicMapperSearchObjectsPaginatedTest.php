@@ -30,6 +30,10 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCP\DB\IPreparedStatement;
+use OCP\DB\IResult;
+use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -428,11 +432,29 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willThrowException(new RuntimeException('no database'));
+		// The row probe of a global text search finds a row in every table, so no pair is left out.
+		$db->method('getDatabasePlatform')->willReturn($this->createMock(MySQLPlatform::class));
+		$db->method('prepare')->willReturnCallback(
+			function (): IPreparedStatement {
+				$rows = [['probe_index' => '0'], ['probe_index' => '1']];
+				$stmt = $this->createMock(IPreparedStatement::class);
+				$stmt->method('execute')->willReturn($this->createMock(IResult::class));
+				$stmt->method('fetch')->willReturnCallback(
+					function () use (&$rows) {
+						return (array_shift($rows) ?? false);
+					}
+				);
+				return $stmt;
+			}
+		);
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValue')->willReturn('oc_');
 		$rbac = $this->createMock(MagicRbacHandler::class);
 		$rbac->method('isAdmin')->willReturn(true);
 
 		$collaborators = [
 			'db'             => $db,
+			'config'         => $config,
 			'logger'         => $logger,
 			'registerMapper' => $this->registerMapper(),
 			'schemaMapper'   => $this->schemaMapper(),

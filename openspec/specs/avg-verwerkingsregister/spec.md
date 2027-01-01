@@ -479,6 +479,7 @@ In multi-tenant deployments, personal data and the verwerkingsregister MUST be s
 - **WHEN** the export is generated
 - **THEN** the export MUST contain only `Gemeente Amersfoort`'s processing activities
 - **AND** no data, schema references, or processor information from other organisations MUST be included
+- @e2e exclude covered by Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testTheAccountabilityReportIsTenantScoped (phpunit)
 
 ### Requirement: An audit trail specifically for privacy operations MUST be maintained
 All privacy-specific operations (data subject requests, consent changes, DPIA actions, erasure operations) MUST be tracked in a dedicated privacy audit trail that is separate from the general object audit trail, ensuring privacy operations cannot be obscured in high-volume general logs.
@@ -927,6 +928,7 @@ list rendering.
 - **AND** the spooled entries MUST be retained for the next retry
 
 #### Scenario: One request flushes as one batch
+@e2e exclude covered by tests/Unit/Service/Interaction/ReadHistoryServiceTest.php::testOneRequestFlushesTheProcessingLogOnceAfterRendering (phpunit): three reads of one request record three entries and write nothing; the one end-of-request flush writes the batch.
 - **GIVEN** a request that triggers entries for a detail read and two relation reads on opted-in schemas
 - **WHEN** the response has been sent
 - **THEN** the entries MUST be persisted in a single batched flush, not one synchronous insert per entry during rendering
@@ -959,6 +961,7 @@ result, including the per-subject extract.
 - **WHEN** a non-FG administrator queries the log or generates a per-subject extract
 - **THEN** those entries MUST be excluded from the results
 - **AND** an FG-role user running the same query MUST see them
+- @e2e exclude {an access rule with no screen of its own; asserted by phpunit:Controller\Support\ProcessingLogAccessTest::testAnAdminReadsEveryOrganisationButNotConfidentialEntries (a non-FG administrator's posture excludes confidential entries), Controller\Support\ProcessingLogAccessTest::testAnAdminInTheOfficerGroupAlsoReadsConfidentialEntries, Controller\ProcessingLogControllerTest::testPrivacyOfficerIsScopedAndSeesConfidential (the FG query includes them), Controller\ProcessingLogControllerA24GoldenTest::testTheExtractWithoutAPeriod (an administrator's per-subject extract runs without them) and Db\ProcessingLogMapperWritesAndCountsTest::testADefaultReadExcludesConfidentialEntries (the excluding query)}
 
 ### Requirement: The register MUST support org-level Art. 30 export and a per-subject extract, scoped and PII-safe (OR-PA-7)
 

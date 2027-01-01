@@ -10,15 +10,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Party;
 
 use OCA\OpenRegister\Service\Party\ProfilePropertyPair;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The profile's and the schema's definition, side by side.
  *
- * @covers \OCA\OpenRegister\Service\Party\ProfilePropertyPair
- *
  * @spec openspec/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
  */
+#[CoversClass(\OCA\OpenRegister\Service\Party\ProfilePropertyPair::class)]
 class ProfilePropertyPairTest extends TestCase {
 
 	/**

@@ -81,13 +81,26 @@ final class LifecycleEdgeMode {
 			return $annotation;
 		}
 
-		$annotation['transitions'] = [];
-		if ($this->resolver !== null) {
-			$annotation['transitions'] = $this->resolver->transitionsFor(object: $object, edges: $edges)['transitions'];
-		}
+		$annotation['transitions'] = $this->resolvedTransitions(object: $object, edges: $edges);
 
 		return $annotation;
 	}//end annotationFor()
+
+	/**
+	 * The transitions the object's definition's edges resolve to, or none without a resolver.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param array        $edges  The annotation's edges, not empty.
+	 *
+	 * @return array<string, mixed> The transitions.
+	 */
+	private function resolvedTransitions(ObjectEntity $object, array $edges): array {
+		if ($this->resolver === null) {
+			return [];
+		}
+
+		return $this->resolver->transitionsFor(object: $object, edges: $edges)['transitions'];
+	}//end resolvedTransitions()
 
 	/**
 	 * In edges mode, each listed move its guard refuses the reader comes back blocked with the guard's message.
@@ -95,22 +108,25 @@ final class LifecycleEdgeMode {
 	 * Edges mode stands in for provider mode, where the app published a refused
 	 * move as blocked itself, so a list reader sees the refusal before the click.
 	 *
-	 * @param array<string, mixed>       $annotation The lifecycle annotation as it applies to the object.
-	 * @param list<array<string, mixed>> $available  The moves as listed.
-	 * @param array<string, mixed>       $object     The object payload; the reader is the session user.
+	 * @param array<string, mixed> $annotation The lifecycle annotation as it applies to the object.
+	 * @param array<string, mixed> $listing    The moves as listed (`available`) and the object payload (`object`);
+	 *                                         the reader is the session user.
+	 *
+	 * @psalm-param array{available: list<array<string, mixed>>, object: array<string, mixed>} $listing
 	 *
 	 * @return list<array<string, mixed>>
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function withVerdicts(array $annotation, array $available, array $object): array {
+	public function withVerdicts(array $annotation, array $listing): array {
+		$available = $listing['available'];
 		if (isset($annotation['edges']) === false || $this->verdicts === null) {
 			return $available;
 		}
 
 		$declared = $this->declaredInputs(annotation: $annotation);
 		$userId   = (string)$this->userSession->getUser()?->getUID();
-		$question = (new LifecycleEdgeQuestion(object: $object, userId: $userId))->withDeclared(declared: $declared);
+		$question = (new LifecycleEdgeQuestion(object: $listing['object'], userId: $userId))->withDeclared(declared: $declared);
 
 		return $this->verdicts->mark(available: $available, question: $question);
 	}//end withVerdicts()

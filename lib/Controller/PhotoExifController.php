@@ -77,6 +77,54 @@ class PhotoExifController extends Controller {
 	 *   answers 404 when the caller cannot read it; AlbumPhotoFile answers only for an album linked to that object that holds the file.
 	 */
 	public function exif(): JSONResponse {
+		$object = $this->readableObject();
+		if ($object instanceof JSONResponse) {
+			return $object;
+		}
+
+		$ref = new PhotoRef(albumId: (int) $this->request->getParam('albumId'), fileId: (int) $this->request->getParam('fileId'));
+
+		return $this->exifOf(object: $object, ref: $ref);
+	}//end exif()
+
+	/**
+	 * The photos in the album the route names, when that album is linked to an object the caller can read.
+	 *
+	 * Answers `{ results: [{ fileId, name, mimetype, previewUrl }] }` in the album's order.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @NoAdminRequired
+	 * @NoCSRFRequired
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
+	 *
+	 * @no-admin-idor-exempt resolveLinkedObject reads the object through ObjectService under read RBAC + multitenancy and
+	 *   answers 404 when the caller cannot read it; AlbumPhotoFile lists only an album linked to that object.
+	 */
+	public function files(): JSONResponse {
+		$object = $this->readableObject();
+		if ($object instanceof JSONResponse) {
+			return $object;
+		}
+
+		$photos = $this->services->reach->photoFiles->listIn(
+			objectUuid: (string) $object->getUuid(),
+			albumId: (int) $this->request->getParam('albumId')
+		);
+		if ($photos === null) {
+			return new JSONResponse(data: ['error' => 'Album not found'], statusCode: 404);
+		}
+
+		return new JSONResponse(data: ['results' => $photos]);
+	}//end files()
+
+	/**
+	 * The object the route names when the caller can read it, else the 501 or 404 answer.
+	 *
+	 * @return ObjectEntity|JSONResponse
+	 */
+	private function readableObject(): ObjectEntity|JSONResponse {
 		if ($this->services->links->photoLinkService->isPhotosAvailable() === false) {
 			return new JSONResponse(data: ['error' => 'NC Photos app is not installed', 'code' => 'APP_NOT_AVAILABLE'], statusCode: 501);
 		}
@@ -91,10 +139,8 @@ class PhotoExifController extends Controller {
 			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
 		}
 
-		$ref = new PhotoRef(albumId: (int) $this->request->getParam('albumId'), fileId: (int) $this->request->getParam('fileId'));
-
-		return $this->exifOf(object: $object, ref: $ref);
-	}//end exif()
+		return $object;
+	}//end readableObject()
 
 	/**
 	 * The object the route names.

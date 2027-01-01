@@ -48,9 +48,9 @@ final class PhotoExifCacheTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->store     = $this->createMock(PhotoExifStore::class);
-		$this->reader    = $this->createMock(PhotoExifReader::class);
-		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->store     = $this->createMock(type: PhotoExifStore::class);
+		$this->reader    = $this->createMock(type: PhotoExifReader::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 	}//end setUp()
 
 	/**
@@ -160,7 +160,7 @@ final class PhotoExifCacheTest extends TestCase {
 			->with('openregister', PhotoExifCache::STRIP_GPS_KEY, false)
 			->willReturnArgument(2);
 
-		$this->assertFalse($this->cache()->stripsGps());
+		$this->assertFalse(condition: $this->cache()->stripsGps());
 	}//end testTheGpsSettingIsOffByDefault()
 
 	/**
@@ -192,7 +192,7 @@ final class PhotoExifCacheTest extends TestCase {
 	 * @return File&MockObject
 	 */
 	private function file(int $id, string $etag): File&MockObject {
-		$file = $this->createMock(File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getId')->willReturn($id);
 		$file->method('getEtag')->willReturn($etag);
 

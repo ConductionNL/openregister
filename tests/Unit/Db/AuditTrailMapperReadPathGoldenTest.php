@@ -3,8 +3,7 @@
 /**
  * Golden record of the AuditTrailMapper read path: the queries it builds, what it groups, which activity it tags.
  *
- * Pins the exact queries and results of getProcessingActivities() and
- * countByPurpose(), the precedence and fall-through of the AVG processing
+ * Pins the exact queries and results of getProcessingActivities(), the precedence and fall-through of the AVG processing
  * activity a row is tagged with (override, then schema, then register; with
  * every lookup that refuses or misses, and the RBAC/multitenancy flags each
  * lookup is made with), and the version handling and refusal of revertObject().
@@ -28,8 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
-use DateTime;
-use DateTimeZone;
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
@@ -39,8 +36,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IRequest;
@@ -65,7 +62,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Verwerkingsactiviteit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AuditTrailMapperReadPathGoldenTest extends TestCase {
@@ -94,22 +91,6 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 					call: fn (AuditTrailMapper $m): mixed => $m->getProcessingActivities($organisation)
 				);
 			}
-		}
-
-		$from = new DateTime('2026-01-01 00:00:00', new DateTimeZone('UTC'));
-		$to = new DateTime('2026-02-01 00:00:00', new DateTimeZone('UTC'));
-		$purposeRows = [
-			['purpose' => 'zaakbehandeling', 'entry_count' => '4'],
-			['purpose' => null, 'entry_count' => '2'],
-			['purpose' => '', 'entry_count' => '3'],
-			['purpose' => 0, 'entry_count' => 1],
-			['purpose' => 'zaakbehandeling', 'entry_count' => '9'],
-		];
-		foreach (['none' => [null, null], 'from' => [$from, null], 'to' => [null, $to], 'both' => [$from, $to]] as $name => [$f, $t]) {
-			$actual['purpose: ' . $name] = $this->recorded(
-				rows: [$purposeRows],
-				call: fn (AuditTrailMapper $m): mixed => $m->countByPurpose($f, $t)
-			);
 		}
 
 		foreach (self::activityCases() as $name => $case) {
@@ -265,15 +246,15 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 	 */
 	private function tagged(array $case): array {
 		$this->calls = [];
-		$vrw = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$vrw = $this->createMock(ProcessingActivityMapper::class);
 		$vrw->method('resolveReference')->willReturnCallback(
-			function (string $reference) use ($case): ?Verwerkingsactiviteit {
+			function (string $reference) use ($case): ?ProcessingActivity {
 				$this->keep(call: 'resolveReference(' . $reference . ')');
 				if (array_key_exists($reference, $case['known']) === false) {
 					return null;
 				}
 
-				$activity = new Verwerkingsactiviteit();
+				$activity = new ProcessingActivity();
 				if ($case['known'][$reference] !== null) {
 					$activity->setUuid($case['known'][$reference]);
 				}
@@ -315,7 +296,7 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 			function (string $id) use ($case, $vrw, $schemas, $registers): object {
 				$this->keep(call: 'container.get(' . $id . ')');
 				return match (true) {
-					$id === VerwerkingsactiviteitMapper::class && ($case['vrw'] ?? true) === true => $vrw,
+					$id === ProcessingActivityMapper::class && ($case['vrw'] ?? true) === true => $vrw,
 					$id === SchemaMapperInterface::class => $schemas,
 					$id === RegisterMapperInterface::class => $registers,
 					default => throw new \RuntimeException('not registered: ' . $id),

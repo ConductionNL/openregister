@@ -39,6 +39,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Exception\ConditionGroupException;
+use OCA\OpenRegister\Exception\EncryptedFieldFilterException;
+use OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
@@ -115,6 +118,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\QueryTooComplex;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget;
 use OCA\OpenRegister\Db\MagicMapper\PlanExecutor;
@@ -127,6 +131,7 @@ use OCA\OpenRegister\Db\MagicMapper\ScanListLenses;
 use OCA\OpenRegister\Db\MagicMapper\ScanRules;
 use OCA\OpenRegister\Db\MagicMapper\ScanSource;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
+use OCA\OpenRegister\Db\MagicMapper\ScanUnpivot;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeMembership;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
@@ -223,7 +228,7 @@ use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugTargetInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -1632,7 +1637,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @return list<array<string, mixed>>|null The rows, or null when the plan cannot run as one statement.
 	 *
-	 * @throws InvalidPlan When the plan names something the composer refuses.
+	 * @throws InvalidPlan     When the plan names something the composer refuses.
+	 * @throws QueryTooComplex When an unpivot scan passes the plan's column cap.
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
 	 */
@@ -1640,10 +1646,13 @@ class MagicMapper extends AbstractObjectMapper implements
 		$platform = (string) $this->db->getDatabaseProvider();
 		$resolver = $this->planResolver(platform: $platform);
 		$lenses   = new ScanListLenses(healer: $this->getMetadataColumnHealer(), owner: $this->userSession->getUser()?->getUID());
+		$columns  = $this->planColumns();
+		$dialect  = new ScanTable(name: '', platform: $platform);
+		$unpivot  = new ScanUnpivot(columns: $columns, dialect: $dialect);
 		$executor = new PlanExecutor(
 			resolve: static fn (Scan $scan): ?ResolvedScan => $resolver->resolve(scan: $scan),
-			compiler: new ScanCompiler(rules: new ScanRules(lenses: $lenses), columns: $this->planColumns()),
-			dialect: new ScanTable(name: '', platform: $platform),
+			compiler: new ScanCompiler(rules: new ScanRules(lenses: $lenses), columns: $columns, unpivot: $unpivot),
+			dialect: $dialect,
 			run: fn (string $sql, array $bindings): array => $this->db->executeQuery($sql, $bindings)->fetchAll()
 		);
 
@@ -1967,7 +1976,7 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		try {
 			return $this->countMatching(query: $query, target: $target);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (EncryptedFieldFilterException | ConditionGroupException | UntranslatableCalculationException $e) {
 			// Fail loud (design intent): never degrade a filter on an encrypted
 			// property, or a refused `_where` tree, to a silent count of 0.
 			throw $e;
@@ -3019,7 +3028,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return array The rows without it.
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
-	 * @spec openspec/changes/a-search-without-hits-counts-nothing/tasks.md#task-1.2
+	 * @spec openspec/specs/upgrade-performance/spec.md
 	 */
 	private function takeUnionRowTotal(array $rows, MagicUnionPage $page): array {
 		if ($rows === []) {
@@ -4637,17 +4646,85 @@ class MagicMapper extends AbstractObjectMapper implements
 		$write->uuid = $write->row[self::METADATA_PREFIX . 'uuid'];
 
 		try {
-			$stored = $this->findObjectInRegisterSchemaTable(uuid: $write->uuid, tableName: $write->tableName);
-			if ($stored === null) {
-				return $this->insertClaimedRow(write: $write);
+			if ($this->updatedHeldRow(write: $write) === true) {
+				return $write->uuid;
 			}
 
-			return $this->updateFoundRow(write: $this->overTombstone(write: $write, stored: $stored));
+			return $this->writeAfterLookup(write: $write);
 		} catch (Exception $e) {
 			$this->logFailedSave(error: $e, where: ['uuid' => $write->uuid, 'tableName' => $write->tableName]);
 			throw $e;
 		}
 	}//end saveObjectToRegisterSchemaTable()
+
+	/**
+	 * Look the row up by uuid, then insert it when absent or update it when stored.
+	 *
+	 * @param MagicRowWrite $write The write; its row and uuid are prepared.
+	 *
+	 * @return string The uuid written.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function writeAfterLookup(MagicRowWrite $write): string {
+		$stored = $this->findObjectInRegisterSchemaTable(uuid: $write->uuid, tableName: $write->tableName);
+		if ($stored === null) {
+			return $this->insertClaimedRow(write: $write);
+		}
+
+		return $this->updateFoundRow(write: $this->overTombstone(write: $write, stored: $stored));
+	}//end writeAfterLookup()
+
+	/**
+	 * Update the live row the caller already read, without reading it again.
+	 *
+	 * Only a plain update takes this route: a claim on the identifier, a claim on an empty
+	 * property and a write that leaves draft keep the read, since each answers differently
+	 * when the row is gone. The UPDATE matches only a live row, so a row deleted or
+	 * soft-deleted since the caller read it changes nothing here and the write falls back
+	 * to the read, which inserts or writes over the tombstone as before.
+	 *
+	 * @param MagicRowWrite $write The write; its row and uuid are prepared.
+	 *
+	 * @return bool True when the row was updated.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function updatedHeldRow(MagicRowWrite $write): bool {
+		if ($this->mayUpdateHeldRow(write: $write) === false) {
+			return false;
+		}
+
+		$qb = $this->rowUpdateQuery(write: $write, onlyFromStatus: null);
+		$qb->andWhere($qb->expr()->isNull(self::METADATA_PREFIX . 'deleted'));
+		if ((int)$qb->executeStatement() === 0) {
+			return false;
+		}
+
+		$this->objectIndex()?->record(tableName: $write->tableName, row: array_merge($write->row, [self::METADATA_PREFIX . 'uuid' => $write->uuid]));
+		$this->writeState()->lastWriteAction = 'update';
+		$this->logWrite(message: '[MagicMapper] Updated object in register+schema table', write: $write);
+		return true;
+	}//end updatedHeldRow()
+
+	/**
+	 * Whether a write may update the held row directly: a plain update of the row the caller read.
+	 *
+	 * @param MagicRowWrite $write The write; its uuid is prepared.
+	 *
+	 * @return bool True for a plain update of a held live row.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The claim and the draft promotion are request-wide state, by design.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function mayUpdateHeldRow(MagicRowWrite $write): bool {
+		if ($write->storedLiveUuid === '' || $write->storedLiveUuid !== $write->uuid || $write->failIfExists === true) {
+			return false;
+		}
+
+		return EmptyPropertyClaim::isHeld(uuid: $write->uuid) === false && DraftStatusPolicy::isLeaving(uuid: $write->uuid) === false;
+	}//end mayUpdateHeldRow()
 
 	/**
 	 * Set the prepared row of a write: the table columns, the columns the object did not supply,
@@ -10784,8 +10861,9 @@ class MagicMapper extends AbstractObjectMapper implements
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
 
-		$this->dispatchUpdatingEvent(entity: $entity, oldObject: $this->storedObjectForUpdate(table: $table, change: $change));
-		$this->writeUpdatedRow(table: $table, entity: $entity);
+		$stored = $this->storedObjectForUpdate(table: $table, change: $change);
+		$this->dispatchUpdatingEvent(entity: $entity, oldObject: $stored);
+		$this->writeUpdatedRow(table: $table, change: new MagicObjectChange(entity: $entity, oldEntity: $stored));
 
 		// The re-read that used to sit here is gone, and nothing is lost with it.
 		//
@@ -10872,8 +10950,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	/**
 	 * Write the entity's row to its register+schema table.
 	 *
-	 * @param RegisterSchema $table  The register and schema whose table holds the object.
-	 * @param ObjectEntity   $entity The object to write.
+	 * @param RegisterSchema    $table  The register and schema whose table holds the object.
+	 * @param MagicObjectChange $change The object to write and the object as the caller read it, so the write need not read it again.
 	 *
 	 * @return void
 	 *
@@ -10881,7 +10959,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function writeUpdatedRow(RegisterSchema $table, ObjectEntity $entity): void {
+	private function writeUpdatedRow(RegisterSchema $table, MagicObjectChange $change): void {
+		$entity = $change->entity;
 		// Ensure table has all required columns before updating (e.g. _tmlo added after table was created).
 		$this->ensureTableForRegisterSchema(register: $table->register, schema: $table->schema);
 
@@ -10892,13 +10971,52 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		$this->logUpdatingRow(entity: $entity, tableName: $tableName);
 
-		$this->saveObjectToRegisterSchemaTable(
-			write: new MagicRowWrite(
-				objectData: $this->withStoredExpiry(entity: $entity), register: $table->register,
-				schema: $table->schema, tableName: $tableName
-			)
+		$write = new MagicRowWrite(
+			objectData: $this->withStoredExpiry(entity: $entity), register: $table->register,
+			schema: $table->schema, tableName: $tableName
 		);
+		$write->storedLiveUuid = $this->liveStoredUuid(table: $table, change: $change);
+		$this->saveObjectToRegisterSchemaTable(write: $write);
 	}//end writeUpdatedRow()
+
+	/**
+	 * The uuid of the stored object when it is the live row of the entity in this table, else ''.
+	 *
+	 * @param RegisterSchema    $table  The register and schema whose table holds the object.
+	 * @param MagicObjectChange $change The object to write and the object as the caller read it.
+	 *
+	 * @return string The uuid, or '' when the stored object cannot stand for the row.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function liveStoredUuid(RegisterSchema $table, MagicObjectChange $change): string {
+		$stored = $change->oldEntity;
+		if ($stored === null || $stored->getUuid() === null || $stored->getUuid() !== $change->entity->getUuid()) {
+			return '';
+		}
+
+		if ($this->isLiveInTable(table: $table, stored: $stored) === false) {
+			return '';
+		}
+
+		return (string)$stored->getUuid();
+	}//end liveStoredUuid()
+
+	/**
+	 * Whether a stored object is live and belongs to this register and schema.
+	 *
+	 * @param RegisterSchema $table  The register and schema whose table holds the object.
+	 * @param ObjectEntity   $stored The object as the caller read it.
+	 *
+	 * @return bool True when it is live and in this table.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function isLiveInTable(RegisterSchema $table, ObjectEntity $stored): bool {
+		return empty($stored->getDeleted()) === true
+			&& (string)$stored->getRegister() === (string)$table->register->getId()
+			&& (string)$stored->getSchema() === (string)$table->schema->getId();
+	}//end isLiveInTable()
 
 	/**
 	 * Log that an object's row is about to be updated.
@@ -13124,14 +13242,15 @@ class MagicMapper extends AbstractObjectMapper implements
 	}//end primeTableExistenceForPairs()
 
 	/**
-	 * Mark the wanted tables that exist, one catalogue query per chunk (not on SQLite).
+	 * Mark the wanted tables that exist: one sqlite_master read on SQLite, otherwise one catalogue query per chunk.
 	 *
 	 * @param array $wanted The tables whose existence is not yet known.
 	 *
 	 * @return void
 	 */
 	private function markWantedTablesInChunks(array $wanted): void {
-		if ($this->db->getDatabasePlatform() instanceof SqlitePlatform) {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			$this->markExistingSqliteTables(wanted: $wanted);
 			return;
 		}
 
@@ -13190,6 +13309,31 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		return null;
 	}//end tableNameOfPair()
+
+	/**
+	 * Record which of the wanted tables exist on SQLite, with one sqlite_master read.
+	 *
+	 * SQLite has no information_schema. Without this, a cross-register search
+	 * on SQLite knew none of its tables to exist, so the row probe left every
+	 * empty table in the union (223 arms where 58 tables held rows).
+	 *
+	 * @param array<string, string> $wanted Table names keyed by their lower-cased prefixed name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-plain-text-search-across-many-tables-leaves-out-the-tables-without-rows
+	 */
+	private function markExistingSqliteTables(array $wanted): void {
+		$tables = (new SqliteCatalogue(db: $this->db))->tablesLike(
+			pattern: $this->getTablePrefix() . MagicMapperInterface::TABLE_PREFIX . '%'
+		);
+		foreach ($tables as $row) {
+			$found = strtolower($row['table_name']);
+			if (isset($wanted[$found]) === true) {
+				$this->requestMemo()->tableExists[$wanted[$found]] = true;
+			}
+		}
+	}//end markExistingSqliteTables()
 
 	/**
 	 * Record which tables of one chunk exist, with one information_schema.tables read.
@@ -16402,7 +16546,7 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		try {
 			return $this->searchObjectsInRegisterSchemaTable(table: $this->soleTable(registerId: $refs[0], schemaId: $refs[1]), query: $query);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (EncryptedFieldFilterException | ConditionGroupException | UntranslatableCalculationException $e) {
 			throw $e;
 		} catch (\Exception $e) {
 			return $this->unresolvedSearch(error: $e);
@@ -16664,7 +16808,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		try {
 			$table = $this->soleTable(registerId: $refs[0], schemaId: $refs[1]);
 			return $this->countObjectsInRegisterSchemaTable(query: $query, register: $table->register, schema: $table->schema);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (EncryptedFieldFilterException | ConditionGroupException | UntranslatableCalculationException $e) {
 			throw $e;
 		} catch (\Exception $e) {
 			return $this->unresolvedCount(error: $e);
@@ -17762,7 +17906,7 @@ class MagicMapper extends AbstractObjectMapper implements
 				register: $pair['register'],
 				schema: $pair['schema']
 			);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (EncryptedFieldFilterException | ConditionGroupException | UntranslatableCalculationException $e) {
 			// Fail loud: never silently drop a schema from the total because its
 			// count hit an encrypted-field filter or a refused `_where` tree.
 			throw $e;
@@ -18019,7 +18163,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
 	 */
 	private function searchObjectsGloballyBySearch(array $request): array {
-		$tables = $this->globallyReadableTables();
+		$tables = $this->globallyReadableTables(query: $request['search']);
 		if (empty($tables['pairs']) === true) {
 			return $this->emptyGlobalSearch(tables: $tables);
 		}
@@ -18144,12 +18288,18 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * A pair whose register or schema cannot be loaded is skipped. The
 	 * registers and schemas are loaded with one query each first.
 	 *
+	 * Tables without a single row are left out before anything is loaded when
+	 * the query is a plain text search (see pairsWithRows()), so their
+	 * registers and schemas are neither loaded nor listed in the response.
+	 *
+	 * @param array $query The search query, which decides whether empty tables may be left out.
+	 *
 	 * @return array{pairs: list<array{register: Register, schema: Schema}>, registers: array, schemas: array}
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
 	 */
-	private function globallyReadableTables(): array {
-		$idPairs = $this->getAllRegisterSchemaPairs();
+	private function globallyReadableTables(array $query=[]): array {
+		$idPairs = $this->idPairsWithRows(query: $query, idPairs: $this->getAllRegisterSchemaPairs());
 		$gate    = $this->purposeBoundTables();
 		$found   = ['pairs' => [], 'registers' => [], 'schemas' => []];
 
@@ -18166,6 +18316,63 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		return $found;
 	}//end globallyReadableTables()
+
+	/**
+	 * The id pairs of a plain text search whose tables hold at least one row.
+	 *
+	 * The id pairs come from the list of magic tables, so each names a table
+	 * that exists. One `LIMIT 1` probe per table, all in one statement, says
+	 * which hold rows; the others are left out before their registers and
+	 * schemas are loaded. Queries with any key outside ROW_PROBE_SAFE_KEYS keep
+	 * every pair, so a per-schema refusal still fires. A failed probe keeps
+	 * every pair.
+	 *
+	 * @param array                                      $query   The search query.
+	 * @param array<array{registerId: int, schemaId: int}> $idPairs The register/schema id pairs.
+	 *
+	 * @return array<array{registerId: int, schemaId: int}> The id pairs to load, in their order.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-plain-text-search-across-many-tables-leaves-out-the-tables-without-rows
+	 */
+	private function idPairsWithRows(array $query, array $idPairs): array {
+		if (count($idPairs) < 2 || array_diff(array_map('strval', array_keys($query)), self::ROW_PROBE_SAFE_KEYS) !== []) {
+			return $idPairs;
+		}
+
+		$tables  = $this->probeableTables(idPairs: $idPairs);
+		$holding = null;
+		if (count($tables) >= 2) {
+			$holding = $this->tablesHoldingRowsOrNone(tables: $tables);
+		}
+
+		if ($holding === null) {
+			return $idPairs;
+		}
+
+		$empty = array_filter($tables, static fn (string $table): bool => isset($holding[$table]) === false);
+		return array_values(array_diff_key($idPairs, $empty));
+	}//end idPairsWithRows()
+
+	/**
+	 * The magic table name of each id pair that a row probe can name, keyed by the pair's index.
+	 *
+	 * A table named by a hash (ids too long for the name) is not probed and keeps its pair.
+	 *
+	 * @param array<array{registerId: int, schemaId: int}> $idPairs The register/schema id pairs.
+	 *
+	 * @return array<int|string, string> The table names, keyed by the index of their pair.
+	 */
+	private function probeableTables(array $idPairs): array {
+		$tables = [];
+		foreach ($idPairs as $index => $idPair) {
+			$table = self::TABLE_PREFIX . $idPair['registerId'] . '_' . $idPair['schemaId'];
+			if (strlen($table) <= self::MAX_TABLE_NAME_LENGTH) {
+				$tables[$index] = $table;
+			}
+		}
+
+		return $tables;
+	}//end probeableTables()
 
 	/**
 	 * Add one readable table to the globally readable set.

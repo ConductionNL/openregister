@@ -34,15 +34,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use FilesystemIterator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
  * Structural: aggregate paths and the read rule.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class AggregatePathsAskPermissionTest extends TestCase {
 
 	/**

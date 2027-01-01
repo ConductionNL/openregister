@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Event\ObjectWriteRequestEvent;
-use OCA\OpenRegister\Service\WebhookService;
+use OCA\OpenRegister\Service\WebhookServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
@@ -41,10 +41,10 @@ final class WebhookRequestInterceptionListener implements IEventListener {
 	/**
 	 * Constructor
 	 *
-	 * @param WebhookService $webhookService The webhooks.
+	 * @param WebhookServiceInterface $webhookService The webhooks.
 	 */
 	public function __construct(
-		private readonly WebhookService $webhookService,
+		private readonly WebhookServiceInterface $webhookService,
 	) {
 	}//end __construct()
 

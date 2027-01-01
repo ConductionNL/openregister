@@ -66,7 +66,7 @@ class AuditTrailMapperBulkTest extends TestCase {
 		$this->hashService = $this->createMock(AuditHashService::class);
 
 		// The container resolves AuditHashService for chain sealing; every other
-		// lazily-resolved collaborator (VerwerkingsactiviteitMapper, SchemaMapper,
+		// lazily-resolved collaborator (ProcessingActivityMapper, SchemaMapper,
 		// RegisterMapper) throws — buildEntry treats that as "not configured"
 		// and fails open, matching a bare unit environment.
 		$this->container->method('get')->willReturnCallback(

@@ -111,15 +111,15 @@ final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 			$handler,
 			new SaveObjectHandlers(
 				properties: new SaveObjectPropertyHandlers(
-					metaHydrationHandler: $this->createMock(originalClassName: MetadataHydrationHandler::class),
-					filePropertyHandler: $this->createMock(originalClassName: FilePropertyHandler::class),
-					linkedEntityHandler: $this->createMock(originalClassName: LinkedEntityPropertyHandler::class),
-					computedFieldHandler: $this->createMock(originalClassName: ComputedFieldHandler::class)
+					metaHydrationHandler: $this->createMock(type: MetadataHydrationHandler::class),
+					filePropertyHandler: $this->createMock(type: FilePropertyHandler::class),
+					linkedEntityHandler: $this->createMock(type: LinkedEntityPropertyHandler::class),
+					computedFieldHandler: $this->createMock(type: ComputedFieldHandler::class)
 				),
 				values: new SaveObjectValueHandlers(
 					translationHandler: $translations,
-					sourceLanguages: $this->createMock(originalClassName: SourceLanguagesInterface::class),
-					translationStatus: $this->createMock(originalClassName: DerivedTranslationsInterface::class)
+					sourceLanguages: $this->createMock(type: SourceLanguagesInterface::class),
+					translationStatus: $this->createMock(type: DerivedTranslationsInterface::class)
 				)
 			)
 		);
@@ -136,7 +136,7 @@ final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 			}
 		);
 		$reflection->getProperty('runtime')->setValue($handler, new SaveObjectRuntime(
-			cacheHandler: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class),
+			cacheHandler: $this->createMock(type: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class),
 			container: $container
 		));
 

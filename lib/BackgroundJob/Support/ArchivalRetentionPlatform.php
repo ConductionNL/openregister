@@ -30,7 +30,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The delete path, the legal-hold answer, the notification container and the logger of the archival sweep.
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 final readonly class ArchivalRetentionPlatform {
 	/**
@@ -41,7 +41,7 @@ final readonly class ArchivalRetentionPlatform {
 	 * @param ContainerInterface        $container        App container the notification collaborators come from.
 	 * @param LoggerInterface           $logger           Logger for per-schema summaries.
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	public function __construct(
 		public ObjectOperationsInterface $objectService,

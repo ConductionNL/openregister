@@ -40,8 +40,8 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookDeliveryListenerInterface;
-use OCA\OpenRegister\Service\WebhookService;
 use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
+use OCA\OpenRegister\Service\WebhookServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -69,9 +69,9 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	/**
 	 * Webhook service
 	 *
-	 * @var WebhookService
+	 * @var WebhookServiceInterface
 	 */
-	private WebhookService $webhookService;
+	private WebhookServiceInterface $webhookService;
 
 	/**
 	 * Logger
@@ -83,13 +83,13 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	/**
 	 * Constructor
 	 *
-	 * @param WebhookService $webhookService Webhook service
+	 * @param WebhookServiceInterface $webhookService Webhook service
 	 * @param LoggerInterface $logger Logger
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
-		WebhookService $webhookService,
+		WebhookServiceInterface $webhookService,
 		LoggerInterface $logger,
 	) {
 		$this->webhookService = $webhookService;

@@ -44,15 +44,16 @@ use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Service\AnonymousEvaluationContext;
 use OCA\OpenRegister\Service\SystemOperationContext;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 
-#[CoversClass(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ApplicationMapper::class)]
@@ -60,7 +61,7 @@ use ReflectionNamedType;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EntityPlaneAnonymousPinTest extends TestCase {
 
@@ -219,6 +220,8 @@ class EntityPlaneAnonymousPinTest extends TestCase {
 	 * The only callers trusted without a session user are the CLI (unless it
 	 * asked to be judged as anonymous) and a SystemOperationContext. A third
 	 * trusted path changes the identifiers or the returns of the method below.
+	 *
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#scenario-the-blanket-bypasses-stay-narrow
 	 */
 	public function testTheTrustedCallerHasExactlyTheTwoBypasses(): void {
 		$tokens = self::bodyTokens(method: 'isTrustedSystemCaller');

@@ -54,17 +54,17 @@ class GeoFenceMoveListenerTest extends TestCase {
 	 * @return GeoFenceMoveListener
 	 */
 	private function listener(?array $configuration): GeoFenceMoveListener {
-		$schema = $this->createMock(originalClassName: Schema::class);
+		$schema = $this->createMock(type: Schema::class);
 		$schema->method('getConfiguration')->willReturn($configuration);
-		$mapper = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$mapper = $this->createMock(type: SchemaMapperInterface::class);
 		$mapper->method('find')->with('vehicles')->willReturn($schema);
 
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			$this->dispatched[] = $event;
 		});
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		return new GeoFenceMoveListener(dispatcher: $dispatcher, locator: new GeoFenceLocator(schemaMapper: $mapper, logger: $logger));
 	}
