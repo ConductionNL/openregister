@@ -525,6 +525,7 @@ The register settings page MUST include a language configuration section where a
 - **WHEN** the admin reorders to `["en", "nl"]`
 - **THEN** `Register::getDefaultLanguage()` SHALL now return `"en"`
 - **AND** new objects created without explicit language keys SHALL have their simple values stored under `"en"`
+- @e2e exclude covered in part by tests/Unit/Db/Register/RegisterLanguagesTest.php::testReorderingTheLanguagesChangesTheDefault (phpunit; the new first language becomes the default). Not covered: where a new object stores its simple values
 
 #### Scenario: Language selector shows native names
 - **GIVEN** the language configuration UI
