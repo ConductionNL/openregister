@@ -2613,5 +2613,14 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T14:09:18Z jc-6 end ConductionNL/dossiq#11287 reviews approved shillinq#5512 dossiq#11287; humaniq#2263 promotion approval refused by auto mode, unclaimed
 - 2027-01-01T14:09:18Z jc-6 run-end 20m reason:error: auto mode refused the promotion approval post (humaniq#2263); not retried stories:ConductionNL/shillinq#5512,ConductionNL/dossiq#11287
 2027-01-01T14:07:44Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T14:41:42Z jc-7 end ConductionNL/hermiq#3285 approved (promotion by parts); ConductionNL/learniq#4634 PR #4644 opened; ConductionNL/planninq#2063 capacity endpoint and declared page on branch, PR next run; dossiq#10443 and thematiq#4320 put back to blocked
+- 2027-01-01T14:41:42Z jc-7 run-end 36m reason:other: wrapping up with planninq#2063 continued next run stories:ConductionNL/learniq#4634,ConductionNL/planninq#2063,ConductionNL/dossiq#10443,ConductionNL/thematiq#4320
 2027-01-01T14:15:03Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T14:25:56Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T14:32:33Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T14:44:40Z jc-8 end ConductionNL/.github#1440 CHANGES: vendored schema 2.276.0 reddens decidiq gate 53; 2.288.0 passes nine apps incl. shillinq
+2027-01-01T14:44:40Z jc-8 end ConductionNL/learniq#3996 FIXED: merged main (TodayPartsTest conflict), removed unused MockAccess; unit suite 4 failures all inherited from main
+2027-01-01T14:44:40Z jc-8 end ConductionNL/shillinq#5082 red gate 53 traced to the gate's vendored schema, not the PR; comments posted
+2027-01-01T14:44:40Z jc-8 end ConductionNL/.github#1451 new story: schema sync strictness diff compares allOf by entry, not index
+- 2027-01-01T14:44:40Z jc-8 run-end 33m reason:other: review queue left only PRs my account already reviewed at their head, a large conflicting PR (35 min) and claimed stories stories:ConductionNL/.github#1440,ConductionNL/learniq#3996,ConductionNL/shillinq#5082,ConductionNL/.github#1451
+2027-01-01T14:48:01Z jc-4 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no

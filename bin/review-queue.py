@@ -287,6 +287,43 @@ def reviews(o, r, pr):
 
 
 ACCEPT_HOURS = 6
+# A change request whose author account is out of tokens was never answered (1 Jan 2027: 214 fleet PRs had changes
+# requested, about 167 of them by accounts that had not run for hours, Dependabot or the shared login). After
+# CHANGES_HOURS any worker fixes the findings on the branch and posts FIXED (Ruben, 1 Jan 2027).
+CHANGES_HOURS = 6
+ACTIVE_HOURS = 3
+_ACTIVE = None
+
+
+def active_accounts():
+    """Worker shorts with a heartbeat line in the last ACTIVE_HOURS that is not a budget stop."""
+    global _ACTIVE
+    if _ACTIVE is not None:
+        return _ACTIVE
+    since, _ACTIVE = datetime.now(timezone.utc) - timedelta(hours=ACTIVE_HOURS), set()
+    d = os.path.join(ST, "accounts", "heartbeat")
+    try:
+        names = os.listdir(d)
+    except OSError:
+        return _ACTIVE
+    for name in names:
+        try:
+            rows = open(os.path.join(d, name)).read().splitlines()[-40:]
+        except OSError:
+            continue
+        for row in rows:
+            m = re.match(r"^(?:- )?(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ) ([a-z]{2})-\d+ ", row)
+            if m and ts(m.group(1)) >= since and not re.search(r"budget|week (is )?at 9\d%|week 9\d%", row, re.I):
+                _ACTIVE.add(m.group(2))
+    return _ACTIVE
+
+
+def orphaned(pr, author):
+    """True when no author worker will answer the PR's change request: its account has not run for ACTIVE_HOURS, or
+    it has no worker account at all (Dependabot, the shared login without a Worker line)."""
+    shorts = {p[0] for p in (l.split() for l in lines("worker-logins.tsv")) if len(p) >= 2}
+    short = login_short().get(pr["user"]["login"].lower()) or (author or "").split("-")[0].lower()
+    return short not in shorts or short not in active_accounts()
 
 
 def verdict(o, r, pr, author=None):
@@ -402,6 +439,17 @@ def searched(repos, seed=""):
         approved += res.get("items", [])
     conflict_numbers = {(i["repository_url"].rsplit("/", 1)[-1], i["number"]) for i in approved}
     items += approved
+    # Change requests nobody answers (their author account is out of tokens): offered as kind changes, oldest first.
+    changes = []
+    for base in ("main", "feature/refactoring", "feature/test-coverage", "feature/performance", "development"):
+        try:
+            res = gh(f"search/issues?q=org:{ORG}+is:pr+is:open+draft:false+review:changes_requested+base:{base}"
+                     f"&sort=updated&order=asc&per_page=100")
+        except RuntimeError:
+            continue
+        changes += res.get("items", [])
+    changes_numbers = {(i["repository_url"].rsplit("/", 1)[-1], i["number"]) for i in changes}
+    items += changes
     rows = []
     for i in items:
         r = i["repository_url"].rsplit("/", 1)[-1]
@@ -432,6 +480,8 @@ def searched(repos, seed=""):
             if pr.get("mergeable_state") != "dirty":
                 continue  # approved and mergeable: the merge worker's
             pr["_kind"] = "conflict"
+        elif (r, n) in changes_numbers:
+            pr["_kind"] = "changes"
         if pr["state"] == "open" and not pr["draft"] and ((b == live and INTO_MAIN.match(h)) or STREAMS.match(b)):
             yield r, pr
 
@@ -578,7 +628,12 @@ def cmd_list(a):
         kind = pr.get("_kind", "review")
         if getattr(a, "conflicts", False) and kind != "conflict":
             continue  # --conflicts: conflict rows only (local conflict agents, 30 Dec 2026)
-        if kind != "conflict":
+        if kind == "changes":
+            state, why, valid = verdict(ORG, r, pr, author)
+            if state != "changes" or datetime.now(timezone.utc) - valid[-1]["at"] < timedelta(hours=CHANGES_HOURS) \
+                    or not orphaned(pr, author):
+                continue  # the author worker answers its own change request while its account runs
+        elif kind != "conflict":
             state, why, valid = verdict(ORG, r, pr, author)
             if state != "needs-review" or valid:
                 continue  # cost guard: one review per head
