@@ -290,8 +290,9 @@ class ObjectRetentionHandler implements ArchivalSettingsInterface, RetentionSett
 	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-settings-must-be-configurable-via-api
 	 */
 	public function updateRetentionSettingsOnly(array $retentionData): array {
-		// Outside the try: the refusal must reach the controller as itself, not as a RuntimeException.
-		$this->hooks?->governmentFloor?->check(retention: ($retentionData['objectDeleteRetention'] ?? null));
+		// Check the value that would be stored: a PUT that omits the key stores the default.
+		$stored = $this->overDefaults(defaults: self::RETENTION_DEFAULTS, values: $retentionData);
+		$this->hooks?->governmentFloor?->check(retention: ($stored['objectDeleteRetention'] ?? null));
 		$beforeChange = $this->hooks?->changeRecorder?->snapshot(keys: ['retention']);
 		try {
 			$retentionConfig = $this->overDefaults(defaults: self::RETENTION_DEFAULTS, values: $retentionData);

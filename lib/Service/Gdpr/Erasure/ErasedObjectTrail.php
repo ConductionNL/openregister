@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Erasure;
 
-use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
 use OCA\OpenRegister\Service\Gdpr\SubjectMatch;
 use OCA\OpenRegister\Service\Gdpr\SubjectRecords;
 
@@ -48,18 +48,22 @@ class ErasedObjectTrail {
 	}//end __construct()
 
 	/**
-	 * Take the subject's values out of the matched object's audit trail.
+	 * Take the subject's values out of the matched object's audit trail; a dry run rewrites nothing.
 	 *
-	 * @param SubjectMatch $match     The erased object and the GdprEntity hits.
-	 * @param string       $subjectId Subject identifier value.
+	 * @param SubjectMatch   $match   The erased object and the GdprEntity hits.
+	 * @param ErasureRequest $request The subject identifier and whether this is a dry run.
 	 *
 	 * @return array<int, int> The ids of the rewritten entries.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-distinguish-data-subject-from-deleting-actor
 	 */
-	public function pseudonymise(SubjectMatch $match, string $subjectId): array {
+	public function pseudonymise(SubjectMatch $match, ErasureRequest $request): array {
+		if ($request->dryRun === true) {
+			return [];
+		}
+
 		$subject = new ErasedValues(
-			values: $match->valuesFor(subjectId: $subjectId),
+			values: $match->valuesFor(subjectId: $request->subjectId),
 			actorId: (string) $this->records->writer->currentUserId()
 		);
 
@@ -69,15 +73,20 @@ class ErasedObjectTrail {
 	}//end pseudonymise()
 
 	/**
-	 * The index entry's object when it is soft-deleted and the caller may read it.
+	 * The index entry's object, with the entry's GdprEntity hits, when it is soft-deleted and the caller may read it.
 	 *
-	 * @param array{object_id: int, object_uuid: string} $entry Grouped index entry.
+	 * @param array{object_id: int, object_uuid: string, gdprEntities?: array<int, array>} $entry Grouped index entry.
 	 *
-	 * @return ObjectEntity|null
+	 * @return SubjectMatch|null
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-erasure-request-for-personal-data-referenced-in-deletion-audit-trail
 	 */
-	public function deletedObject(array $entry): ?ObjectEntity {
-		return $this->records->loader->loadDeletedEntry(entry: $entry);
-	}//end deletedObject()
+	public function deletedMatch(array $entry): ?SubjectMatch {
+		$deleted = $this->records->loader->loadDeletedEntry(entry: $entry);
+		if ($deleted === null) {
+			return null;
+		}
+
+		return new SubjectMatch(object: $deleted, matched: ($entry['gdprEntities'] ?? []));
+	}//end deletedMatch()
 }//end class

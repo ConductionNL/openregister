@@ -25,10 +25,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Deletion;
 
 use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 
 /**
- * The object tables a purge reads the deleted rows from and deletes them in, and the schemas it resolves.
+ * The object tables a purge reads the deleted rows from and deletes them in, and the guard that decides per row.
  *
  * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-automated-purge-of-expired-soft-deleted-objects
  */
@@ -36,12 +35,12 @@ final class PurgeTargets {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface       $objects Reads the deleted rows and deletes a purged one.
-	 * @param SchemaMapperInterface|null $schemas Resolves a row's schema for the refusals and the scope.
+	 * @param MagicMapperInterface $objects Reads the deleted rows and deletes a purged one.
+	 * @param PurgeGuard           $guard   The retention clocks, the legal hold and the schemas.
 	 */
 	public function __construct(
 		public readonly MagicMapperInterface $objects,
-		public readonly ?SchemaMapperInterface $schemas = null,
+		public readonly PurgeGuard $guard,
 	) {
 	}//end __construct()
 }//end class

@@ -631,6 +631,35 @@ class DataSubjectRequestServiceTest extends TestCase {
 	}//end testEraseReachesTheAuditTrailOfASoftDeletedObject()
 
 	/**
+	 * When taking the subject out of a soft-deleted object's trail fails, that object is reported failed and the request goes on.
+	 *
+	 * @return void
+	 */
+	public function testAFailingTrailForASoftDeletedObjectIsReportedFailed(): void {
+		$hit = ['id' => 1, 'type' => 'email', 'value' => 'jane@example.org', 'category' => 'pii', 'detected_at' => ''];
+		$this->wireIndexJoin([$hit + ['object_id' => 10, 'object_uuid' => 'gone']]);
+		$deleted = $this->buildObject('gone', ['email' => 'jane@example.org']);
+		$deleted->setDeleted(['deleted' => '2026-12-01T00:00:00+00:00', 'deletedBy' => 'medewerker-1']);
+		$this->objectMapper->method('find')->willReturnCallback(
+			static function (string|int $identifier, mixed $register = null, mixed $schema = null, bool $includeDeleted = false) use ($deleted): ObjectEntity {
+				if ($includeDeleted === false) {
+					throw new \OCP\AppFramework\Db\DoesNotExistException('soft-deleted');
+				}
+
+				return $deleted;
+			}
+		);
+		$trail = $this->createMock(originalClassName: AuditTrailPseudonymiser::class);
+		$trail->method('pseudonymise')->willThrowException(new \RuntimeException('the seal lock is held'));
+
+		$summary = $this->buildService(trail: $trail)->erase(new ErasureRequest(subjectId: 'jane@example.org'));
+
+		$this->assertSame(expected: [], actual: $summary['erased']);
+		$this->assertCount(expectedCount: 1, haystack: $summary['failed']);
+		$this->assertSame(expected: 'the seal lock is held', actual: $summary['failed'][0]['error']);
+	}//end testAFailingTrailForASoftDeletedObjectIsReportedFailed()
+
+	/**
 	 * A dry-run reports matches but mutates nothing.
 	 *
 	 * @return void

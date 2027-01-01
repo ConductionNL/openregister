@@ -57,7 +57,7 @@ class GovernmentRetentionFloorTest extends TestCase {
 	public function testTenYearsOrNoGovernmentRecordPasses(): void {
 		$this->floor(archival: true)->check(retention: GovernmentRetentionFloor::MINIMUM_MILLISECONDS);
 		$this->floor(archival: false)->check(retention: 7776000000);
-		$this->floor(archival: true)->check(retention: null);
+		$this->floor(archival: false)->check(retention: 'not a number');
 		$this->assertSame(expected: 3653 * 86400 * 1000, actual: GovernmentRetentionFloor::MINIMUM_MILLISECONDS);
 	}//end testTenYearsOrNoGovernmentRecordPasses()
 
@@ -74,6 +74,31 @@ class GovernmentRetentionFloorTest extends TestCase {
 		$this->expectException(exception: RetentionBelowGovernmentFloorException::class);
 		$handler->updateRetentionSettingsOnly(retentionData: ['objectDeleteRetention' => self::NINE_YEARS]);
 	}//end testTheHandlerStoresNothingWhenRefused()
+
+	/**
+	 * A value that is not a number is refused while a government record exists.
+	 *
+	 * @return void
+	 */
+	public function testANonNumberIsRefusedWhileAGovernmentRecordExists(): void {
+		$this->expectException(exception: RetentionBelowGovernmentFloorException::class);
+
+		$this->floor(archival: true)->check(retention: 'forever');
+	}//end testANonNumberIsRefusedWhileAGovernmentRecordExists()
+
+	/**
+	 * A save that leaves the retention out would store the two-year default, so it is refused too.
+	 *
+	 * @return void
+	 */
+	public function testASaveWithoutTheRetentionIsCheckedOnTheDefaultItWouldStore(): void {
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->expects(matcher: $this->never())->method(constraint: 'setValueString');
+		$handler = new ObjectRetentionHandler(appConfig: $appConfig, hooks: new RetentionSaveHooks(governmentFloor: $this->floor(archival: true)));
+
+		$this->expectException(exception: RetentionBelowGovernmentFloorException::class);
+		$handler->updateRetentionSettingsOnly(retentionData: ['searchTrailRecordingMode' => 'all']);
+	}//end testASaveWithoutTheRetentionIsCheckedOnTheDefaultItWouldStore()
 
 	/**
 	 * A floor over an instance whose only schemas are, or are not, archival.

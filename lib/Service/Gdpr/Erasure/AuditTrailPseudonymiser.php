@@ -105,7 +105,7 @@ class AuditTrailPseudonymiser {
 	}//end rewriteDiffs()
 
 	/**
-	 * Replace every string value that equals a needle, at any depth.
+	 * Replace every string or integer value that equals a needle, at any depth (a BSN may be stored as a number).
 	 *
 	 * @param array<mixed>       $data    A diff or part of one.
 	 * @param array<int, string> $needles The lower-cased values.
@@ -116,8 +116,9 @@ class AuditTrailPseudonymiser {
 		array_walk_recursive(
 			$data,
 			function (mixed &$value) use ($needles): void {
-				if (is_string($value) === true && in_array(strtolower(trim($value)), $needles, true) === true) {
-					$value = $this->key->pseudonymOf(value: $value);
+				$scalar = (is_string($value) === true || is_int($value) === true);
+				if ($scalar === true && in_array(strtolower(trim((string) $value)), $needles, true) === true) {
+					$value = $this->key->pseudonymOf(value: (string) $value);
 				}
 			}
 		);

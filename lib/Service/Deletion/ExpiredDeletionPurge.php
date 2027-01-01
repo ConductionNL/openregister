@@ -30,11 +30,12 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use Throwable;
 
 /**
- * The purge of one expired row, in the order `deleted#destroy` uses: ask the
- * destruction refusals (destroy right, retention clocks, legal hold), carry
- * out the declared scope, write the destruction record, write the
+ * The purge of one expired row: refuse a row whose register or schema no longer
+ * resolves, or that the legal hold or the retention clocks hold, carry out the
+ * declared scope, write the destruction record, write the
  * `system.purge` audit row, and only then delete the row. A crash after the
  * records leaves an over-recorded purge, never an unrecorded one.
  *
@@ -109,14 +110,16 @@ class ExpiredDeletionPurge {
 			return 'not-due';
 		}
 
-		$refused = $this->recordOrRefuse(object: $object);
-		if ($refused !== null) {
-			return 'refused: ' . $refused;
-		}
+		try {
+			$refused = $this->recordOrRefuse(object: $object);
+			if ($refused !== null) {
+				return 'refused: ' . $refused;
+			}
 
-		$entry = new ObjectAuditEntry(object: $object, action: self::AUDIT_ACTION, context: self::contextOf(object: $object));
-		$this->records->auditTrail->writeObjectEvent(entry: $entry);
-		$this->targets->objects->delete($object);
+			$this->auditAndDelete(object: $object);
+		} catch (Throwable $e) {
+			return 'refused: ' . $e->getMessage();
+		}
 
 		return 'purged';
 	}//end purge()
@@ -168,27 +171,43 @@ class ExpiredDeletionPurge {
 	}//end sweepPage()
 
 	/**
-	 * Ask the destruction refusals, then carry out the scope and write the destruction record.
+	 * Refuse a row that cannot be deleted or that the legal hold or clocks hold, before any record is
+	 * written; otherwise carry out the scope and write the destruction record.
 	 *
 	 * @param ObjectEntity $object The due row.
 	 *
 	 * @return string|null Why the row stays, or null when its destruction is recorded.
+	 *
+	 * @throws DestructionRefusedException When the scope cannot be honoured or the record not written.
 	 */
 	private function recordOrRefuse(ObjectEntity $object): ?string {
-		$schema  = $this->schemaOf(object: $object);
-		$refusal = $this->records->destruction->destructionRefusal(object: $object, schema: $schema);
-		if ($refusal !== null) {
-			return $refusal->getMessage();
+		$schema = $this->schemaOf(object: $object);
+		if ($schema === null || empty($object->getRegister()) === true) {
+			return 'the row\'s register or schema no longer resolves, so it cannot be deleted';
 		}
 
-		try {
-			$this->recordDestruction(object: $object, schema: $schema);
-		} catch (DestructionRefusedException $e) {
-			return $e->getMessage();
+		$refusal = $this->targets->guard->clocks->refusalBodyFor(object: $object);
+		if ($refusal !== null) {
+			return (string) ($refusal['message'] ?? $refusal['rule'] ?? 'the retention clocks refuse');
 		}
+
+		$this->recordDestruction(object: $object, schema: $schema);
 
 		return null;
 	}//end recordOrRefuse()
+
+	/**
+	 * Write the system.purge row, then delete the row.
+	 *
+	 * @param ObjectEntity $object The recorded row.
+	 *
+	 * @return void
+	 */
+	private function auditAndDelete(ObjectEntity $object): void {
+		$entry = new ObjectAuditEntry(object: $object, action: self::AUDIT_ACTION, context: self::contextOf(object: $object));
+		$this->records->auditTrail->writeObjectEvent(entry: $entry);
+		$this->targets->objects->delete($object);
+	}//end auditAndDelete()
 
 	/**
 	 * Carry out the declared scope and write the destruction record.
@@ -232,12 +251,12 @@ class ExpiredDeletionPurge {
 	 */
 	private function schemaOf(ObjectEntity $object): ?Schema {
 		$schemaId = $object->getSchema();
-		if ($this->targets->schemas === null || empty($schemaId) === true) {
+		if ($this->targets->guard->schemas === null || empty($schemaId) === true) {
 			return null;
 		}
 
 		try {
-			return $this->targets->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
+			return $this->targets->guard->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
 		} catch (Exception) {
 			return null;
 		}

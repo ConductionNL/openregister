@@ -1062,6 +1062,7 @@ components:
       - ".*/lib/Service/Deletion/DestructionScopeService[.]php"
       - ".*/lib/Service/Deletion/DestructionServices[.]php"
       - ".*/lib/Service/Deletion/ExpiredDeletionPurge[.]php"
+      - ".*/lib/Service/Deletion/PurgeGuard[.]php"
       - ".*/lib/Service/Deletion/PurgeJobRuntime[.]php"
       - ".*/lib/Service/Deletion/PurgeRecords[.]php"
       - ".*/lib/Service/Deletion/PurgeSweep[.]php"

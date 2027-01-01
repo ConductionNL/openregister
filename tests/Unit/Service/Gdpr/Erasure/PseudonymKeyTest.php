@@ -41,6 +41,7 @@ class PseudonymKeyTest extends TestCase {
 
 		$this->assertMatchesRegularExpression(pattern: '/^pseudonym:[0-9a-f]{16}$/', string: $key->pseudonymOf(value: '123456782'));
 		$this->assertSame(expected: $key->pseudonymOf(value: 'Jane@Example.org'), actual: $key->pseudonymOf(value: 'jane@example.org'));
+		$this->assertSame(expected: $key->pseudonymOf(value: ' Jan '), actual: $key->pseudonymOf(value: 'jan'));
 	}//end testTheSameValueGivesTheSamePseudonym()
 
 	/**

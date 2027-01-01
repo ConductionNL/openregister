@@ -496,18 +496,19 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-erasure-request-for-personal-data-referenced-in-deletion-audit-trail
 	 */
 	private function eraseDeletedTrail(array $entry, ErasureRun $run): void {
-		$deleted = $this->traces->trail?->deletedObject(entry: $entry);
-		if ($deleted === null) {
+		$match = $this->traces->trail?->deletedMatch(entry: $entry);
+		if ($match === null) {
 			$run->record(bucket: 'failed', row: $this->loadFailure(entry: $entry));
 			return;
 		}
 
-		if ($run->request->dryRun === false) {
-			$match = new SubjectMatch(object: $deleted, matched: ($entry['gdprEntities'] ?? []));
-			$this->traces->trail->pseudonymise(match: $match, subjectId: $run->request->subjectId);
+		$ref = $this->refOf(entry: [], object: $match->object) + ['auditTrailOnly' => true];
+		try {
+			$this->traces->trail->pseudonymise(match: $match, request: $run->request);
+			$run->record(bucket: 'erased', row: $ref);
+		} catch (\Throwable $e) {
+			$run->record(bucket: 'failed', row: ['object' => $ref, 'error' => $e->getMessage()]);
 		}
-
-		$run->record(bucket: 'erased', row: $this->refOf(entry: [], object: $deleted) + ['auditTrailOnly' => true]);
 	}//end eraseDeletedTrail()
 
 	/**
@@ -564,7 +565,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 		$ref = $this->refOf(entry: [], object: $object);
 		try {
 			$this->records->writer->save(object: $object);
-			$this->traces->trail?->pseudonymise(match: $match, subjectId: $run->request->subjectId);
+			$this->traces->trail?->pseudonymise(match: $match, request: $run->request);
 			$run->record(bucket: 'erased', row: $ref);
 		} catch (\Throwable $e) {
 			$run->record(bucket: 'failed', row: ['object' => $ref, 'error' => $e->getMessage()]);

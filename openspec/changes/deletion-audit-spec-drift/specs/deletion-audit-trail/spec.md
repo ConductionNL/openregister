@@ -108,7 +108,8 @@ Objects MUST only be permanently deletable (hard delete) after they have been so
 - **WHEN** the scheduled purge background job runs
 - **THEN** all 10 objects MUST be permanently deleted from the database
 - **AND** an audit trail entry MUST be created for each purged object with action `system.purge`, after its destruction record and before the row is deleted
-- **AND** a row the destruction refusals stop (destroy right, retention clocks, legal hold) MUST stay, and the run MUST report it
+- **AND** a row the legal hold or the retention clocks hold, or whose register or schema no longer resolves, MUST stay with no purge record, and the run MUST report it
+- **AND** the job MUST run as the system, without a session, and a row whose delete fails MUST be reported without stopping the sweep
 - @e2e exclude a daily background job with no screen; covered by tests/Unit/Service/Deletion/ExpiredDeletionPurgeTest.php and tests/Unit/BackgroundJob/ExpiredDeletionPurgeJobTest.php (phpunit)
 
 ### Requirement: GDPR right to erasure MUST be reconciled with audit trail retention for deletion records

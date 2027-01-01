@@ -57,7 +57,7 @@ class PseudonymKey {
 	}//end __construct()
 
 	/**
-	 * The pseudonym of a value: lower-cased, keyed, cut to 16 hex characters.
+	 * The pseudonym of a value: trimmed and lower-cased as the matcher compares it, keyed, cut to 16 hex characters.
 	 *
 	 * @param string $value The value.
 	 *
@@ -73,6 +73,6 @@ class PseudonymKey {
 			throw new RuntimeException('The instance has no secret, so an erased value cannot be pseudonymised safely.');
 		}
 
-		return 'pseudonym:' . substr(hash_hmac('sha256', strtolower($value), self::LABEL . $secret), 0, 16);
+		return 'pseudonym:' . substr(hash_hmac('sha256', strtolower(trim($value)), self::LABEL . $secret), 0, 16);
 	}//end pseudonymOf()
 }//end class
