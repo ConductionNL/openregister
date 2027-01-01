@@ -776,9 +776,10 @@ class OrganisationController extends Controller {
 	/**
 	 * Update organisation details
 	 *
-	 * Members read their organisation; only a Nextcloud administrator or the
-	 * organisation's own administrator (its owner) may change it. The role is
-	 * checked before anything is read from the request or written.
+	 * Members read and edit their organisation, except the special rights
+	 * (`agent_use`, `llm_use`, `grant_manage`): only a Nextcloud administrator or
+	 * the organisation's own administrator (its owner) changes who holds those.
+	 * The check runs before anything is written.
 	 *
 	 * @param string $uuid Organisation UUID.
 	 *
@@ -792,12 +793,13 @@ class OrganisationController extends Controller {
 	 */
 	public function update(string $uuid): JSONResponse {
 		try {
-			$refusal = $this->updateRefusal(uuid: $uuid);
+			$data = $this->extractRequestData();
+			$refusal = $this->updateRefusal(uuid: $uuid, data: $data);
 			if ($refusal !== null) {
 				return $refusal;
 			}
 
-			return $this->applyUpdate(edit: new OrganisationEdit(uuid: $uuid, data: $this->extractRequestData()));
+			return $this->applyUpdate(edit: new OrganisationEdit(uuid: $uuid, data: $data));
 		} catch (Exception $e) {
 			return $this->handleUpdateError(uuid: $uuid, exception: $e);
 		}//end try
@@ -1997,26 +1999,94 @@ class OrganisationController extends Controller {
 	}//end detailedOrganisation()
 
 	/**
-	 * Why the current user may not change an organisation, or null when they may.
+	 * Why the current user may not make this change to an organisation, or null when they may.
 	 *
-	 * @param string $uuid Organisation UUID.
+	 * A member may edit everything except who holds a special right: only an
+	 * administrator or the organisation's owner changes `agent_use`, `llm_use` or
+	 * `grant_manage`, and the refusal names the keys the request would change.
+	 *
+	 * @param string               $uuid Organisation UUID.
+	 * @param array<string, mixed> $data The request data.
 	 *
 	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/specs/organisation-special-rights/spec.md#requirement-only-an-administrator-or-the-owner-changes-special-rights-req-osr-005
 	 */
-	private function updateRefusal(string $uuid): ?JSONResponse {
+	private function updateRefusal(string $uuid, array $data): ?JSONResponse {
 		if ($this->organisationService->hasAccessToOrganisation($uuid) === false) {
 			return self::errorAnswer(error: 'Access denied to this organisation', status: Http::STATUS_FORBIDDEN);
 		}
 
-		if ($this->organisationService->isOrganisationAdmin($uuid) === false) {
-			return self::errorAnswer(
-				error: 'Only an administrator or an administrator of this organisation may change it. Members can read it.',
-				status: Http::STATUS_FORBIDDEN
-			);
+		if ($this->organisationService->isOrganisationAdmin($uuid) === true) {
+			return null;
 		}
 
-		return null;
+		$keys = $this->changedSpecialRights(organisation: $this->organisationMapper->findByUuid($uuid), data: $data);
+		if ($keys === []) {
+			return null;
+		}
+
+		return self::errorAnswer(
+			error: 'Only an administrator or an administrator of this organisation may change '.implode(separator: ', ', array: $keys)
+				.'. Members can read them.',
+			status: Http::STATUS_FORBIDDEN
+		);
 	}//end updateRefusal()
+
+	/**
+	 * The special rights a request would change on an organisation.
+	 *
+	 * A right left out of a sent authorization block counts as its default: open
+	 * to everyone for the rights in OPEN_BY_DEFAULT, nobody for the others.
+	 *
+	 * @param object               $organisation Organisation entity.
+	 * @param array<string, mixed> $data         The request data.
+	 *
+	 * @return string[] The keys that would change, in the order of the editor.
+	 *
+	 * @spec openspec/specs/organisation-special-rights/spec.md#requirement-only-an-administrator-or-the-owner-changes-special-rights-req-osr-005
+	 */
+	private function changedSpecialRights(object $organisation, array $data): array {
+		$sent = ($data['authorization'] ?? null);
+		if (is_array($sent) === false) {
+			return [];
+		}
+
+		$stored = $organisation->getAuthorization();
+		$changed = [];
+		foreach (OrganisationSpecialRightsInterface::ALL as $right) {
+			$default = [];
+			if (in_array(needle: $right, haystack: OrganisationSpecialRightsInterface::OPEN_BY_DEFAULT, strict: true) === true) {
+				$default = [OrganisationSpecialRightsInterface::EVERYONE];
+			}
+
+			$after = self::sortedHolders(value: ($sent[$right] ?? $default));
+			if ($after !== self::sortedHolders(value: ($stored[$right] ?? $default))) {
+				$changed[] = $right;
+			}
+		}
+
+		return $changed;
+	}//end changedSpecialRights()
+
+	/**
+	 * The holders of a right as a sorted list of strings, so a reordering is no change.
+	 *
+	 * @param mixed $value The stored or sent holders.
+	 *
+	 * @return string[]
+	 */
+	private static function sortedHolders(mixed $value): array {
+		$list = [];
+		if (is_array($value) === true) {
+			$list = $value;
+		}
+
+		$holders = array_values(array_unique(array_map(callback: 'strval', array: $list)));
+		sort($holders);
+
+		return $holders;
+	}//end sortedHolders()
 
 	/**
 	 * Apply every field of an update request to the organisation.

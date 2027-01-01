@@ -121,6 +121,7 @@ class OrganisationUpdateRoleTest extends TestCase {
 	}//end controllerAs()
 
 	/**
+	 * A member who changes who holds a special right is refused, naming the key, before anything is written.
 	 *
 	 * @param string $verb The controller method, update (PUT) or patch (PATCH).
 	 */
@@ -129,16 +130,30 @@ class OrganisationUpdateRoleTest extends TestCase {
 		$this->organisationMapper->expects($this->never())->method('save');
 		$this->organisationMapper->expects($this->never())->method('update');
 
-		$response = $this->controllerAs('pieter', false, ['name' => 'Waterland-Noord', 'description' => 'Anders'])->{$verb}('org-1');
+		$response = $this->controllerAs('pieter', false, ['name' => 'Waterland-Noord', 'authorization' => ['llm_use' => ['staff']]])->{$verb}('org-1');
 
 		$this->assertSame(403, $response->getStatus());
 		$this->assertSame(
-			'Only an administrator or an administrator of this organisation may change it. Members can read it.',
+			'Only an administrator or an administrator of this organisation may change llm_use. Members can read them.',
 			$response->getData()['error']
 		);
 		$this->assertSame('Gemeente Waterland', $this->organisation->getName());
 		$this->assertSame('Gemeente', $this->organisation->getDescription());
 	}//end testAMemberIsRefusedBeforeAnythingIsWritten()
+
+	/**
+	 * A member edits the rest of the organisation: the name and the description.
+	 *
+	 * @param string $verb The controller method.
+	 */
+	#[DataProvider('verbs')]
+	public function testAMemberMayEditTheRestOfTheOrganisation(string $verb): void {
+		$response = $this->controllerAs('pieter', false, ['name' => 'Waterland-Noord', 'description' => 'Anders'])->{$verb}('org-1');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('Waterland-Noord', $this->organisation->getName());
+		$this->assertSame('Anders', $this->organisation->getDescription());
+	}//end testAMemberMayEditTheRestOfTheOrganisation()
 
 	/**
 	 *

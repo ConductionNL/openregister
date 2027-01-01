@@ -211,13 +211,17 @@ final class OrganisationAuditDoorTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedUpdateWritesNothing(): void {
-		$controller = $this->controller(['name' => 'Gemeente Noordstad'], admin: false);
+		$controller = $this->controller(['name' => 'Gemeente Noordstad', 'authorization' => ['agent_use' => ['admin']]], admin: false);
 		$this->queuedRows = [[self::STORED], [self::STORED]];
 
 		$response = $controller->update(self::STORED['uuid']);
 
 		$this->assertSame(403, $response->getStatus());
 		$this->assertSame([], $this->written);
-		$this->assertSame([], $this->queryLog, 'Nothing is read or written for a refused caller.');
+		$this->assertSame(
+			[],
+			array_values(array_filter($this->queryLog, static fn (string $call): bool => preg_match('/insert|update|delete/i', $call) === 1)),
+			'A refused caller only causes the organisation to be read for the comparison; nothing is written.'
+		);
 	}//end testARefusedUpdateWritesNothing()
 }//end class
