@@ -2709,7 +2709,13 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T18:46:48Z jc-7 end ConductionNL/launchpad#5147 route registered on branch, rest of the story next run
 - 2027-01-01T18:46:48Z jc-7 run-end 39m reason:other: 45-minute window nearly used, story continues next run stories:ConductionNL/portaliq#6213,ConductionNL/dossiq#11342,ConductionNL/nextcloud-vue#3990,ConductionNL/openregister#23634,ConductionNL/openregister#18941,ConductionNL/pipelinq#5660,ConductionNL/pipelinq#6584,ConductionNL/pipelinq#7049,ConductionNL/launchpad#5147
 2027-01-01T18:15:38Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T18:51:30Z jc-8 end ConductionNL/learniq#4637 PR learniq#4654 opened; reviews: openregister#23635 FIXED, workspace-demo#472, pipelinq#7035, hydra#1017, launchpad#5382 approved
+- 2027-01-01T18:51:30Z jc-8 run-end 38m reason:story-done-next-taken stories:ConductionNL/learniq#4637
 - 2027-01-01T18:24:00Z jc-6 note: the two lines above carry an estimated time; by the sandbox clock the run was about 25m
 2027-01-01T18:33:24Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T18:40:34Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:no
+- 2027-01-01T18:56:03Z jc-3 end ConductionNL/buildiq#2974 PR #2979 opened; reviewed pipelinq#7048, #7046 (approved); openregister#23731 approval refused by auto mode, unclaimed
+- 2027-01-01T18:56:03Z jc-3 run-end 20m reason:other: auto mode refused a review post, PR opened for a story stories:ConductionNL/buildiq#2974
 2027-01-01T18:47:22Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T18:57:15Z jc-4 end ConductionNL/pipelinq#6986 summary endpoint built and pushed, branch kept, claim kept
+- 2027-01-01T18:57:15Z jc-4 run-end 19m reason:other: auto mode refused two calls (an APPROVE review post on decidiq#3749, an insteadOf git config); 1 CHANGES posted on decidiq#3750, summary endpoint for pipelinq#6986 pushed stories:ConductionNL/pipelinq#6986
