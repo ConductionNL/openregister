@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "A kapcsolatot nem sikerült elindítani. Ellenőrizd a szolgáltatót, és próbáld újra.",
     "Council Role" : "Szerep a testületben",
     "Count" : "Darabszám",
-    "count, count_distinct, sum, avg, min or max; count when empty. count_distinct counts the distinct values of the field." : "count, count_distinct, sum, avg, min vagy max; üresen count. A count_distinct a mező különböző értékeit számolja.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min vagy max; üresen count. A count_distinct a mező különböző értékeit számolja.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min vagy max; count, ha üres.",
     "Counted from Easter" : "Húsvéttól számítva",
     "Counting objects..." : "Objektumok számolása...",

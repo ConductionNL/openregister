@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "Δεν ήταν δυνατή η έναρξη της σύνδεσης. Ελέγξτε τον πάροχο και δοκιμάστε ξανά.",
     "Council Role" : "Ρόλος στο συμβούλιο",
     "Count" : "Πλήθος",
-    "count, count_distinct, sum, avg, min or max; count when empty. count_distinct counts the distinct values of the field." : "count, count_distinct, sum, avg, min ή max· count όταν είναι κενό. Το count_distinct μετρά τις διακριτές τιμές του πεδίου.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min ή max· count όταν είναι κενό. Το count_distinct μετρά τις διακριτές τιμές του πεδίου.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min ή max· count όταν είναι κενό.",
     "Counted from Easter" : "Μετρημένο από το Πάσχα",
     "Counting objects..." : "Καταμέτρηση Αντικειμένων...",

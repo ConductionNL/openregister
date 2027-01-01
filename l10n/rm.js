@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "Betg reussì da cumenzar la colliaziun. Controllescha il purschider ed emprova anc ina giada.",
     "Council Role" : "Rolla en il cussegl",
     "Count" : "Dumber",
-    "count, count_distinct, sum, avg, min or max; count when empty. count_distinct counts the distinct values of the field." : "count, count_distinct, sum, avg, min u max; count sch'il champ è vid. count_distinct dumbra las differentas valurs dal champ.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min u max; count sch'il champ è vid. count_distinct dumbra las differentas valurs dal champ.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min u max; count sch'i è vid.",
     "Counted from Easter" : "Quintà a partir da Pasca",
     "Counting objects..." : "Dumbrar ils objects...",

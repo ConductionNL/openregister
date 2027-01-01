@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "D’Verbindung konnt net gestart ginn. Kuck de Fournisseur no a probéier nach eng Kéier.",
     "Council Role" : "Roll am Gemengerot",
     "Count" : "Unzuel",
-    "count, count_distinct, sum, avg, min or max; count when empty. count_distinct counts the distinct values of the field." : "count, count_distinct, sum, avg, min oder max; count, wann eidel. count_distinct zielt déi verschidde Wäerter vum Feld.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min oder max; count, wann eidel. count_distinct zielt déi verschidde Wäerter vum Feld.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min oder max; count wann eidel.",
     "Counted from Easter" : "Vun Ouschteren gezielt",
     "Counting objects..." : "Objeten ginn gezielt...",

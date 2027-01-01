@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "Připojení se nepodařilo spustit. Zkontrolujte poskytovatele a zkuste to znovu.",
     "Council Role" : "Role v zastupitelstvu",
     "Count" : "Počet",
-    "count, count_distinct, sum, avg, min or max; count when empty. count_distinct counts the distinct values of the field." : "count, count_distinct, sum, avg, min nebo max; count, pokud je prázdné. count_distinct počítá různé hodnoty pole.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min nebo max; count, pokud je prázdné. count_distinct počítá různé hodnoty pole.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min nebo max; count, když je prázdné.",
     "Counted from Easter" : "Počítáno od Velikonoc",
     "Counting objects..." : "Počítání objektů...",

@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "Није било могуће покренути повезивање. Провери пружаоца и покушај поново.",
     "Council Role" : "Улога у већу",
     "Count" : "Број",
-    "count, count_distinct, sum, avg, min or max; count when empty. count_distinct counts the distinct values of the field." : "count, count_distinct, sum, avg, min или max; count када је празно. count_distinct броји различите вредности поља.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min или max; count када је празно. count_distinct броји различите вредности поља.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min или max; count када је празно.",
     "Counted from Easter" : "Рачуна се од Ускрса",
     "Counting objects..." : "Пребројавање објеката...",

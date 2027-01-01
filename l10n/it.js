@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "Impossibile avviare la connessione. Controlla il provider e riprova.",
     "Council Role" : "Ruolo nel consiglio",
     "Count" : "Conteggio",
-    "count, count_distinct, sum, avg, min or max; count when empty. count_distinct counts the distinct values of the field." : "count, count_distinct, sum, avg, min o max; count se vuoto. count_distinct conta i valori distinti del campo.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min o max; count se vuoto. count_distinct conta i valori distinti del campo.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min o max; count se vuoto.",
     "Counted from Easter" : "Contato a partire dalla Pasqua",
     "Counting objects..." : "Conteggio degli oggetti...",

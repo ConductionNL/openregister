@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "Bağlantı başlatılamadı. Sağlayıcıyı denetleyip yeniden deneyin.",
     "Council Role" : "Meclisteki rol",
     "Count" : "Sayı",
-    "count, count_distinct, sum, avg, min or max; count when empty. count_distinct counts the distinct values of the field." : "count, count_distinct, sum, avg, min veya max; boşsa count. count_distinct alanın farklı değerlerini sayar.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min veya max; boşsa count. count_distinct alanın farklı değerlerini sayar.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min veya max; boşsa count.",
     "Counted from Easter" : "Paskalya'dan itibaren sayılır",
     "Counting objects..." : "Nesneler sayılıyor...",

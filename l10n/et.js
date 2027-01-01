@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "Ühenduse alustamine ebaõnnestus. Kontrolli teenusepakkujat ja proovi uuesti.",
     "Council Role" : "Roll volikogus",
     "Count" : "Arv",
-    "count, count_distinct, sum, avg, min or max; count when empty. count_distinct counts the distinct values of the field." : "count, count_distinct, sum, avg, min või max; tühjana count. count_distinct loendab välja erinevaid väärtusi.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min või max; tühjana count. count_distinct loendab välja erinevaid väärtusi.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min või max; count, kui tühi.",
     "Counted from Easter" : "Loetud alates lihavõttest",
     "Counting objects..." : "Objektide loendamine...",

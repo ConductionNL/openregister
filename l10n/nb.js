@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "Kunne ikke starte tilkoblingen. Sjekk leverandøren og prøv igjen.",
     "Council Role" : "Rolle i kommunestyret",
     "Count" : "Antall",
-    "count, count_distinct, sum, avg, min or max; count when empty. count_distinct counts the distinct values of the field." : "count, count_distinct, sum, avg, min eller max; count når feltet er tomt. count_distinct teller feltets ulike verdier.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min eller max; count når feltet er tomt. count_distinct teller feltets ulike verdier.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min eller max; count når tom.",
     "Counted from Easter" : "Telt fra påske",
     "Counting objects..." : "Teller objekter...",

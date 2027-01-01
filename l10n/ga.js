@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "Níorbh fhéidir an ceangal a thosú. Seiceáil an soláthraí agus bain triail eile as.",
     "Council Role" : "Ról sa chomhairle",
     "Count" : "Líon",
-    "count, count_distinct, sum, avg, min or max; count when empty. count_distinct counts the distinct values of the field." : "count, count_distinct, sum, avg, min nó max; count nuair atá sé folamh. Comhaireann count_distinct luachanna éagsúla an réimse.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min nó max; count nuair atá sé folamh. Comhaireann count_distinct luachanna éagsúla an réimse.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min nó max; count nuair a bhíonn sé folamh.",
     "Counted from Easter" : "Comhairthe ón gCáisc",
     "Counting objects..." : "Réada á gcomhaireamh...",

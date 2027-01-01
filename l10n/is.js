@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "Ekki tókst að hefja tenginguna. Athugaðu þjónustuaðilann og reyndu aftur.",
     "Council Role" : "Hlutverk í sveitarstjórn",
     "Count" : "Fjöldi",
-    "count, count_distinct, sum, avg, min or max; count when empty. count_distinct counts the distinct values of the field." : "count, count_distinct, sum, avg, min eða max; count ef tómt. count_distinct telur ólík gildi reitsins.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min eða max; count ef tómt. count_distinct telur ólík gildi reitsins.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min eða max; count þegar tómt.",
     "Counted from Easter" : "Talið frá páskum",
     "Counting objects..." : "Tel hluti...",
