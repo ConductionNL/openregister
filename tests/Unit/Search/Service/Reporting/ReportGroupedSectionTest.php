@@ -21,8 +21,13 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape;
+use OCA\OpenRegister\Search\Service\Reporting\ReportDistribution;
+use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedColumns;
 use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedSection;
 use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedTable;
+use OCA\OpenRegister\Search\Service\Reporting\ReportMetricExpression;
+use OCA\OpenRegister\Search\Service\Reporting\ReportMetricTokens;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -32,6 +37,11 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(AggregationQuery::class)]
 #[UsesClass(AggregationLayout::class)]
 #[UsesClass(AggregationQueryRules::class)]
+#[UsesClass(AggregationQueryShape::class)]
+#[UsesClass(ReportDistribution::class)]
+#[UsesClass(ReportGroupedColumns::class)]
+#[UsesClass(ReportMetricExpression::class)]
+#[UsesClass(ReportMetricTokens::class)]
 final class ReportGroupedSectionTest extends TestCase {
 	/**
 	 * The queries the section sent, in order.
