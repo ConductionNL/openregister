@@ -35,3 +35,5 @@ Give `statusHistory` as a map to also count the status an object is in now:
 ```
 
 With `includeCurrent: true` the current status counts as one more transition, with an empty `to`. It runs from the last change of the field up to the object's end date when `endField` names a date field that holds one, so a closed case's last status stops where the case ended. An open case, or an object without an end date, runs up to the moment the report renders. Without `includeCurrent` only finished visits count.
+
+A section that groups by `to` shows these current visits under an empty key, and one that groups by `transition` under `<status> → `, so filter or label that group in the template if it should not show.

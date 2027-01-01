@@ -287,15 +287,14 @@ final class ReportStatusHistoryTest extends TestCase {
 	 * Scenario: the status an object is in now counts up to the moment the report renders.
 	 */
 	public function testTheCurrentStatusCountsUpToTheGivenMoment(): void {
-		$changes = [['value' => 'nieuw', 'at' => 0], ['value' => 'in_behandeling', 'at' => 86400]];
+		$changes = [['value' => 'nieuw', 'at' => 0], ['value' => 'in_behandeling', 'at' => 86400], ['value' => 'in_behandeling', 'at' => 172800]];
 
-		self::assertSame(
-			[['from' => 'nieuw', 'to' => 'in_behandeling', 'duration' => 86400], ['from' => 'in_behandeling', 'to' => '', 'duration' => (3 * 86400)]],
-			ReportStatusHistory::transitions(changes: $changes, until: (4 * 86400))
-		);
-		self::assertSame([['from' => 'nieuw', 'to' => 'in_behandeling', 'duration' => 86400]], ReportStatusHistory::transitions(changes: $changes));
-		self::assertSame([['from' => 'in_behandeling', 'to' => '', 'duration' => 0]], ReportStatusHistory::transitions(changes: [['value' => 'in_behandeling', 'at' => 100]], until: 50));
-		self::assertSame([], ReportStatusHistory::transitions(changes: [], until: 50));
+		// A repeat of the current value does not restart the visit.
+		self::assertSame(['from' => 'in_behandeling', 'to' => '', 'duration' => (3 * 86400)], ReportStatusHistory::openVisit(changes: $changes, until: (4 * 86400)));
+		self::assertSame(['from' => 'nieuw', 'to' => '', 'duration' => 100], ReportStatusHistory::openVisit(changes: [['value' => 'nieuw', 'at' => 0]], until: 100));
+		self::assertSame(0, ReportStatusHistory::openVisit(changes: [['value' => 'in_behandeling', 'at' => 100]], until: 50)['duration']);
+		self::assertNull(ReportStatusHistory::openVisit(changes: [], until: 50));
+		self::assertCount(1, ReportStatusHistory::transitions(changes: $changes));
 	}
 
 	/**

@@ -172,9 +172,18 @@ class ReportStatusHistory {
 			$until = (self::endOf(row: $row, field: $spec['endField']) ?? time());
 		}
 
-		$entries = $this->trail->findChangesForObject(objectUuid: $uuid);
+		$changes     = self::changesOf(entries: $this->trail->findChangesForObject(objectUuid: $uuid), field: $spec['field']);
+		$transitions = self::transitions(changes: $changes);
+		$open        = null;
+		if ($until !== null) {
+			$open = self::openVisit(changes: $changes, until: $until);
+		}
 
-		return self::transitions(changes: self::changesOf(entries: $entries, field: $spec['field']), until: $until);
+		if ($open !== null) {
+			$transitions[] = $open;
+		}
+
+		return $transitions;
 	}//end transitionsOf()
 
 	/**
@@ -204,6 +213,35 @@ class ReportStatusHistory {
 
 		return $time;
 	}//end endOf()
+
+	/**
+	 * The status the object is in now as one more transition, with an empty `to`, up to `$until`.
+	 *
+	 * @param list<array{value: string, at: int}> $changes The changes, oldest first.
+	 * @param int                                 $until   Where the current status ends.
+	 *
+	 * @return array{from: string, to: string, duration: int}|null Null when the field never changed.
+	 *
+	 * @spec openspec/changes/report-status-history-current-visit/specs/rapportage-bi-export/spec.md#requirement-a-status-history-can-count-the-current-status
+	 */
+	public static function openVisit(array $changes, int $until): ?array {
+		$last = end($changes);
+		if ($last === false) {
+			return null;
+		}
+
+		// The visit began at the first of the trailing changes that repeat the current value.
+		$began = $last['at'];
+		foreach (array_reverse($changes) as $change) {
+			if ($change['value'] !== $last['value']) {
+				break;
+			}
+
+			$began = $change['at'];
+		}
+
+		return ['from' => $last['value'], 'to' => '', 'duration' => max(0, $until - $began)];
+	}//end openVisit()
 
 	/**
 	 * The value the field took at each change, oldest first.
@@ -256,13 +294,12 @@ class ReportStatusHistory {
 	 * Consecutive changes as transitions: each change to another value ends the previous one.
 	 *
 	 * @param list<array{value: string, at: int}> $changes The changes, oldest first.
-	 * @param int|null                            $until   Where the current status ends, as an extra transition with an empty `to`; null omits it.
 	 *
 	 * @return list<array{from: string, to: string, duration: int}>
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public static function transitions(array $changes, ?int $until=null): array {
+	public static function transitions(array $changes): array {
 		$transitions = [];
 		$current = null;
 		foreach ($changes as $change) {
@@ -275,10 +312,6 @@ class ReportStatusHistory {
 			}
 
 			$current = $change;
-		}
-
-		if ($until !== null && $current !== null) {
-			$transitions[] = ['from' => $current['value'], 'to' => '', 'duration' => max(0, $until - $current['at'])];
 		}
 
 		return $transitions;
