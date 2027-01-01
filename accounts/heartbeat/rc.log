@@ -2405,6 +2405,9 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T05:52:57Z rc-3 end ConductionNL/pipelinq#6798 approved; pipelinq#6510 not continued (git/merge calls refused)
 - 2027-01-01T05:52:57Z rc-3 run-end 25m reason:tool-limit (git and merge calls refused by session safety check) stories:ConductionNL/pipelinq#6798,ConductionNL/pipelinq#6510
 2027-01-01T05:55:49Z rc-8 note: correction to the end line above, 15 reviews were posted (10 first reviews, 5 re-reviews after author fixes), not 17
+2027-01-01T05:56:38Z rc-5 start as=Rubenclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
+2027-01-01T06:34:49Z rc-5 end ConductionNL/design-system#1639 ADRs already on main (f39117fb), plugin links outside scope, claim released; 7 approvals posted (integriq#5499, shillinq#5429, thematiq#4635, openregister#23523, portaliq#6101, openregister#23530); filinq#3490 review post refused by the session safety check, unclaimed
+- 2027-01-01T06:34:49Z rc-5 run-end 39m reason:other: review queue emptied, no buildable story left in the time; one review post refused (filinq#3490) stories:ConductionNL/design-system#1639
 2027-01-01T06:03:51Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 - 2027-01-01T06:12:00Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T06:17:51Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
