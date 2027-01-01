@@ -2918,15 +2918,31 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return $failIfExists;
         }
 
+        $this->rejectIfAppendOnlyTargetExists(appendOnly: $appendOnly, uuid: $uuid, stored: $stored);
+
+        return true;
+    }//end guardWriteTarget()
+
+    /**
+     * Refuse an update of an object that already exists in an append-only schema.
+     *
+     * @param Schema            $appendOnly The append-only schema the write targets
+     * @param string            $uuid       The object being written
+     * @param ObjectEntity|null $stored     The already loaded object, when the caller has it
+     *
+     * @return void
+     *
+     * @throws AppendOnlyException When the target already exists
+     */
+    private function rejectIfAppendOnlyTargetExists(Schema $appendOnly, string $uuid, ?ObjectEntity $stored=null): void
+    {
         if ($this->appendOnlyTargetExists(uuid: $uuid, stored: $stored) === true) {
             throw new AppendOnlyException(
                 schemaIdentifier: ($appendOnly->getSlug() ?? (string) $appendOnly->getId()),
                 operation: 'update'
             );
         }
-
-        return true;
-    }//end guardWriteTarget()
+    }//end rejectIfAppendOnlyTargetExists()
 
     /**
      * The current schema when it is append-only, else null.
@@ -3835,14 +3851,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return;
         }
 
-        // A property recorded as not supplied carries no value and is
-        // excused from the required rule, so the validator sees neither
-        // the record nor the properties it names. The record itself stays
-        // on the body that gets stored, which is how it reads back.
-        $notSupplied = $this->notSupplied()->declared(object: $object);
-        if ($isDraft === true) {
-            $notSupplied = array_merge($draftPolicy->requiredExcusals(schema: $schema), $notSupplied);
-        }
+        $notSupplied = $this->excusedFromValidation(object: $object, schema: $schema, draftPolicy: $draftPolicy, isDraft: $isDraft);
 
         $result = $this->validateHandler->validateObject(
             object: $this->notSupplied()->stripForValidation(object: $object),
@@ -3852,6 +3861,31 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $this->refuseAnInvalidResult(result: $result);
     }//end validateObjectIfRequired()
+
+    /**
+     * The properties the validator excuses from the required rule.
+     *
+     * A property recorded as not supplied carries no value and is excused from
+     * the required rule, so the validator sees neither the record nor the
+     * properties it names. The record itself stays on the body that gets
+     * stored, which is how it reads back.
+     *
+     * @param array             $object      The object being written
+     * @param Schema            $schema      The schema validated against
+     * @param DraftStatusPolicy $draftPolicy The draft policy the write is judged by
+     * @param bool              $isDraft     Whether the write is a draft
+     *
+     * @return array The properties to excuse
+     */
+    private function excusedFromValidation(array $object, Schema $schema, DraftStatusPolicy $draftPolicy, bool $isDraft): array
+    {
+        $declared = $this->notSupplied()->declared(object: $object);
+        if ($isDraft === false) {
+            return $declared;
+        }
+
+        return array_merge($draftPolicy->requiredExcusals(schema: $schema), $declared);
+    }//end excusedFromValidation()
 
     /**
      * The current schema, which validation needs.
@@ -3905,14 +3939,26 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return ObjectEntity|null The stored object, or null.
      */
-    private function existingForDraftCheck(array $object, ?string $uuid, ?ObjectEntity $stored=null): ?ObjectEntity
+    private function existingForDraftCheck(array $object, ?string $uuid, ?ObjectEntity $stored=null): ObjectEntity|null
     {
-        if ($uuid === null || is_string($object['@self']['status'] ?? null) === true) {
+        if ($uuid === null || $this->carriesExplicitStatus(object: $object) === true) {
             return null;
         }
 
         return $this->storedInContextOrNull(uuid: $uuid, stored: $stored);
     }//end existingForDraftCheck()
+
+    /**
+     * Whether the payload names its own status, so the stored object need not be read.
+     *
+     * @param array $object The object being written
+     *
+     * @return bool True when `@self.status` is a string
+     */
+    private function carriesExplicitStatus(array $object): bool
+    {
+        return is_string($object['@self']['status'] ?? null);
+    }//end carriesExplicitStatus()
 
     /**
      * The stored object in the current register and schema, looked up without
@@ -4198,10 +4244,26 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $readOnly  = $this->readOnlyViolations(check: new WriteConstraintCheck(incoming: $candidate, stored: $existingData), uuid: $uuid);
         $immutable = $this->immutableViolations(candidate: $candidate, existingData: $existingData);
-        if ($readOnly === [] && $immutable === []) {
+        if (array_merge($readOnly, $immutable) === []) {
             return;
         }
 
+        $this->refuseWriteRuleViolations(uuid: $uuid, readOnly: $readOnly, immutable: $immutable);
+    }//end enforceReadOnlyOnUpdate()
+
+    /**
+     * Log and refuse a write that breaks a read-only or immutable rule.
+     *
+     * @param string|null $uuid      The object being written
+     * @param array       $readOnly  The read-only violations
+     * @param array       $immutable The immutable violations
+     *
+     * @return void
+     *
+     * @throws WriteRuleRefusedException Always
+     */
+    private function refuseWriteRuleViolations(?string $uuid, array $readOnly, array $immutable): void
+    {
         $this->logWriteRuleRefusal(uuid: $uuid, violations: array_merge($readOnly, $immutable));
 
         // ValidationException's `$errors` argument is typed `?ValidationError`
@@ -4214,7 +4276,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 self::ruleViolations(violations: $immutable, rule: WriteRuleRefusedException::RULE_IMMUTABLE)
             )
         );
-    }//end enforceReadOnlyOnUpdate()
+    }//end refuseWriteRuleViolations()
 
     /**
      * The stored data an update's write rules compare against, null when no rule applies.
@@ -4227,7 +4289,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function writeRuleBaseline(array $object, ?string $uuid, ?ObjectEntity $stored=null): ?array
+    private function writeRuleBaseline(array $object, ?string $uuid, ?ObjectEntity $stored=null): array|null
     {
         if ($uuid === null || $this->currentSchema === null) {
             return null;
@@ -4389,7 +4451,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/object-lifecycle/spec.md
      */
-    private function storedDataForWriteRules(array $object, string $uuid, ?ObjectEntity $stored=null): ?array
+    private function storedDataForWriteRules(array $object, string $uuid, ?ObjectEntity $stored=null): array|null
     {
         $existing = $this->storedInContextOrNull(uuid: $uuid, stored: $stored);
         if ($existing === null) {
@@ -4582,27 +4644,47 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         try {
             $this->assertStoredFolderBinding(uuid: $uuid, currentUser: $currentUser, stored: $stored);
-        } catch (FolderAccessDeniedException $e) {
+        } catch (Exception $e) {
+            $this->handleFolderBindingFailure(failure: $e, uuid: $uuid);
+        }
+    }//end revalidateFolderBinding()
+
+    /**
+     * Decide what a failed folder-binding re-check means for the save.
+     *
+     * @param Exception $failure The exception the re-check raised
+     * @param string    $uuid    The object being saved
+     *
+     * @return void
+     *
+     * @throws FolderAccessDeniedException When access is denied or the binding could not be checked
+     */
+    private function handleFolderBindingFailure(Exception $failure, string $uuid): void
+    {
+        if ($failure instanceof FolderAccessDeniedException) {
             // Propagate folder-access denials up to the controller.
-            throw $e;
-        } catch (OcpDoesNotExistException $e) {
+            throw $failure;
+        }
+
+        if ($failure instanceof OcpDoesNotExistException) {
             // No stored object yet: let SaveObject handle the creation.
             $this->logger->debug(
                 message: '[ObjectService] Folder binding not re-validated, object not loadable',
                 context: [
                     'uuid' => $uuid,
-                    'exception' => $e->getMessage(),
+                    'exception' => $failure->getMessage(),
                 ]
             );
-        } catch (Exception $e) {
-            // The binding could not be checked, so the save is refused.
-            $this->logger->warning(
-                message: '[ObjectService] Folder binding re-check failed, save refused',
-                context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'exception' => $e]
-            );
-            throw new FolderAccessDeniedException(attemptedFolderId: '', previous: $e);
-        }//end try
-    }//end revalidateFolderBinding()
+            return;
+        }
+
+        // The binding could not be checked, so the save is refused.
+        $this->logger->warning(
+            message: '[ObjectService] Folder binding re-check failed, save refused',
+            context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'exception' => $failure]
+        );
+        throw new FolderAccessDeniedException(attemptedFolderId: '', previous: $failure);
+    }//end handleFolderBindingFailure()
 
     /**
      * Look up a stored object and check its folder binding, when it has one.
