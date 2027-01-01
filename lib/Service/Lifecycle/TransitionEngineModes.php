@@ -53,6 +53,13 @@ final class TransitionEngineModes
 	public readonly LifecycleGraphMode $graphMode;
 
 	/**
+	 * The engine's schema load, as a closure.
+	 *
+	 * @var \Closure
+	 */
+	private readonly \Closure $loadSchema;
+
+	/**
 	 * Build both modes.
 	 *
 	 * @param TransitionEngineServices  $services   The subjects, the dispatch and the platform.
@@ -65,35 +72,57 @@ final class TransitionEngineModes
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
-		TransitionEngineServices $services,
-		TransitionInputs $inputs,
-		TransitionSave $save,
-		LifecycleCallerPermission $permission,
-		\Closure $announce,
+		private readonly TransitionEngineServices $services,
+		private readonly TransitionInputs $inputs,
+		private readonly TransitionSave $save,
+		private readonly LifecycleCallerPermission $permission,
+		private readonly \Closure $announce,
 		callable $loadSchema
 	) {
-		$objectService = $services->subjects->objectService;
-		$platform      = $services->platform;
+		$this->loadSchema   = $loadSchema(...);
+		$this->providerMode = $this->buildProviderMode();
+		$this->graphMode    = $this->buildGraphMode();
+	}//end __construct()
 
-		$this->providerMode = new LifecycleProviderMode(
+	/**
+	 * Build the provider mode: a registered lifecycle provider moves the object.
+	 *
+	 * @return LifecycleProviderMode The provider mode.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function buildProviderMode(): LifecycleProviderMode {
+		$platform = $this->services->platform;
+
+		return new LifecycleProviderMode(
 			move: new LifecycleProviderMove(
-				registry: $services->dispatch->providerRegistry,
-				objectService: $objectService,
+				registry: $this->services->dispatch->providerRegistry,
+				objectService: $this->services->subjects->objectService,
 				userSession: $platform->userSession,
 				logger: $platform->logger
 			),
-			inputs: $inputs,
-			announce: $announce
+			inputs: $this->inputs,
+			announce: $this->announce
 		);
-		$this->graphMode    = new LifecycleGraphMode(
+	}//end buildProviderMode()
+
+	/**
+	 * Build the graph mode: the object moves along its schema's declared transitions.
+	 *
+	 * @return LifecycleGraphMode The graph mode.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function buildGraphMode(): LifecycleGraphMode {
+		return new LifecycleGraphMode(
 			candidates: new LifecycleGraphCandidates(
-				objectService: $objectService,
-				permission: $permission,
-				loadSchema: $loadSchema(...)
+				objectService: $this->services->subjects->objectService,
+				permission: $this->permission,
+				loadSchema: $this->loadSchema
 			),
-			inputs: $inputs,
-			save: $save,
-			announce: $announce
+			inputs: $this->inputs,
+			save: $this->save,
+			announce: $this->announce
 		);
-	}//end __construct()
+	}//end buildGraphMode()
 }//end class
