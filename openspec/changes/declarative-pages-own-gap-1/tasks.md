@@ -68,3 +68,7 @@ Next: confirm each against the sidebar and the detail page in a browser on the r
 ## Split for review (rc-7, 1 Jan 2027, third run)
 
 The branch was above the 2,000-line PR limit, so it ships in two PRs. This PR (feature/21665/declarative-pages-own-gap-1) carries the organisation and objects pages, their widgets and row actions. `OrganisationsIndex.vue` and `ObjectsIndex.vue` are back on this branch, still registered but routed nowhere, so this PR stays reviewable. The follow-up PR (feature/21665/remove-replaced-index-views, from this branch) deletes both again with their specs, snapshots and registry entries; it is a pure deletion. `ObjectsList.vue` and `ObjectDetails.vue` go in a third PR after the gap stories listed above.
+
+## Scenario tests (rc-5, 1 Jan 2027)
+
+Every scenario of the delta spec now carries an `@e2e` line: the picker points at the Playwright check in `core-list-pages.spec.ts`, the rest are reasoned excludes that name the jest test that asserts them. Two have no test of the runtime behaviour yet (the reload when the address changes schema, and the not-found state); the excludes say so. Task 1.7 stays open for a Playwright check of the organisation pages and the screenshots.
