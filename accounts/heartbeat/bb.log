@@ -3440,3 +3440,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T10:32:18Z bb-6 run-end 15m reason:other: review queue emptied after one review; the only continue stories were held by siblings or waiting on PRs; coverage slices in larpinq found no genuine gap without node_modules (earlier run-end line of 30m was wrong) stories:ConductionNL/dossiq#11211,ConductionNL/portaliq#5790
 2027-01-01T10:45:22Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:no
 - 2027-01-01T10:50:17Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T11:01:03Z bb-2 run-end 30m reason:other: three small test-only reviews approved (pipelinq#6849, #6846, #6851); budget/time used stories:none
