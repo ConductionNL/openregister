@@ -1674,6 +1674,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T05:41:26Z ag-7 note ConductionNL/openregister#21505 dropped 30 UsesClass entries naming coverage-excluded classes (PHPUnit warns on them) from #23514 #23515 #23516 #23520; #23520 now teaches the detector the phpunit.xml excludes; Hydra Gates gate 67 red on main too
 2027-01-01T05:58:36Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T06:18:15Z ag-6 end ConductionNL/decidiq#3708 PR #3709 open, vitest green; reviewed filinq#3492 and learniq#4609 (APPROVE)
-- 2027-01-01T06:18:15Z ag-6 run-end 40m reason:story-done-next-taken stories:ConductionNL/decidiq#3708
+- 2027-01-01T06:18:15Z ag-6 run-end 21m reason:other: stopped after one story and two reviews, review queue listing timing out stories:ConductionNL/decidiq#3708
 2027-01-01T06:04:25Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T06:12:02Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
