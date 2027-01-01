@@ -263,3 +263,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T11:56:28Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T12:08:39Z rc-5 end ConductionNL/pipelinq#6331 slices PortalMessageStart, ReportMailDelivery (#6867), EmptyVariableCounter; continued openregister#21634 check (PR #23555 approved, reds inherited)
 - 2027-01-01T12:08:39Z rc-5 run-end 22m reason:other: run time used stories:ConductionNL/pipelinq#6331
+- 2027-01-01T12:12:53Z rc-5 end ConductionNL/pipelinq#6331 slices BrpAccess, ClientHistorySummaryService, NrcNotificationListener
+- 2027-01-01T12:12:53Z rc-5 run-end 30m reason:other: stopped after three PRs; most remaining deprecation classes are held by open PRs stories:ConductionNL/pipelinq#6331
