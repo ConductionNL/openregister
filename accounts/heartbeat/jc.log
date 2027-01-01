@@ -2813,3 +2813,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T23:08:56Z jc-3 run-end 33m reason:other: review-queue list timed out twice (over 100 s), so reviews came from the queue file and open PR lists; time used on two reviews and three story slices stories:ConductionNL/thematiq#4329,ConductionNL/openregister#22905,ConductionNL/design-system#1660
 2027-01-01T23:11:11Z jc-3 end ConductionNL/design-system#1660 slice 4 PR #1678 (stacked on #1677): OpWorkItem, OpWorkPackage, OpWorkPackageNextcloud, OpWiki, OpThemeEditor clean
 2027-01-01T23:15:43Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T23:35:47Z jc-8 end ConductionNL/shillinq#5082 red Hydra Gates traced to the vendored manifest schema (gate 53 on untouched pages); assembled manifest passes against .github#1454, comment posted (same on #5543)
+2027-01-01T23:35:47Z jc-8 end ConductionNL/openregister#24392 APPROVE; openregister#24391 APPROVE; openregister#24389 APPROVE; learniq#4686 APPROVE
+2027-01-01T23:35:47Z jc-8 end ConductionNL/humaniq#2296 FIXED (Dutch widget id renamed, stale proposal corrected) e6f2b38 d817676
+2027-01-01T23:35:47Z jc-8 end ConductionNL/humaniq#2293 CHANGES (managers and deputies get zero worked hours: TimeEntry read as caller); learniq#4688 CHANGES (display names shown to pupils against recorded privacy rule)
+2027-01-01T23:35:47Z jc-8 end unclaimed learniq#4677 (non-required PHPUnit red, not shown to predate the bump) and shillinq#5546 (required eslint check red: eslint failed to run)
