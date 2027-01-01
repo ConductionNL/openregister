@@ -7601,6 +7601,7 @@ Search/Service/Reporting/ReportGroupShares.php,,Search,,,,,Search
 Search/Service/Reporting/ReportJsonCache.php,,Search,,,,,Search
 Search/Service/Reporting/ReportJsonSection.php,,Search,,,,,Search
 Search/Service/Reporting/ReportSectionWidget.php,,Search,,,,,Search
+Search/Service/Reporting/ReportShareThreshold.php,,Search,,,,,Search
 Db/MagicMapper/Plan/ExpandTarget.php,,Db,,,,,Core
 Db/MagicMapper/Plan/ExpandElement.php,,Db,,,,,Core
 Exception/AuditTrailsDisabledException.php,,Exception,,,,,Kernel

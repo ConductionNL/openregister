@@ -47,10 +47,12 @@ class ReportRowSections {
 	 *
 	 * @param ReportSectionQuery        $sections Answers every other section.
 	 * @param ReportConditionCount|null $counts   Counts, labels and lists the objects with the caller's rights; without it these sections are refused.
+	 * @param ReportShareThreshold|null $shareThreshold Flags groups above a threshold taken from an app setting; without it a threshold is refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sections,
 		private readonly ?ReportConditionCount $counts = null,
+		private readonly ?ReportShareThreshold $shareThreshold = null,
 	) {
 	}//end __construct()
 
@@ -89,6 +91,7 @@ class ReportRowSections {
 		}
 
 		$this->assertConditionalShare(section: $section);
+		$this->threshold()->assertConfig(section: $section, name: (string)($section['key'] ?? ''));
 
 		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'classify') {
@@ -101,6 +104,17 @@ class ReportRowSections {
 
 		ReportMetricLevel::assertMetricSection(section: $section);
 	}//end assertConfig()
+
+	/**
+	 * The threshold flagger, one that reads no setting when none was injected.
+	 *
+	 * @return ReportShareThreshold
+	 *
+	 * @spec openspec/changes/report-threshold-flag/specs/rapportage-bi-export/spec.md
+	 */
+	private function threshold(): ReportShareThreshold {
+		return ($this->shareThreshold ?? new ReportShareThreshold());
+	}//end threshold()
 
 	/**
 	 * Refuse `conditionalShare` on a section that cannot give each group its own counts.
@@ -243,7 +257,12 @@ class ReportRowSections {
 			return self::metricData(section: $section, value: $this->counts->count(scope: $scope, condition: $condition));
 		}
 
-		return ['groups' => $this->groupedConditionData(section: $section, scope: $scope)];
+		$groups = $this->groupedConditionData(section: $section, scope: $scope);
+		if (array_key_exists('threshold', $section) === true && ($section['conditionalShare'] ?? false) === true) {
+			return $this->threshold()->flag(groups: $groups, section: $section);
+		}
+
+		return ['groups' => $groups];
 	}//end conditionData()
 
 	/**
