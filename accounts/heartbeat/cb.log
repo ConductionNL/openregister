@@ -2576,3 +2576,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T15:20Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T15:20Z cb-7 budget-stop n/a/99
 - 2027-01-01T15:20Z cb-7 run-end 8m reason:other: budget-stop, week at 99% (USAGE 15:07Z) stories:none
+- 2027-01-01T15:30:31Z cb-5 end ConductionNL/dossiq#11267 template mail-parties and parity test in dossiq#11305; also stackiq#3737, openregister#23607 and #23608, nextcloud-vue#3964
