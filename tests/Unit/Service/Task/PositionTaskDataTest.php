@@ -103,4 +103,22 @@ class PositionTaskDataTest extends TestCase {
 
 		self::assertSame([''], $data['candidateGroups']);
 	}//end testAMissingRoleLeavesAnEmptyCandidateGroup()
+
+	public function testADeclaredOrderOtherThanTheIndexNamesTheStep(): void {
+		$data = (new PositionTaskData())->of(sequence: $this->sequence(), position: new ChainPosition(snapshot: ['role' => 'board', 'order' => 5], index: 2, count: 6));
+
+		self::assertSame('Approve purchase (step 5 of 6)', $data['title']);
+		self::assertSame('Approval step 5 of 6 for purchase on object obj-9.', $data['description']);
+		self::assertSame(5, $data['sequencePosition'], 'the declared order wins over the index');
+		self::assertSame(Task::STATE_AVAILABLE, $data['state'], 'the state follows the index, not the order');
+	}//end testADeclaredOrderOtherThanTheIndexNamesTheStep()
+
+	public function testAnEmptySequenceStillNamesTheStep(): void {
+		$data = (new PositionTaskData())->of(sequence: new TaskSequence(), position: new ChainPosition(snapshot: [], index: 1, count: 1));
+
+		self::assertSame('Approve  (step 1 of 1)', $data['title']);
+		self::assertSame('Approval step 1 of 1 for  on object .', $data['description']);
+		self::assertNull($data['objectUuid']);
+		self::assertNull($data['sequenceUuid']);
+	}//end testAnEmptySequenceStillNamesTheStep()
 }//end class
