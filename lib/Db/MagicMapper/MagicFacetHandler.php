@@ -1948,10 +1948,11 @@ class MagicFacetHandler {
 	private function unscopedTermsQuery(TableTermsFacet $facet): IQueryBuilder {
 		$field = $this->facetColumnRef(facet: $facet, ref: $facet->field);
 		$queryBuilder = $this->db->getQueryBuilder();
-		$queryBuilder->selectAlias($this->selectableRef(queryBuilder: $queryBuilder, ref: $field, plain: $facet->field), 'facet_value')
+		$selected = $this->selectableRef(queryBuilder: $queryBuilder, ref: $field, plain: $facet->field);
+		$queryBuilder->selectAlias($selected, 'facet_value')
 			->addSelect($queryBuilder->createFunction('COUNT(*) as doc_count'))
 			->from($facet->tableName)
-			->groupBy($field);
+			->groupBy($selected);
 		$this->orderFacetGroups(queryBuilder: $queryBuilder, columnRef: $field);
 		$this->applyBaseFilters(queryBuilder: $queryBuilder, facet: $facet);
 
@@ -1977,9 +1978,10 @@ class MagicFacetHandler {
 			table: new MagicReadTable(schema: $facet->schema, registerId: $facet->register->getId(), tableName: $facet->tableName)
 		);
 		$columnRef = $this->facetColumnRef(facet: $facet, ref: "t.{$facet->field}");
-		$queryBuilder->selectAlias($this->selectableRef(queryBuilder: $queryBuilder, ref: $columnRef, plain: "t.{$facet->field}"), 'facet_value')
+		$selected = $this->selectableRef(queryBuilder: $queryBuilder, ref: $columnRef, plain: "t.{$facet->field}");
+		$queryBuilder->selectAlias($selected, 'facet_value')
 			->addSelect($queryBuilder->createFunction('COUNT(*) as doc_count'))
-			->groupBy($columnRef);
+			->groupBy($selected);
 		$this->orderFacetGroups(queryBuilder: $queryBuilder, columnRef: $columnRef);
 
 		return $queryBuilder;
