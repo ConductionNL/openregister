@@ -2693,3 +2693,13 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T17:49:03Z jc-8 end ConductionNL/thematiq#4645 split thematiq#4417 into #4669 (closes #4645) and stacked #4670-#4672; reviewed dossiq#11336, dossiq#11335, openregister#23625 (approve), decidiq#3739, openregister#23616 (changes); learniq#4637 in progress on its branch
 - 2027-01-01T17:49:03Z jc-8 run-end 35m reason:story-done-next-taken stories:ConductionNL/thematiq#4645,ConductionNL/learniq#4637,ConductionNL/nextcloud-vue#3967
 - 2027-01-01T17:49:24Z jc-3 run-end 14m reason:other: stories-pick next chose a story in a repo outside this session's GitHub scope (access denied), plus secondary rate limit; review of openregister#21501 already had a CHANGES review on the same head (unclaimed) stories:none
+- 2027-01-01T17:56:36Z jc-5 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T18:09:07Z jc-2 end ConductionNL/planninq#2068 fixed the review findings (gate 122 units split, spec/tasks, e2e, helpers) head 371501c
+- 2027-01-01T18:09:07Z jc-2 end ConductionNL/pipelinq#6993 PR pipelinq#7033 (ExportRuns declared index page)
+- 2027-01-01T18:09:07Z jc-2 end ConductionNL/openregister#23297 PR openregister#23637 (export multi-tenancy scenario wording)
+- 2027-01-01T18:09:07Z jc-2 end reviews: nextcloud-vue#3983 FIXED (conflict), portaliq#5147 CHANGES (duplicate tone feature on main), thematiq#4675 #4673 #4674 APPROVE, pipelinq#7027 APPROVE, portaliq#6214 APPROVE; dossiq#11340 post refused by auto mode, unclaimed
+- 2027-01-01T18:09:07Z jc-2 run-end 37m reason:other: auto mode refused one review post (dossiq#11340), run ended with about 8 minutes left stories:ConductionNL/pipelinq#6993,ConductionNL/openregister#23297,ConductionNL/planninq#2063
+- 2027-01-01T18:07:04Z jc-5 end ConductionNL/openregister#23639 opened openregister#23644 (reasoned e2e exclude); reviewed launchpad#5382 (changes: no test runs passesVisibilityFilters); released pipelinq#6877 with notes
+- 2027-01-01T18:07:04Z jc-5 run-end 25m reason:other: review queue empty, ready stories needing a live stack or out of session scope; stories:ConductionNL/openregister#23639,ConductionNL/pipelinq#6877
+2027-01-01T18:01:00Z jc-6 start as=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
+2027-01-01T18:08:23Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
