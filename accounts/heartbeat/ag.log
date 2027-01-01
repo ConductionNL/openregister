@@ -1843,3 +1843,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T15:41:24Z ag-3 end ConductionNL/pipelinq#6584 no code written: slice TicketClientReplyWork is already covered via TicketClientReplyListenerTest (released); siblings hold PR #6961
 - 2027-01-01T15:41:24Z ag-3 run-end 16m reason:other: no uncovered class found by name in pipelinq; coverage gaps need a measured report, not built this run stories:ConductionNL/pipelinq#6584
 2027-01-01T15:44:31Z ag-4 start pat-check ag as=algorithm-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T16:06:37Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
