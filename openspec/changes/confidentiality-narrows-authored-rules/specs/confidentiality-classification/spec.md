@@ -4,8 +4,8 @@
 For a schema declaring `x-openregister-confidentiality`, a read of an object MUST be denied unless
 (a) the caller's group meets the effective clearance for the object's tier, (b) a declared
 `releaseAtProperty` holds a value at or before now, or (c) the caller is the owner or an admin
-(unchanged bypass). Lists and searches MUST evaluate this in the SQL query, and it MUST be ORed with
-the schema's authored `authorization.read` rules.
+(unchanged bypass). Lists and searches MUST evaluate this in the SQL query, and it MUST be ANDed with
+the schema's authored `authorization.read` rules, so it only narrows what they admit.
 
 #### Scenario: An unset or unknown tier reads as the least restrictive tier
 - **GIVEN** a `besluit` object whose `tierProperty` value is unset, or is not one of `tiers`
