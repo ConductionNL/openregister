@@ -2642,6 +2642,7 @@ Service/Credential/DoriathApplicationRegistrar.php,111,Service,Platform,Platform
 Service/Credential/DoriathCredentialStore.php,156,Service,Integrations,Integrations/Service/Credential/DoriathCredentialStore.php,0,,Integrations
 Service/Credential/GitHubAppCredentialDocument.php,,Service,Integrations,Integrations/Service/Credential/GitHubAppCredentialDocument.php,0,,Integrations
 Service/Credential/GitHubAppInstallationTokens.php,367,Service,Integrations,Integrations/Service/Credential/GitHubAppInstallationTokens.php,0,,Integrations
+Service/Credential/GitHubAppJwt.php,88,Service,Integrations,Integrations/Service/Credential/GitHubAppJwt.php,0,,Integrations
 Service/Credential/HmacSecretMatch.php,,Service,,,,,Integrations
 Service/Credential/NextcloudVaultCredentialStore.php,47,Service,Integrations,Integrations/Service/Credential/NextcloudVaultCredentialStore.php,0,,Integrations
 Service/Credential/VaultBacklogMigrator.php,110,Service,Integrations,Integrations/Service/Credential/VaultBacklogMigrator.php,0,,Integrations
