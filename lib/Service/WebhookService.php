@@ -504,7 +504,7 @@ class WebhookService implements WebhookServiceInterface {
 	private function sendableDelivery(WebhookDelivery $delivery): ?WebhookDelivery {
 		$webhook = $delivery->webhook;
 		$skipReason = ((new WebhookPayloadFilter())->skipReason(webhook: $webhook, payload: $delivery->event->payload)
-			?? $this->dispatch->withhold?->reason(delivery: $delivery));
+			?? $this->dispatch->guards?->withhold?->reason(delivery: $delivery));
 		if ($skipReason === null) {
 			return $this->ownerView(delivery: $delivery);
 		}
@@ -578,7 +578,7 @@ class WebhookService implements WebhookServiceInterface {
 			return $delivery;
 		}
 
-		$event = $this->dispatch->ownedView?->view(webhook: $delivery->webhook, event: $delivery->event);
+		$event = $this->dispatch->guards?->ownedView?->view(webhook: $delivery->webhook, event: $delivery->event);
 		if ($event === null) {
 			return null;
 		}
