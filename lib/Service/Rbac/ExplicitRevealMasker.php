@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Formats\UuidFormat;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCP\IUserSession;
 use Throwable;
 

@@ -84,7 +84,6 @@ use OCA\OpenRegister\Service\Credential\TokenSetAddress;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\TokenResponseOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\TokenSetAddress::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
@@ -105,6 +104,11 @@ class OAuth2ReauthorisationTest extends TestCase {
 		$this->persists = [];
 	}
 
+	/**
+	 * A repair writes onto the credential it targets and mints no second one.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#scenario-re-authorisation-preserves-grants-and-identity
+	 */
 	public function testReauthorisingKeepsTheCredentialIdAndMintsNothingNew(): void {
 		$service = $this->makeService(existing: $this->existingCredential());
 

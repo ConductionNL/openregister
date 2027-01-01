@@ -67,7 +67,7 @@ class DetectedEntityStoreLookupTest extends TestCase {
 	 * @return DetectedEntityStore The store.
 	 */
 	private function store(array $found): DetectedEntityStore {
-		$mapper = $this->createMock(originalClassName: GdprEntityMapperInterface::class);
+		$mapper = $this->createMock(type: GdprEntityMapperInterface::class);
 		$mapper->method('findEntitiesPublic')->willReturn($found);
 		$mapper->method('insert')->willReturnCallback(
 			function (Entity $entity): Entity {
@@ -82,14 +82,14 @@ class DetectedEntityStoreLookupTest extends TestCase {
 			}
 		);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($this->queryBuilder());
 
 		return new DetectedEntityStore(
 			stores: new EntityRecognitionStores(
-				chunkMapper: $this->createMock(originalClassName: ChunkSourceReaderInterface::class),
+				chunkMapper: $this->createMock(type: ChunkSourceReaderInterface::class),
 				entityMapper: $mapper,
-				entityRelationMapper: $this->createMock(originalClassName: EntityRelationMapperInterface::class),
+				entityRelationMapper: $this->createMock(type: EntityRelationMapperInterface::class),
 				db: $db
 			)
 		);
@@ -101,7 +101,7 @@ class DetectedEntityStoreLookupTest extends TestCase {
 	 * @return IQueryBuilder The builder.
 	 */
 	private function queryBuilder(): IQueryBuilder {
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr = $this->createMock(type: IExpressionBuilder::class);
 		$expr->method('eq')->willReturnCallback(
 			function (string $column, mixed $value): string {
 				$this->conditions[] = ['eq', $column, $value];
@@ -115,7 +115,7 @@ class DetectedEntityStoreLookupTest extends TestCase {
 			}
 		);
 
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(type: IQueryBuilder::class);
 		foreach (['select', 'from', 'where', 'andWhere', 'setMaxResults'] as $fluent) {
 			$qb->method($fluent)->willReturnSelf();
 		}

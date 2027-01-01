@@ -174,6 +174,11 @@ class FlowRunMapperSubjectScopeTest extends TestCase {
 		);
 	}//end testFindActiveWithASubjectKeepsTheOrganisationPredicateAndAddsTheSubject()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-the-live-runs-read-is-strictly-scoped-to-one-organisation
+	 */
 	public function testFindActiveWithoutASubjectIsTodaysRead(): void {
 		$mapper = $this->recordingMapper();
 
@@ -193,6 +198,11 @@ class FlowRunMapperSubjectScopeTest extends TestCase {
 		$this->assertCount(2, $this->predicates);
 	}//end testABlankSubjectAddsNoPredicate()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-the-live-runs-read-returns-a-bounded-list-and-an-honest-total
+	 */
 	public function testCountActiveSharesTheRowPredicatesSoTheTotalIsHonest(): void {
 		$mapper = $this->recordingMapper(total: 2);
 

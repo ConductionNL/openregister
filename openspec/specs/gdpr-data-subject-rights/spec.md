@@ -217,6 +217,7 @@ archival outcome, so the two cannot treat the same property differently.
 - **GIVEN** an archival anonymisation request naming properties outside the profile
 - **WHEN** it runs
 - **THEN** only the profile's properties are treated
+- @e2e exclude archival planning with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\AnonymisationProfileDrivesTest::testOnlyTheProfilesPropertiesAreTreated (a property list riding in the payload and the annotation is ignored, only the profile's naam and postcode change; seen red with the service removing the properties the request named)
 
 ### Requirement: The trail keeps the act and loses the values (REQ-AAO-006)
 
@@ -332,6 +333,7 @@ The entity index is filled by the detector when an object is created or updated,
 - **GIVEN** a published object whose free-text `note` mentions the subject, and no index entry for it
 - **WHEN** the handler previews an erasure for that subject
 - **THEN** the draft pass does not read that object and it is not among the hits, so a whole-object erasure does not destroy it
+- @e2e exclude discovery runs in PHP and over the API, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Gdpr\Subject\SubjectDraftTextIndexTest::testTheSearchAsksTheLensForDraftsAlone (every table search asks the list lens for drafts alone, so a published row is never read or text-scanned; seen red with the `_drafts` filter dropped from the search)
 
 ### Requirement: A removed draft leaves no values in the audit trail
 

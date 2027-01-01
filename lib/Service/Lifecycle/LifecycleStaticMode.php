@@ -143,7 +143,10 @@ final class LifecycleStaticMode {
 		// Read before the save, so `from` is the object's state as the caller saw it.
 		$move = new TransitionMove(action: $run->request->action, from: $run->currentState(), to: (string)($spec['to'] ?? ''));
 
-		$saved = $this->save->save(request: $run->request, objectData: $this->withStringTypesRestored(run: $run, objectData: $this->moveData(run: $run, spec: $spec)));
+		$saved = $this->save->save(
+			request: $run->request,
+			objectData: $this->withStringTypesRestored(run: $run, objectData: $this->moveData(run: $run, spec: $spec))
+		);
 		($this->announce)($saved, $move);
 
 		return $saved;
@@ -163,8 +166,10 @@ final class LifecycleStaticMode {
 		$request    = $run->request;
 		$objectData = $this->inputs->mergeInto(
 			objectData: $request->object->getObject(),
-			inputs: (array)($spec['inputs'] ?? []),
-			submission: new TransitionSubmission(action: $request->action, data: $request->data)
+			bounded: new BoundedSubmission(
+				inputs: (array)($spec['inputs'] ?? []),
+				submission: new TransitionSubmission(action: $request->action, data: $request->data)
+			)
 		);
 
 		$objectData[$run->field()] = (string)($spec['to'] ?? '');

@@ -49,7 +49,7 @@ class FlowVersionTransactionTest extends TestCase {
 	 * @return IDBConnection
 	 */
 	private function connection(bool $commitFails=false): IDBConnection {
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('beginTransaction')->willReturnCallback(function (): void {
 			$this->calls[] = 'begin';
 		});
@@ -72,7 +72,7 @@ class FlowVersionTransactionTest extends TestCase {
 	 * @return void
 	 */
 	public function testCommitsAndReturnsTheStoredRow(): void {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 		$stored = new FlowVersion();
 
@@ -81,12 +81,11 @@ class FlowVersionTransactionTest extends TestCase {
 				$this->calls[] = 'work';
 				return $stored;
 			},
-			flowId: 'flow-1',
-			failure: 'Could not deprecate flow "flow-1"'
+			failure: ['flow' => 'flow-1', 'message' => 'Could not deprecate flow "flow-1"']
 		);
 
-		$this->assertSame($stored, $result);
-		$this->assertSame(['begin', 'work', 'commit'], $this->calls);
+		$this->assertSame(expected: $stored, actual: $result);
+		$this->assertSame(expected: ['begin', 'work', 'commit'], actual: $this->calls);
 	}//end testCommitsAndReturnsTheStoredRow()
 
 	/**
@@ -95,10 +94,10 @@ class FlowVersionTransactionTest extends TestCase {
 	 * @return void
 	 */
 	public function testRollsBackLogsAndRethrowsAFailedChange(): void {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'[FlowVersionService] Publish failed for flow "flow-1": flow row locked',
-			$this->callback(static fn (array $context): bool => $context['flow'] === 'flow-1')
+			$this->callback(callback: static fn (array $context): bool => $context['flow'] === 'flow-1')
 		);
 
 		try {
@@ -106,15 +105,14 @@ class FlowVersionTransactionTest extends TestCase {
 				work: static function (): FlowVersion {
 					throw new RuntimeException('flow row locked');
 				},
-				flowId: 'flow-1',
-				failure: 'Publish failed for flow "flow-1"'
+				failure: ['flow' => 'flow-1', 'message' => 'Publish failed for flow "flow-1"']
 			);
-			$this->fail('The failure was swallowed.');
+			$this->fail(message: 'The failure was swallowed.');
 		} catch (RuntimeException $e) {
-			$this->assertSame('flow row locked', $e->getMessage());
+			$this->assertSame(expected: 'flow row locked', actual: $e->getMessage());
 		}
 
-		$this->assertSame(['begin', 'rollBack'], $this->calls);
+		$this->assertSame(expected: ['begin', 'rollBack'], actual: $this->calls);
 	}//end testRollsBackLogsAndRethrowsAFailedChange()
 
 	/**
@@ -123,22 +121,21 @@ class FlowVersionTransactionTest extends TestCase {
 	 * @return void
 	 */
 	public function testRollsBackAFailedCommit(): void {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'[FlowVersionService] Could not create a draft of flow "flow-2": serialization failure'
 		);
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('serialization failure');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'serialization failure');
 
 		try {
 			(new FlowVersionTransaction(db: $this->connection(commitFails: true), logger: $logger))->run(
 				work: static fn (): FlowVersion => new FlowVersion(),
-				flowId: 'flow-2',
-				failure: 'Could not create a draft of flow "flow-2"'
+				failure: ['flow' => 'flow-2', 'message' => 'Could not create a draft of flow "flow-2"']
 			);
 		} finally {
-			$this->assertSame(['begin', 'commit', 'rollBack'], $this->calls);
+			$this->assertSame(expected: ['begin', 'commit', 'rollBack'], actual: $this->calls);
 		}
 	}//end testRollsBackAFailedCommit()
 }//end class

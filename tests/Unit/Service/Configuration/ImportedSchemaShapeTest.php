@@ -192,7 +192,7 @@ class ImportedSchemaShapeTest extends TestCase {
 	#[DataProvider('slugless')]
 	public function testAFragmentWithoutASlugIsLoggedAndRefused(array $data, string $message): void {
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('error')->with('[ImportHandler] '.$message, $this->isType('array'));
+		$logger->expects($this->once())->method('error')->with('[ImportHandler] '.$message, $this->isArray());
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage($message);

@@ -36,52 +36,51 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionBoundary
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Event\ObjectTransitionedEvent
- * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses   \OCA\OpenRegister\Service\CauseFrame
- * @uses   \OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue
- * @uses   \OCA\OpenRegister\Service\Lifecycle\GraphSiblingRead
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleActionWords
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleCallerPermission
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCandidates
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMode
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMode
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMove
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleStaticMode
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary
- * @uses   \OCA\OpenRegister\Service\Lifecycle\SystemApproval
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionActor
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionApplier
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionCommand
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionEngineParts
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionEventScope
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionInputPaths
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionInputs
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionMove
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionRequest
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionRun
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSave
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSubjectLookup
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSubmission
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSystemRun
- * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses   \OCA\OpenRegister\Service\WriteCause
- */
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionBoundary::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\ObjectTransitionedEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\GraphSiblingRead::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionWords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleCallerPermission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCandidates::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMove::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleStaticMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\SystemApproval::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionApplier::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionCommand::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionDispatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEventScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionInputPaths::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionInputs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionMove::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionPlatform::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSave::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubjectLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubjects::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSystemRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
 final class TransitionBoundaryTest extends TestCase {
 	private ObjectService&MockObject $objects;
 
@@ -90,8 +89,8 @@ final class TransitionBoundaryTest extends TestCase {
 	private ObjectEntity $saved;
 
 	protected function setUp(): void {
-		$this->objects     = $this->createMock(ObjectService::class);
-		$this->permissions = $this->createMock(PermissionHandler::class);
+		$this->objects     = $this->createMock(type: ObjectService::class);
+		$this->permissions = $this->createMock(type: PermissionHandler::class);
 		$this->saved       = new ObjectEntity();
 
 		$subject = new ObjectEntity();
@@ -102,10 +101,10 @@ final class TransitionBoundaryTest extends TestCase {
 
 	private function boundary(): TransitionBoundary {
 		$services = new TransitionEngineServices(
-			new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->createMock(SchemaMapper::class), $this->createMock(MagicMapperInterface::class))),
-			new TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary(new LifecycleActionContext()), $this->createMock(LifecycleActionProviderRegistry::class)),
-			new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), new NullLogger()),
-			$this->permissions
+			subjects: new TransitionSubjects(objectService: $this->objects, catalog: new SchemaCatalog(registers: $this->createMock(type: RegisterMapper::class), schemas: $this->createMock(type: SchemaMapper::class), tables: $this->createMock(type: MagicMapperInterface::class))),
+			dispatch: new TransitionDispatch(eventDispatcher: $this->createMock(type: IEventDispatcher::class), writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()), providerRegistry: $this->createMock(type: LifecycleActionProviderRegistry::class)),
+			platform: new TransitionPlatform(userSession: $this->createMock(type: IUserSession::class), appConfig: $this->createMock(type: IAppConfig::class), logger: new NullLogger()),
+			permissionHandler: $this->permissions
 		);
 
 		return new TransitionBoundary(
@@ -123,24 +122,24 @@ final class TransitionBoundaryTest extends TestCase {
 		$this->objects->expects($this->never())->method('runAs');
 		$this->objects->expects($this->once())->method('saveObject')->willReturn($this->saved);
 
-		self::assertSame($this->saved, $this->boundary()->asActor(objectId: 'o-1', action: 'close', data: [], actor: null));
+		self::assertSame(expected: $this->saved, actual: $this->boundary()->asActor(objectId: 'o-1', action: 'close', data: [], actor: null));
 	}
 
 	public function testWithAnActorTheWholeMoveRunsAsThatUser(): void {
-		$actor = $this->createMock(IUser::class);
+		$actor = $this->createMock(type: IUser::class);
 		$this->permissions->method('hasPermission')->willReturn(true);
 		$this->objects->method('saveObject')->willReturn($this->saved);
 		$this->objects->expects($this->once())->method('runAs')
-			->with($actor, self::isInstanceOf(\Closure::class))
+			->with($actor, self::isInstanceOf(className: \Closure::class))
 			->willReturnCallback(static fn (IUser $user, \Closure $move): mixed => $move());
 
-		self::assertSame($this->saved, $this->boundary()->asActor(objectId: 'o-1', action: 'close', data: [], actor: $actor));
+		self::assertSame(expected: $this->saved, actual: $this->boundary()->asActor(objectId: 'o-1', action: 'close', data: [], actor: $actor));
 	}
 
 	public function testTheSystemPathNeedsTheApprovingApp(): void {
 		$this->objects->expects($this->never())->method('saveObject');
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('A transition run as the system must name the app that approved the caller.');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'A transition run as the system must name the app that approved the caller.');
 
 		$this->boundary()->asSystem(objectId: 'o-1', action: 'close', data: [], app: '  ');
 	}
@@ -149,6 +148,6 @@ final class TransitionBoundaryTest extends TestCase {
 		$this->permissions->expects($this->never())->method('hasPermission');
 		$this->objects->expects($this->once())->method('saveObject')->willReturn($this->saved);
 
-		self::assertSame($this->saved, $this->boundary()->asSystem(objectId: 'o-1', action: 'close', data: [], app: 'learniq'));
+		self::assertSame(expected: $this->saved, actual: $this->boundary()->asSystem(objectId: 'o-1', action: 'close', data: [], app: 'learniq'));
 	}
 }

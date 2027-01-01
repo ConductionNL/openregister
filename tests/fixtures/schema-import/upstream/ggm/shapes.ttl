@@ -1,0 +1,28 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ggm: <https://data.gemeentelijkgegevensmodel.nl/def/> .
+
+ggm:IngeschrevenPersoonShape
+    a sh:NodeShape ;
+    sh:targetClass ggm:IngeschrevenPersoon ;
+    sh:property [
+        sh:path ggm:burgerservicenummer ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[0-9]{9}$" ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] , [
+        sh:path ggm:geboortedatum ;
+        sh:datatype xsd:date ;
+        sh:maxCount 1
+    ] .
+
+ggm:ZaakShape
+    a sh:NodeShape ;
+    sh:targetClass ggm:Zaak ;
+    sh:property [
+        sh:path ggm:identificatie ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxLength 40
+    ] .

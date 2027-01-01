@@ -32,7 +32,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\JsonLd\JsonLdRouteSlug::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Service\JsonLd\JsonLdContextService::class)]
 final class JsonLdSchemaContextUrlTest extends TestCase {
 
 	/**

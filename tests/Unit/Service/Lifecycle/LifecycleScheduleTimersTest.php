@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove;
 use OCA\OpenRegister\Kernel\Contracts\TimerChange;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
+use OCA\OpenRegister\Service\Flow\Timer\SlaDayWalk;
 use OCA\OpenRegister\Service\Flow\Timer\TimerDecision;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleReconciler;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleStep;
@@ -57,8 +58,8 @@ class LifecycleScheduleTimersTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->engine = $this->createMock(FlowTimerService::class);
-		$this->store = $this->createMock(FlowTimerMapperInterface::class);
+		$this->engine = $this->createMock(type: FlowTimerService::class);
+		$this->store = $this->createMock(type: FlowTimerMapperInterface::class);
 		$this->timers = new LifecycleScheduleTimers(timers: $this->engine, store: $this->store);
 		$this->now = new DateTimeImmutable('2026-12-28 10:00:00', new DateTimeZone('Europe/Amsterdam'));
 	}//end setUp()
@@ -85,66 +86,85 @@ class LifecycleScheduleTimersTest extends TestCase {
 		$this->engine->expects(self::once())
 			->method('arm')
 			->with(
-				self::callback(static fn (array $config): bool => $config['subjectType'] === 'object'
+				self::callback(callback: static fn (array $config): bool => $config['subjectType'] === 'object'
 					&& $config['subjectUuid'] === 'round-1'
 					&& $config['onExpiry'] === 'transition:close-booking'
 					&& $config['sla'] === ['value' => 1, 'unit' => 'calendarDays']
-					&& $config['anchorEventAt']->format('c') === '2027-01-14T23:59:00+01:00'),
-				self::callback(fn (FlowTimerAct $act): bool => $act->isLifecycle() === true && $act->now === $this->now)
+					&& $config['anchorEventAt']->format('c') === '2027-01-14T22:59:00+00:00'),
+				self::callback(callback: fn (FlowTimerAct $act): bool => $act->isLifecycle() === true && $act->now === $this->now)
 			);
 
-		self::assertSame('armed', $this->timers->arm($this->step(), $moment));
+		self::assertSame(expected: 'armed', actual: $this->timers->arm($this->step(), $moment));
 	}//end testArmingRunsOneCalendarDayFromTheDayBefore()
+
+	public function testTheAnchorPlusOneCalendarDayIsTheMomentAcrossADstChange(): void {
+		// Amsterdam moves to summer time on 2027-03-28: the day before the 29th is 23 hours long.
+		$moment = new DateTimeImmutable('2027-03-29T00:00:00', new DateTimeZone('Europe/Amsterdam'));
+		$anchor = null;
+		$this->engine->expects(self::once())
+			->method('arm')
+			->willReturnCallback(static function (array $config) use (&$anchor): mixed {
+				$anchor = $config['anchorEventAt'];
+
+				return new FlowTimer();
+			});
+
+		$this->timers->arm($this->step(), $moment);
+
+		self::assertInstanceOf(expected: DateTimeImmutable::class, actual: $anchor);
+		$fires = (new SlaDayWalk())->addCalendarDays($anchor, 1.0);
+		self::assertSame(expected: $moment->getTimestamp(), actual: $fires->getTimestamp());
+	}//end testTheAnchorPlusOneCalendarDayIsTheMomentAcrossADstChange()
 
 	public function testReArmingSupersedesFromTheNewAnchor(): void {
 		$this->engine->expects(self::once())
 			->method('supersede')
 			->with(
-				self::callback(static fn (TimerAnchorMove $move): bool => $move->uuid === 'timer-1'
-					&& $move->anchorEventAt->format('c') === '2027-01-21T23:59:00+01:00'),
-				self::callback(static fn (TimerChange $change): bool => $change->actor === FlowTimerAct::ACTOR_LIFECYCLE)
+				self::callback(callback: static fn (TimerAnchorMove $move): bool => $move->uuid === 'timer-1'
+					&& $move->anchorEventAt->format('c') === '2027-01-21T22:59:00+00:00'),
+				self::callback(callback: static fn (TimerChange $change): bool => $change->actor === FlowTimerAct::ACTOR_LIFECYCLE)
 			);
 
-		$result = $this->timers->rearm($this->step(timer: $this->timer('timer-1', null)), new DateTimeImmutable('2027-01-22T23:59:00+01:00'));
+		$result = $this->timers->rearm($this->step(timer: $this->timer(uuid: 'timer-1', metadata: null)), new DateTimeImmutable('2027-01-22T23:59:00+01:00'));
 
-		self::assertSame('rearmed', $result);
+		self::assertSame(expected: 'rearmed', actual: $result);
 	}//end testReArmingSupersedesFromTheNewAnchor()
 
 	public function testCancellingNamesTheTimerAndTheReason(): void {
 		$this->engine->expects(self::once())
 			->method('cancelTimer')
 			->with(
-				self::callback(static fn (TimerDecision $decision): bool => $decision->uuid === 'timer-1' && $decision->reason === 'gone'),
-				self::callback(fn (TimerChange $change): bool => $change->now === $this->now)
+				self::callback(callback: static fn (TimerDecision $decision): bool => $decision->uuid === 'timer-1' && $decision->reason === 'gone'),
+				self::callback(callback: fn (TimerChange $change): bool => $change->now === $this->now)
 			);
 
-		self::assertSame('cancelled', $this->timers->cancel($this->step(timer: $this->timer('timer-1', null)), 'gone'));
+		self::assertSame(expected: 'cancelled', actual: $this->timers->cancel($this->step(timer: $this->timer(uuid: 'timer-1', metadata: null)), 'gone'));
 	}//end testCancellingNamesTheTimerAndTheReason()
 
 	public function testOpenListsOnlyTheArmedLifecycleTimersByTransition(): void {
 		$this->store->expects(self::once())
 			->method('findBySubject')
 			->with(
-				self::callback(static fn (TimerSubject $subject): bool => $subject->type === 'object' && $subject->uuid === 'round-1'),
+				self::callback(callback: static fn (TimerSubject $subject): bool => $subject->type === 'object' && $subject->uuid === 'round-1'),
 				[FlowTimer::STATE_ARMED]
 			)
 			->willReturn([
-				$this->timer('timer-1', [LifecycleScheduleReconciler::METADATA_TRANSITION => 'close-booking']),
-				$this->timer('timer-2', ['basis' => 'Awb 4:13']),
-				$this->timer('timer-3', null),
+				$this->timer(uuid: 'timer-1', metadata: [LifecycleScheduleReconciler::METADATA_TRANSITION => 'close-booking']),
+				$this->timer(uuid: 'timer-2', metadata: ['basis' => 'Awb 4:13']),
+				$this->timer(uuid: 'timer-3', metadata: null),
 			]);
 
 		$open = $this->timers->open('round-1');
 
-		self::assertSame(['close-booking'], array_keys($open));
-		self::assertSame('timer-1', $open['close-booking']->getUuid());
+		self::assertSame(expected: ['close-booking'], actual: array_keys($open));
+		self::assertSame(expected: 'timer-1', actual: $open['close-booking']->getUuid());
 	}//end testOpenListsOnlyTheArmedLifecycleTimersByTransition()
 
 	public function testTheValueObjectsCarryWhatTheyAreGiven(): void {
 		$step = $this->step(reason: 'why');
 		$write = new LifecycleScheduleWrite(object: $step->object, annotation: ['field' => 'status'], properties: ['x' => []], now: $this->now);
 
-		self::assertSame(['close-booking', null, null, 'why'], [$step->name, $step->moment, $step->timer, $step->reason]);
-		self::assertSame([['field' => 'status'], ['x' => []], $this->now], [$write->annotation, $write->properties, $write->now]);
+		self::assertSame(expected: ['close-booking', null, null, 'why'], actual: [$step->name, $step->moment, $step->timer, $step->reason]);
+		self::assertSame(expected: [['field' => 'status'], ['x' => []], $this->now], actual: [$write->annotation, $write->properties, $write->now]);
 	}//end testTheValueObjectsCarryWhatTheyAreGiven()
 }//end class

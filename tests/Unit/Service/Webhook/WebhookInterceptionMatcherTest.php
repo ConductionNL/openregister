@@ -50,7 +50,7 @@ class WebhookInterceptionMatcherTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(WebhookMapperInterface::class);
+		$this->mapper = $this->createMock(type: WebhookMapperInterface::class);
 	}//end setUp()
 
 	/**
@@ -86,7 +86,7 @@ class WebhookInterceptionMatcherTest extends TestCase {
 
 		$found = (new WebhookInterceptionMatcher(webhookMapper: $this->mapper))->find(eventType: 'object.creating');
 
-		$this->assertSame([1, 4], array_map(static fn (Webhook $webhook): int => $webhook->getId(), $found));
+		$this->assertSame(expected: [1, 4], actual: array_map(static fn (Webhook $webhook): int => $webhook->getId(), $found));
 	}//end testFindKeepsOnlyInterceptionWebhooksForTheEvent()
 
 	/**
@@ -97,8 +97,8 @@ class WebhookInterceptionMatcherTest extends TestCase {
 	public function testAnOwnedWebhookNeverIntercepts(): void {
 		$matcher = new WebhookInterceptionMatcher(webhookMapper: $this->mapper);
 
-		$this->assertFalse($matcher->matches(webhook: $this->webhook(id: 1, config: ['interceptRequests' => true], owner: 'alice'), eventType: 'object.creating'));
-		$this->assertTrue($matcher->matches(webhook: $this->webhook(id: 2, config: ['interceptRequests' => true], owner: ' '), eventType: 'object.creating'));
+		$this->assertFalse(condition: $matcher->matches(webhook: $this->webhook(id: 1, config: ['interceptRequests' => true], owner: 'alice'), eventType: 'object.creating'));
+		$this->assertTrue(condition: $matcher->matches(webhook: $this->webhook(id: 2, config: ['interceptRequests' => true], owner: ' '), eventType: 'object.creating'));
 	}//end testAnOwnedWebhookNeverIntercepts()
 
 	/**
@@ -107,12 +107,12 @@ class WebhookInterceptionMatcherTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnyAnswersFromTheCache(): void {
-		$cache = $this->createMock(WebhookInterceptionCacheInterface::class);
+		$cache = $this->createMock(type: WebhookInterceptionCacheInterface::class);
 		$cache->method('get')->with('object.creating')->willReturn(false);
 		$cache->expects($this->never())->method('set');
 		$this->mapper->expects($this->never())->method('findEnabledForInterceptionScan');
 
-		$this->assertFalse((new WebhookInterceptionMatcher(webhookMapper: $this->mapper, interceptionCache: $cache))->any(eventType: 'object.creating'));
+		$this->assertFalse(condition: (new WebhookInterceptionMatcher(webhookMapper: $this->mapper, interceptionCache: $cache))->any(eventType: 'object.creating'));
 	}//end testAnyAnswersFromTheCache()
 
 	/**
@@ -121,7 +121,7 @@ class WebhookInterceptionMatcherTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnyScansAndCachesOnAMiss(): void {
-		$cache = $this->createMock(WebhookInterceptionCacheInterface::class);
+		$cache = $this->createMock(type: WebhookInterceptionCacheInterface::class);
 		$cache->method('get')->willReturn(null);
 		$cache->expects($this->once())->method('set')->with('object.creating', true);
 		$this->mapper->method('findEnabledForInterceptionScan')->willReturn([
@@ -129,7 +129,7 @@ class WebhookInterceptionMatcherTest extends TestCase {
 			$this->webhook(id: 2, config: ['interceptRequests' => true]),
 		]);
 
-		$this->assertTrue((new WebhookInterceptionMatcher(webhookMapper: $this->mapper, interceptionCache: $cache))->any(eventType: 'object.creating'));
+		$this->assertTrue(condition: (new WebhookInterceptionMatcher(webhookMapper: $this->mapper, interceptionCache: $cache))->any(eventType: 'object.creating'));
 	}//end testAnyScansAndCachesOnAMiss()
 
 	/**
@@ -140,7 +140,7 @@ class WebhookInterceptionMatcherTest extends TestCase {
 	public function testAnyIsFalseWithoutInterceptionWebhooks(): void {
 		$this->mapper->method('findEnabledForInterceptionScan')->willReturn([$this->webhook(id: 1, config: ['interceptRequests' => false])]);
 
-		$this->assertFalse((new WebhookInterceptionMatcher(webhookMapper: $this->mapper))->any(eventType: 'object.updating'));
+		$this->assertFalse(condition: (new WebhookInterceptionMatcher(webhookMapper: $this->mapper))->any(eventType: 'object.updating'));
 	}//end testAnyIsFalseWithoutInterceptionWebhooks()
 
 	/**
@@ -151,7 +151,7 @@ class WebhookInterceptionMatcherTest extends TestCase {
 	public function testEventClassFromEventType(): void {
 		$matcher = new WebhookInterceptionMatcher(webhookMapper: $this->mapper);
 
-		$this->assertSame('OCA\\OpenRegister\\Event\\ObjectCreatingEvent', $matcher->eventClass(eventType: 'object.creating'));
-		$this->assertSame('OCA\\OpenRegister\\Event\\SchemaCreatedEvent', $matcher->eventClass(eventType: 'schema'));
+		$this->assertSame(expected: 'OCA\\OpenRegister\\Event\\ObjectCreatingEvent', actual: $matcher->eventClass(eventType: 'object.creating'));
+		$this->assertSame(expected: 'OCA\\OpenRegister\\Event\\SchemaCreatedEvent', actual: $matcher->eventClass(eventType: 'schema'));
 	}//end testEventClassFromEventType()
 }//end class

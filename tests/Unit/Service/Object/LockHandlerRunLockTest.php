@@ -64,7 +64,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\UnlockRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RunObjectLock::class)]
 final class LockHandlerRunLockTest extends TestCase {

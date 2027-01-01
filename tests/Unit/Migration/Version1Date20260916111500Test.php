@@ -27,10 +27,8 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(Version1Date20260916111500::class)]
 class Version1Date20260916111500Test extends TestCase {
 	use SchemaTableMockTrait;
 

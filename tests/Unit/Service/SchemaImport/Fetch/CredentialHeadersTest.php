@@ -26,6 +26,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(CredentialHeaders::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider::class)]
 class CredentialHeadersTest extends TestCase {
 
 	/**

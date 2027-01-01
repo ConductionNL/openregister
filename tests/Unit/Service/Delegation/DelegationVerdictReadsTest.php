@@ -44,13 +44,13 @@ class DelegationVerdictReadsTest extends TestCase {
 	public function testARefusalReadsAsRefused(): void {
 		$verdict = DelegationVerdict::refused(reason: DelegationVerdict::REASON_PENDING, detail: 'alice has not answered yet.');
 
-		$this->assertInstanceOf(DelegationVerdictInterface::class, $verdict);
-		$this->assertFalse($verdict->permitted());
-		$this->assertSame(DelegationVerdictInterface::REASON_PENDING, $verdict->reason());
-		$this->assertSame('alice has not answered yet.', $verdict->detail());
-		$this->assertSame($verdict->permitted, $verdict->permitted());
-		$this->assertSame($verdict->reason, $verdict->reason());
-		$this->assertSame($verdict->detail, $verdict->detail());
+		$this->assertInstanceOf(expected: DelegationVerdictInterface::class, actual: $verdict);
+		$this->assertFalse(condition: $verdict->permitted());
+		$this->assertSame(expected: DelegationVerdictInterface::REASON_PENDING, actual: $verdict->reason());
+		$this->assertSame(expected: 'alice has not answered yet.', actual: $verdict->detail());
+		$this->assertSame(expected: $verdict->permitted, actual: $verdict->permitted());
+		$this->assertSame(expected: $verdict->reason, actual: $verdict->reason());
+		$this->assertSame(expected: $verdict->detail, actual: $verdict->detail());
 
 	}//end testARefusalReadsAsRefused()
 
@@ -62,9 +62,9 @@ class DelegationVerdictReadsTest extends TestCase {
 	public function testSelfReadsAsPermitted(): void {
 		$verdict = DelegationVerdict::self();
 
-		$this->assertTrue($verdict->permitted());
-		$this->assertSame(DelegationVerdict::REASON_SELF, $verdict->reason());
-		$this->assertStringContainsString('themselves', $verdict->detail());
+		$this->assertTrue(condition: $verdict->permitted());
+		$this->assertSame(expected: DelegationVerdict::REASON_SELF, actual: $verdict->reason());
+		$this->assertStringContainsString(needle: 'themselves', haystack: $verdict->detail());
 
 	}//end testSelfReadsAsPermitted()
 
@@ -80,9 +80,9 @@ class DelegationVerdictReadsTest extends TestCase {
 
 		$verdict = DelegationVerdict::granted($grant);
 
-		$this->assertTrue($verdict->permitted());
-		$this->assertSame(DelegationVerdict::REASON_GRANTED, $verdict->reason());
-		$this->assertStringContainsString('"bot" may act as "alice"', $verdict->detail());
+		$this->assertTrue(condition: $verdict->permitted());
+		$this->assertSame(expected: DelegationVerdict::REASON_GRANTED, actual: $verdict->reason());
+		$this->assertStringContainsString(needle: '"bot" may act as "alice"', haystack: $verdict->detail());
 
 	}//end testAGrantReadsAsPermitted()
 
@@ -92,8 +92,8 @@ class DelegationVerdictReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheInterfaceReasonsMatchTheVerdicts(): void {
-		$this->assertSame(DelegationVerdict::REASON_PENDING, DelegationVerdictInterface::REASON_PENDING);
-		$this->assertSame(DelegationVerdict::REASON_UNREADABLE, DelegationVerdictInterface::REASON_UNREADABLE);
+		$this->assertSame(expected: DelegationVerdict::REASON_PENDING, actual: DelegationVerdictInterface::REASON_PENDING);
+		$this->assertSame(expected: DelegationVerdict::REASON_UNREADABLE, actual: DelegationVerdictInterface::REASON_UNREADABLE);
 
 	}//end testTheInterfaceReasonsMatchTheVerdicts()
 }//end class

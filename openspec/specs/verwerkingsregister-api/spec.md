@@ -56,7 +56,7 @@ An API endpoint MUST allow querying all audit trail entries related to a specifi
 - **THEN** the system MUST return HTTP 400 with `{"error": "identifier parameter is required"}`
 
 ### Requirement: The instance-wide audit reads are admin-only
-The audit reads that answer about the whole trail, whichever register, schema or organisation an entry belongs to, SHALL be answered to members of the Nextcloud `admin` group only: the subject lookup (`GET /api/audit-trails/subject-lookup`), the processing activity overview (`GET /api/audit-trails/processing-activities`) and the purpose report (`GET /api/avg/purposes/report`). The subject lookup and the processing activity overview are also answered to members of the one auditor group an administrator may name (audit-trail-immutable, #2001); with none named, administrators only. A signed-in non-admin SHALL receive HTTP 403 and an anonymous caller HTTP 401, before the trail is read. The `logs` statistics of a schema or register (`@self.stats` on the schema and register reads, and `GET /api/schemas/{id}/stats`) count the trail the same way, so a non-admin or anonymous caller SHALL be given `{"total": 0, "size": 0}` there and the trail SHALL NOT be counted. A non-admin reads the entries of the objects they may read through the scoped audit list.
+The audit reads that answer about the whole trail, whichever register, schema or organisation an entry belongs to, SHALL be answered to members of the Nextcloud `admin` group only: the subject lookup (`GET /api/audit-trails/subject-lookup`), and the processing activity overview (`GET /api/audit-trails/processing-activities`). The purpose report is the report template `processing-purpose-report`, offered to the `admin` group. The subject lookup and the processing activity overview are also answered to members of the one auditor group an administrator may name (audit-trail-immutable, #2001); with none named, administrators only. A signed-in non-admin SHALL receive HTTP 403 and an anonymous caller HTTP 401, before the trail is read. The `logs` statistics of a schema or register (`@self.stats` on the schema and register reads, and `GET /api/schemas/{id}/stats`) count the trail the same way, so a non-admin or anonymous caller SHALL be given `{"total": 0, "size": 0}` there and the trail SHALL NOT be counted. A non-admin reads the entries of the objects they may read through the scoped audit list.
 
 #### Scenario: a non-admin cannot search the whole trail for a subject
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -67,7 +67,7 @@ The audit reads that answer about the whole trail, whichever register, schema or
 #### Scenario: a non-admin cannot count the trail
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a signed-in user who is not in the `admin` group
-- **WHEN** they request the processing activity overview or the purpose report
+- **WHEN** they request the processing activity overview
 - **THEN** the response is HTTP 403 and the trail is not counted
 
 #### Scenario: a non-admin is not given the trail count of a schema or register

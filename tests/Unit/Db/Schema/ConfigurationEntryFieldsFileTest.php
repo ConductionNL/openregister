@@ -46,7 +46,7 @@ class ConfigurationEntryFieldsFileTest extends TestCase {
 		$this->assertCount(14, $fields['bool']);
 		$this->assertCount(13, $fields['passThrough']);
 		foreach ($fields as $kind => $listed) {
-			$this->assertContainsOnly('string', $listed, true, $kind);
+			$this->assertContainsOnlyString($listed, $kind);
 		}
 	}
 

@@ -34,6 +34,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\PersonLinkEvents::class)]
 #[UsesClass(\OCA\OpenRegister\Service\PersonLinkRef::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PersonLinkChanges::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PersonLinkContactWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PersonLinkRoles::class)]
 final class PersonLinkServicePrivateHelpersTest extends TestCase {
 
 	/**

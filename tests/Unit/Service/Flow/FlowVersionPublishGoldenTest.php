@@ -34,9 +34,12 @@ use OCA\OpenRegister\Db\FlowDefinitionMapper;
 use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\FlowVersionMapper;
+use OCA\OpenRegister\Db\FlowVersionMapperInterface;
+use OCA\OpenRegister\Service\Flow\FlowRunVersionPin;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleGuard;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefused;
+use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCA\OpenRegister\Service\Flow\FlowSemanticVersion;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCA\OpenRegister\Service\Flow\FlowVersionGraphs;
@@ -45,7 +48,9 @@ use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use RuntimeException;
 use UnexpectedValueException;
 
@@ -56,6 +61,9 @@ final class FlowVersionPublishGoldenTest extends TestCase {
 
 	/** @var array<int, string> The transaction calls, in order. */
 	private array $tx = [];
+
+	/** @var FlowVersionMapper&MockObject The version rows the service and the run pin both read. */
+	private FlowVersionMapper $versions;
 
 	/** @var array<int, string> The version-row writes, 'insert' or 'update', in order. */
 	private array $writes = [];
@@ -133,7 +141,7 @@ final class FlowVersionPublishGoldenTest extends TestCase {
 		return $flow;
 	}
 
-	private function service(): FlowVersionService {
+	private function service(?FlowLifecycleGuard $guard = null): FlowVersionService {
 		$versions = $this->createMock(FlowVersionMapper::class);
 		$versions->method('findPublished')->willReturnCallback(
 			function (): ?FlowVersion {
@@ -147,6 +155,8 @@ final class FlowVersionPublishGoldenTest extends TestCase {
 			}
 		);
 		$versions->method('find')->willReturnCallback(fn (string $uuid, int $version): ?FlowVersion => ($this->rows[$version] ?? null));
+		$versions->method('highestVersion')->willReturnCallback(fn (): int => max([0, ...array_keys($this->rows)]));
+		$this->versions = $versions;
 		$store = function (FlowVersion $v): FlowVersion {
 			$this->rows[(int)$v->getVersion()] = $v;
 			return $v;
@@ -175,7 +185,7 @@ final class FlowVersionPublishGoldenTest extends TestCase {
 
 		return new FlowVersionService(
 			new FlowVersionRows($versions, $this->flows, $db, $this->logger),
-			new FlowVersionGraphs(new FlowDefinitionPin($this->definitions, $this->createMock(LoggerInterface::class)), $this->createMock(FlowLifecycleGuard::class), $triggers)
+			new FlowVersionGraphs(new FlowDefinitionPin($this->definitions, $this->createMock(LoggerInterface::class)), ($guard ?? $this->createMock(FlowLifecycleGuard::class)), $triggers)
 		);
 	}
 
@@ -204,6 +214,34 @@ final class FlowVersionPublishGoldenTest extends TestCase {
 		$this->assertSame(['flow-1'], $this->reindexed);
 		$published = array_filter($this->rows, static fn (FlowVersion $row): bool => $row->getStatus() === FlowVersion::STATUS_PUBLISHED);
 		$this->assertSame([2], array_keys($published), 'the flow keeps exactly one published version');
+	}
+
+	/**
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-creating-a-draft-leaves-the-published-version-serving
+	 */
+	public function testCreatingADraftLeavesThePublishedVersionServing(): void {
+		$flow = $this->flow(old: $this->twoSteps(), head: $this->twoSteps());
+		$flow->setVersion(1);
+		$flow->setLifecycleStatus(FlowVersion::STATUS_PUBLISHED);
+		$service = $this->service();
+
+		$draft = $service->createDraft($flow);
+
+		// The draft is a new row at version 2; the published row is never rewritten.
+		$this->assertSame(2, $draft->getVersion());
+		$this->assertSame(FlowVersion::STATUS_DRAFT, $draft->getStatus());
+		$this->assertSame(['insert'], $this->writes);
+		$this->assertSame(FlowVersion::STATUS_PUBLISHED, $this->rows[1]->getStatus());
+		$this->assertSame([], $this->reindexed, 'a draft must not rewire the published version\'s triggers');
+		$this->assertSame(['begin', 'commit'], $this->tx);
+
+		// A run queued now is pinned to the published version, not the draft.
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(FlowVersionMapperInterface::class)->willReturn($this->versions);
+		$pinned = (new FlowRunVersionPin($container, $this->createMock(LoggerInterface::class)))->publishedVersionOf('flow-1');
+
+		$this->assertNotNull($pinned);
+		$this->assertSame(1, $pinned->getVersion());
 	}
 
 	public function testANewHeadRowIsInserted(): void {
@@ -292,6 +330,42 @@ final class FlowVersionPublishGoldenTest extends TestCase {
 		}
 
 		$this->assertSame([], $this->tx);
+	}
+
+	/**
+	 * @spec openspec/specs/flow-decision-tables/spec.md#scenario-a-draft-with-an-unknown-table-reference-cannot-be-published
+	 */
+	public function testADraftWithAnUnknownTableReferenceIsRefusedAndStaysAsItWas(): void {
+		$preflight = $this->createMock(FlowNodePreflight::class);
+		$preflight->method('inspect')->willReturn([
+			'blocking' => [['reason' => FlowNodePreflight::REASON_CONFIG_REJECTED, 'step' => 'decide']],
+			'warnings' => [],
+		]);
+		$preflight->method('describe')->willReturn('step decide: no stored table named "nope".');
+		$flow = $this->flow(old: $this->oneStep(), head: [
+			'nodes' => [
+				['id' => 'start', 'type' => 'openregister.trigger-manual', 'config' => []],
+				['id' => 'decide', 'type' => 'openregister.decision-table', 'config' => ['tableRef' => 'nope']],
+			],
+			'edges' => [['id' => 'e1', 'from' => 'start', 'to' => 'decide']],
+		]);
+		$this->flows->expects($this->never())->method('update');
+
+		try {
+			$this->service(new FlowLifecycleGuard($preflight, new NullLogger()))->publish($flow, new FlowPublishOptions(publishedBy: 'alice'));
+			$this->fail('A draft with an unknown table reference was published.');
+		} catch (FlowLifecycleRefused $refused) {
+			$this->assertSame(FlowLifecycleRefused::REASON_BLOCKING_FINDINGS, $refused->getReason());
+			$this->assertStringContainsString('decide', $refused->getMessage());
+		}
+
+		// Nothing was written: the draft head and the published version are as they were.
+		$this->assertSame([], $this->tx);
+		$this->assertSame([], $this->writes);
+		$this->assertSame(FlowVersion::STATUS_DRAFT, $flow->getLifecycleStatus());
+		$this->assertSame(2, $flow->getVersion());
+		$this->assertSame('decide', $flow->getNodes()[1]['id']);
+		$this->assertSame(FlowVersion::STATUS_PUBLISHED, $this->rows[1]->getStatus());
 	}
 
 	public function testTheReleaseFormOfPublishRecordsThePublisher(): void {

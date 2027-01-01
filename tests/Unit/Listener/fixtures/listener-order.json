@@ -108,6 +108,7 @@
 		"OCA\\OpenRegister\\Listener\\ChangeGateListener"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectDeletedEvent": [
+		"OCA\\OpenRegister\\Listener\\LifecycleScheduleListener",
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
 		"OCA\\OpenRegister\\Listener\\FlowCalendarIndexListener",
 		"OCA\\OpenRegister\\AppHost\\Listener\\ApplicationPublishListener",
@@ -122,6 +123,7 @@
 		"OCA\\OpenRegister\\Listener\\SearchIndexListener",
 		"OCA\\OpenRegister\\Listener\\TranslationProjectionListener",
 		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDedupePruneListener",
+		"OCA\\OpenRegister\\Notifications\\Listener\\ObjectNotificationDismissListener",
 		"OCA\\OpenRegister\\Listener\\WatcherPruneListener",
 		"OCA\\OpenRegister\\Listener\\ReadStatePruneListener",
 		"OCA\\OpenRegister\\Listener\\ObjectChunksPruneListener",
@@ -139,6 +141,12 @@
 		"OCA\\OpenRegister\\Listener\\FrozenObjectDeleteGuardListener",
 		"OCA\\OpenRegister\\Listener\\ObjectStateDeleteGuardListener",
 		"OCA\\OpenRegister\\Listener\\StateDeleteGuardListener"
+	],
+	"OCA\\OpenRegister\\Event\\ObjectEnteredGeoFenceEvent": [
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface"
+	],
+	"OCA\\OpenRegister\\Event\\ObjectExitedGeoFenceEvent": [
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectLeavingEvent": [
 		"OCA\\OpenRegister\\Listener\\WorkingCalendarDeleteGuardListener",
@@ -201,6 +209,7 @@
 		"OCA\\OpenRegister\\Listener\\AssigneeFollowListener",
 		"OCA\\OpenRegister\\Listener\\ReadStateInvalidationListener",
 		"OCA\\OpenRegister\\Search\\Listener\\AggregationThresholdListener",
+		"OCA\\OpenRegister\\Search\\Listener\\GeoFenceMoveListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\GraphQLSubscriptionListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ObjectWritePushInterface",

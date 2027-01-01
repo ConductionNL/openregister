@@ -23,11 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\MdiIconSvgInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessBatchInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\MandateEvidenceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMergerInterface;
@@ -47,7 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface;
 use OCA\OpenRegister\BackgroundJob\CalculationRecomputeQueue;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator;
 use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService;
@@ -281,7 +283,7 @@ use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
 use OCA\OpenRegister\Service\Rbac\ReachRevocationService;
 use OCA\OpenRegister\Service\Rbac\ReachRevocationServiceInterface;
 use OCA\OpenRegister\Service\Rbac\RevealFlusher;
-use OCA\OpenRegister\Service\Rbac\RevealFlusherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGate;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGateInterface;
 use OCA\OpenRegister\Service\Rbac\ScopeAudit;
@@ -290,7 +292,7 @@ use OCA\OpenRegister\Service\Rbac\ViewerReachCheckInterface;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolverInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStore;
-use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandler;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
@@ -311,8 +313,6 @@ use OCA\OpenRegister\Service\Relation\RelationGraphService;
 use OCA\OpenRegister\Service\Relation\RelationGraphServiceInterface;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolverInterface;
-use OCA\OpenRegister\Service\SchemaImport\Fetch\NextcloudSchemaFetchTransport;
-use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchTransport;
 use OCA\OpenRegister\Service\SchemaImport\Ref\BoundSchemaLookup;
 use OCA\OpenRegister\Service\SchemaImport\Ref\FetchedReferenceSource;
 use OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceSource;
@@ -329,7 +329,7 @@ use OCA\OpenRegister\Service\Schema\SchemaObjectReaderInterface;
 use OCA\OpenRegister\Service\Schema\SchemaRevalidationService;
 use OCA\OpenRegister\Service\Schema\SchemaRevalidatorInterface;
 use OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration;
-use OCA\OpenRegister\Service\Schemas\ExtendingFormDeclarationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExtendingFormDeclarationInterface;
 use OCA\OpenRegister\Service\Schemas\ExtendingFormValidatorInterface;
 use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer;
 use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearerInterface;
@@ -401,6 +401,10 @@ use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolverInterface;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface;
 
 /**
  * Interface => service map of the Core area, registered by ServiceRegistrar.
@@ -694,7 +698,6 @@ final class CoreServiceBindings {
 		SchemaObjectReaderInterface::class => SchemaObjectReader::class,
 		SchemaRevalidatorInterface::class => SchemaRevalidationService::class,
 		SchemaImportServiceInterface::class => SchemaImportService::class,
-		SchemaFetchTransport::class => NextcloudSchemaFetchTransport::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface::class => \OCA\OpenRegister\Service\Shacl\ShapesBodyCheck::class,
 		ReferenceSource::class => FetchedReferenceSource::class,
 		BoundSchemaLookup::class => SchemaBoundLookup::class,

@@ -31,7 +31,7 @@ The answer is the document itself (not a download):
 }
 ```
 
-`version` rises only when a key is removed or changes meaning. A section that compares with the previous year appears twice, once per period. `key` is the section's key in the template (empty when it has none). `table` is present for pivots and several metrics, and `metric` for a calculated metric.
+`version` rises only when a key is removed or changes meaning. A section that compares with the previous year appears twice, once per period. `key` is the section's key in the template (empty when it has none). `period` is empty for a section counted without a date window (`dateField: none`). `table` is present for pivots and several metrics, and `metric` for a calculated metric.
 
 ## A widget reads a section
 
@@ -53,6 +53,30 @@ A widget's `endpointSource` reads one section by its key. `section` picks it (a 
 ```
 
 The answer is that section alone; a key the report does not have is a 404. The render counts with the viewer's rights.
+
+## A widget reads a comparison block
+
+A section with `compareWithPreviousPeriod`, `compareWithPreviousYear` or `years` appears once per period under the same key. Each comparison block says which comparison it is in `comparison`: `previous-period`, `previous-year`, or `earlier-year` for a year a `years` section shows ahead of the requested one. The block of the requested period has no `comparison`.
+
+`period` picks a comparison block. Without it, the widget gets the block of the requested period:
+
+```json
+{
+  "url": "/apps/openregister/api/reports/generate",
+  "method": "POST",
+  "params": {
+    "templateId": "<template>",
+    "format": "json",
+    "section": "result",
+    "period": "previous-year",
+    "from": "@workspace.dateFrom",
+    "to": "@workspace.dateTo"
+  },
+  "responsePath": "groups"
+}
+```
+
+A period the section does not have is a 404. A position cannot be combined with a period.
 
 ## The report cache
 

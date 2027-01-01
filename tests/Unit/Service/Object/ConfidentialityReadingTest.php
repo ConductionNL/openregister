@@ -25,14 +25,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\ConfidentialityReading;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A reading carries the schema and the stored data, measured now unless set otherwise.
- *
- * @covers \OCA\OpenRegister\Service\Object\ConfidentialityReading
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ConfidentialityReading::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ConfidentialityReadingTest extends TestCase
 {
 	/**
@@ -45,10 +46,10 @@ final class ConfidentialityReadingTest extends TestCase
 		$reading = new ConfidentialityReading(schema: null, stored: ['confidentialityTier' => 'public']);
 		$after   = new DateTimeImmutable();
 
-		self::assertNull($reading->schema);
-		self::assertSame(['confidentialityTier' => 'public'], $reading->stored);
-		self::assertGreaterThanOrEqual($before, $reading->now);
-		self::assertLessThanOrEqual($after, $reading->now);
+		self::assertNull(actual: $reading->schema);
+		self::assertSame(expected: ['confidentialityTier' => 'public'], actual: $reading->stored);
+		self::assertGreaterThanOrEqual(minimum: $before, actual: $reading->now);
+		self::assertLessThanOrEqual(maximum: $after, actual: $reading->now);
 
 	}//end testAFreshReadingIsMeasuredNow()
 
@@ -64,11 +65,11 @@ final class ConfidentialityReadingTest extends TestCase
 
 		$moved = $original->at(now: $moment);
 
-		self::assertNotSame($original, $moved);
-		self::assertSame($moment, $moved->now);
-		self::assertNotSame($moment, $original->now);
-		self::assertSame($schema, $moved->schema);
-		self::assertSame(['title' => 'x'], $moved->stored);
+		self::assertNotSame(expected: $original, actual: $moved);
+		self::assertSame(expected: $moment, actual: $moved->now);
+		self::assertNotSame(expected: $moment, actual: $original->now);
+		self::assertSame(expected: $schema, actual: $moved->schema);
+		self::assertSame(expected: ['title' => 'x'], actual: $moved->stored);
 
 	}//end testAtGivesACopyAtTheGivenMoment()
 }//end class

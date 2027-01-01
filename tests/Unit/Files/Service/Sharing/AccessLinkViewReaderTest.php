@@ -45,7 +45,6 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Files\Service\Sharing\AccessLinkViewReader::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]

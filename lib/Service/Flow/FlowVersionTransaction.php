@@ -55,9 +55,12 @@ class FlowVersionTransaction {
 	/**
 	 * Run a version change in a transaction; a failure is rolled back, logged and rethrown.
 	 *
-	 * @param Closure $work    The change, returning the stored version row.
-	 * @param string  $flowId  The flow the change is for, logged as the `flow` context.
-	 * @param string  $failure What to log before the failure's message, such as `Could not deprecate flow "x"`.
+	 * @param Closure               $work    The change, returning the stored version row.
+	 * @param array<string, string> $failure The flow the change is for (`flow`, logged as the `flow` context) and
+	 *                                      what to log before the failure's message (`message`, such as
+	 *                                      `Could not deprecate flow "x"`).
+	 *
+	 * @psalm-param array{flow: string, message: string} $failure
 	 *
 	 * @return FlowVersion The stored version row.
 	 *
@@ -65,7 +68,7 @@ class FlowVersionTransaction {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
-	public function run(Closure $work, string $flowId, string $failure): FlowVersion {
+	public function run(Closure $work, array $failure): FlowVersion {
 		$this->db->beginTransaction();
 
 		try {
@@ -74,8 +77,8 @@ class FlowVersionTransaction {
 		} catch (Throwable $e) {
 			$this->db->rollBack();
 			$this->logger->error(
-				message: '[FlowVersionService] ' . $failure . ': ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $flowId]
+				message: '[FlowVersionService] ' . $failure['message'] . ': ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $failure['flow']]
 			);
 			throw $e;
 		}//end try

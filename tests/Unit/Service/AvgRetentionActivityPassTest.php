@@ -27,8 +27,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup;
 use OCA\OpenRegister\Service\AvgRetentionObjects;
@@ -218,7 +218,7 @@ class AvgRetentionActivityPassTest extends TestCase {
 		$result->method('fetchAll')->willReturn($overdueRows);
 		$db->method('getQueryBuilder')->willReturn($queryBuilder);
 
-		$activityMapper = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$activityMapper = $this->createMock(ProcessingActivityMapper::class);
 		$activityMapper->method('findAll')->willReturn(
 			[
 				$this->activity(uuid: 'activity-none', period: null),
@@ -264,10 +264,10 @@ class AvgRetentionActivityPassTest extends TestCase {
 	 * @param string      $uuid   The activity uuid.
 	 * @param string|null $period The retention period, or null for none.
 	 *
-	 * @return Verwerkingsactiviteit
+	 * @return ProcessingActivity
 	 */
-	private function activity(string $uuid, ?string $period): Verwerkingsactiviteit {
-		$activity = new Verwerkingsactiviteit();
+	private function activity(string $uuid, ?string $period): ProcessingActivity {
+		$activity = new ProcessingActivity();
 		$activity->setUuid($uuid);
 		$activity->setName('Klachtafhandeling');
 		if ($period !== null) {

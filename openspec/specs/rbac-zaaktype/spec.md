@@ -14,13 +14,13 @@ Implement role-based access control (RBAC) at the zaaktype (case type) and objec
 Each schema in a register MUST support an authorization policy that defines which Nextcloud groups or users may perform CRUD operations on its objects.
 
 #### Scenario: Define read-only access for a group
-@e2e exclude an authorisation rule (403 on create/update for a group holding only read on a schema) with no screen of its own; asserted by PHPUnit
 - GIVEN a register `zaken` with schema `bezwaarschriften`
 - AND group `juridisch-team` is granted `read` permission on `bezwaarschriften`
 - WHEN a user in `juridisch-team` attempts to list bezwaarschriften objects
 - THEN the system MUST return the objects
 - AND when the same user attempts to create or update a bezwaarschrift
 - THEN the system MUST return HTTP 403 Forbidden
+- @e2e exclude an authorisation rule (403 on create/update for a group holding only read on a schema) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testAReadOnlyGroupReadsAndIsRefusedCreateAndUpdate (a group holding only read on `bezwaarschriften` reads it, and `checkPermission` refuses create and update with a NotAuthorizedException, the 403)
 
 #### Scenario: Define full access for a group
 @e2e exclude an authorisation rule (a group named on all four verbs lets a member create, read, update and delete) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testAGroupNamedOnEveryVerbMayUseAllFour
@@ -45,12 +45,12 @@ Each schema in a register MUST support an authorization policy that defines whic
 Individual users MUST be grantable permissions independent of group membership for delegation scenarios.
 
 #### Scenario: Delegated access for a single user
-@e2e exclude an authorisation rule (per-user read override on a group-restricted schema, without write or delete) with no screen of its own; asserted by PHPUnit
 - GIVEN schema `personeelszaken` restricted to group `hr-team`
 - AND user `extern-adviseur` is individually granted `read` on `personeelszaken`
 - WHEN `extern-adviseur` lists personeelszaken objects
 - THEN the system MUST return the objects
 - AND `extern-adviseur` MUST NOT be able to write or delete
+- @e2e exclude an authorisation rule (per-user read override on a group-restricted schema, without write or delete) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testADelegatedReaderReadsAndMayNotWriteOrDelete (`extern-adviseur`, outside `hr-team`, holds read only on `personeelszaken`, and a colleague in the same group holds nothing)
 
 ### Requirement: Permission checks MUST apply to API endpoints
 All REST API endpoints (list, get, create, update, delete) MUST enforce the authorization policy before processing the request.
@@ -106,20 +106,20 @@ Administrators MUST be able to view and edit permissions in a matrix of schemas 
 Each schema in a register MUST support an authorization policy that defines which Nextcloud groups or users may perform CRUD operations on its objects. The authorization block on the schema entity SHALL be the primary mechanism for zaaktype-scoped access control, where each schema maps to a zaaktype or objecttype.
 
 #### Scenario: Define read-only access for a group on a specific zaaktype
-@e2e exclude an authorisation rule (403 on create/update for a read-only group, PermissionHandler-level) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a register `zaken` with schema `bezwaarschriften` (representing zaaktype "Bezwaarschrift")
 - **AND** group `juridisch-team` is granted `read` permission on `bezwaarschriften`
 - **WHEN** a user in `juridisch-team` attempts to list bezwaarschriften objects
 - **THEN** the system MUST return the objects
 - **AND** when the same user attempts to create or update a bezwaarschrift
 - **THEN** the system MUST return HTTP 403 Forbidden
+- @e2e exclude an authorisation rule (403 on create/update for a read-only group, PermissionHandler-level) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testAReadOnlyGroupReadsAndIsRefusedCreateAndUpdate (`juridisch-team` reads `bezwaarschriften` and is refused create and update with a NotAuthorizedException, the 403)
 
 #### Scenario: Define full CRUD access for a group on a zaaktype
-@e2e exclude an authorisation rule (PermissionHandler::hasPermission true for every CRUD action of a fully authorised group) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testAGroupNamedOnEveryVerbMayUseAllFour
 - **GIVEN** schema `vergunningen` with authorization: `{ "read": ["vth-behandelaars"], "create": ["vth-behandelaars"], "update": ["vth-behandelaars"], "delete": ["vth-behandelaars"] }`
 - **WHEN** a user in `vth-behandelaars` creates, reads, updates, or deletes a vergunning object
 - **THEN** all operations MUST succeed
 - **AND** `PermissionHandler::hasPermission()` MUST return `true` for each action
+- @e2e exclude an authorisation rule (PermissionHandler::hasPermission true for every CRUD action of a fully authorised group) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testAGroupNamedOnEveryVerbMayUseAllFour (`hasPermission` is true for all four verbs for a `vth-behandelaars` member and false for each for a user outside it)
 
 #### Scenario: Deny access to unauthorized users for a zaaktype
 @e2e exclude an authorisation rule (PermissionHandler::checkPermission throws "does not have permission" on every CRUD verb for a user outside the group) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testAUserOutsideTheGroupIsRefusedOnEveryVerbWithTheSameMessage
@@ -130,29 +130,29 @@ Each schema in a register MUST support an authorization policy that defines whic
 - **AND** the schema's definition stays readable, as in "Schema metadata stays readable to a user outside the group"
 
 #### Scenario: Separate read and write permissions per zaaktype
-@e2e exclude an authorisation rule (create allowed but update 403 when create and update name different groups) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `meldingen-openbare-ruimte` with authorization: `{ "read": ["kcc-team", "behandelaars"], "create": ["kcc-team"], "update": ["behandelaars"], "delete": ["admin"] }`
 - **WHEN** a user in `kcc-team` (but not `behandelaars`) creates a melding
 - **THEN** the create operation MUST succeed
 - **AND** when the same user attempts to update the melding
 - **THEN** the system MUST return HTTP 403 Forbidden (user can create but not update)
+- @e2e exclude an authorisation rule (create allowed but update 403 when create and update name different groups) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testACreatorWhoIsNoBehandelaarMayCreateButNotUpdate (a `kcc-team` member may create and read a melding, and `checkPermission` refuses the update)
 
 #### Scenario: Multiple groups authorized for the same zaaktype action
-@e2e exclude an authorisation rule (hasPermission matches any of several groups listed for one action) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `klachten` with authorization: `{ "read": ["kcc-team", "juridisch-team", "management"] }`
 - **WHEN** a user in any of those three groups reads klachten
 - **THEN** access MUST be granted because `PermissionHandler::hasPermission()` iterates over all user groups and returns `true` on first match
+- @e2e exclude an authorisation rule (hasPermission matches any of several groups listed for one action) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testEachListedGroupReadsAndAnUnlistedOneDoesNot (a member of each of the three listed groups reads klachten, the listed group sitting second among their groups, and a member of none is refused)
 
 ### Requirement: Authorization policies MUST support user-level overrides for delegation
 Individual users MUST be grantable permissions independent of group membership to support delegation scenarios such as external advisors, temporary assignments, and escalation paths. User-level overrides SHALL take precedence over group-level denials.
 
 #### Scenario: Delegated access for a single user on a zaaktype
-@e2e exclude an authorisation rule (per-user read override on a group-restricted schema, PermissionHandler-level) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `personeelszaken` restricted to group `hr-team`
 - **AND** user `extern-adviseur` is individually granted `read` on `personeelszaken` via user-level override
 - **WHEN** `extern-adviseur` lists personeelszaken objects
 - **THEN** the system MUST return the objects
 - **AND** `extern-adviseur` MUST NOT be able to write or delete (only explicitly granted permissions apply)
+- @e2e exclude an authorisation rule (per-user read override on a group-restricted schema, PermissionHandler-level) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testADelegatedReaderReadsAndMayNotWriteOrDelete (`extern-adviseur` holds read only on `personeelszaken`, no create, update or delete, and a colleague in the same group holds nothing)
 
 #### Scenario: Temporary delegation with expiry
 @e2e exclude an authorisation rule (time-bound user delegation granted before and denied after its expiry date) with no screen of its own; asserted by PHPUnit
@@ -163,27 +163,26 @@ Individual users MUST be grantable permissions independent of group membership t
 - **AND** after `2026-04-01`, the delegation MUST automatically expire and access MUST be denied
 
 #### Scenario: A delegation ending on `_expires` reads the record's own expiry
-@e2e exclude an authorisation rule (_expires in a user override match resolves to the record's own expiry) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a user override `{ "user": "vervanger-1", "match": { "_expires": { "$gt": "$now" } } }`
 - **WHEN** it is evaluated against a record
 - **THEN** `_expires` MUST be read from the record's own `expires`, which the match envelope carries (the rendered `@self` does not)
 - **AND** a record that expired, or has no expiry, MUST NOT be admitted by it
 - **AND** a body key `_expires` or a data `@self.expires` MUST NOT answer it
 - **AND** saving such a rule MUST NOT be refused as a condition on unknown record metadata
+- @e2e exclude an authorisation rule (_expires in a user override match resolves to the record's own expiry) with no screen of its own; asserted by phpunit:Db\MatchEnvelopeExpiresTest::testADelegationEndsWhenTheRecordExpires (the rule admits a record expiring tomorrow and refuses one that expired and one with no expiry), Db\MatchEnvelopeExpiresTest::testTheBodyDoesNotAnswerForTheExpiry (a body `_expires` and a data `@self.expires` in 2099 do not admit an expired record), Db\MatchEnvelopeExpiresTest::testTheRenderedSelfIsUnchanged (the rendered `@self` carries no `expires`) and Db\MatchEnvelopeExpiresTest::testExpiresIsRecordMetadata (`_expires` is known record metadata, so the rule is not refused on save)
 
 #### Scenario: Delegation does not affect group permissions
-@e2e exclude an authorisation rule (group read combined with delegated update, delegation revocation leaving group read) with no screen of its own; asserted by PHPUnit
 - **GIVEN** user `jan` is in group `kcc-team` which has `read` on schema `meldingen`
 - **AND** `jan` is individually granted `update` on `meldingen` via delegation
 - **WHEN** `jan` reads or updates a melding
 - **THEN** both operations MUST succeed (group `read` + delegated `update` are combined)
 - **AND** revoking the delegation MUST NOT affect `jan`'s group-based `read` permission
+- @e2e exclude an authorisation rule (group read combined with delegated update, delegation revocation leaving group read) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testRevokingADelegationLeavesTheGroupRead (`jan` holds read through `kcc-team` and update through a `user:jan` entry, and with that entry gone keeps read alone)
 
 ### Requirement: Role-to-zaaktype mapping MUST support per-zaaktype role differentiation
 The system MUST support a model where a user can have different roles for different zaaktypes, analogous to ZGW's per-zaaktype autorisatie model and Dimpact ZAC's PABC architecture. This SHALL be achieved through Nextcloud group naming conventions that encode both the role and the zaaktype scope.
 
 #### Scenario: User has different roles for different zaaktypes
-@e2e exclude an authorisation rule (per-zaaktype role groups granting read on one schema and update on another) with no screen of its own; asserted by PHPUnit
 - **GIVEN** user `behandelaar-1` is in groups `vergunningen-behandelaar` and `klachten-raadpleger`
 - **AND** schema `vergunningen` has authorization: `{ "read": ["vergunningen-behandelaar", "vergunningen-raadpleger"], "update": ["vergunningen-behandelaar"] }`
 - **AND** schema `klachten` has authorization: `{ "read": ["klachten-raadpleger", "klachten-behandelaar"], "update": ["klachten-behandelaar"] }`
@@ -191,20 +190,21 @@ The system MUST support a model where a user can have different roles for differ
 - **THEN** access MUST be granted (via `klachten-raadpleger` group)
 - **AND** when `behandelaar-1` updates a klacht, access MUST be denied (not in `klachten-behandelaar`)
 - **AND** when `behandelaar-1` updates a vergunning, access MUST be granted (in `vergunningen-behandelaar`)
+- @e2e exclude an authorisation rule (per-zaaktype role groups granting read on one schema and update on another) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testARoleGroupCountsOnlyForItsOwnZaaktype (`behandelaar-1` reads klachten, is refused the klacht update and may update a vergunning)
 
 #### Scenario: Wildcard domain group grants access to all zaaktypes of a role level
-@e2e exclude an authorisation rule (one shared group named in many schemas' read rules grants read on all of them) with no screen of its own; asserted by PHPUnit
 - **GIVEN** group `elk-zaaktype-raadpleger` is referenced in multiple schema authorization rules via a shared group pattern
 - **AND** user `manager-1` is in group `elk-zaaktype-raadpleger`
 - **WHEN** `manager-1` reads objects from any schema that includes `elk-zaaktype-raadpleger` in its `read` authorization
 - **THEN** access MUST be granted across all those schemas
+- @e2e exclude an authorisation rule (one shared group named in many schemas' read rules grants read on all of them) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testASharedGroupReadsEveryZaaktypeThatNamesIt (`elk-zaaktype-raadpleger` reads the three schemas that name it, may update none of them, and does not read one that does not name it)
 
 #### Scenario: Role hierarchy through group composition
-@e2e exclude an authorisation rule (union of permissions across a user's cumulative role groups) with no screen of its own; asserted by PHPUnit
 - **GIVEN** the role hierarchy: raadpleger (read-only) < behandelaar (read+write) < coordinator (read+write+assign) < beheerder (all)
 - **AND** user `coordinator-1` is in groups `vergunningen-coordinator`, `vergunningen-behandelaar`, `vergunningen-raadpleger`
 - **WHEN** `coordinator-1` performs any operation on vergunningen
 - **THEN** the cumulative permissions from all groups MUST be combined (union of permissions)
+- @e2e exclude an authorisation rule (union of permissions across a user's cumulative role groups) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testCumulativeRoleGroupsGiveTheUnionOfTheirVerbs (a raadpleger holds read only, and `coordinator-1` in the coordinator, behandelaar and raadpleger groups holds create, read and update, the union, and not the beheerder's delete)
 
 ### Requirement: The system MUST enforce a zaaktype x operation x role permission matrix
 Administrators MUST be able to configure and view a permission matrix that maps (zaaktype/schema) x (CRUD operation) x (role/group) combinations. This matrix SHALL be the canonical representation of all zaaktype-scoped access control rules.
@@ -246,12 +246,12 @@ The ZGW standard defines 8 confidentiality levels (vertrouwelijkheidaanduiding) 
 - @e2e exclude a query predicate with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicRbacHandlerGoldenTest::testPredicatesAndAnswersMatchGolden (a member's conditional rule with `$in` becomes a SQL `<field> IN (...)` clause on the read, case 'web / mysql / member / in list', and an outsider gets 1 = 0)
 
 #### Scenario: Higher clearance group sees more confidential objects
-@e2e exclude an authorisation rule (conditional vertrouwelijkheidaanduiding $in match giving two groups different visible sets) with no screen of its own; asserted by PHPUnit
 - **GIVEN** group `management` has authorization with match: `{ "vertrouwelijkheidaanduiding": { "$in": ["openbaar", "beperkt_openbaar", "intern", "zaakvertrouwelijk", "vertrouwelijk", "confidentieel"] } }`
 - **AND** group `kcc-team` has match: `{ "vertrouwelijkheidaanduiding": { "$in": ["openbaar", "beperkt_openbaar", "intern"] } }`
 - **WHEN** a user in `management` and a user in `kcc-team` both list the same schema
 - **THEN** the management user MUST see objects up to `confidentieel`
 - **AND** the kcc-team user MUST only see objects up to `intern`
+- @e2e exclude an authorisation rule (conditional vertrouwelijkheidaanduiding $in match giving two groups different visible sets) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testAHigherClearanceGroupReadsMoreConfidentialObjects (with the real condition matcher, a `management` member reads objects up to `confidentieel` and a `kcc-team` member up to `intern`, and neither reads `geheim`)
 
 #### Scenario: Admin bypasses vertrouwelijkheidaanduiding filtering
 - **GIVEN** a user in the `admin` group
@@ -502,20 +502,20 @@ The system MUST provide a clear mapping from ZGW Autorisaties API concepts (Appl
 When a register models a zaakcatalogus (catalog of zaaktypen), schemas (zaaktypen) within that catalogus SHALL be able to inherit default authorization rules from the catalogus level, with per-zaaktype overrides.
 
 #### Scenario: Schema inherits default authorization from register
-@e2e exclude an authorisation rule (schema without an authorization block falls back to the register default) with no screen of its own; asserted by PHPUnit
 - **GIVEN** register `zaakregistratie` has a default authorization policy: `{ "read": ["alle-medewerkers"], "create": ["behandelaars"] }`
 - **AND** schema `standaard-zaak` has no explicit authorization block
 - **WHEN** a user in `alle-medewerkers` reads `standaard-zaak` objects
 - **THEN** the system MUST fall back to the register's default authorization
 - **AND** access MUST be granted
+- @e2e exclude an authorisation rule (schema without an authorization block falls back to the register default) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testASchemaWithoutABlockReadsTheRegisterDefault (a schema without a block in register `zaakregistratie` gives `alle-medewerkers` read and `behandelaars` create, as the register says, and an outsider nothing)
 
 #### Scenario: Schema-level authorization overrides register defaults
-@e2e exclude an authorisation rule (schema-level authorization overrides the register default with a 403) with no screen of its own; asserted by PHPUnit
 - **GIVEN** register `zaakregistratie` has default authorization allowing `alle-medewerkers` to read
 - **AND** schema `vertrouwelijk-zaaktype` has explicit authorization: `{ "read": ["directie"] }`
 - **WHEN** a user in `alle-medewerkers` (but NOT `directie`) reads `vertrouwelijk-zaaktype`
 - **THEN** the schema-level authorization MUST take precedence
 - **AND** access MUST be denied with HTTP 403
+- @e2e exclude an authorisation rule (schema-level authorization overrides the register default with a 403) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testASchemaBlockOverridesTheRegisterDefault (the schema's `directie` read wins over the register's `alle-medewerkers` read, and `checkPermission` refuses the register reader with a NotAuthorizedException)
 
 #### Scenario: New zaaktype automatically inherits catalogus permissions
 - **GIVEN** register `zaakregistratie` has default authorization rules
@@ -563,11 +563,11 @@ In multi-tenant deployments, zaaktype authorization MUST be combined with organi
 Users with Nextcloud admin or OpenRegister admin role MUST have unrestricted access to all schemas and objects regardless of zaaktype-level authorization configuration.
 
 #### Scenario: Admin bypasses zaaktype RBAC
-@e2e exclude an authorisation rule (admin group short-circuit in PermissionHandler::hasPermission) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `vertrouwelijk` with access restricted to `directie` group
 - **WHEN** a Nextcloud admin user accesses `vertrouwelijk` objects
 - **THEN** all CRUD operations MUST succeed regardless of group membership
 - **AND** `PermissionHandler::hasPermission()` MUST detect `in_array('admin', $userGroups)` and return `true` immediately
+- @e2e exclude an authorisation rule (admin group short-circuit in PermissionHandler::hasPermission) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerRbacTest::testAdminBypassesEveryCrudRuleOfARestrictedSchema (a user in the `admin` group may use every verb on a schema restricted to `directie`) and Service\Object\PermissionHandlerRbacTest::testTheRestrictedSchemaRefusesAUserOutsideTheGroup (the same schema refuses a user outside `directie`)
 
 #### Scenario: Admin sees all zaaktypen in schema listing
 - **GIVEN** a register with 15 schemas, each with different authorization groups

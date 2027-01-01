@@ -51,6 +51,20 @@ class SchemaProviderPresetsTest extends TestCase {
 	}//end testTheSchemaOrgPresetKeepsItsSlugPrefix()
 
 	/**
+	 * The GGM preset names the version it serves (the bundled 2.2.0 snapshot), never v3.0.0 over snapshot content.
+	 *
+	 * @return void
+	 */
+	public function testTheGgmPresetNamesTheServedVersion(): void {
+		$preset = (new SchemaProviderPresets())->get(id: 'ggm');
+
+		$this->assertNotNull(actual: $preset);
+		$this->assertStringContainsString(needle: '2.2.0', haystack: $preset->title);
+		$this->assertStringContainsString(needle: 'ingebouwde momentopname', haystack: $preset->title);
+		$this->assertStringNotContainsString(needle: '3.0.0', haystack: $preset->title);
+	}//end testTheGgmPresetNamesTheServedVersion()
+
+	/**
 	 * An unknown id has no preset.
 	 *
 	 * @return void

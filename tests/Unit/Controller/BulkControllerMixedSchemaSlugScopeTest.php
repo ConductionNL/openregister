@@ -46,8 +46,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\RowSchemaRefsInRegister::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaManageGate::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\BulkControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\BulkPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveBatch::class)]

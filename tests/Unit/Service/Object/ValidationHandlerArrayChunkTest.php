@@ -44,8 +44,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SchemaRevalidation::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ValidationHandlerArrayChunkTest extends TestCase {
 

@@ -96,7 +96,7 @@ final class C12InterfaceBindingsTest extends TestCase {
 	}//end classes()
 
 	/**
-	 * The class lives in lib/Service and implements its interface.
+	 * The class lives in lib/Service and implements its interface, which lives in lib/Service or the Kernel contracts.
 	 *
 	 * @param class-string $class The class.
 	 *
@@ -113,7 +113,11 @@ final class C12InterfaceBindingsTest extends TestCase {
 
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-		$this->assertSame('Service', explode('\\', $contract)[2], $contract . ' is in lib/Service');
+		$this->assertContains(
+			needle: explode('\\', $contract)[2],
+			haystack: ['Service', 'Kernel'],
+			message: $contract . ' is in lib/Service or the Kernel contracts'
+		);
 	}//end testTheClassImplementsItsInterface()
 
 	/**

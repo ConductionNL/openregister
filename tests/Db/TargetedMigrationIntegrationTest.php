@@ -36,15 +36,11 @@ use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-migration-step-reads-only-the-tables-it-changes
  */
-#[CoversClass(\OCA\OpenRegister\Migration\TargetedMigrationStep::class)]
-#[CoversClass(\OCA\OpenRegister\Migration\TargetedSchema::class)]
-#[CoversClass(\OCA\OpenRegister\Migration\TargetedSchemaChange::class)]
 class TargetedMigrationIntegrationTest extends TestCase {
 
 	private Connection $connection;

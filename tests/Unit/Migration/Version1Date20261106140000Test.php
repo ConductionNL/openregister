@@ -34,8 +34,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Version1Date20261106140000: a nullable `flows` text column on the configurations table.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261106140000
  */
 class Version1Date20261106140000Test extends TestCase {
 	use SchemaTableMockTrait;

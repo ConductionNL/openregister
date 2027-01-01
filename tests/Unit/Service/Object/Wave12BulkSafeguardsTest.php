@@ -68,7 +68,6 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\MaskedWrite::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
 class Wave12BulkSafeguardsTest extends TestCase {
 
 	private MagicMapper&MockObject $objectMapper;

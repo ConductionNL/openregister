@@ -21,8 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr;
 
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -59,11 +59,11 @@ class ProcessingCatalogueSeeder implements ProcessingCatalogueSeederInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param VerwerkingsactiviteitMapperInterface $mapper The record of processing.
+	 * @param ProcessingActivityMapperInterface $mapper The record of processing.
 	 * @param LoggerInterface                      $logger The logger.
 	 */
 	public function __construct(
-		private readonly VerwerkingsactiviteitMapperInterface $mapper,
+		private readonly ProcessingActivityMapperInterface $mapper,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -218,10 +218,10 @@ class ProcessingCatalogueSeeder implements ProcessingCatalogueSeederInterface {
 	 * @param string               $code  The activity's code.
 	 * @param array<string, mixed> $entry The declared entry.
 	 *
-	 * @return Verwerkingsactiviteit
+	 * @return ProcessingActivity
 	 */
-	private function activityFor(string $code, array $entry): Verwerkingsactiviteit {
-		$activity = new Verwerkingsactiviteit();
+	private function activityFor(string $code, array $entry): ProcessingActivity {
+		$activity = new ProcessingActivity();
 		$activity->setCode($code);
 		$activity->setName(($this->text(entry: $entry, keys: ['naam', 'name']) ?? $code));
 		[$description, $retention] = $this->descriptionAndRetention(entry: $entry);
@@ -306,7 +306,7 @@ class ProcessingCatalogueSeeder implements ProcessingCatalogueSeederInterface {
 		}
 
 		$basis = str_replace('-', '_', strtolower($value));
-		if (in_array(needle: $basis, haystack: Verwerkingsactiviteit::LEGAL_BASIS_VOCABULARY, strict: true) === false) {
+		if (in_array(needle: $basis, haystack: ProcessingActivity::LEGAL_BASIS_VOCABULARY, strict: true) === false) {
 			return null;
 		}
 

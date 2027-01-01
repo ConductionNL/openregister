@@ -134,6 +134,11 @@ class MagicRbacHandlerApplyFiltersGoldenTest extends TestCase {
 		];
 	}//end callers()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-default-deny/spec.md#requirement-the-fail-closed-default-shall-be-enforced-consistently-across-all-rbac-paths
+	 */
 	public function testApplyRbacFiltersMatchesGolden(): void {
 		$actual = [];
 		foreach (self::callers() as $callerName => [$uid, $groups]) {

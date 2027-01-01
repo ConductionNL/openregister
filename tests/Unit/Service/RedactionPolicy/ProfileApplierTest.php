@@ -99,6 +99,37 @@ class ProfileApplierTest extends TestCase {
 		$this->assertSame('organisationDefault', $applied['profile']['chosenBy']);
 	}
 
+	/**
+	 * Scenario "the next besluit is handled like the last": a profile bound to the document type
+	 * applies without being named, is recorded, keeps organisations and masks IBANs to their last four.
+	 *
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-a-named-profile-is-applied-without-restating-it-chosen-by-request-or-document-type-req-rpd-006
+	 *
+	 * @return void
+	 */
+	public function testTheNextBesluitIsHandledLikeTheLast(): void {
+		$besluiten = $this->profile(
+			slug: 'besluiten-openbaar',
+			fields: ['documentTypes' => ['besluit'], 'keep' => ['ORGANIZATION'], 'method' => 'mask', 'maskForms' => ['IBAN' => 'last4']]
+		);
+		$profiles  = [$besluiten, $this->profile(slug: 'standaard', fields: ['isDefault' => true])];
+
+		$applied = $this->applier(profiles: $profiles)->apply(self::ENTITIES, ['documentType' => 'besluit']);
+
+		$this->assertSame(
+			expected: [
+				'slug'      => 'besluiten-openbaar',
+				'name'      => 'Besluiten-openbaar',
+				'chosenBy'  => 'documentType',
+				'method'    => 'mask',
+				'maskForms' => ['IBAN' => 'last4'],
+			],
+			actual: $applied['profile']
+		);
+		$this->assertNotContains(needle: 'Gemeente Zuiddrecht', haystack: self::texts(applied: $applied), message: 'organisations are kept');
+		$this->assertContains(needle: 'NL91ABNA0417164300', haystack: self::texts(applied: $applied), message: 'the IBAN is still replaced, by its mask');
+	}//end testTheNextBesluitIsHandledLikeTheLast()
+
 	public function testAMaskProfileCarriesItsFormsPerType(): void {
 		$forms   = ['iban' => 'last4', 'BSN' => 'last2', 'EMAIL' => ''];
 		$finance = $this->profile('finance', ['redact' => ['IBAN'], 'method' => 'mask', 'maskForms' => $forms]);

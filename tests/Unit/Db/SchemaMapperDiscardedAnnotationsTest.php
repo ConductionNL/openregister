@@ -31,6 +31,7 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -46,7 +47,7 @@ use ReflectionMethod;
  */
 #[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
@@ -84,7 +85,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Hinge\HingeAnnotationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleFieldCheck::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Lifecycle\LifecycleFieldCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleStateValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidator::class)]
@@ -172,10 +173,10 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WritePhase::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RegisterMapper::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\DeclaredActions::class)]

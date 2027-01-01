@@ -47,19 +47,19 @@ class NominationRecordWriterTest extends TestCase {
 	public function testABlockNamesTheCauseAndOnlyTheActorAndReasonGiven(): void {
 		$block = $this->writer->openBlock(status: 'nominated', cause: new NominationCause(trigger: 'recompute', actor: 'alice'));
 
-		$this->assertSame('nominated', $block['status']);
-		$this->assertSame('recompute', $block['trigger']);
-		$this->assertSame('alice', $block['actor']);
-		$this->assertArrayNotHasKey('reason', $block);
-		$this->assertNotFalse(\DateTimeImmutable::createFromFormat(\DATE_ATOM, $block['at']));
+		$this->assertSame(expected: 'nominated', actual: $block['status']);
+		$this->assertSame(expected: 'recompute', actual: $block['trigger']);
+		$this->assertSame(expected: 'alice', actual: $block['actor']);
+		$this->assertArrayNotHasKey(key: 'reason', array: $block);
+		$this->assertNotFalse(condition: \DateTimeImmutable::createFromFormat(\DATE_ATOM, $block['at']));
 	}
 
 	public function testTheRuleIsNamedAndTheRowOnlyWhenOneDecided(): void {
 		$withRow    = $this->writer->withRule(block: [], derived: ['rule' => 'selection_list', 'selectionListRow' => '11.1']);
 		$withoutRow = $this->writer->withRule(block: [], derived: ['rule' => 'schema_default', 'selectionListRow' => null]);
 
-		$this->assertSame(['rule' => 'selection_list', 'selectionListRow' => '11.1'], $withRow);
-		$this->assertSame(['rule' => 'schema_default'], $withoutRow);
+		$this->assertSame(expected: ['rule' => 'selection_list', 'selectionListRow' => '11.1'], actual: $withRow);
+		$this->assertSame(expected: ['rule' => 'schema_default'], actual: $withoutRow);
 	}
 
 	public function testWritingKeepsTheHistoryAndWritesTheKnownDerivedFacts(): void {
@@ -74,21 +74,21 @@ class NominationRecordWriterTest extends TestCase {
 		$this->writer->write(run: $run, block: ['status' => 'nominated']);
 		$retention = $object->getRetention();
 
-		$this->assertSame('vernietigen', $retention['archiefnominatie']);
-		$this->assertSame(RecordState::SEMI_STATIC, $retention['archiefstatus']);
-		$this->assertSame('P5Y', $retention['bewaartermijn']);
-		$this->assertSame('2031-01-01', $retention['archiefactiedatum']);
-		$this->assertArrayNotHasKey('selectielijstBron', $retention);
-		$this->assertSame(['status' => 'nominated'], $retention['nomination']);
-		$this->assertSame([['status' => 'unnominatable'], ['status' => 'nominated']], $retention['nominationHistory']);
+		$this->assertSame(expected: 'vernietigen', actual: $retention['archiefnominatie']);
+		$this->assertSame(expected: RecordState::SEMI_STATIC, actual: $retention['archiefstatus']);
+		$this->assertSame(expected: 'P5Y', actual: $retention['bewaartermijn']);
+		$this->assertSame(expected: '2031-01-01', actual: $retention['archiefactiedatum']);
+		$this->assertArrayNotHasKey(key: 'selectielijstBron', array: $retention);
+		$this->assertSame(expected: ['status' => 'nominated'], actual: $retention['nomination']);
+		$this->assertSame(expected: [['status' => 'unnominatable'], ['status' => 'nominated']], actual: $retention['nominationHistory']);
 	}
 
 	public function testAnUnnominatableWriteLeavesTheDerivedFactsAlone(): void {
 		$object = new ObjectEntity();
 		$this->writer->write(run: new NominationRun(object: $object, schema: new Schema()), block: ['status' => 'unnominatable']);
 
-		$this->assertArrayNotHasKey('archiefnominatie', $object->getRetention());
-		$this->assertSame(['status' => 'unnominatable'], $object->getRetention()['nomination']);
+		$this->assertArrayNotHasKey(key: 'archiefnominatie', array: $object->getRetention());
+		$this->assertSame(expected: ['status' => 'unnominatable'], actual: $object->getRetention()['nomination']);
 	}
 
 	public function testACategoryIsAssignedWithWhoAndWhyAndNullTakesItAway(): void {
@@ -97,11 +97,11 @@ class NominationRecordWriterTest extends TestCase {
 
 		$this->writer->assignClassification(request: $request, classification: '5.1');
 		$assigned = $object->getRetention()[ClassificationOverride::ASSIGNMENT_KEY];
-		$this->assertSame('5.1', $assigned['classification']);
-		$this->assertSame('bob', $assigned['actor']);
-		$this->assertSame('wrong row', $assigned['reason']);
+		$this->assertSame(expected: '5.1', actual: $assigned['classification']);
+		$this->assertSame(expected: 'bob', actual: $assigned['actor']);
+		$this->assertSame(expected: 'wrong row', actual: $assigned['reason']);
 
 		$this->writer->assignClassification(request: $request, classification: null);
-		$this->assertArrayNotHasKey(ClassificationOverride::ASSIGNMENT_KEY, $object->getRetention());
+		$this->assertArrayNotHasKey(key: ClassificationOverride::ASSIGNMENT_KEY, array: $object->getRetention());
 	}
 }

@@ -54,6 +54,13 @@ class DeckCardService implements DeckCardServiceInterface {
 	 */
 	private readonly DeckCardFieldReader $cardReader;
 
+	/**
+	 * Writes and removes the back-link to the object in a card's description.
+	 *
+	 * @var DeckCardBackLink
+	 */
+	private readonly DeckCardBackLink $backLink;
+
 
 	/**
 	 * Constructor.
@@ -72,6 +79,7 @@ class DeckCardService implements DeckCardServiceInterface {
 		private readonly DeckPlatform $deck,
 	) {
 		$this->cardReader = new DeckCardFieldReader(runtime: $this->runtime);
+		$this->backLink   = new DeckCardBackLink(deck: $this->deck, runtime: $this->runtime);
 	}//end __construct()
 
 	/**
@@ -537,13 +545,21 @@ class DeckCardService implements DeckCardServiceInterface {
 	/**
 	 * Delete all deck links for an object (cleanup).
 	 *
+	 * Each linked card loses the back-link to the object from its description first; the card
+	 * itself and the rest of its text stay.
+	 *
 	 * @param string $objectUuid The object UUID.
 	 *
 	 * @return int Number of deleted links.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-8
+	 * @spec openspec/specs/nextcloud-entity-relations/spec.md#scenario-delete-object-with-deck-card-links
 	 */
 	public function deleteLinksForObject(string $objectUuid): int {
+		foreach ($this->deckLinkMapper->findByObjectUuid($objectUuid) as $link) {
+			$this->backLink->removeFromCard(cardId: (int) $link->getCardId(), objectUuid: $objectUuid);
+		}
+
 		return $this->deckLinkMapper->deleteByObjectUuid($objectUuid);
 	}//end deleteLinksForObject()
 
@@ -621,12 +637,7 @@ class DeckCardService implements DeckCardServiceInterface {
 	 * @return string The full description.
 	 */
 	private function cardDescription(string $description, string $objectUuid): string {
-		$fullDescription = $description;
-		if (empty($fullDescription) === false) {
-			$fullDescription .= "\n\n";
-		}
-
-		return $fullDescription . '[Object: ' . $objectUuid . '](/apps/openregister/objects/' . $objectUuid . ')';
+		return $this->backLink->appendTo(description: $description, objectUuid: $objectUuid);
 	}//end cardDescription()
 
 	/**

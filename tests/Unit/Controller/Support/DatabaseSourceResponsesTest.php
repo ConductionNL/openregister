@@ -41,21 +41,24 @@ use OCA\OpenRegister\Service\Dbal\QueryPreviewException;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineServiceInterface;
 use OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\DatabaseSourceResponses
- * @uses   \OCA\OpenRegister\Controller\Support\SourcesDomain
- * @uses   \OCA\OpenRegister\Controller\Support\SourcesDatabase
- * @uses   \OCA\OpenRegister\Controller\Support\SourcesDatabaseReading
- * @uses   \OCA\OpenRegister\Controller\Support\SourcesFetching
- * @uses   \OCA\OpenRegister\Controller\Support\SourcesHarvesting
- * @uses   \OCA\OpenRegister\Controller\Support\SourcesWriting
- * @uses   \OCA\OpenRegister\Service\Dbal\QueryPreviewException
- */
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\DatabaseSourceResponses::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesDatabase::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesDatabaseReading::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesFetching::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesHarvesting::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesWriting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\QueryPreviewException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\DbalConnectionException::class)]
 class DatabaseSourceResponsesTest extends TestCase {
 
 	/** @var DbalConnectionFactoryInterface&MockObject */

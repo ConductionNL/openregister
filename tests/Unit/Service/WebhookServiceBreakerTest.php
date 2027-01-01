@@ -222,6 +222,13 @@ class WebhookServiceBreakerTest extends TestCase {
 		$this->assertSame('open', $this->breaker->state(self::KEY)['state']);
 	}
 
+	/**
+	 * While the receiver's breaker is open nothing is sent, and the delivery is queued for after the cool-down with its attempt count unchanged.
+	 *
+	 * @spec openspec/specs/load-shedding/spec.md#scenario-a-failing-receiver-is-not-hammered
+	 *
+	 * @return void
+	 */
 	public function testAnOpenBreakerDefersTheDeliveryWithoutSendingOrCountingAnAttempt(): void {
 		$service = $this->service();
 		$this->openTheBreaker(service: $service);

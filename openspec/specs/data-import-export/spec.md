@@ -81,6 +81,7 @@ The bulk import API MUST accept an array of objects in a single request body for
 - **THEN** `BulkValidationHandler` SHALL validate each object against the schema definition
 - **AND** objects that fail validation MUST appear in the `errors` array with their row index and error details
 - **AND** valid objects MUST still be created (partial success)
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ImportServiceDuplicateScenariosTest::testRefusedRowIsReportedWithItsRowAndTheValidRowStillCreated (a refused row is listed in `errors` with its row number and message, and the valid row is still created)
 
 #### Scenario: Bulk import with events disabled for performance
 - **GIVEN** the request includes query parameter `events=false`
@@ -137,7 +138,7 @@ When an import completes with errors, the system MUST provide a detailed error r
 - **WHEN** the import completes
 - **THEN** the `errors` array MUST be empty
 - **AND** the response MUST NOT include an `errorReportUrl`
-- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ImportServiceDuplicateScenariosTest::testARunWithoutFailuresHasNoErrorsAndNoErrorReportUrl
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ImportServiceDuplicateScenariosTest::testARunWithoutFailuresHasNoErrorsAndNoErrorReportUrl (a run where every row passes ends with an empty `errors` array and no `errorReportUrl`)
 
 ### Requirement: Import MUST support duplicate detection and upsert (idempotent import)
 
@@ -150,7 +151,6 @@ The system MUST detect existing objects based on configurable matching fields (U
 - **THEN** the 50 matching objects MUST be updated with the CSV data
 - **AND** the remaining 150 rows MUST create new objects
 - **AND** the summary MUST report `created: 150, updated: 50`
-- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ImportServiceDuplicateScenariosTest::testRowsWithAMatchingIdAreUpdatedAndTheRestCreated (a row carrying an existing id reaches the bulk save with that id and lands in `updated`, id-less rows land in `created`, the counts add up to `found`)
 
 #### Scenario: Detect duplicates by unique schema property
 - **GIVEN** schema `medewerkers` with property `personeelsnummer` marked as unique in the schema definition
@@ -227,7 +227,7 @@ Export MUST generate files in the requested format reflecting the current view s
 - **THEN** the response MUST be a JSON array of 45 objects
 - **AND** each object MUST use the same structure as the API response from `ObjectEntity::jsonSerialize()`
 - **AND** Unicode characters MUST be preserved (JSON_UNESCAPED_UNICODE)
-- @e2e exclude a download payload with no screen of its own; asserted by phpunit:Service\ExportServiceTest::testAJsonExportIsOneArrayOfTheObjectsWithUnicodeKept
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ExportServiceTest::testAJsonExportIsOneArrayOfTheObjectsWithUnicodeKept
 
 #### Scenario: Export to XML
 - **GIVEN** 45 filtered `meldingen` objects
@@ -235,7 +235,7 @@ Export MUST generate files in the requested format reflecting the current view s
 - **THEN** the response MUST be a valid XML document with root element `<objects>` and child elements `<object>`
 - **AND** each object property MUST be a child element of `<object>` with the property name as element name
 - **AND** array values MUST use repeated child elements
-- @e2e exclude a download payload with no screen of its own; asserted by phpunit:Service\ExportServiceXmlTest::testTheExportScenarioOneObjectElementPerRecord and Service\ExportServiceXmlTest::testArraysNestedObjectsSelfAndAnInvalidNameAreKept
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ExportServiceXmlTest::testTheExportScenarioOneObjectElementPerRecord and Service\ExportServiceXmlTest::testArraysNestedObjectsSelfAndAnInvalidNameAreKept
 
 #### Scenario: Export entire register to Excel (multi-sheet)
 - **GIVEN** register `gemeente-register` with schemas `personen` and `adressen`
@@ -287,7 +287,7 @@ When exporting objects with relation properties (UUID references to other object
 - **WHEN** the export generates the spreadsheet
 - **THEN** column `toegewezen_aan` MUST contain the UUID
 - **AND** companion column `_toegewezen_aan` MUST contain "Jan de Vries"
-- @e2e exclude spreadsheet columns with no screen of their own; asserted by phpunit:Service\ExportServiceTest::testASingleUuidRelationExportsTheUuidAndItsName
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ExportServiceTest::testASingleUuidRelationExportsTheUuidAndItsName
 
 #### Scenario: Export with array of UUID relations
 - **GIVEN** schema `projecten` has property `teamleden` with `type: array, items: {format: uuid}`
@@ -295,7 +295,7 @@ When exporting objects with relation properties (UUID references to other object
 - **WHEN** the export resolves names via `CacheHandler::getMultipleObjectNames()`
 - **THEN** the `teamleden` column MUST contain the JSON array of UUIDs
 - **AND** the `_teamleden` column MUST contain a JSON array of resolved names: `["Jan de Vries", "Piet Bakker", "Anna Smit"]`
-- @e2e exclude spreadsheet columns with no screen of their own; asserted by phpunit:Service\ExportServiceTest::testAListOfUuidsExportsTheListAndTheirNames
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ExportServiceTest::testAListOfUuidsExportsTheListAndTheirNames
 
 #### Scenario: Bulk UUID resolution with pre-seeding
 - **GIVEN** an export of 1000 objects where 200 have self-references (objects referencing other exported objects)
@@ -351,7 +351,7 @@ Users MUST be able to map source file columns to target schema properties and de
 - **WHEN** the `ImportService` processes this cell
 - **THEN** the value MUST be parsed as a PHP array (as implemented in the existing array parsing logic)
 - **AND** comma-separated values without JSON syntax (e.g., `tag1, tag2, tag3`) MUST also be parsed as arrays when the schema property type is `array`
-- @e2e exclude covered by tests/Unit/Service/Import/ImportValueCasterTest.php::testAJsonTagCellAndACommaSeparatedTagCellBothBecomeTheSameArray (phpunit)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Import\ImportValueCasterTest::testAJsonTagCellAndACommaSeparatedTagCellBothBecomeTheSameArray
 
 #### Scenario: Metadata column import for admin users
 - **GIVEN** an admin user imports a CSV with `@self.owner` and `@self.organisation` columns
@@ -2195,7 +2195,7 @@ Loading an encrypted set SHALL ask for the same passphrase or export key, SHALL 
 - **WHEN** an administrator loads it with the wrong passphrase
 - **THEN** the load is refused with "This file was changed or the key is wrong"
 - **AND** the receiving instance holds no register, schema or object from the set
-- @e2e exclude an instance-set load job with no screen of its own; asserted by phpunit:Service\Import\InstanceSetJobsTest::testAWrongPassphraseIsRefusedAndLoadsNothing
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Import\InstanceSetJobsTest::testAWrongPassphraseIsRefusedAndLoadsNothing
 
 #### Scenario: a truncated file is not read as a smaller set
 

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunMigrationTarget;
 use Closure;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunFilter;
+use OCA\OpenRegister\Db\FlowRunFlows;
 use OCA\OpenRegister\Db\FlowRunListing;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowTimer;
@@ -74,6 +75,8 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\VersionRunsMigration::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunValues::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationFollowers::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
 final class FlowRunMigrationGoldenTest extends TestCase {
 
 	/**
@@ -220,7 +223,7 @@ final class FlowRunMigrationGoldenTest extends TestCase {
 			'runsOnVersion' => fn () => array_map(
 				static fn (FlowRun $run): string => (string)$run->getUuid(),
 				$this->service([], $none, ['junk', self::aRun('a', 2, []), self::aRun('b', 3, []), self::aRun('c', 2, [], 'completed'), self::aRun('d', 2, [], 'waiting')], [])
-					->runsOnVersion(listing: new FlowRunListing(filter: new FlowRunFilter(flowId: 'flow-1'), limit: 7), version: 2)
+					->runsOnVersion(listing: new FlowRunListing(filter: new FlowRunFilter(flows: new FlowRunFlows(flowId: 'flow-1')), limit: 7), version: 2)
 			),
 			'migrateRunsOfVersion' => fn () => $this->service(
 				['a' => self::aRun('a', 2, ['review' => 1]), 'd' => self::aRun('d', 2, ['decide' => 1], 'waiting'), 'e' => self::aRun('e', 2, ['intake' => 1])],

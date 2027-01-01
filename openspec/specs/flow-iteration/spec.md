@@ -20,6 +20,7 @@ edge that happens to point backwards.
 #### Scenario: Membership is readable without tracing
 - **WHEN** a flow containing an iterate step is read
 - **THEN** the steps inside the loop are listed on the loop itself, and no edge direction has to be interpreted to know which steps repeat.
+- @e2e exclude the shape of a flow definition, with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes\IterationRunTest::testSourceAndBodyComeFromTheStepConfig (the body steps are read from the loop step's own config; seen red with body() ignoring it)
 
 #### Scenario: The body runs once per batch
 - **WHEN** a source produces three batches and the body is a single step
@@ -135,6 +136,7 @@ carrying the old id is observable rather than assumed to be zero.
 #### Scenario: An old export still imports
 - **WHEN** a flow exported before the rename is imported after it
 - **THEN** its steps resolve through the alias rather than failing as an unknown node type, and the resolution is logged.
+- @e2e exclude a type lookup with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowNodeRegistryTest::testARenamedTypeStillResolvesThroughItsAliasAndIsLogged (the old id resolves to the renamed node and one info line is logged; seen red with the alias lookup removed)
 
 ### Requirement: A dry run runs a loop's body without effect
 

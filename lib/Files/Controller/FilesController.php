@@ -1445,6 +1445,7 @@ class FilesController extends Controller {
 		$verdict = $this->malwareCheck()->scanPosted(fileName: $posted->fileName, content: $posted->content);
 		$file = $this->fileService->addFile(target: new FileTarget(object: $object), upload: $posted);
 		$this->dispatchFileAdded(object: $object, file: $file);
+		$this->auditFileUploaded(object: $object, file: $file);
 
 		return $this->scannedUpload(file: $file, verdict: $verdict);
 	}//end addPostedFile()
@@ -1497,6 +1498,27 @@ class FilesController extends Controller {
 			// This controller has no logger; a listener logs its own failure, and the add stands.
 		}
 	}//end dispatchFileAdded()
+
+	/**
+	 * Record on the object's audit trail that a file was uploaded to it, with the file's metadata.
+	 *
+	 * A failed audit write is swallowed and logged by the handler; the upload stands.
+	 *
+	 * @param ObjectEntity $object The object the file was added to.
+	 * @param File         $file   The stored file.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-audit-trail-integration-for-interactions
+	 */
+	private function auditFileUploaded(ObjectEntity $object, File $file): void {
+		$this->guards->access->fileAuditHandler?->logFileAction(
+			object: $object,
+			fileId: (int)$file->getId(),
+			action: 'file.uploaded',
+			data: ['fileName' => $file->getName(), 'size' => $file->getSize(), 'mimeType' => $file->getMimeType()]
+		);
+	}//end auditFileUploaded()
 
 	/**
 	 * Fetch the bytes at a URL and add them as a file, with where they came from.
@@ -2110,6 +2132,7 @@ class FilesController extends Controller {
 		);
 		$check->record(fileId: (int)$stored->getId(), verdict: $verdict);
 		$this->dispatchFileAdded(object: $object, file: $stored);
+		$this->auditFileUploaded(object: $object, file: $stored);
 
 		return $stored;
 	}//end storeUpload()

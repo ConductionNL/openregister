@@ -50,7 +50,7 @@ final class RenderObjectMarkerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAContainerNoMarkerIsLookedUp(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('debug');
 		$handler = $this->handler(container: null, logger: $logger);
 		$entity  = $this->entity(uuid: 'a1');
@@ -68,9 +68,9 @@ final class RenderObjectMarkerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEntityWithoutAUuidIsNotLookedUp(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->never())->method('get');
-		$handler = $this->handler(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$handler = $this->handler(container: $container, logger: $this->createMock(type: LoggerInterface::class));
 		$entity  = $this->entity(uuid: '');
 
 		$this->call(handler: $handler, method: 'applyWatcherMarkers', entity: $entity);
@@ -86,10 +86,10 @@ final class RenderObjectMarkerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingLookupIsLoggedAndLeavesTheEntityUnmarked(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('store down'));
 		$logged = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('debug')->willReturnCallback(
 			static function (string $message) use (&$logged): void {
 				$logged[] = $message;
@@ -118,7 +118,7 @@ final class RenderObjectMarkerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARowWithoutASchemaHasNoSchema(): void {
-		$handler = $this->handler(container: null, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$handler = $this->handler(container: null, logger: $this->createMock(type: LoggerInterface::class));
 		$method  = new ReflectionMethod(objectOrMethod: RenderObject::class, method: 'entitySchemaOf');
 
 		$this->assertNull(actual: $method->invoke($handler, ['uuid' => 'a1']));

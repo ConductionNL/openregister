@@ -95,12 +95,14 @@ tree is involved). Loss reasons MUST be drawn from a documented enumerated set
 - **GIVEN** a PDF redaction has run
 - **WHEN** the `structurePreservation` block is serialised
 - **THEN** it MUST contain exactly `requested`, `preserved`, `tagCountBefore`, `tagCountAfter` and `lossReasons`, with the documented types, and no additional or renamed field
+- @e2e exclude a serialisation contract with no screen of its own; asserted by phpunit:Kernel\Contracts\StructurePreservationFieldsTest::testJsonSerializeFieldSet (the keys are exactly `requested`, `preserved`, `tagCountBefore`, `tagCountAfter` and `lossReasons`, in that order, a bool, a bool, an int, an int and an array; an added key makes it fail)
 
 #### Scenario: A non-PDF redaction omits the block
 
 - **GIVEN** a DOCX file is anonymised
 - **WHEN** the processing result is read
 - **THEN** `getLastStructurePreservation()` MUST return null and the HTTP response MUST NOT contain a `structurePreservation` block
+- @e2e exclude a response field that only an API reader sees; asserted by phpunit:Files\Service\File\DocumentProcessingHandlerTest::testNonPdfHasNoStructureBlock (after a non-PDF redaction the accessor returns null) and Files\Controller\Support\AnonymizationReportTest::testResponseLeavesOutAbsentResultsAndLogsResidue (with no structure result the response has no `structurePreservation` key; writing a null key makes it fail)
 
 ### Requirement: The `preserveStructure` option MUST be plumbed through the public seams, defaulting to preserve when the input is tagged (REQ-ORTPR-004)
 
@@ -149,6 +151,7 @@ than that it failed.
 - **GIVEN** an untagged PDF redacted with the pre-change pipeline and the same PDF redacted with structure preservation available
 - **WHEN** the two outputs are compared
 - **THEN** the redacted bytes MUST be identical (structure preservation is inert for untagged input)
+- @e2e exclude a byte comparison no screen can show; asserted by phpunit:Files\Service\File\Pdf\PdfTextReplacerTest::testUntaggedOutputByteStable (an untagged PDF redacted with the option absent, false and true gives the same bytes three times; an output that changes when preservation is on makes it fail)
 
 #### Scenario: Untagged input reports preservation as not applicable
 

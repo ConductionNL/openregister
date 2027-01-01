@@ -34,8 +34,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Version1Date20260325000000: a nullable `tmlo` text column on the objects table.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260325000000
  */
 class Version1Date20260325000000Test extends TestCase {
 	use SchemaTableMockTrait;

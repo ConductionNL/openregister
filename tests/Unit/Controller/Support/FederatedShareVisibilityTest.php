@@ -177,7 +177,7 @@ class FederatedShareVisibilityTest extends TestCase {
 		$share  = $this->share('object');
 		$secret = $this->object('c', 'org-1', ['vertrouwelijkheidaanduiding' => 'geheim', 'internal' => 'x']);
 		$this->creatorProperties->expects($this->once())->method('readable')
-			->with($share, $secret, $this->isType('array'))
+			->with($share, $secret, $this->isArray())
 			->willReturnCallback(static function ($share, $object, array $rendered): array {
 				unset($rendered['internal']);
 				return $rendered;

@@ -260,6 +260,37 @@ class EscalationLadderServiceTest extends TestCase {
 		);
 	}//end testHandlerResolvesToTheAssigneeUserOrGroup()
 
+	/**
+	 * A portal task's breach rung names the caseworker role: it is addressed to
+	 * that role, and the party the task is assigned to is not among its
+	 * recipients. Only the `handler` role reaches the task's own performer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#scenario-a-breach-escalates-inward-not-to-the-party
+	 */
+	public function testABreachRungOnAPortalTaskIsAddressedToTheCaseworkerRoleNotTheParty(): void {
+		$rung = $this->ladder->normaliseRules(
+			rules: [['trigger' => 'slaBreached', 'offset' => 0, 'offsetUnit' => 'hours', 'escalateToRole' => ['caseworker']]],
+			sla: ['value' => 5, 'unit' => 'calendarDays']
+		)[0];
+
+		$portal = new Task();
+		$portal->setPerformerType(Task::PERFORMER_EXTERNAL);
+		$portal->setAssignee(Task::EXTERNAL_PARTY_PREFIX . 'p-1');
+
+		self::assertSame(
+			[['type' => 'role', 'id' => 'caseworker', 'role' => 'caseworker']],
+			$this->ladder->resolveRecipients(rung: $rung, audience: new EscalationAudience(subject: $portal, roleBindings: []))
+		);
+
+		// A bound caseworker role resolves to its group, still without the party.
+		self::assertSame(
+			[['type' => 'group', 'id' => 'behandelaars', 'role' => 'caseworker']],
+			$this->ladder->resolveRecipients(rung: $rung, audience: new EscalationAudience(subject: $portal, roleBindings: ['caseworker' => 'group:behandelaars']))
+		);
+	}//end testABreachRungOnAPortalTaskIsAddressedToTheCaseworkerRoleNotTheParty()
+
 	public function testUnassignedHandlerFallsBackToCandidateGroupsThenUsersThenRole(): void {
 		$rung = $this->ladder->resolveLadder(timer: $this->timer())['rungs'][0];
 

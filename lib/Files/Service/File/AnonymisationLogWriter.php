@@ -55,40 +55,18 @@ final class AnonymisationLogWriter {
 	 * carries the JSON-serialised sanitisation report when an Office document was
 	 * sanitised; non-Office runs leave `sanitization = null` (spec invariant).
 	 *
-	 * @param int                $fileId       The source file id (0 when absent) that keys the row.
-	 * @param string             $mimeType     The source MIME type, '' when unknown.
-	 * @param int                $replacements The number of substitutions applied, or of regions burned.
-	 * @param array<int, string> $stepsRan     The content-altering steps that ran.
-	 * @param SanitizationReport|null $sanitization The last sanitisation report, if any.
-	 * @param array<string, mixed>|null $profile The redaction profile of the run, if any.
-	 * @param array<string, mixed>|null $verification The run's irreversibility verdict, if any.
+	 * @param AnonymisationRunRecord $run What the run puts on its row.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
-	public function persist(
-		int $fileId,
-		string $mimeType,
-		int $replacements,
-		array $stepsRan,
-		?SanitizationReport $sanitization,
-		?array $profile,
-		?array $verification,
-	): void {
+	public function persist(AnonymisationRunRecord $run): void {
 		if ($this->redaction->records->anonymisationLogs === null) {
 			return;
 		}
 
-		$entity = new AnonymisationLog();
-		$entity->setFileId($fileId);
-		$entity->setMimeType($mimeType);
-		$entity->setEngine($this->resolveEngineName(mimeType: $mimeType));
-		$entity->setStatus(AnonymisationLog::STATUS_SUCCESS);
-		$entity->setReplacements($replacements);
-		$this->setDiagnostics(entity: $entity, mimeType: $mimeType, stepsRan: $stepsRan, sanitization: $sanitization);
-		$this->setRunRecords(entity: $entity, profile: $profile, verification: $verification);
-		$entity->setCreated(new DateTime());
+		$entity = $this->buildRow(run: $run);
 
 		try {
 			$this->redaction->records->anonymisationLogs->insert(entity: $entity);
@@ -101,26 +79,48 @@ final class AnonymisationLogWriter {
 	}//end persist()
 
 	/**
+	 * Build the log row of a run.
+	 *
+	 * @param AnonymisationRunRecord $run What the run puts on its row.
+	 *
+	 * @return AnonymisationLog The unsaved row.
+	 *
+	 * @spec openspec/specs/office-document-sanitization/spec.md
+	 */
+	private function buildRow(AnonymisationRunRecord $run): AnonymisationLog {
+		$entity = new AnonymisationLog();
+		$entity->setFileId($run->fileId);
+		$entity->setMimeType($run->mimeType);
+		$entity->setEngine($this->resolveEngineName(mimeType: $run->mimeType));
+		$entity->setStatus(AnonymisationLog::STATUS_SUCCESS);
+		$entity->setReplacements($run->replacements);
+		$this->setDiagnostics(entity: $entity, run: $run);
+		$this->setRunRecords(entity: $entity, run: $run);
+		$entity->setCreated(new DateTime());
+
+		return $entity;
+	}//end buildRow()
+
+	/**
 	 * Put the run's verdict and redaction profile, as JSON, on its log row.
 	 *
-	 * @param AnonymisationLog          $entity       The log row.
-	 * @param array<string, mixed>|null $profile      The redaction profile of the run, if any.
-	 * @param array<string, mixed>|null $verification The run's irreversibility verdict, if any.
+	 * @param AnonymisationLog       $entity The log row.
+	 * @param AnonymisationRunRecord $run    The run, with its profile and verdict if any.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
-	private function setRunRecords(AnonymisationLog $entity, ?array $profile, ?array $verification): void {
-		if ($profile !== null) {
-			$encodedProfile = json_encode(array_diff_key($profile, ['maskForms' => true]));
+	private function setRunRecords(AnonymisationLog $entity, AnonymisationRunRecord $run): void {
+		if ($run->profile !== null) {
+			$encodedProfile = json_encode(array_diff_key($run->profile, ['maskForms' => true]));
 			if (is_string($encodedProfile) === true) {
 				$entity->setProfile($encodedProfile);
 			}
 		}
 
-		if ($verification !== null) {
-			$encodedVerification = json_encode($verification);
+		if ($run->verification !== null) {
+			$encodedVerification = json_encode($run->verification);
 			if (is_string($encodedVerification) === true) {
 				$entity->setVerification($encodedVerification);
 			}
@@ -130,35 +130,47 @@ final class AnonymisationLogWriter {
 	/**
 	 * Set on a log row every step's outcome, the detector that ran and the sanitisation report.
 	 *
-	 * @param AnonymisationLog        $entity       The row.
-	 * @param string                  $mimeType     The logged MIME type.
-	 * @param array<int, string>      $stepsRan     The content-altering steps that ran.
-	 * @param SanitizationReport|null $sanitization The last sanitisation report, if any.
+	 * @param AnonymisationLog       $entity The row.
+	 * @param AnonymisationRunRecord $run    The run, with its MIME type, steps and report.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md
 	 */
-	private function setDiagnostics(AnonymisationLog $entity, string $mimeType, array $stepsRan, ?SanitizationReport $sanitization): void {
+	private function setDiagnostics(AnonymisationLog $entity, AnonymisationRunRecord $run): void {
 		// Every content-altering step: ran, skipped with the reason, or not-applicable (REQ-ADI-006).
-		$steps = json_encode((new PipelineSteps())->outcomes(ran: $stepsRan, mimeType: $mimeType));
+		$steps = json_encode((new PipelineSteps())->outcomes(ran: $run->stepsRan, mimeType: $run->mimeType));
 		if (is_string($steps) === true) {
 			$entity->setSteps($steps);
 		}
 
-		// The version record of the detection backend that ran (REQ-ADI-001).
-		$detector = $this->detectorRecord();
-		if ($detector !== null) {
-			$entity->setDetector($detector);
-		}
+		$this->setDetector(entity: $entity);
 
-		if ($sanitization === null) {
+		if ($run->sanitization === null) {
 			return;
 		}
 
-		$encoded = json_encode($sanitization->jsonSerialize());
+		$encoded = json_encode($run->sanitization->jsonSerialize());
 		if (is_string($encoded) === true) {
 			$entity->setSanitization($encoded);
 		}
 	}//end setDiagnostics()
+
+	/**
+	 * Set on a log row the version record of the detection backend that ran (REQ-ADI-001).
+	 *
+	 * @param AnonymisationLog $entity The row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+	 */
+	private function setDetector(AnonymisationLog $entity): void {
+		$detector = $this->detectorRecord();
+		if ($detector !== null) {
+			$entity->setDetector($detector);
+		}
+	}//end setDetector()
 
 	/**
 	 * The version record of the detection backend in effect, as JSON, with the
