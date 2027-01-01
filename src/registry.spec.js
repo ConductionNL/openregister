@@ -53,10 +53,6 @@ jest.mock('./views/migrationPack/MigrationPackDetail.vue', () => ({
 	__esModule: true,
 	default: { name: 'MigrationPackDetail' },
 }))
-jest.mock('./views/organisation/OrganisationsIndex.vue', () => ({
-	__esModule: true,
-	default: { name: 'OrganisationsIndex' },
-}))
 jest.mock('./views/application/ApplicationsIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'ApplicationsIndex' },
@@ -64,10 +60,6 @@ jest.mock('./views/application/ApplicationsIndex.vue', () => ({
 jest.mock('./views/application/ApplicationDetails.vue', () => ({
 	__esModule: true,
 	default: { name: 'ApplicationDetails' },
-}))
-jest.mock('./views/object/ObjectsIndex.vue', () => ({
-	__esModule: true,
-	default: { name: 'ObjectsIndex' },
 }))
 jest.mock('./views/search/SearchIndex.vue', () => ({
 	__esModule: true,
@@ -180,10 +172,8 @@ const EXPECTED = [
 	['SourcesIndex', 'SourcesIndex'],
 	['MigrationPacksIndex', 'MigrationPacksIndex'],
 	['MigrationPackDetail', 'MigrationPackDetail'],
-	['OrganisationsIndex', 'OrganisationsIndex'],
 	['ApplicationsIndex', 'ApplicationsIndex'],
 	['ApplicationDetails', 'ApplicationDetails'],
-	['ObjectsIndex', 'ObjectsIndex'],
 	['SearchIndex', 'SearchIndex'],
 	['FilesIndex', 'FilesIndex'],
 	['ConfigurationsIndex', 'ConfigurationsIndex'],

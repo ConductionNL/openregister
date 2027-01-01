@@ -5,7 +5,7 @@
 - [x] 1.3 nc-vue organisation columns: nothing to build. App cell widgets (`cellWidgets`), the built-in `badge` and registry-filled `below-header` slots already exist.
 - [x] 1.4 `objects`: declare as index on `/objects/:register?/:schema?` with `@route` register and schema; `objectDetail` as its detail page.
 - [x] 1.5 `organisation`: register a quota cell widget and an active-organisation banner, and declare the page as index over the organisations source with `status` (`badge`) and `quota` columns, the switch as a row action and the banner in `below-header`.
-- [ ] 1.6 Delete `ObjectsIndex`, `OrganisationsIndex` and their CSS, or reduce them to the widget a page mounts; update registry entries and specs.
+- [x] 1.6 Delete `ObjectsIndex`, `OrganisationsIndex` and their CSS, or reduce them to the widget a page mounts; update registry entries and specs.
 - [ ] 1.7 Tests: manifest assertions for both pages, unit tests for the new widgets, a Playwright check per page; screenshots in the PR.
 
 ## Notes for 1.5 (dd-7, 29 Dec 2026)
@@ -68,3 +68,5 @@ Next: confirm each against the sidebar and the detail page in a browser on the r
 ## Split for review (rc-7, 1 Jan 2027, third run)
 
 The branch was above the 2,000-line PR limit, so it ships in two PRs. This PR (feature/21665/declarative-pages-own-gap-1) carries the organisation and objects pages, their widgets and row actions. `OrganisationsIndex.vue` and `ObjectsIndex.vue` are back on this branch, still registered but routed nowhere, so this PR stays reviewable. The follow-up PR (feature/21665/remove-replaced-index-views, from this branch) deletes both again with their specs, snapshots and registry entries; it is a pure deletion. `ObjectsList.vue` and `ObjectDetails.vue` go in a third PR after the gap stories listed above.
+
+On feature/21665/remove-replaced-index-views: `ObjectsIndex` and `OrganisationsIndex` are deleted with their specs, snapshots and registry entries (1.6). `ObjectsList.vue` and `ObjectDetails.vue` remain for the third PR.

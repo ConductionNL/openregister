@@ -70,16 +70,12 @@ export default {
 	MigrationPackDetail: page(
 		() => import('./views/migrationPack/MigrationPackDetail.vue'),
 	),
-	OrganisationsIndex: page(
-		() => import('./views/organisation/OrganisationsIndex.vue'),
-	),
 	ApplicationsIndex: page(
 		() => import('./views/application/ApplicationsIndex.vue'),
 	),
 	ApplicationDetails: page(
 		() => import('./views/application/ApplicationDetails.vue'),
 	),
-	ObjectsIndex: page(() => import('./views/object/ObjectsIndex.vue')),
 	SearchIndex: page(() => import('./views/search/SearchIndex.vue')),
 	FilesIndex: page(() => import('./views/files/FilesIndex.vue')),
 	ConfigurationsIndex: page(
