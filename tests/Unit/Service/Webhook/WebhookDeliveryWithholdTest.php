@@ -31,6 +31,7 @@ use OCA\OpenRegister\Event\WebhookDeliveryRequestedEvent;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\Webhook\WebhookDeliveryWithhold;
 use OCA\OpenRegister\Service\WebhookDelivery;
+use OCA\OpenRegister\Service\WebhookDeliveryGuards;
 use OCA\OpenRegister\Service\WebhookDispatchServices;
 use OCA\OpenRegister\Service\WebhookEvent;
 use OCA\OpenRegister\Service\WebhookService;
@@ -306,7 +307,7 @@ class WebhookDeliveryWithholdTest extends TestCase {
 				mappingMapper: $this->createMock(type: MappingMapper::class),
 				mappingService: $this->createMock(type: MappingService::class)
 			),
-			dispatch: new WebhookDispatchServices(jobList: $this->createMock(type: IJobList::class), withhold: $hook),
+			dispatch: new WebhookDispatchServices(jobList: $this->createMock(type: IJobList::class), guards: new WebhookDeliveryGuards(withhold: $hook)),
 			logger: $logger
 		);
 

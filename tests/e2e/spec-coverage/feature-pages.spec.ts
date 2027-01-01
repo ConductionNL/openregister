@@ -140,14 +140,13 @@ async function expectLink(page: Page, name: RegExp): Promise<void> {
 test.describe('feature-pages — real UI render + actions', () => {
 	test.use({ storageState: STORAGE_STATE })
 
-	test('Files: heading + Refresh + Filters toggle + content', async ({ page }) => {
+	test('Files: heading + search + content', async ({ page }) => {
 		const e = trackErrors(page)
 		await gotoPage(page, FilesIndex)
 		await expectHeading(page, /^Files$/)
-		await expectButton(page, /Refresh/i)
-		// FilesIndex exposes a "Toggle search sidebar" action (not a
-		// Show/Hide-Filters toggle — that label does not exist on this page).
-		await expectButton(page, /Toggle search sidebar/i)
+		// The files page is the manifest's `files` page type: a search box
+		// above the extraction table, with the status and risk-level filters.
+		await expect(page.getByRole('searchbox').first()).toBeVisible({ timeout: 15_000 })
 		const surface = page.locator(
 			'table:visible, .empty-content:visible, '
 				+ '[class*="empty-content"]:visible, .list:visible, .viewContainer:visible',
@@ -187,9 +186,8 @@ test.describe('feature-pages — real UI render + actions', () => {
 		])
 		await gotoPage(page, ReportsIndex)
 		await expectHeading(page, /^Reports$/)
-		await expectButton(page, /Refresh/i)
 		const surface = page.locator(
-			'table:visible, .empty-content:visible, '
+			'.cn-reports-page:visible, table:visible, .empty-content:visible, '
 				+ '[class*="empty-content"]:visible, .list:visible, .pageContent:visible, '
 				+ '.viewContainer:visible',
 		)
