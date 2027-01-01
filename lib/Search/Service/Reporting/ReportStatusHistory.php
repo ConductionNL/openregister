@@ -46,8 +46,14 @@ class ReportStatusHistory {
 
 	/**
 	 * The metrics a status history section may take; all but count read `duration`.
+	 * `median` and `p90` interpolate as the spreadsheet PERCENTILE.INC rule does (ReportDistribution).
 	 */
-	public const METRICS = ['count', 'avg', 'sum', 'min', 'max'];
+	public const METRICS = ['count', 'avg', 'sum', 'min', 'max', 'median', 'p90'];
+
+	/**
+	 * The percentile rank of each percentile metric.
+	 */
+	private const PERCENTILE_RANKS = ['median' => 50.0, 'p90' => 90.0];
 
 	/**
 	 * The separator in a `transition` key.
@@ -309,7 +315,7 @@ class ReportStatusHistory {
 	}//end unitOf()
 
 	/**
-	 * A bucket's value: its count, or its durations measured in the unit.
+	 * A bucket's value: its count, or its durations measured in the unit (sum, min, max, average, median or P90).
 	 *
 	 * @param list<int>                                            $durations The durations in seconds.
 	 * @param array{groupBy: string|null, metric: string, unit: int} $plan      The plan.
@@ -329,6 +335,10 @@ class ReportStatusHistory {
 			'sum' => array_sum($durations),
 			'min' => min($durations),
 			'max' => max($durations),
+			'median', 'p90' => (new ReportDistribution())->percentile(
+				values: array_map(floatval(...), $durations),
+				rank: self::PERCENTILE_RANKS[$plan['metric']]
+			),
 			default => array_sum($durations) / count($durations),
 		};
 
