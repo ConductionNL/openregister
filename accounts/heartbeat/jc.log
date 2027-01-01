@@ -2658,3 +2658,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T15:54:19Z jc-3 run-end 30m reason:other: review queue left only a superseded Ruben PR (openregister#16621, needs close) and a PR needing 2 days of work; stories:ConductionNL/pipelinq#6510,ConductionNL/keepiq#2133
 2027-01-01T16:08:07Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T16:16:17Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T16:48:41Z jc-8 end ConductionNL/learniq#4639 endpoint PR #4647 open for review; page switch pushed on feature/4639/declarative-pages-g1-1-proctoring-review-queue, opens after #4647 merges
+2027-01-01T16:48:41Z jc-8 end ConductionNL/buildiq#2974 OpenSpec change pushed on feature/2974/declarative-pages-g13-agents-index; claim kept
+2027-01-01T16:48:41Z jc-8 end ConductionNL/pipelinq#6510 remaining slices found on main; story moved to in-review behind PR #6933
+2027-01-01T16:48:41Z jc-8 end ConductionNL/shillinq#5082 red gate 53 traced to the vendored schema; fixed by approved .github#1446, commented
+- 2027-01-01T16:48:41Z jc-8 run-end 33m reason:other: time used; openregister#21353 left (empty PR, only its author can close it) stories:ConductionNL/learniq#4639,ConductionNL/buildiq#2974,ConductionNL/pipelinq#6510,ConductionNL/shillinq#5082
