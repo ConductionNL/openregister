@@ -24,9 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
-use DateTimeImmutable;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\Register;
 
 /**
  * A negated relation test: no object of a schema points at this object and meets a condition.
@@ -94,9 +92,8 @@ final class ReportAbsentRelation {
 	/**
 	 * Whether no related object points at the object.
 	 *
-	 * @param array<int, array<string, true>> $linked The linked ids by test, as linkedIds() gives them.
-	 * @param int                             $index  The number of the test.
-	 * @param array<string, mixed>            $row    The object, as the row reader gives it.
+	 * @param array<string, true>|null $linked The ids linkedIds() found for this test; null when they were not read.
+	 * @param array<string, mixed>     $row    The object, as the row reader gives it.
 	 *
 	 * @return boolean
 	 *
@@ -106,14 +103,14 @@ final class ReportAbsentRelation {
 	 *
 	 * @spec openspec/changes/report-reader-not-exists/specs/rapportage-bi-export/spec.md
 	 */
-	public static function holds(array $linked, int $index, array $row): bool {
-		if (array_key_exists($index, $linked) === false) {
+	public static function holds(?array $linked, array $row): bool {
+		if ($linked === null) {
 			throw new InvalidArgumentException('NOT EXISTS is only supported in the condition of a metric or grouped section');
 		}
 
 		$id = ReportRowFields::valueOf(row: $row, field: '@self.uuid');
 
-		return is_string($id) === false || array_key_exists($id, $linked[$index]) === false;
+		return is_string($id) === false || array_key_exists($id, $linked) === false;
 	}//end holds()
 
 	/**
@@ -126,40 +123,66 @@ final class ReportAbsentRelation {
 	 *
 	 * @throws InvalidArgumentException When the link term is missing, given twice, or a term is empty.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) linkField() and restCondition() are pure parses.
+	 *
 	 * @spec openspec/changes/report-reader-not-exists/specs/rapportage-bi-export/spec.md
 	 */
 	public static function parse(string $schema, string $inner): self {
-		$link = null;
-		$rest = [];
+		$links = [];
+		$rest  = [];
 		foreach (preg_split('/\s+AND\s+/i', trim($inner)) as $term) {
-			$term = trim((string) $term);
-			if ($term === '') {
-				throw new InvalidArgumentException('NOT EXISTS '.$schema.' has an empty term');
-			}
-
-			if (preg_match(self::LINK_PATTERN, $term, $match) === 1) {
-				if ($link !== null) {
-					throw new InvalidArgumentException('NOT EXISTS '.$schema.' names the link to id twice');
-				}
-
-				$link = $match[1];
+			$field = self::linkField(schema: $schema, term: trim((string) $term));
+			if ($field === null) {
+				$rest[] = trim((string) $term);
 				continue;
 			}
 
-			$rest[] = $term;
+			$links[] = $field;
 		}
 
-		if ($link === null) {
-			throw new InvalidArgumentException('NOT EXISTS '.$schema.' needs a term such as `round = id` that links it to the object');
+		if (count($links) !== 1) {
+			throw new InvalidArgumentException('NOT EXISTS '.$schema.' needs exactly one term such as `round = id` that links it to the object');
 		}
 
-		$condition = null;
-		if ($rest !== []) {
-			$condition = new ReportCondition(condition: implode(' AND ', $rest));
-		}
-
-		return new self(schema: $schema, link: $link, rest: $condition);
+		return new self(schema: $schema, link: $links[0], rest: self::restCondition(terms: $rest));
 	}//end parse()
+
+	/**
+	 * The terms besides the link as one condition, or null when there are none.
+	 *
+	 * @param list<string> $terms The terms.
+	 *
+	 * @return ReportCondition|null
+	 */
+	private static function restCondition(array $terms): ?ReportCondition {
+		if ($terms === []) {
+			return null;
+		}
+
+		return new ReportCondition(condition: implode(' AND ', $terms));
+	}//end restCondition()
+
+	/**
+	 * The property a `<link> = id` term names, or null for any other term.
+	 *
+	 * @param string $schema The related schema, for the message.
+	 * @param string $term   One term of the test.
+	 *
+	 * @return string|null
+	 *
+	 * @throws InvalidArgumentException When the term is empty.
+	 */
+	private static function linkField(string $schema, string $term): ?string {
+		if ($term === '') {
+			throw new InvalidArgumentException('NOT EXISTS '.$schema.' has an empty term');
+		}
+
+		if (preg_match(self::LINK_PATTERN, $term, $match) === 1) {
+			return $match[1];
+		}
+
+		return null;
+	}//end linkField()
 
 	/**
 	 * The fields of the related schema the test reads, for the read guard.
@@ -175,32 +198,23 @@ final class ReportAbsentRelation {
 	/**
 	 * The ids of the counted objects that a readable related object points at and that meets the rest.
 	 *
-	 * @param ReportRowReader   $reader   Reads the related objects with the caller's rights.
-	 * @param Register          $register The register of the section.
-	 * @param array<string, mixed> $context `today` (DateTimeImmutable) and `reader` (string|null).
+	 * @param ReportAbsentContext $context The reader's rights, the register and the render date.
 	 *
 	 * @return array<string, true> The linked ids, as keys.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationPaths::relatedId() is a pure read of a value.
+	 *
 	 * @spec openspec/changes/report-reader-not-exists/specs/rapportage-bi-export/spec.md
 	 */
-	public function linkedIds(ReportRowReader $reader, Register $register, array $context): array {
-		[$related, $schema] = $reader->pair(registerRef: (string) $register->getId(), schemaRef: $this->schema);
-		$paths  = new ReportRelationPaths(reader: $reader);
-		$source = (new ReportRelationSource(register: $related, schema: $schema))->reading(fields: $this->fields());
-		$rows   = $reader->rows(register: $related, schema: $schema, filter: [], fields: $paths->sourceFields(fields: $this->fields()));
-		$rows   = iterator_to_array($rows, false);
-		if ($source->paths() !== []) {
-			$rows = $paths->fill(source: $source, rows: $rows);
-		}
-
-		$rest   = $this->rest?->forReader(reader: $context['reader']);
+	public function linkedIds(ReportAbsentContext $context): array {
+		$rest   = $this->rest?->forReader(reader: $context->reader);
 		$linked = [];
-		foreach ($rows as $row) {
-			if ($rest !== null && $rest->matches(row: $row, today: $context['today']) === false) {
+		foreach ($this->relatedRows(context: $context) as $row) {
+			if ($rest !== null && $rest->matches(row: $row, today: $context->today) === false) {
 				continue;
 			}
 
-			$id = self::idOf(value: ($row[$this->link] ?? null));
+			$id = ReportRelationPaths::relatedId(value: ($row[$this->link] ?? null));
 			if ($id !== null) {
 				$linked[$id] = true;
 			}
@@ -210,21 +224,25 @@ final class ReportAbsentRelation {
 	}//end linkedIds()
 
 	/**
-	 * The id a link property holds: a uuid string, or an object with `id` or `uuid`.
+	 * The related objects the reader may read, with the relation paths of the terms filled in.
 	 *
-	 * @param mixed $value The link property's value.
+	 * @param ReportAbsentContext $context The reader's rights, the register and the render date.
 	 *
-	 * @return string|null
+	 * @return list<array<string, mixed>>
 	 */
-	private static function idOf(mixed $value): ?string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? $value['uuid'] ?? null);
+	private function relatedRows(ReportAbsentContext $context): array {
+		$reader = $context->rows;
+		[$related, $schema] = $reader->pair(registerRef: (string) $context->register->getId(), schemaRef: $this->schema);
+		$paths  = new ReportRelationPaths(reader: $reader);
+		$source = (new ReportRelationSource(register: $related, schema: $schema))->reading(fields: $this->fields());
+		$rows   = iterator_to_array(
+			$reader->rows(register: $related, schema: $schema, filter: [], fields: $paths->sourceFields(fields: $this->fields())),
+			false
+		);
+		if ($source->paths() === []) {
+			return $rows;
 		}
 
-		if (is_string($value) === false || $value === '') {
-			return null;
-		}
-
-		return $value;
-	}//end idOf()
+		return $paths->fill(source: $source, rows: $rows);
+	}//end relatedRows()
 }//end class

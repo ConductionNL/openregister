@@ -258,7 +258,7 @@ final class ReportCondition {
 	 */
 	private function evaluate(array $node, ReportConditionSubject $subject): bool {
 		return match ($node['op']) {
-			'ABSENT' => ReportAbsentRelation::holds(linked: $this->linked, index: $node['index'], row: $subject->row),
+			'ABSENT' => ReportAbsentRelation::holds(linked: ($this->linked[$node['index']] ?? null), row: $subject->row),
 			'AND' => $this->evaluate(node: $node['left'], subject: $subject) === true
 				&& $this->evaluate(node: $node['right'], subject: $subject) === true,
 			'OR' => $this->evaluate(node: $node['left'], subject: $subject) === true

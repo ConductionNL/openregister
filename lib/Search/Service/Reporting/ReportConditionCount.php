@@ -165,10 +165,10 @@ class ReportConditionCount {
 		}
 
 		[$register] = $this->reader->pair(registerRef: $scope->source->register, schemaRef: $scope->source->schema);
-		$context    = ['today' => $scope->today(), 'reader' => $this->readerId()];
+		$context    = new ReportAbsentContext(rows: $this->reader, register: $register, today: $scope->today(), reader: $this->readerId());
 		$linked     = [];
 		foreach ($relations as $index => $relation) {
-			$linked[$index] = $relation->linkedIds(reader: $this->reader, register: $register, context: $context);
+			$linked[$index] = $relation->linkedIds(context: $context);
 		}
 
 		return $linked;
