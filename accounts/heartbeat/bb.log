@@ -3346,3 +3346,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T06:01:09Z bb-7 run-end 41m reason:other: run time used stories:ConductionNL/decidiq#3649,ConductionNL/decidiq#3706
 2027-01-01T05:58:24Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T06:05:06Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2027-01-01T06:11:14Z bb-4 run-end 12m reason:other: auto mode refused review-queue.py post for filinq#3493 (APPROVE body with marker line); review unclaimed stories:none
