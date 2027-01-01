@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "Kon de koppeling niet starten. Controleer de provider en probeer het opnieuw.",
     "Council Role" : "Rol in de raad",
     "Count" : "Aantal",
-    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min of max; count als het leeg is. count_distinct telt de verschillende waarden van het veld.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min, max of sumexpr; count als het leeg is. count_distinct telt de verschillende waarden van het veld; sumexpr telt de expressie van het onderdeel op over zijn objecten.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min of max; count als het leeg is.",
     "Counted from Easter" : "Geteld vanaf Pasen",
     "Counting objects..." : "Objecten tellen...",
