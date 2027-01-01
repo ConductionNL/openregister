@@ -333,19 +333,28 @@ class ReportStatusHistory {
 			return null;
 		}
 
-		$seconds = match ($plan['metric']) {
+		return round(self::secondsOf(durations: $durations, metric: $plan['metric']) / (float)$plan['unit'], 4);
+	}//end measure()
+
+	/**
+	 * The durations folded into one figure in seconds: sum, min, max, median, P90 or, by default, the average.
+	 *
+	 * @param non-empty-list<int> $durations The durations in seconds.
+	 * @param string              $metric    One of METRICS other than count.
+	 *
+	 * @return float
+	 *
+	 * @spec openspec/changes/report-status-history-percentiles/specs/rapportage-bi-export/spec.md#requirement-a-status-history-section-may-take-the-median-and-p90-of-the-time-per-status
+	 */
+	private static function secondsOf(array $durations, string $metric): float {
+		return (float)match ($metric) {
 			'sum' => array_sum($durations),
 			'min' => min($durations),
 			'max' => max($durations),
-			'median', 'p90' => (new ReportDistribution())->percentile(
-				values: array_map(floatval(...), $durations),
-				rank: self::PERCENTILE_RANKS[$plan['metric']]
-			),
+			'median', 'p90' => (new ReportDistribution())->percentile(values: array_map(floatval(...), $durations), rank: self::PERCENTILE_RANKS[$metric]),
 			default => array_sum($durations) / count($durations),
 		};
-
-		return round((float)$seconds / (float)$plan['unit'], 4);
-	}//end measure()
+	}//end secondsOf()
 
 	/**
 	 * A transition's group key; '' for a total.
