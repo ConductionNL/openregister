@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-01T08:52:48Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-01T09:23:26Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
 ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
-ConductionNL/pipelinq#6814	7228b950e826c930fac4e42f07366742dd3bf486	-	2027-01-01	feature/test-coverage<-feature/6585/cov-unit-contactmomenten-rc8	test(contactmomenten): a contactmoment keeps its channel metadata (slice of #658	review
-ConductionNL/shillinq#5490	63ad313fa27af843fb5d68958905708f7a97c86f	-	2027-01-01	feature/test-coverage<-feature/5482/risky-tests-uses-class	test: list the classes 13 unit tests use, so none is risky	review
+ConductionNL/larpinq#1772	13121111b2c9b942cad91f52cb244e116023159d	-	2027-01-01	main<-feature/promote/refactoring-20270101-0917	feat: promote feature/refactoring (snapshot 20270101-0917)	review
+ConductionNL/larpinq#1773	973f1cfeff3e03f94820c0c6b057f085d440a12d	-	2027-01-01	main<-feature/promote/test-coverage-20270101-0917	feat: promote feature/test-coverage (snapshot 20270101-0917)	review
