@@ -201,7 +201,7 @@ final class JourneyRepeatingCommit {
 			return self::keptOutcome(uuids: $uuids);
 		}
 
-		$answer = $this->submits->submit(submission: self::onceSubmission(once: $once, step: $step, uuids: $uuids));
+		$answer = $this->submits->submit(submission: self::onceSubmission(step: $step, writes: ['once' => $once, 'uuids' => $uuids]));
 
 		return self::onceOutcome(answer: $answer);
 	}//end commitOnce()
@@ -209,13 +209,14 @@ final class JourneyRepeatingCommit {
 	/**
 	 * The submission of the writes that do not repeat: the step's answers without item fields as payload.
 	 *
-	 * @param array<string, array<string, mixed>> $once  The writes by name.
-	 * @param JourneyStepCommit                   $step  The step.
-	 * @param array<string, string>               $uuids The stamped ids by write name.
+	 * @param JourneyStepCommit $step   The step.
+	 * @param array{once: array<string, array<string, mixed>>, uuids: array<string, string>} $writes The writes by
+	 *        name and their stamped ids.
 	 *
 	 * @return FormSubmission
 	 */
-	private static function onceSubmission(array $once, JourneyStepCommit $step, array $uuids): FormSubmission {
+	private static function onceSubmission(JourneyStepCommit $step, array $writes): FormSubmission {
+		['once' => $once, 'uuids' => $uuids] = $writes;
 		return new FormSubmission(
 			writes: array_values($once),
 			payload: self::withoutItemFields(answers: $step->answers),
@@ -330,20 +331,20 @@ final class JourneyRepeatingCommit {
 
 		$write = $this->itemTarget->itemWrite(repeat: $repeat, target: $target);
 
-		return $this->submitItem(submission: self::itemSubmission(repeat: $repeat, step: $step, write: $write, uuid: $uuid));
+		return $this->submitItem(submission: self::itemSubmission(step: $step, item: ['repeat' => $repeat, 'write' => $write, 'uuid' => $uuid]));
 	}//end commitItem()
 
 	/**
 	 * The submission of one item: its write, the step's answers plus the item's fields, and its stamped id.
 	 *
-	 * @param JourneyRepeatItem    $repeat The repeating write, its name and the item.
-	 * @param JourneyStepCommit    $step   The step.
-	 * @param array<string, mixed> $write  The item's write, aimed at its target.
-	 * @param string|null          $uuid   The item's stamped id, if any.
+	 * @param JourneyStepCommit $step The step.
+	 * @param array{repeat: JourneyRepeatItem, write: array<string, mixed>, uuid: string|null} $item The repeating
+	 *        write with its name and item, the item's write aimed at its target, and its stamped id.
 	 *
 	 * @return FormSubmission
 	 */
-	private static function itemSubmission(JourneyRepeatItem $repeat, JourneyStepCommit $step, array $write, ?string $uuid): FormSubmission {
+	private static function itemSubmission(JourneyStepCommit $step, array $item): FormSubmission {
+		['repeat' => $repeat, 'write' => $write, 'uuid' => $uuid] = $item;
 		return new FormSubmission(
 			writes: [$write],
 			payload: array_merge(self::withoutItemFields(answers: $step->answers), self::itemFields(item: $repeat->item->values)),
