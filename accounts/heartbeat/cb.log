@@ -2582,3 +2582,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T15:52:16Z cb-3 budget-stop n/a/99
 2027-01-01T15:58:36Z cb-4 budget-stop n/a/99
 2027-01-01T16:07:03Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T16:12:44Z cb-5 end ConductionNL/buildiq#2972 progress comment posted (store/items route and gate-69 custom-page ratchet still open); humaniq#2187 unclaimed, already approved at head by another reviewer, psalm/phpmd/phpunit red and not compared with main
+- 2027-01-01T16:12:44Z cb-5 run-end 35m reason:other: week budget 99% per stale USAGE row, two items touched, no story claimed stories:ConductionNL/buildiq#2972
+- 2027-01-01T16:13:39Z cb-6 budget-stop n/a/99
+- 2027-01-01T16:13:39Z cb-6 run-end 0m reason:other: budget-stop, week at 99% (limit 98%) stories:none
