@@ -26,9 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Form;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\ScalarText;
-use OCA\OpenRegister\Service\Schemas\OrderingOperator;
-
 /**
  * Applies the operators of `$defs.visibleWhen.op` to two values.
  *
@@ -85,7 +82,11 @@ class ConditionOperatorComparer {
 	 * @return string Its comparison form.
 	 */
 	private function normalise(mixed $value): string {
-		return (ScalarText::of(value: $value) ?? '');
+		return match (true) {
+			is_bool($value) => var_export($value, true),
+			is_scalar($value) => (string)$value,
+			default => '',
+		};
 	}//end normalise()
 
 	/**
@@ -102,7 +103,15 @@ class ConditionOperatorComparer {
 			return false;
 		}
 
-		return OrderingOperator::holds(operator: (string)$condition['op'], pair: [(float)$actual, (float)$expected]);
+		$left  = (float)$actual;
+		$right = (float)$expected;
+
+		return match ((string)$condition['op']) {
+			'gt' => $left > $right,
+			'gte' => $left >= $right,
+			'lt' => $left < $right,
+			default => $left <= $right,
+		};
 	}//end ordered()
 
 	/**

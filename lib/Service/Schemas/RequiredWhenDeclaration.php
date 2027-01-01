@@ -351,7 +351,7 @@ final class RequiredWhenDeclaration {
 			return false;
 		}
 
-		return OrderingOperator::holds(operator: $operator, pair: $pair);
+		return self::ordered(operator: $operator, pair: $pair);
 	}//end compare()
 
 	/**
@@ -365,6 +365,24 @@ final class RequiredWhenDeclaration {
 	private static function equals(mixed $actual, mixed $expected): bool {
 		return $actual === $expected || self::text(value: $actual) === self::text(value: $expected);
 	}//end equals()
+
+	/**
+	 * Whether an ordering operator holds between two orderable sides.
+	 *
+	 * @param string                   $operator The ordering operator: gt, gte, lt or lte.
+	 * @param array{0: float, 1: float} $pair     The object's side and the condition's side.
+	 *
+	 * @return bool Whether the ordering holds.
+	 */
+	private static function ordered(string $operator, array $pair): bool {
+		[$left, $right] = $pair;
+		return match ($operator) {
+			'gt' => $left > $right,
+			'gte' => $left >= $right,
+			'lt' => $left < $right,
+			default => $left <= $right,
+		};
+	}//end ordered()
 
 	/**
 	 * Both sides as numbers, or as moments when both are dates; null when they cannot be ordered.
