@@ -7404,8 +7404,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	}//end crossTableTemplate()
 
 	/**
-	 * Scan every candidate table, MAGIC_TABLE_SCAN_CHUNK_SIZE at a time; a uuid is looked for in the
-	 * _uuid columns of all of them before any other column is tried.
+	 * Scan every candidate table, MAGIC_TABLE_SCAN_CHUNK_SIZE at a time; a uuid held in a _uuid
+	 * column wins over any other column's match ({@see self::scanForUuid()}).
 	 *
 	 * @param array<string, array{registerId: int|string, schemaId: int|string}> $candidates The live tables in scope.
 	 * @param MagicCrossTableHit                                                 $template   The identifier and flags of the lookup.
@@ -7413,17 +7413,98 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}|null The first readable hit, or null.
 	 */
 	private function scanMagicTables(array $candidates, MagicCrossTableHit $template): ?array {
-		foreach ($this->identifierPasses(identifier: (string)$template->identifier) as $uuidOnly) {
-			foreach (array_chunk($candidates, self::MAGIC_TABLE_SCAN_CHUNK_SIZE, true) as $chunk) {
-				$found = $this->findInMagicTableChunk(chunk: $chunk, template: $template, uuidOnly: $uuidOnly);
-				if ($found !== null) {
-					return $found;
-				}
+		$chunks = array_chunk($candidates, self::MAGIC_TABLE_SCAN_CHUNK_SIZE, true);
+		if (Uuid::isValid((string)$template->identifier) === true) {
+			return $this->scanForUuid(chunks: $chunks, template: $template);
+		}
+
+		return $this->anyColumnPass(chunks: $chunks, template: $template);
+	}//end scanMagicTables()
+
+	/**
+	 * Scan for a uuid in one ranked pass: a row holding it in `_uuid` wins over a row
+	 * whose id, slug or uri merely equals it, whichever chunk either sits in.
+	 *
+	 * A miss reads every chunk once instead of twice. Only when a located row could
+	 * not be read does the any-column pass run again, so an unreadable uuid holder
+	 * cannot hide a readable slug holder in the same chunk.
+	 *
+	 * @param array<int, array<string, array{registerId: int|string, schemaId: int|string}>> $chunks   The live tables in scope, chunked.
+	 * @param MagicCrossTableHit                                                             $template The identifier and flags of the lookup.
+	 *
+	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}|null The first readable hit, or null.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function scanForUuid(array $chunks, MagicCrossTableHit $template): ?array {
+		$pass = $this->rankedPass(chunks: $chunks, template: $template);
+		if ($pass['found'] !== null || $pass['unreadable'] === false) {
+			return $pass['found'];
+		}
+
+		return $this->anyColumnPass(chunks: $chunks, template: $template);
+	}//end scanForUuid()
+
+	/**
+	 * One ranked read of every chunk: the uuid holder at once, else the first other match.
+	 *
+	 * @param array<int, array<string, array{registerId: int|string, schemaId: int|string}>> $chunks   The live tables in scope, chunked.
+	 * @param MagicCrossTableHit                                                             $template The identifier and flags of the lookup.
+	 *
+	 * @return array{found: array|null, unreadable: bool} The answer, and whether a located row could not be read.
+	 */
+	private function rankedPass(array $chunks, MagicCrossTableHit $template): array {
+		$pass = ['found' => null, 'unreadable' => false];
+		foreach ($chunks as $chunk) {
+			$hit = $this->rankedChunkHit(chunk: $chunk, template: $template);
+			if ($hit['rank'] === 0 && $hit['found'] !== null) {
+				return ['found' => $hit['found'], 'unreadable' => false];
+			}
+
+			$pass['unreadable'] = ($pass['unreadable'] || $hit['unreadable']);
+			$pass['found']    ??= $hit['found'];
+		}
+
+		return $pass;
+	}//end rankedPass()
+
+	/**
+	 * The best-ranked row of one chunk, resolved, or null when the chunk holds no match.
+	 *
+	 * @param array<string, array{registerId: int|string, schemaId: int|string}> $chunk    The chunk's tables.
+	 * @param MagicCrossTableHit                                                 $template The identifier and flags of the lookup.
+	 *
+	 * @return array{found: array|null, rank: int, unreadable: bool} The resolved row or null, its rank, and whether a located row could not be read.
+	 */
+	private function rankedChunkHit(array $chunk, MagicCrossTableHit $template): array {
+		$probe   = new MagicIdentifierProbe(identifier: (string)$template->identifier, includeDeleted: $template->includeDeleted, rankUuid: true);
+		$located = $this->locateIdentifierInMagicTables(tables: array_keys($chunk), probe: $probe);
+		if ($located === null) {
+			return ['found' => null, 'rank' => 1, 'unreadable' => false];
+		}
+
+		$found = $this->resolveLocated(template: $template, located: $located + $chunk[$located['table']]);
+		return ['found' => $found, 'rank' => ($located['rank'] ?? 1), 'unreadable' => ($found === null)];
+	}//end rankedChunkHit()
+
+	/**
+	 * Read every chunk matching any column, and return the first readable hit.
+	 *
+	 * @param array<int, array<string, array{registerId: int|string, schemaId: int|string}>> $chunks   The live tables in scope, chunked.
+	 * @param MagicCrossTableHit                                                             $template The identifier and flags of the lookup.
+	 *
+	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}|null The hit, or null.
+	 */
+	private function anyColumnPass(array $chunks, MagicCrossTableHit $template): ?array {
+		foreach ($chunks as $chunk) {
+			$found = $this->findInMagicTableChunk(chunk: $chunk, template: $template);
+			if ($found !== null) {
+				return $found;
 			}
 		}
 
 		return null;
-	}//end scanMagicTables()
+	}//end anyColumnPass()
 
 	/**
 	 * The passes of a cross-table lookup: a uuid first by the _uuid column only, then by every column.
@@ -7783,6 +7864,18 @@ class MagicMapper extends AbstractObjectMapper implements
 			return null;
 		}
 
+		return $this->resolveLocated(template: $template, located: $located + $chunk[$located['table']]);
+	}//end findInMagicTableChunk()
+
+	/**
+	 * Fetch and resolve the row a locate query named, or null when it cannot be read.
+	 *
+	 * @param MagicCrossTableHit $template The identifier and flags of the lookup.
+	 * @param array              $located  The located table and row id, with the registerId and schemaId owning the table.
+	 *
+	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}|null The answer, or null.
+	 */
+	private function resolveLocated(MagicCrossTableHit $template, array $located): ?array {
 		$hit = $this->hitForLocated(template: $template, located: $located);
 		$row = $this->fetchMagicRowById(hit: $hit);
 		if ($row === null) {
@@ -7791,8 +7884,9 @@ class MagicMapper extends AbstractObjectMapper implements
 			return null;
 		}
 
-		return $this->resolveCrossTableHit(hit: $this->hitWithRow(hit: $hit, found: ($chunk[$located['table']] + ['row' => $row])));
-	}//end findInMagicTableChunk()
+		$owner = ['registerId' => $located['registerId'], 'schemaId' => $located['schemaId'], 'row' => $row];
+		return $this->resolveCrossTableHit(hit: $this->hitWithRow(hit: $hit, found: $owner));
+	}//end resolveLocated()
 
 	/**
 	 * Copy the lookup template and point it at the located table row.
@@ -8277,7 +8371,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			// per-table probe for THIS chunk only, so a single bad table cannot hide the
 			// other live tables in the chunk.
 			$this->logLocateUnionFailure(branchCount: count($branches), error: $e);
-			return $this->locateIdentifierPerTable(tables: $tables, probe: $probe);
+			return $this->locatePerTable(tables: $tables, probe: $probe);
 		}
 
 		return self::identifierHit(row: $row);
@@ -8337,7 +8431,12 @@ class MagicMapper extends AbstractObjectMapper implements
 			return null;
 		}
 
-		return ['table' => (string)$hitTable, 'id' => (int)$hitId];
+		$rank = self::rowValue(row: $row, lower: 'hit_rank', upper: 'HIT_RANK');
+		if ($rank === null) {
+			return ['table' => (string)$hitTable, 'id' => (int)$hitId];
+		}
+
+		return ['table' => (string)$hitTable, 'id' => (int)$hitId, 'rank' => (int)$rank];
 	}//end identifierHit()
 
 	/**
@@ -8373,19 +8472,49 @@ class MagicMapper extends AbstractObjectMapper implements
 		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 		$quote      = fn (string $name): string => $this->quoteIdentifier(name: $name, isPostgres: $isPostgres);
 
-		[$idCol, $where] = $this->identifierWhere(quote: $quote, probe: $probe);
+		[$selected, $where] = $this->identifierSelectAndWhere(quote: $quote, probe: $probe);
 
 		return array_map(
 			fn (string $tableName): string => sprintf(
-				"(SELECT '%s' AS src_table, %s AS hit_id FROM %s WHERE %s)",
+				"(SELECT '%s' AS src_table, %s FROM %s WHERE %s)",
 				$tableName,
-				$idCol,
+				$selected,
 				$quote($this->getTablePrefix() . $tableName),
 				$where
 			),
 			self::strictMagicTableNames(tables: $tables)
 		);
 	}//end identifierUnionBranches()
+
+	/**
+	 * The select list after src_table (the id, and the rank of a ranked probe) and the WHERE clause of a locate branch.
+	 *
+	 * @param callable             $quote Quotes an identifier for the platform.
+	 * @param MagicIdentifierProbe $probe What to look for.
+	 *
+	 * @return array{0: string, 1: string} The select list and the WHERE clause.
+	 */
+	private function identifierSelectAndWhere(callable $quote, MagicIdentifierProbe $probe): array {
+		[$idCol, $where] = $this->identifierWhere(quote: $quote, probe: $probe);
+
+		return [$idCol . ' AS hit_id' . self::rankSelect(quote: $quote, probe: $probe), $where];
+	}//end identifierSelectAndWhere()
+
+	/**
+	 * The rank column of a ranked branch, which puts a `_uuid` match first; empty for other probes.
+	 *
+	 * @param callable             $quote Quotes an identifier for the platform.
+	 * @param MagicIdentifierProbe $probe What to look for.
+	 *
+	 * @return string The select-list fragment.
+	 */
+	private static function rankSelect(callable $quote, MagicIdentifierProbe $probe): string {
+		if ($probe->rankUuid === false) {
+			return '';
+		}
+
+		return sprintf(', CASE WHEN %s = ? THEN 0 ELSE 1 END AS hit_rank', $quote(self::METADATA_PREFIX . 'uuid'));
+	}//end rankSelect()
 
 	/**
 	 * The names that match the strict magic table pattern, in their order; every other name is dropped.
@@ -8442,9 +8571,10 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function runIdentifierUnion(array $branches, MagicIdentifierProbe $probe): mixed {
-		$stmt = $this->db->prepare(implode(' UNION ALL ', $branches) . ' LIMIT 1');
+		$stmt = $this->db->prepare(self::identifierUnionSql(branches: $branches, probe: $probe));
 
-		$parameterCount = (4 * count($branches));
+		$perBranch      = (4 + (int)$probe->rankUuid);
+		$parameterCount = ($perBranch * count($branches));
 		for ($position = 1; $position <= $parameterCount; $position++) {
 			[$value, $type] = $this->probeBinding(probe: $probe, position: $position);
 			$stmt->bindValue($position, $value, $type);
@@ -8458,6 +8588,23 @@ class MagicMapper extends AbstractObjectMapper implements
 	}//end runIdentifierUnion()
 
 	/**
+	 * The locate SQL: the union with LIMIT 1, ordered by rank first for a ranked probe.
+	 *
+	 * @param string[]             $branches The union branches.
+	 * @param MagicIdentifierProbe $probe    What to look for.
+	 *
+	 * @return string The SQL.
+	 */
+	private static function identifierUnionSql(array $branches, MagicIdentifierProbe $probe): string {
+		$union = implode(' UNION ALL ', $branches);
+		if ($probe->rankUuid === true) {
+			return 'SELECT * FROM (' . $union . ') ranked_hits ORDER BY hit_rank LIMIT 1';
+		}
+
+		return $union . ' LIMIT 1';
+	}//end identifierUnionSql()
+
+	/**
 	 * The value and PDO type bound at one position of the identifier union.
 	 *
 	 * @param MagicIdentifierProbe $probe    What to look for.
@@ -8468,7 +8615,11 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function probeBinding(MagicIdentifierProbe $probe, int $position): array {
-		$slot = ($position % 4);
+		$slot = self::bindingSlot(probe: $probe, position: $position);
+		if ($slot < 0) {
+			return [$probe->identifier, IQueryBuilder::PARAM_STR];
+		}
+
 		if ($slot === 1) {
 			return [$probe->idParam, IQueryBuilder::PARAM_INT];
 		}
@@ -8479,6 +8630,30 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		return [$probe->otherParam(), IQueryBuilder::PARAM_STR];
 	}//end probeBinding()
+
+	/**
+	 * Which value a placeholder takes: 1 the id, 2 the identifier, 3 or 0 slug and uri, -1 the rank's uuid.
+	 *
+	 * A ranked branch has five placeholders, the rank's uuid in its select list first and then the
+	 * four WHERE values, so its slots 2, 3, 4 and 0 map onto the plain slots 1, 2, 3 and 3.
+	 *
+	 * @param MagicIdentifierProbe $probe    What to look for.
+	 * @param int                  $position The 1-based placeholder position.
+	 *
+	 * @return int The slot.
+	 */
+	private static function bindingSlot(MagicIdentifierProbe $probe, int $position): int {
+		if ($probe->rankUuid === false) {
+			return ($position % 4);
+		}
+
+		$slot = ($position % 5);
+		if ($slot === 1) {
+			return -1;
+		}
+
+		return (($slot + 3) % 4);
+	}//end bindingSlot()
 
 	/**
 	 * Locate an identifier by probing each magic table separately (chunk fallback).
@@ -8511,6 +8686,42 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		return null;
 	}//end locateIdentifierPerTable()
+
+	/**
+	 * The per-table fallback of a chunk whose union failed, ranked when the probe is.
+	 *
+	 * @param string[]             $tables Unprefixed magic table names to probe.
+	 * @param MagicIdentifierProbe $probe  What to look for.
+	 *
+	 * @return array{table: string, id: int, rank?: int}|null The matching table and row id, or null.
+	 */
+	private function locatePerTable(array $tables, MagicIdentifierProbe $probe): ?array {
+		if ($probe->rankUuid === true) {
+			return $this->locateRankedPerTable(tables: $tables, probe: $probe);
+		}
+
+		return $this->locateIdentifierPerTable(tables: $tables, probe: $probe);
+	}//end locatePerTable()
+
+	/**
+	 * The per-table probe of a ranked lookup: there is no shared ORDER BY, so look for the uuid holder first, then any match.
+	 *
+	 * @param string[]             $tables Unprefixed magic table names to probe.
+	 * @param MagicIdentifierProbe $probe  The ranked probe.
+	 *
+	 * @return array{table: string, id: int, rank: int}|null The matching table, row id and rank, or null.
+	 */
+	private function locateRankedPerTable(array $tables, MagicIdentifierProbe $probe): ?array {
+		foreach ([0 => true, 1 => false] as $rank => $uuidOnly) {
+			$pass  = new MagicIdentifierProbe(identifier: $probe->identifier, includeDeleted: $probe->includeDeleted, uuidOnly: $uuidOnly);
+			$found = $this->locateIdentifierPerTable(tables: $tables, probe: $pass);
+			if ($found !== null) {
+				return $found + ['rank' => $rank];
+			}
+		}
+
+		return null;
+	}//end locateRankedPerTable()
 
 	/**
 	 * Log that a table could not be searched for an identifier and was skipped.
@@ -10302,6 +10513,22 @@ class MagicMapper extends AbstractObjectMapper implements
 	public function organisationBoundaryHasCrossOrganisationBranch(Schema $schema): bool {
 		return $this->organisationBoundary()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema);
 	}//end organisationBoundaryHasCrossOrganisationBranch()
+
+	/**
+	 * The rows the caller's conditional `crossOrganisation` rules admit, as SQL.
+	 *
+	 * @param Schema $schema The schema being read.
+	 *
+	 * @return string|null The branch predicate, or null when no rule renders.
+	 *
+	 * @see MagicRbacHandler::getCrossOrganisationBranchSql()
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-multi-tenancy-integration-with-scopes
+	 */
+	#[\Override]
+	public function organisationBoundaryCrossOrganisationBranchSql(Schema $schema): ?string {
+		return $this->slots()->rbacHandler->getCrossOrganisationBranchSql(schema: $schema);
+	}//end organisationBoundaryCrossOrganisationBranchSql()
 
 	/**
 	 * Whether a default list read waives the organisation boundary for this

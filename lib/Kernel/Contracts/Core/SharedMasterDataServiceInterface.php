@@ -20,9 +20,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
+use OCA\OpenRegister\Service\DeclaredPair;
+use OCA\OpenRegister\Service\DeclaredRow;
 
 /**
  * Declares only what callers outside the component use of SharedMasterDataService; the rest
