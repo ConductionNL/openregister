@@ -59,8 +59,8 @@ final class MagicAccessPredicateRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(10, $declared);
+		$this->assertCount(11, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
-		$this->assertCount(10, (new ReflectionClass(MagicAccessPredicateInterface::class))->getMethods());
+		$this->assertCount(11, (new ReflectionClass(MagicAccessPredicateInterface::class))->getMethods());
 	}
 }

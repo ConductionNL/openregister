@@ -18,7 +18,7 @@ use OCA\OpenRegister\Service\Photos\PhotoExifCache;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport;
 use OCA\OpenRegister\Service\Settings\SettingsDirectory;
-use OCA\OpenRegister\BackgroundJob\PhotoGpsSweepJob;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PhotoGpsSweepJobHandle;
 use OCP\App\IAppManager;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
@@ -70,7 +70,7 @@ final class ConfigurationSettingsHandlerPhotosTest extends TestCase {
 	 */
 	public function testTurningTheSwitchOnQueuesTheGpsSweep(): void {
 		$jobs = $this->createMock(type: IJobList::class);
-		$jobs->expects($this->once())->method('add')->with(PhotoGpsSweepJob::class);
+		$jobs->expects($this->once())->method('add')->with(PhotoGpsSweepJobHandle::PHOTO_GPS_SWEEP);
 		$this->handler(stored: [], jobs: $jobs)->updateSettings(['photos' => ['stripGps' => true]]);
 
 		$again = $this->createMock(type: IJobList::class);

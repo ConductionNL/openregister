@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Object\LockReleaseRecorder;
 use OCA\OpenRegister\Service\Object\LockStores;
 use OCA\OpenRegister\Service\Object\RunLockRegistry;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,6 +43,9 @@ use Psr\Log\LoggerInterface;
  * written under its own action, and the unlock row and log always follow.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\LockReleaseRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LockStores::class)]
 class LockReleaseRecorderTest extends TestCase {
 	/** @var AuditTrailMapperInterface&MockObject */
 	private AuditTrailMapperInterface $audit;

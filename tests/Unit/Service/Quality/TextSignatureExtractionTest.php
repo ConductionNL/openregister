@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Quality;
 
+use DateTime;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -90,6 +91,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\DocumentChunker::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OpenedFile::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class TextSignatureExtractionTest extends TestCase {
 
 	/**
@@ -138,14 +140,13 @@ final class TextSignatureExtractionTest extends TestCase {
 	 */
 	private function mapper(bool $failing=false): TextSignatureMapper {
 		$mapper = $this->createMock(TextSignatureMapper::class);
-		$mapper->method('replaceForFile')->willReturnCallback(
-			function (TextSignatureRow $row) use ($failing): TextSignatureRow {
+		$mapper->method('storeRecord')->willReturnCallback(
+			function (int $fileId, array $record) use ($failing): void {
 				if ($failing === true) {
 					throw new RuntimeException('database gone');
 				}
 
-				$this->rows[(int) $row->getFileId()] = $row;
-				return $row;
+				$this->rows[$fileId] = TextSignatureRow::fromRecord(fileId: $fileId, record: $record, created: new DateTime());
 			}
 		);
 		$mapper->method('deleteByFileId')->willReturnCallback(
@@ -277,7 +278,7 @@ final class TextSignatureExtractionTest extends TestCase {
 
 		$failing = $this->createMock(TextSignatureMapper::class);
 		$failing->method('deleteByFileId')->willThrowException(new RuntimeException('database gone'));
-		$failing->method('replaceForFile')->willThrowException(new RuntimeException('database gone'));
+		$failing->method('storeRecord')->willThrowException(new RuntimeException('database gone'));
 		$broken = new TextSignatureStore($failing, new NullLogger());
 		$this->assertFalse($broken->forget(fileId: 5));
 		$this->assertFalse($broken->store(fileId: 5, text: 'kort'));

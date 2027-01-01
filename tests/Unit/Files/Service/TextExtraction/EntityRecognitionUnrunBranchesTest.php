@@ -40,7 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureRecorder;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Http\Client\IClient;

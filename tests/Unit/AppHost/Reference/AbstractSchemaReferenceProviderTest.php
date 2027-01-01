@@ -65,7 +65,6 @@ final class TestLeadReferenceProvider extends AbstractSchemaReferenceProvider {
 /**
  * A second consuming app's subclass, for a different (register, schema) pair.
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class TestCaseReferenceProvider extends AbstractSchemaReferenceProvider {
 	public function getRegisterSlug(): string {
 		return 'procest';

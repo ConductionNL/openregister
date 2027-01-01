@@ -25,9 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 use OCA\OpenRegister\Service\Audit\AuditTrailQuery;
 use OCA\OpenRegister\Service\Audit\ReadableTrailPageRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReadableTrailPageRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailQuery::class)]
 final class ReadableTrailPageRequestTest extends TestCase {
 
 	public function testItHoldsTheCallerThePageSizeTheCursorAndTheQuery(): void {

@@ -39,7 +39,7 @@ use OCA\OpenRegister\Service\Object\DeletionRecording;
 use OCA\OpenRegister\Service\Object\DeletionStore;
 use OCA\OpenRegister\Service\Object\DeletionTarget;
 use OCA\OpenRegister\Service\Object\ObjectRemoval;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Folder;
 use OCP\IUserSession;
@@ -66,6 +66,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\RemovedDraft::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\ObjectRemoval::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ObjectRemovalTest extends TestCase {
 
 	/**

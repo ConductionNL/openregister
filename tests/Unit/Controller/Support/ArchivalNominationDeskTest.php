@@ -47,6 +47,9 @@ use RuntimeException;
 #[UsesClass(ArchivalNominationSubject::class)]
 #[UsesClass(ArchivalReclassification::class)]
 #[UsesClass(NominationRecompute::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
 final class ArchivalNominationDeskTest extends ArchivalSupportTestCase {
 
 	/**

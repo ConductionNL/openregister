@@ -39,6 +39,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -48,6 +49,9 @@ use RuntimeException;
  * A failed object-history lookup: a database fault rethrows, a miss is a quiet 404, anything else a logged 404.
  */
 #[CoversClass(AuditLookupFailure::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\AuditExportSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailPageService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException::class)]
 final class AuditLookupFailureTest extends TestCase {
 
 	/**

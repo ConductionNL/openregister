@@ -70,6 +70,19 @@ final class RedactionPackageRouteReader {
 	private const ATTACHMENT_PARTS = '#(^|/)embeddings/|^object \d+/|\.bin$#';
 
 	/**
+	 * The part-name pattern of every route a whole part belongs to.
+	 *
+	 * @var array<string, string>
+	 */
+	private const PARTS_BY_ROUTE = [
+		RedactionLeakRoute::EMBEDDED_PREVIEW => self::PREVIEW_PARTS,
+		RedactionLeakRoute::EXIF => self::PROPERTY_PARTS,
+		RedactionLeakRoute::ANNOTATIONS_AND_FIELDS => self::ANNOTATION_PARTS,
+		RedactionLeakRoute::INCREMENTAL_UPDATE => self::REVISION_PARTS,
+		RedactionLeakRoute::EMBEDDED_ATTACHMENT => self::ATTACHMENT_PARTS,
+	];
+
+	/**
 	 * Marker pairs of tracked deletions and earlier revisions inside a part.
 	 *
 	 * @var list<array{0: string, 1: string}>
@@ -130,14 +143,7 @@ final class RedactionPackageRouteReader {
 		$regions[RedactionLeakRoute::TEXT_UNDER_MARK] .= $content . "\n";
 		$regions[RedactionLeakRoute::XMP]             .= $this->between(haystack: $content, markers: ['<x:xmpmeta', '</x:xmpmeta>']);
 
-		$byName = [
-			RedactionLeakRoute::EMBEDDED_PREVIEW => self::PREVIEW_PARTS,
-			RedactionLeakRoute::EXIF => self::PROPERTY_PARTS,
-			RedactionLeakRoute::ANNOTATIONS_AND_FIELDS => self::ANNOTATION_PARTS,
-			RedactionLeakRoute::INCREMENTAL_UPDATE => self::REVISION_PARTS,
-			RedactionLeakRoute::EMBEDDED_ATTACHMENT => self::ATTACHMENT_PARTS,
-		];
-		foreach ($byName as $route => $pattern) {
+		foreach (self::PARTS_BY_ROUTE as $route => $pattern) {
 			if (preg_match($pattern, $name) === 1) {
 				$regions[$route] .= $content . "\n";
 			}

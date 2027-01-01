@@ -23,12 +23,11 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\ProcessesMapperBindings;
 use OCA\OpenRegister\Db\RunObjectLockMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunObjectLockMapperInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Db\RunObjectLockMapper
- */
+#[CoversClass(\OCA\OpenRegister\Db\RunObjectLockMapper::class)]
 class RunObjectLockMapperContractTest extends TestCase {
 
 	/**

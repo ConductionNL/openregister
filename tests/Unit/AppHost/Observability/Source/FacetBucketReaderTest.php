@@ -94,10 +94,10 @@ class FacetBucketReaderTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testValuesOf(): void {
+	public function testBucketValuesAreReadFromValueOrKey(): void {
 		$facets = ['facets' => ['status' => ['buckets' => [['value' => 'open'], ['key' => 'closed']]]]];
 
 		$this->assertSame(expected: ['open', 'closed'], actual: (new FacetBucketReader())->valuesOf(facets: $facets, field: 'status'));
-	}//end testValuesOf()
+	}//end testBucketValuesAreReadFromValueOrKey()
 
 }//end class

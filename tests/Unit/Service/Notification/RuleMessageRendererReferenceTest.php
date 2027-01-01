@@ -54,7 +54,7 @@ class RuleMessageRendererReferenceTest extends TestCase {
 			subjectKey: 'subject'
 		);
 
-		$logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger   = $this->createMock(type: LoggerInterface::class);
 		$renderer = new RuleMessageRenderer(
 			templating: new NotificationTemplating(logger: $logger),
 			languages: ['en'],

@@ -118,7 +118,7 @@ class ExampleSetDailyRefresh implements ExampleSetDailyRefreshInterface, Example
 	public function run(?DateTimeImmutable $today=null): array {
 		$report = [];
 		foreach ($this->sets() as $set) {
-			if ($this->record->isEmpty(record: $this->record->read(set: $set)) === true) {
+			if ($this->record->isInstalled(record: $this->record->read(set: $set)) === false) {
 				$report[$set] = ['ok' => false, 'skipped' => 'not installed'];
 				continue;
 			}

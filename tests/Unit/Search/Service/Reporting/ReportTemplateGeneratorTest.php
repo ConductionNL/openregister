@@ -44,7 +44,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportWriters;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -283,6 +283,27 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->assertArrayNotHasKey('_created', $this->runs[0]['query']->filter);
 		$this->assertArrayNotHasKey('none', $this->runs[0]['query']->filter);
 	}//end testATemplateWithoutADateWindowCountsWithoutAPeriodFilter()
+
+	public function testASectionWithoutADateWindowNamesNoPeriod(): void {
+		$template = $this->template();
+		$template['dateField'] = 'none';
+		$template['sections'] = [['key' => 'total', 'type' => 'total']];
+
+		$report = $this->generatedWidgets($template);
+
+		$this->assertSame('', $report['widgets'][0]['widget']['subtitle']);
+	}//end testASectionWithoutADateWindowNamesNoPeriod()
+
+	public function testADatedSectionStillNamesItsPeriod(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'total', 'type' => 'total']];
+
+		$report = $this->generatedWidgets($template);
+
+		$label = (new ReportPeriod('2026-01-01', '2026-12-31'))->label();
+		$this->assertNotSame('', $label);
+		$this->assertSame($label, $report['widgets'][0]['widget']['subtitle']);
+	}//end testADatedSectionStillNamesItsPeriod()
 
 	public function testATemplateWithoutADateWindowRefusesAComparisonBeforeReading(): void {
 		$template = $this->template();

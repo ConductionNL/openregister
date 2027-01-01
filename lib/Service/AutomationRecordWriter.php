@@ -106,15 +106,8 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 	 */
 	#[\Override]
 	public function recordNotificationRun(NotificationRun $run): void {
-		$subject = $run->subject;
-		$result  = $run->result;
-		$record  = AutomationRecordDraft::of(
-			kind: AutomationRecord::KIND_NOTIFICATION,
-			key: $subject->key,
-			name: $subject->name,
-			object: $subject->object
-		);
-		$record->setEventId($subject->eventId);
+		$result = $run->result;
+		$record = self::notificationRecord(run: $run);
 		$record->setOutcome($result->outcome);
 		$record->setReason($result->reason);
 		if ($result->message !== null) {
@@ -124,4 +117,25 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 		$record->setChannels($result->channels);
 		$this->write(record: $record);
 	}//end recordNotificationRun()
+
+	/**
+	 * The record of a notification rule, for the rule, object and event it was evaluated for.
+	 *
+	 * @param NotificationRun $run The evaluated rule, for its rule, object and event.
+	 *
+	 * @return AutomationRecord
+	 *
+	 * @spec openspec/changes/automation-run-records/design.md
+	 */
+	private static function notificationRecord(NotificationRun $run): AutomationRecord {
+		$subject = $run->subject;
+		$record  = AutomationRecordDraft::of(
+			kind: AutomationRecord::KIND_NOTIFICATION,
+			key: $subject->key,
+			name: $subject->name,
+			object: $subject->object
+		);
+		$record->setEventId($subject->eventId);
+		return $record;
+	}//end notificationRecord()
 }//end class
