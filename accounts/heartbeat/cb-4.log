@@ -353,3 +353,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T07:59:02Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T08:13:31Z cb-4 end reviews: pipelinq#6807 APPROVE, openregister#23545 APPROVE, decidiq#3720 APPROVE (gate red flagged)
 - 2027-01-01T08:21:26Z cb-4 review pipelinq#6811 APPROVE; filinq#3433 progress comment
+- 2027-01-01T08:24:35Z cb-4 run-end 30m reason:other: review queue emptied after 4 approvals (pipelinq#6807, openregister#23545, decidiq#3720, pipelinq#6811); no buildable story fit without a stack (filinq#3433 left as progress comment, integriq#5159 slice not found); red openregister refactor PRs fail gate 67 contract parity, held by siblings stories:ConductionNL/filinq#3433
