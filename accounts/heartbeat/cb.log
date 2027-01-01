@@ -2399,3 +2399,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T04:39:11Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T04:51:00Z cb-1 end ConductionNL/keepiq#3235 approved; openregister#23504 review post refused by safety check, unclaimed; dossiq#11162 merged meanwhile
 - 2027-01-01T04:51:00Z cb-1 run-end 28m reason:other: auto mode refused a review post; stopped rather than work around it stories:keepiq#3235
+2027-01-01T04:54:43Z cb-7 end ConductionNL/integriq#5159 third slice ConnectorSetShareListener (#6247); lock released. This line supersedes the run-end above: the run went on after it.
+- 2027-01-01T04:54:43Z cb-7 run-end 45m reason:other: time budget used after one review, a perf measurement and three coverage slices stories:ConductionNL/openregister#23472,ConductionNL/learniq#3613,ConductionNL/nextcloud-vue#3928,ConductionNL/integriq#5159
