@@ -37,14 +37,14 @@ use OCA\OpenRegister\Service\Object\ObjectDeleteRequest;
 use OCA\OpenRegister\Service\Object\RenderContext;
 use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Service\Object\RenderPreloads;
-use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
+use OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment;
 use OCA\OpenRegister\Service\Rules\RuleReplaySelection;
 use OCA\OpenRegister\Service\ScheduledReportRun;
 use OCA\OpenRegister\Service\SchemaSplitRun;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\OpenRegister\Service\Rbac\OwnershipReassignment::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment::class)]
 #[CoversClass(\OCA\OpenRegister\Service\SchemaSplitRun::class)]
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Rules\RuleReplaySelection::class)]

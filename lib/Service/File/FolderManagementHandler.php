@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\FolderAccessCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderOptions;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;

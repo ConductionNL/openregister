@@ -53,7 +53,7 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ObjectCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DraftOwner::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PlannedAccountsCheck::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipReassignment::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]

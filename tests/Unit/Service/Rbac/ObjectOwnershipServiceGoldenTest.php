@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
-use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
+use OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment;
 use OCA\OpenRegister\Service\Rbac\OwnedRecord;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -87,7 +87,7 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipGuards::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipHandover::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipLog::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipReassignment::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipSources::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipWriters::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\PrincipalDirectory::class)]

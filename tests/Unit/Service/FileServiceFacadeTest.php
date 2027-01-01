@@ -66,7 +66,7 @@ use OCA\OpenRegister\Service\File\FolderSignals;
 use OCA\OpenRegister\Service\File\FolderCaller;
 use OCA\OpenRegister\Service\File\FolderRecordMappers;
 use OCA\OpenRegister\Service\File\FolderTree;
-use OCA\OpenRegister\Service\File\ObjectFolderOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderOptions;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
 use OCA\OpenRegister\Service\File\ShareLinkRequest;
 use OCA\OpenRegister\Service\File\UpdateFileHandler;
@@ -104,7 +104,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\File\FileMetadataChange::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
-#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFolderOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ShareLinkRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\ContentDisposition::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\FolderAccessDeniedException::class)]
