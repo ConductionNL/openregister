@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -29,6 +29,7 @@
  * SELF-CLEANING. The register, schema, objects and the second user are
  * created under a per-run slug and removed in `afterAll`.
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request as playwrightRequest, test } from '@playwright/test'

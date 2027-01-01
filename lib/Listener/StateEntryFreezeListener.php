@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
 /**
  * Freeze an object on entering a state that declares it.
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  *
  * @template-implements IEventListener<ObjectTransitionedEvent>
  */
@@ -68,7 +68,7 @@ class StateEntryFreezeListener implements IEventListener {
 	 * @param EventSchemaLookup         $lookup     The schema, register and object tables, and the logger.
 	 * @param AuditRecorderInterface    $auditTrail Where the freeze is recorded.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		private readonly EventSchemaLookup $lookup,
@@ -83,7 +83,7 @@ class StateEntryFreezeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -131,7 +131,7 @@ class StateEntryFreezeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function freezeIfDeclared(ObjectEntity $object, ObjectTransitionedEvent $event): void {
 		$schema = $this->lookup->catalog->schemas()->find(id: (string)$object->getSchema());
@@ -153,7 +153,7 @@ class StateEntryFreezeListener implements IEventListener {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public static function stateFreezes(Schema $schema, string $state): bool {
 		$block = self::stateBlock(schema: $schema, state: $state);
@@ -210,7 +210,7 @@ class StateEntryFreezeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function freeze(Schema $schema, ObjectTransitionedEvent $event): void {
 		$object   = $event->getObject();

@@ -38,7 +38,7 @@ use OCP\DB\QueryBuilder\ILiteral;
 use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use ReflectionClass;
 use ReflectionNamedType;
 
@@ -86,9 +86,9 @@ trait RecordingQueryBuilderTrait {
 	/**
 	 * A new recording builder.
 	 *
-	 * @return IQueryBuilder&MockObject The builder.
+	 * @return IQueryBuilder&Stub The builder.
 	 */
-	private function recordingBuilder(): IQueryBuilder&MockObject {
+	private function recordingBuilder(): IQueryBuilder&Stub {
 		$this->builderCount++;
 		$tag = '#' . $this->builderCount;
 		$qb = self::recordingDouble(IQueryBuilder::class);
@@ -157,11 +157,10 @@ trait RecordingQueryBuilderTrait {
 	 *
 	 * @param class-string $interface The interface to double.
 	 *
-	 * @return MockObject The double.
+	 * @return Stub The double.
 	 */
-	private static function recordingDouble(string $interface): MockObject {
+	private static function recordingDouble(string $interface): Stub {
 		$double = self::createStub($interface);
-		assert($double instanceof MockObject);
 
 		return $double;
 	}//end recordingDouble()
@@ -172,9 +171,9 @@ trait RecordingQueryBuilderTrait {
 	 * @param class-string $interface IExpressionBuilder::class or IFunctionBuilder::class.
 	 * @param string       $prefix    The log prefix, such as '#1 expr.'.
 	 *
-	 * @return MockObject The helper.
+	 * @return Stub The helper.
 	 */
-	private function recordingHelper(string $interface, string $prefix): MockObject {
+	private function recordingHelper(string $interface, string $prefix): Stub {
 		$helper = self::recordingDouble($interface);
 		foreach ((new ReflectionClass($interface))->getMethods() as $method) {
 			$name = $method->getName();
@@ -240,9 +239,9 @@ trait RecordingQueryBuilderTrait {
 	 *
 	 * @param array<int, array<string, mixed>> $rows The rows.
 	 *
-	 * @return IResult&MockObject The result.
+	 * @return IResult&Stub The result.
 	 */
-	private function servedResult(array $rows): IResult&MockObject {
+	private function servedResult(array $rows): IResult&Stub {
 		$result = self::recordingDouble(IResult::class);
 		$queue = $rows;
 		$next = static function () use (&$queue): array|false {

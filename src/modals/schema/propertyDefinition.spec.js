@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema property editor's form definition: the stored property over the
  * form defaults, and the fields a type change resets.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mergePropertyDefinition, typeChangeResets } from './propertyDefinition.js'
 
 const DEFAULTS = {

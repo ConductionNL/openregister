@@ -38,7 +38,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 /**
  * Coordinates the registry subscription lifecycle and the inbound update.
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md
+ * @spec openspec/specs/registry-subscriptions/spec.md
  */
 class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterface, RegistrySubscriptionServiceInterface {
 
@@ -72,7 +72,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 *
 	 * @return array{registry: string, identity: string, owned: array<int, string>}|null
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-a-schema-declares-which-registry-owns-which-properties
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-a-schema-declares-which-registry-owns-which-properties
 	 */
 	public function annotationFor(Schema $schema): ?array {
 		return $this->identities->annotationFor(schema: $schema);
@@ -92,7 +92,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 * Refused with an invalid-argument exception (from RegistryIdentities::forRequest()) when the
 	 * schema declares no registry annotation, or the object has no value for the identity property.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	#[\Override]
 	public function requestSubscription(ObjectEntity $object, Schema $schema): RegistrySubscription {
@@ -139,7 +139,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 *
 	 * @throws DoesNotExistException When the object never had a subscription row.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	#[\Override]
 	public function endSubscription(ObjectEntity $object): RegistrySubscription {
@@ -180,7 +180,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 *         applied, so a caller cannot misread a rejected update as a
 	 *         smaller accepted one).
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	#[\Override]
 	public function applyInboundUpdate(InboundUpdate $update): array {
@@ -195,7 +195,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function stateFor(string $objectUuid): ?array {
 		$row = $this->subscriptionMapper->findForObject(objectUuid: $objectUuid);
@@ -214,7 +214,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 *
 	 * @return array<string, array<string, mixed>> Mirrors, keyed by object uuid.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function statesFor(array $objectUuids): array {
 		$rows = $this->subscriptionMapper->findForObjects(objectUuids: $objectUuids);

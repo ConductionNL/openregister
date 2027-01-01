@@ -130,7 +130,7 @@ class ConfigurationControllerHelperChainGoldenTest extends TestCase {
 	}
 
 	#[DataProvider('failingActions')]
-	public function testAMissingConfigurationIsNotFound(string $action): void {
+	public function testAMissingConfigurationIsNotFound(string $action, string $verb, string $message, ?string $context): void {
 		$this->request->method('getParams')->willReturn([]);
 		$this->mapper->method('find')->willThrowException(new DoesNotExistException('gone'));
 

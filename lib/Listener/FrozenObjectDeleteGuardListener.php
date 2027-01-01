@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Listener;
 
 use DateTime;
 use Exception;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Listener\Support\ConflictVeto;
 use OCP\EventDispatcher\Event;
@@ -90,17 +91,29 @@ class FrozenObjectDeleteGuardListener implements IEventListener {
 	 * @return void
 	 */
 	private function refuseFrozen(ObjectDeletingEvent $event): void {
-		$object = $event->getObject();
-		$marker = ($object->getFrozen() ?? []);
-		$userId = $this->text(value: ($marker['by'] ?? null));
+		$this->vetoAsConflict(event: $event, refusal: $this->refusalFor(object: $event->getObject()));
+	}//end refuseFrozen()
+
+	/**
+	 * The refusal of a frozen object's delete, from its freeze marker.
+	 *
+	 * @param ObjectEntity $object The frozen object.
+	 *
+	 * @return array{code: string, message: string, frozenBy: ?string, frozenAt: ?string, uuid: ?string}
+	 */
+	private function refusalFor(ObjectEntity $object): array {
+		$marker   = ($object->getFrozen() ?? []);
+		$userId   = $this->text(value: ($marker['by'] ?? null));
 		$frozenAt = $this->text(value: ($marker['at'] ?? null));
 
-		$this->vetoAsConflict(
-			event: $event,
-			refusal: ['code' => self::ERROR_CODE, 'message' => $this->lockedMessage(userId: $userId, frozenAt: $frozenAt)],
-			detail: ['frozenBy' => $userId, 'frozenAt' => $frozenAt, 'uuid' => $object->getUuid()]
-		);
-	}//end refuseFrozen()
+		return [
+			'code'     => self::ERROR_CODE,
+			'message'  => $this->lockedMessage(userId: $userId, frozenAt: $frozenAt),
+			'frozenBy' => $userId,
+			'frozenAt' => $frozenAt,
+			'uuid'     => $object->getUuid(),
+		];
+	}//end refusalFor()
 
 	/**
 	 * The refusal in words: who froze the record and since when.

@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Middleware\Support;
  *
  * The official image's `apps.config.php` sets `apps_paths` from `OC::$SERVERROOT`; read as is before boot it
  * throws, and every read took the normal boot. The copy has each `OC::$SERVERROOT` replaced, token by token,
- * by the value `OC::initPaths()` gives it (the real path of the Nextcloud root) and is cached beside LeanBoot's
+ * by the value `OC::initPaths()` gives it (the real path of the Nextcloud root) and is cached beside LeanBaseCopy's
  * copy of `base.php`. A file that still needs Nextcloud after that stays unreadable. The boot itself reads the
  * config again through `OC\Config` with the real `OC` class; the copy only serves the preflight. This runs
  * before any autoloader, so it uses plain PHP only.
@@ -78,7 +78,7 @@ final class LeanServerRoot {
 
 		$dataDir = rtrim((string)($config['datadirectory'] ?? ($this->root . '/data')), '/');
 		$copy    = $dataDir . '/openregister_lean/config-' . sha1($this->root . "\0" . $file . "\0" . $source) . '.php';
-		if (is_file($copy) === false && LeanBoot::writeCopy(file: $copy, content: $rendered) === false) {
+		if (is_file($copy) === false && LeanBaseCopy::writeCopy(file: $copy, content: $rendered) === false) {
 			return null;
 		}
 

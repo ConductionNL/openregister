@@ -59,7 +59,6 @@ class DeepLinkRegistration {
 	 * @return void
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
-	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
 	 */

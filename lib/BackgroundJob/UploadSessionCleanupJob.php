@@ -67,7 +67,7 @@ class UploadSessionCleanupJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) TimedJob's signature.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-3-2
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	#[\Override]
 	protected function run(mixed $argument): void {

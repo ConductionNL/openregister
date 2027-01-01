@@ -60,7 +60,7 @@ use ReflectionMethod;
  *
  * @package OCA\OpenRegister\Tests\Unit\Controller
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-11
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Controller\GitHubIssuesController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\GitHubIssuesDomain::class)]
@@ -77,6 +77,8 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSubmission::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueText::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\GitHubFailureResponses::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\GitHubIssueSubmitter::class)]
 class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * Placeholder token used in PAT-leak assertions (task 1.11).
@@ -86,7 +88,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (scenario "Unauthenticated submission")
+	 * @spec openspec/specs/github-issue-proxy/spec.md (scenario "Unauthenticated submission")
 	 */
 	public function testCreateUnauthenticatedReturns401(): void {
 		$controller = $this->buildController(
@@ -101,7 +103,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (scenario "Title too short")
+	 * @spec openspec/specs/github-issue-proxy/spec.md (scenario "Title too short")
 	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-title-too-short
 	 * @e2e github-issue-proxy::title-too-short
 	 */
@@ -123,7 +125,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-16
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-invalid-specref-format
 	 * @e2e github-issue-proxy::invalid-specref-format
 	 */
@@ -173,7 +175,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-14
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function testCreateRejectsCrossRepoWhenAllowlistSet(): void {
 		$handler = $this->createMock(GitHubHandler::class);
@@ -198,7 +200,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-21
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function testFeatureDisabledShortCircuitsBothEndpoints(): void {
 		$handler = $this->createMock(GitHubHandler::class);
@@ -235,8 +237,8 @@ class GitHubIssuesControllerTest extends TestCase {
 	 * smell — this test deliberately uses an obvious placeholder string so a regression
 	 * detected by this assertion is unambiguous.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-11
-	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (requirement "PAT never leaks")
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/github-issue-proxy/spec.md (requirement "PAT never leaks")
 	 */
 	public function testPlaceholderPatNeverLeaksInResponses(): void {
 		// 1. Successful list (cache miss + handler returns sanitized DTO).
@@ -284,14 +286,14 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (requirement "Authentication and authorization")
+	 * @spec openspec/specs/github-issue-proxy/spec.md (requirement "Authentication and authorization")
 	 */
 	/**
 	 * A second submission by the same user within the window is a 429 with Retry-After, and reaches GitHub once.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-second-submission-within-60-seconds
 	 * @e2e github-issue-proxy::second-submission-within-60-seconds
 	 */
@@ -326,7 +328,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (requirement "Authentication and authorization")
+	 * @spec openspec/specs/github-issue-proxy/spec.md (requirement "Authentication and authorization")
 	 */
 	public function testPostMethodDoesNotCarryNoCSRFRequired(): void {
 		$reflection = new ReflectionMethod(GitHubIssuesController::class, 'create');

@@ -55,9 +55,10 @@ use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Db\Webhook;
 use OCP\AppFramework\Db\Entity;
 use OCP\IDBConnection;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Response;
@@ -153,7 +154,7 @@ final class TenancyGuardHost {
 /**
  * Enforcement coverage across all twelve trait-using entity types.
  */
-#[CoversClass(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Endpoint::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
@@ -166,8 +167,8 @@ final class TenancyGuardHost {
 #[UsesClass(\OCA\OpenRegister\Db\Source::class)]
 #[UsesClass(\OCA\OpenRegister\Service\TenantLogRedactor::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MappingMapper::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Service\TenancyCollaborators::class)]
 class MultiTenancyTraitOrganisationAccessTest extends TestCase {
 

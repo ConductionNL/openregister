@@ -50,10 +50,6 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Service\Archival\RowWrite::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\SeedRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\SeededRow::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SelectionListSeederReadFailuresTest extends TestCase {
