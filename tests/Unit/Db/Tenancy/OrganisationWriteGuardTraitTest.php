@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait;
 use OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait;
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Service\DeclaredRow;
-use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\IAppConfig;
 use OCP\IUser;
