@@ -1624,3 +1624,16 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T03:23:02Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T04:05:47Z ag-1 end ConductionNL/openregister#21505 unit run too slow, progress comment posted, slices next
 - 2027-01-01T04:05:47Z ag-1 run-end 43m reason:other: full unit run did not finish; claim kept stories:ConductionNL/openregister#21505
+2027-01-01T03:22:54Z ag-7 end ConductionNL/portaliq#5104 Q2 answered (PR #6092) and task 6a, the contract facts on the Mijn Conduction overview (PR #6093); reviewed nextcloud-vue#3917 (APPROVE)
+- 2027-01-01T03:22:54Z ag-7 run-end 45m reason:other: run time used (corrects the earlier 16m line, which was written after misreading the clock; the sandbox clock lagged) stories:ConductionNL/portaliq#5104,ConductionNL/nextcloud-vue#3917
+2027-01-01T03:43:44Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T03:43:42Z ag-7 end reviews: pipelinq#6368 FIXED (merged main), pipelinq#6371 FIXED (merged main), openregister#19370 FIXED (merged base), openregister#23431 APPROVE, learniq#4603 APPROVE, nextcloud-vue#3842 CHANGES (superseded by #3790/#3897)
+- 2027-01-01T03:43:42Z ag-7 run-end 38m reason:other: review queue items all taken by sibling workers at the end; earlier run-end lines of this run (16m, 45m) were wrong, this one is the measured one stories:ConductionNL/portaliq#5104,ConductionNL/nextcloud-vue#3917
+2027-01-01T03:48:56Z ag-8 review ConductionNL/openregister#23461 APPROVE (wizard repository note; one Polish wording nit)
+2027-01-01T03:48:56Z ag-8 review ConductionNL/openregister#21334 FIXED (merged main, regenerated class-alias map, rewrote modularity baseline)
+2027-01-01T03:48:56Z ag-8 end ConductionNL/openregister#23080 ten slice PRs into main (#23464 #23466 #23467 #23468 #23469 #23470 #23471 #23472 #23474 #23478), all on auto-merge, locks released
+- 2027-01-01T03:48:56Z ag-8 run-end 37m reason:other: time used, slices and reviews done stories:ConductionNL/openregister#23080,ConductionNL/openregister#23461,ConductionNL/openregister#21334
+2027-01-01T04:04:25Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T03:57:15Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T04:03:55Z ag-6 end ConductionNL/dossiq#11013 slice PR #11189 (case-email template version)
+- 2027-01-01T04:03:55Z ag-6 run-end 30m reason:other: review post refused by auto mode (filinq#3488 unclaimed), one coverage slice opened stories:ConductionNL/dossiq#11013
