@@ -65,22 +65,37 @@ final class ReportParameters {
 	public function bind(array $template, array $values): array {
 		$declared    = $this->declared(template: $template);
 		$bound       = $this->resolve(declared: $declared, values: $values);
-		$expressions = new ReportExpressionParameters(declared: $declared, bound: $bound);
-		$unset       = array_values(array_diff(array_keys($declared), array_keys($bound)));
+		$scope       = $this->scopeOf(declared: $declared, bound: $bound);
 
 		if (isset($template['dataSource']) === true) {
-			$template['dataSource'] = $this->withFilters(entry: $template['dataSource'], bound: $bound, unset: $unset);
+			$template['dataSource'] = $this->withFilters(entry: $template['dataSource'], scope: $scope);
 		}
 
 		if (is_array($template['sections'] ?? null) === true) {
 			$template['sections'] = array_map(
-				fn (mixed $section): mixed => $expressions->apply(node: $this->withFilters(entry: $section, bound: $bound, unset: $unset)),
+				fn (mixed $section): mixed => $scope['expressions']->apply(node: $this->withFilters(entry: $section, scope: $scope)),
 				$template['sections']
 			);
 		}
 
 		return $template;
 	}//end bind()
+
+	/**
+	 * What binding needs: the typed values, the optional parameters without one, and the expression binder.
+	 *
+	 * @param array<string, array<string, mixed>> $declared The declarations.
+	 * @param array<string, mixed>                $bound    The typed values.
+	 *
+	 * @return array{bound: array<string, mixed>, unset: array<int, string>, expressions: ReportExpressionParameters}
+	 */
+	private function scopeOf(array $declared, array $bound): array {
+		return [
+			'bound'       => $bound,
+			'unset'       => array_values(array_diff(array_keys($declared), array_keys($bound))),
+			'expressions' => new ReportExpressionParameters(declared: $declared, bound: $bound),
+		];
+	}//end scopeOf()
 
 	/**
 	 * The template's parameter declarations by name.
@@ -286,18 +301,17 @@ final class ReportParameters {
 	 * A data source or section with the markers in its filters, and in its roll-up's filters, replaced.
 	 *
 	 * @param mixed                $entry The data source or section.
-	 * @param array<string, mixed> $bound The typed values.
-	 * @param array<int, string>   $unset The optional parameters without a value: their filter entries are dropped.
+	 * @param array{bound: array<string, mixed>, unset: array<int, string>, expressions: ReportExpressionParameters} $scope The typed values, and the optional parameters without a value whose filter entries are dropped.
 	 *
 	 * @return mixed The entry, unchanged when it has no filters.
 	 */
-	private function withFilters(mixed $entry, array $bound, array $unset): mixed {
+	private function withFilters(mixed $entry, array $scope): mixed {
 		if (is_array($entry) === true && is_array($entry['filters'] ?? null) === true) {
-			$entry['filters'] = $this->replace(node: $entry['filters'], bound: $bound, unset: $unset);
+			$entry['filters'] = $this->replace(node: $entry['filters'], scope: $scope);
 		}
 
 		if (is_array($entry) === true && is_array($entry['rollUp']['filters'] ?? null) === true) {
-			$entry['rollUp']['filters'] = $this->replace(node: $entry['rollUp']['filters'], bound: $bound, unset: $unset);
+			$entry['rollUp']['filters'] = $this->replace(node: $entry['rollUp']['filters'], scope: $scope);
 		}
 
 		return $entry;
@@ -307,47 +321,58 @@ final class ReportParameters {
 	 * Replace every marker in a filter tree.
 	 *
 	 * @param array<mixed, mixed>  $node  The filter tree.
-	 * @param array<string, mixed> $bound The typed values.
-	 * @param array<int, string>   $unset The optional parameters without a value.
+	 * @param array{bound: array<string, mixed>, unset: array<int, string>, expressions: ReportExpressionParameters} $scope The typed values and the unset optional parameters.
 	 *
 	 * @return array<mixed, mixed> The tree, without the entries of an unset optional parameter.
 	 *
 	 * @throws InvalidArgumentException When a marker names an undeclared parameter.
 	 */
-	private function replace(array $node, array $bound, array $unset): array {
+	private function replace(array $node, array $scope): array {
 		foreach ($node as $key => $value) {
 			if (is_array($value) === false) {
 				continue;
 			}
 
-			if (array_keys($value) === [self::MARKER] && in_array(needle: (string)$value[self::MARKER], haystack: $unset, strict: true) === true) {
+			if ($this->isUnsetMarker(value: $value, unset: $scope['unset']) === true) {
 				unset($node[$key]);
 				continue;
 			}
 
-			$node[$key] = $this->replaceValue(value: $value, bound: $bound, unset: $unset);
+			$node[$key] = $this->replaceValue(value: $value, scope: $scope);
 		}
 
 		return $node;
 	}//end replace()
 
 	/**
+	 * Whether a filter value is a marker for an optional parameter that has no value.
+	 *
+	 * @param array<mixed, mixed> $value The filter value.
+	 * @param array<int, string>  $unset The optional parameters without a value.
+	 *
+	 * @return bool
+	 */
+	private function isUnsetMarker(array $value, array $unset): bool {
+		return array_keys($value) === [self::MARKER] && in_array(needle: (string)$value[self::MARKER], haystack: $unset, strict: true) === true;
+	}//end isUnsetMarker()
+
+	/**
 	 * A filter value that is a marker as its parameter's value, else the value with its own markers replaced.
 	 *
 	 * @param array<mixed, mixed>  $value The filter value.
-	 * @param array<string, mixed> $bound The typed values.
-	 * @param array<int, string>   $unset The optional parameters without a value.
+	 * @param array{bound: array<string, mixed>, unset: array<int, string>, expressions: ReportExpressionParameters} $scope The typed values and the unset optional parameters.
 	 *
 	 * @return mixed
 	 *
 	 * @throws InvalidArgumentException When a marker names an undeclared parameter.
 	 */
-	private function replaceValue(array $value, array $bound, array $unset): mixed {
+	private function replaceValue(array $value, array $scope): mixed {
 		if (array_keys($value) !== [self::MARKER]) {
-			return $this->replace(node: $value, bound: $bound, unset: $unset);
+			return $this->replace(node: $value, scope: $scope);
 		}
 
-		$name = (string)$value[self::MARKER];
+		$name  = (string)$value[self::MARKER];
+		$bound = $scope['bound'];
 		if (array_key_exists($name, $bound) === false) {
 			throw new InvalidArgumentException(sprintf('Parameter `%s` is used in a filter but has no value or default.', $name));
 		}
