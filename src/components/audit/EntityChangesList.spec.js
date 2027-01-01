@@ -1,12 +1,13 @@
-/**
+/*!
  * EntityChangesList: the edit history of a schema or register, read from its
  * `changes` endpoint, with who, when, the cause and each changed path with its
  * old and new value (history-schema-and-settings-edits-audited, task 3.1).
  *
- * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
+ * @spec openspec/specs/audit-trail-immutable/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import EntityChangesList from './EntityChangesList.vue'
 

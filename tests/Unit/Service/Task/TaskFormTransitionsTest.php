@@ -30,7 +30,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskFormRefusedException;
 use OCA\OpenRegister\Exception\TaskSubjectWriteRefusedException;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 use OCA\OpenRegister\Service\Task\TaskFormTransitions;
 use OCA\OpenRegister\Service\Task\TaskSubjectTransition;
 use PHPUnit\Framework\TestCase;
@@ -50,7 +50,7 @@ class TaskFormTransitionsTest extends TestCase {
 	 * @return TaskFormTransitions
 	 */
 	private function transitionsThrowing(?Throwable $throws): TaskFormTransitions {
-		$engine = $this->createMock(TransitionEngine::class);
+		$engine = $this->createMock(TransitionEngineInterface::class);
 		if ($throws !== null) {
 			$engine->method('transition')->willThrowException($throws);
 		}
@@ -76,7 +76,7 @@ class TaskFormTransitionsTest extends TestCase {
 	}
 
 	public function testAllowlistReturnsTheAcceptedValues(): void {
-		$engine = $this->createMock(TransitionEngine::class);
+		$engine = $this->createMock(TransitionEngineInterface::class);
 		$engine->method('resolveTransitionInputs')->willReturn(['reason' => 'ok']);
 
 		$accepted = (new TaskFormTransitions($engine))->allowlist([['field' => 'reason', 'required' => true]], ['reason' => 'ok', 'x' => 1]);
@@ -85,7 +85,7 @@ class TaskFormTransitionsTest extends TestCase {
 	}
 
 	public function testAllowlistRefusalOnDeclaredFieldsIsMissing(): void {
-		$engine = $this->createMock(TransitionEngine::class);
+		$engine = $this->createMock(TransitionEngineInterface::class);
 		$engine->method('resolveTransitionInputs')->willThrowException(new InvalidTransitionInputException('nope', ['reason']));
 
 		try {
@@ -99,7 +99,7 @@ class TaskFormTransitionsTest extends TestCase {
 	}
 
 	public function testAllowlistRefusalOnAnUndeclaredFieldIsUndeclared(): void {
-		$engine = $this->createMock(TransitionEngine::class);
+		$engine = $this->createMock(TransitionEngineInterface::class);
 		$engine->method('resolveTransitionInputs')->willThrowException(new InvalidTransitionInputException('nope', ['reason', 'extra']));
 
 		try {
@@ -112,7 +112,7 @@ class TaskFormTransitionsTest extends TestCase {
 	}
 
 	public function testAllowlistRefusalWithNoFieldsIsUndeclared(): void {
-		$engine = $this->createMock(TransitionEngine::class);
+		$engine = $this->createMock(TransitionEngineInterface::class);
 		$engine->method('resolveTransitionInputs')->willThrowException(new InvalidTransitionInputException('nope', []));
 
 		try {

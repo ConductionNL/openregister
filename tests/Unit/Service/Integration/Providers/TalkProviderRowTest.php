@@ -23,16 +23,17 @@ use OCA\OpenRegister\Service\Integration\Providers\TalkProvider;
 use OCP\App\IAppManager;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
 
 /**
  * Pins the fallbacks of a link row (bad date, missing URL) and a room row without a type.
- *
- * @covers \OCA\OpenRegister\Service\Integration\Providers\TalkProvider
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\AppProviderDescription
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\TalkProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\AppProviderDescription::class)]
 class TalkProviderRowTest extends TestCase {
 
 	/**

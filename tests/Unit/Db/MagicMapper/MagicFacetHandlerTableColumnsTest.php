@@ -28,15 +28,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * Pins columnExists() on the mapper's column set.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]
 class MagicFacetHandlerTableColumnsTest extends TestCase {
 	/**
 	 * Ask the handler's private columnExists().
@@ -59,14 +59,14 @@ class MagicFacetHandlerTableColumnsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMappersColumnSetAnswersWithoutAskingTheDatabase(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->expects($this->never())->method('prepare');
 		$db->expects($this->never())->method('executeQuery');
 
 		$asked = [];
 		$handler = new MagicFacetHandler(
 			db: $db,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			tableColumns: static function (string $table) use (&$asked): array {
 				$asked[] = $table;
 				return ['portal' => true, '_uuid' => true];
@@ -84,15 +84,41 @@ class MagicFacetHandlerTableColumnsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownTableHasNoColumns(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->expects($this->never())->method('prepare');
 
 		$handler = new MagicFacetHandler(
 			db: $db,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			tableColumns: static fn (string $table): array => []
 		);
 
 		$this->assertFalse(condition: $this->columnExists(handler: $handler, table: 'openregister_table_1_2', column: 'portal'));
 	}//end testAnUnknownTableHasNoColumns()
+
+	/**
+	 * Without a column set the database is read; when that read fails the handler warns and answers false.
+	 *
+	 * @return void
+	 */
+	public function testAFailedColumnReadWarnsAndAnswersFalse(): void {
+		$db = $this->createMock(type: IDBConnection::class);
+		$db->expects($this->once())->method('prepare')->willThrowException(new \RuntimeException('connection lost'));
+
+		$logger = $this->createMock(type: LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with(
+				'[MagicFacetHandler] Failed to check column existence',
+				$this->callback(
+					static fn (array $context): bool => $context['tableName'] === 'openregister_table_3_4'
+						&& $context['column'] === 'Portal'
+						&& $context['error'] === 'connection lost'
+				)
+			);
+
+		$handler = new MagicFacetHandler(db: $db, logger: $logger);
+
+		$this->assertFalse(condition: $this->columnExists(handler: $handler, table: 'openregister_table_3_4', column: 'Portal'));
+	}//end testAFailedColumnReadWarnsAndAnswersFalse()
 }//end class

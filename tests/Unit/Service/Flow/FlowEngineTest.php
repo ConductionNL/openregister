@@ -327,6 +327,9 @@ class FlowEngineTest extends TestCase {
 		$this->assertNotContains('done', $dispatcher->dispatched, 'A starved join must never fire.');
 	}//end testAJoinNeverFiresWhenOnlyOneBranchCanArrive()
 
+	/**
+	 * @spec openspec/specs/flow-rule-parity/spec.md#scenario-an-unperformable-step-fails-rather-than-passes
+	 */
 	public function testOnErrorStopHaltsTheRunAndRecordsTheFailure(): void {
 		$dispatcher = new RecordingDispatcher(failOn: 'first');
 		$flow = $this->linearFlow();
@@ -488,6 +491,13 @@ class FlowEngineTest extends TestCase {
 		$this->assertSame('run-pin', $dispatcher->seenItems['second'][0]['json']['source']);
 	}//end testARunPinOverridesAFlowPin()
 
+	/**
+	 * A pinned step that would throw is not dispatched, so the run completes on its pinned output.
+	 *
+	 * @spec openspec/specs/flow-pins/spec.md#scenario-pinning-past-a-failing-step
+	 *
+	 * @return void
+	 */
 	public function testAPinnedStepThatWouldHaveFailedStillSucceeds(): void {
 		// The whole point of a pin: skip the step that blows up (or hits a real
 		// API) and carry on with its stored output.

@@ -22,12 +22,13 @@
 namespace OCA\OpenRegister\Files\Db;
 
 use DateTime;
-use Exception;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilder;
+use OCA\OpenRegister\Support\NameList;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use RuntimeException;
 use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
@@ -106,28 +107,10 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 
 	/**
 	 * The filecache, mimetype, share and storage columns a file read returns.
+	 *
+	 * The names are in filecache-columns.json, beside this class, read through NameList.
 	 */
-	private const FILECACHE_COLUMNS = [
-		'fc.fileid',
-		'fc.storage',
-		'fc.path',
-		'fc.path_hash',
-		'fc.parent',
-		'fc.name',
-		'mt.mimetype',
-		'mp.mimetype as mimepart',
-		'fc.size',
-		'fc.mtime',
-		'fc.storage_mtime',
-		'fc.encrypted',
-		'fc.unencrypted_size',
-		'fc.etag',
-		'fc.permissions',
-		'fc.checksum',
-		's.token as share_token',
-		's.stime as share_stime',
-		'st.id as storage_id',
-	];
+	private const FILECACHE_COLUMNS_FILE = __DIR__ . '/filecache-columns.json';
 
 	/**
 	 * Builds share and file links for the host the visitor used
@@ -159,11 +142,8 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 */
 	#[\Override]
 	public function findByFileId(int $fileId): ?File {
-		try {
-			return $this->findEntity(query: $this->fileIdQuery(fileId: $fileId));
-		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			return null;
-		}
+		$rows = $this->findEntities(query: $this->fileIdQuery(fileId: $fileId));
+		return ($rows[0] ?? null);
 	}//end findByFileId()
 
 	/**
@@ -273,7 +253,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @return File The updated entity.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-file-publication-window/specs/file-publication-window/spec.md#requirement-a-file-carries-its-own-publication-window-req-fpw-101
+	 * @spec openspec/specs/file-publication-window/spec.md#requirement-a-file-carries-its-own-publication-window-req-fpw-101
 	 */
 	#[\Override]
 	public function setPublicationWindowForFile(int $fileId, PublicationWindow $window): File {
@@ -458,7 +438,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 * @return void
 	 */
 	private function selectFilecacheWithShares(IQueryBuilder $qb): void {
-		$qb->select(...self::FILECACHE_COLUMNS)
+		$qb->select(...NameList::read(file: self::FILECACHE_COLUMNS_FILE))
 			->from('filecache', 'fc')
 			->leftJoin('fc', 'mimetypes', 'mt', $qb->expr()->eq('fc.mimetype', 'mt.id'))
 			->leftJoin('fc', 'mimetypes', 'mp', $qb->expr()->eq('fc.mimepart', 'mp.id'));
@@ -577,7 +557,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @return array<int, array> List of files as associative arrays with share information
 	 *
-	 * @throws \RuntimeException If more than one node is found for the object's uuid
+	 * @throws RuntimeException If more than one node is found for the object's uuid
 	 *
 	 * @phpstan-param  ObjectEntity $object
 	 * @phpstan-return list<FilecacheRow>
@@ -898,7 +878,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @return (int|string)[]
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-file-publication-window/specs/file-publication-window/spec.md#requirement-a-depublication-date-expires-the-public-share-req-fpw-102
+	 * @spec openspec/specs/file-publication-window/spec.md#requirement-a-depublication-date-expires-the-public-share-req-fpw-102
 	 *
 	 * @throws \Exception If the share creation fails
 	 *
@@ -1014,7 +994,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 
 		$qb->values(values: $values);
 		if ($qb->executeStatement() !== 1) {
-			throw new Exception('Failed to create public share in database');
+			throw new RuntimeException('Failed to create public share in database');
 		}
 
 		// Get the ID of the newly created share.

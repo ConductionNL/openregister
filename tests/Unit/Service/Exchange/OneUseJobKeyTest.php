@@ -31,43 +31,49 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Exchange\BrokeredKeys;
 use OCA\OpenRegister\Service\Exchange\ExportKeyException;
+use OCA\OpenRegister\Service\Exchange\JobKeyRequest;
 use OCA\OpenRegister\Service\Exchange\OneUseJobKey;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\OpenRegister\Tests\Unit\Support\BrokerOverCredentialObjects;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Exchange\OneUseJobKey
- * @covers \OCA\OpenRegister\Service\Exchange\BrokeredKeys
- * @uses   \OCA\OpenRegister\Service\Exchange\BrokeredKeyRecord
- * @uses   \OCA\OpenRegister\Service\Exchange\ExportKeyException
- * @uses   \OCA\OpenRegister\Service\Exchange\EncryptedSetHeader
- * @uses   \OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects
- * @uses   \OCA\OpenRegister\Service\Credential\CredentialMint
- * @uses   \OCA\OpenRegister\Service\Credential\CredentialMintOptions
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Service\WriteCause
- * @uses   \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Db\LockTerms
- * @uses \OCA\OpenRegister\Db\SoftDeletion
- * @uses \OCA\OpenRegister\Service\Credential\CredentialBrokerService
- * @uses \OCA\OpenRegister\Service\Credential\CredentialOutbound
- * @uses \OCA\OpenRegister\Service\Credential\CredentialPrincipals
- * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
- */
+#[CoversClass(\OCA\OpenRegister\Service\Exchange\OneUseJobKey::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Exchange\BrokeredKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\BrokeredKeyRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\ExportKeyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\JobKeyRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetHeader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialOutbound::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialPrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialGuardParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialRecords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
 class OneUseJobKeyTest extends TestCase {
 	use BrokerOverCredentialObjects;
 
@@ -155,7 +161,7 @@ class OneUseJobKeyTest extends TestCase {
 				&& $o->organisation === self::ORG && $o->allowedApps === ['openregister'])
 		);
 
-		$id       = $this->jobKey->store(jobName: 'export-42', key: $key, organisation: self::ORG, owner: 'admin');
+		$id       = $this->jobKey->store(job: new JobKeyRequest(jobName: 'export-42', uid: 'admin', organisation: self::ORG), key: $key);
 		$argument = json_encode(['keyCredential' => $id]);
 
 		$this->assertSame('4b1c0f3e-0000-4000-8000-000000000001', $id);
@@ -168,14 +174,14 @@ class OneUseJobKeyTest extends TestCase {
 		$this->broker->expects($this->never())->method('mintCredential');
 
 		$this->expectException(\InvalidArgumentException::class);
-		$this->jobKey->store(jobName: 'export-42', key: 'short', organisation: self::ORG, owner: 'admin');
+		$this->jobKey->store(job: new JobKeyRequest(jobName: 'export-42', uid: 'admin', organisation: self::ORG), key: 'short');
 	}//end testAKeyThatIsNot32BytesIsNotStored()
 
 	public function testTheCredentialIsGoneAfterASuccessfulJob(): void {
 		$key = random_bytes(32);
-		$id  = $this->jobKey->store(jobName: 'export-42', key: $key, organisation: self::ORG, owner: 'admin');
+		$id  = $this->jobKey->store(job: new JobKeyRequest(jobName: 'export-42', uid: 'admin', organisation: self::ORG), key: $key);
 
-		$result = $this->jobKey->withKey(credentialId: $id, organisation: self::ORG, work: static fn (string $k): string => bin2hex($k));
+		$result = $this->jobKey->withKey(entry: ['credential' => $id, 'organisation' => self::ORG], work: static fn (string $k): string => bin2hex($k));
 
 		$this->assertSame(bin2hex($key), $result);
 		$this->assertSame([$id], $this->deletedObjects);
@@ -183,10 +189,10 @@ class OneUseJobKeyTest extends TestCase {
 	}//end testTheCredentialIsGoneAfterASuccessfulJob()
 
 	public function testTheCredentialIsGoneAfterAThrownJob(): void {
-		$id = $this->jobKey->store(jobName: 'load-7', key: random_bytes(32), organisation: self::ORG, owner: 'admin');
+		$id = $this->jobKey->store(job: new JobKeyRequest(jobName: 'load-7', uid: 'admin', organisation: self::ORG), key: random_bytes(32));
 
 		try {
-			$this->jobKey->withKey(credentialId: $id, organisation: self::ORG, work: static function (): never {
+			$this->jobKey->withKey(entry: ['credential' => $id, 'organisation' => self::ORG], work: static function (): never {
 				throw new RuntimeException('the load failed');
 			});
 			$this->fail('the job error was swallowed');
@@ -203,7 +209,7 @@ class OneUseJobKeyTest extends TestCase {
 		$ran = false;
 
 		try {
-			$this->jobKey->withKey(credentialId: 'export-key', organisation: self::ORG, work: static function () use (&$ran): void {
+			$this->jobKey->withKey(entry: ['credential' => 'export-key', 'organisation' => self::ORG], work: static function () use (&$ran): void {
 				$ran = true;
 			});
 			$this->fail('an export key was used as a job key');
@@ -217,11 +223,11 @@ class OneUseJobKeyTest extends TestCase {
 	}//end testAnExportKeyNamedAsAJobKeyIsRefusedAndKept()
 
 	public function testAnotherOrganisationsJobKeyIsRefusedAndKept(): void {
-		$id = $this->jobKey->store(jobName: 'export-42', key: random_bytes(32), organisation: self::ORG, owner: 'admin');
+		$id = $this->jobKey->store(job: new JobKeyRequest(jobName: 'export-42', uid: 'admin', organisation: self::ORG), key: random_bytes(32));
 
 		$this->expectException(CredentialAccessDeniedException::class);
 		try {
-			$this->jobKey->withKey(credentialId: $id, organisation: 'org-b', work: static fn (): null => null);
+			$this->jobKey->withKey(entry: ['credential' => $id, 'organisation' => 'org-b'], work: static fn (): null => null);
 		} finally {
 			$this->assertSame([], $this->deletedObjects);
 		}

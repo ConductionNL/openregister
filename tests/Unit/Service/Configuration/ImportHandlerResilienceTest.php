@@ -132,6 +132,8 @@ class ImportHandlerResilienceTest extends TestCase {
 	/**
 	 * A failing register MUST be skipped (logged warning + counter) while the
 	 * valid register AND all schemas are still created.
+	 *
+	 * @spec openspec/specs/import-resilient-per-entity-and-no-user-context/spec.md#scenario-result-reports-skip-counters
 	 */
 	public function testOneBadRegisterDoesNotAbortSiblingRegisterOrSchemas(): void {
 		// Both registers are new (find throws DoesNotExist).
@@ -175,6 +177,7 @@ class ImportHandlerResilienceTest extends TestCase {
 		$this->assertCount(1, $result['registers'], 'valid register must still be created');
 		$this->assertSame('good', $result['registers'][0]->getSlug());
 		$this->assertSame(1, $result['skipped']['registers'], 'bad register counted as skipped');
+		$this->assertSame(0, $result['skipped']['schemas'], 'a kind with no skips reports zero');
 
 		// Schemas are unaffected by the register failure.
 		$this->assertCount(1, $result['schemas'], 'schema must be created despite the bad register');
@@ -183,6 +186,8 @@ class ImportHandlerResilienceTest extends TestCase {
 	/**
 	 * A name-missing object MUST be skipped (logged warning + counter) while the
 	 * valid object is still saved, and the import returns instead of throwing.
+	 *
+	 * @spec openspec/specs/import-resilient-per-entity-and-no-user-context/spec.md#scenario-result-reports-skip-counters
 	 */
 	public function testNameMissingObjectIsSkippedNotFatal(): void {
 		$this->registerMapper->method('find')
@@ -233,6 +238,7 @@ class ImportHandlerResilienceTest extends TestCase {
 
 		$this->assertCount(1, $result['objects'], 'valid object must still be saved');
 		$this->assertSame(1, $result['skipped']['objects'], 'name-missing object counted as skipped');
+		$this->assertSame(0, $result['skipped']['registers'], 'a kind with no skips reports zero');
 		// Registers + schemas unaffected.
 		$this->assertCount(1, $result['registers']);
 		$this->assertCount(1, $result['schemas']);

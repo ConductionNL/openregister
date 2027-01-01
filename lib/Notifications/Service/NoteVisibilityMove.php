@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Notifications\Service;
  *
  * @psalm-immutable
  *
- * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 final class NoteVisibilityMove {
 	/**

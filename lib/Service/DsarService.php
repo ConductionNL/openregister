@@ -17,7 +17,7 @@
  * existing AuditTrailMapper hook (Phase 1) tags the audit row with
  * the operator-configured DSAR processing-activity uuid. The configured
  * activity is read from app-config key `dsar_processing_activity` and
- * resolved through `VerwerkingsactiviteitMapper::resolveReference`
+ * resolved through `ProcessingActivityMapper::resolveReference`
  * (accepts both `code` and `uuid`). When unset, the audit row falls
  * back to the schema/register annotation.
  *
@@ -40,7 +40,7 @@ namespace OCA\OpenRegister\Service;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -59,7 +59,7 @@ class DsarService implements DsarServiceInterface {
 	/**
 	 * App-config key for the DSAR processing-activity reference.
 	 *
-	 * Operators register one Verwerkingsactiviteit (typically with
+	 * Operators register one ProcessingActivity (typically with
 	 * code `dsar`) describing the legal basis + purpose of DSAR
 	 * handling itself, then point this app-config key at it. All audit
 	 * rows produced by `eraseObjectsFor` /
@@ -111,9 +111,9 @@ class DsarService implements DsarServiceInterface {
 	/**
 	 * Resolves the configured DSAR activity reference.
 	 *
-	 * @var VerwerkingsactiviteitMapperInterface
+	 * @var ProcessingActivityMapperInterface
 	 */
-	private readonly VerwerkingsactiviteitMapperInterface $vrwMapper;
+	private readonly ProcessingActivityMapperInterface $vrwMapper;
 
 	/**
 	 * App-config reader.
@@ -566,7 +566,7 @@ class DsarService implements DsarServiceInterface {
 	}//end persistRectification()
 
 	/**
-	 * Get the configured DSAR Verwerkingsactiviteit uuid.
+	 * Get the configured DSAR ProcessingActivity uuid.
 	 *
 	 * Reads the app-config key, falling back to the
 	 * `DEFAULT_DSAR_ACTIVITY_CODE` literal. Resolves either form
@@ -579,16 +579,7 @@ class DsarService implements DsarServiceInterface {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-11
 	 */
 	public function getDsarProcessingActivityUuid(): ?string {
-		try {
-			$reference = (string)$this->appConfig->getValueString(
-				app: 'openregister',
-				key: self::APP_CONFIG_DSAR_ACTIVITY,
-				default: self::DEFAULT_DSAR_ACTIVITY_CODE
-			);
-		} catch (\Throwable $e) {
-			$reference = self::DEFAULT_DSAR_ACTIVITY_CODE;
-		}
-
+		$reference = $this->dsarActivityReference();
 		if ($reference === '') {
 			return null;
 		}
@@ -596,6 +587,25 @@ class DsarService implements DsarServiceInterface {
 		$activity = $this->vrwMapper->resolveReference(reference: $reference);
 		return $activity?->getUuid();
 	}//end getDsarProcessingActivityUuid()
+
+	/**
+	 * The administered DSAR processing-activity reference, or the default
+	 * code when the app config cannot be read.
+	 *
+	 * @return string The reference; empty when an administrator cleared it.
+	 */
+	private function dsarActivityReference(): string {
+		try {
+			return (string)$this->appConfig->getValueString(
+				app: 'openregister',
+				key: self::APP_CONFIG_DSAR_ACTIVITY,
+				default: self::DEFAULT_DSAR_ACTIVITY_CODE
+			);
+		} catch (\Throwable $e) {
+			return self::DEFAULT_DSAR_ACTIVITY_CODE;
+		}
+
+	}//end dsarActivityReference()
 
 	/**
 	 * Run the SQL join used by inzage / vergetelheid / portabiliteit.
@@ -614,11 +624,7 @@ class DsarService implements DsarServiceInterface {
 		try {
 			$qb = $this->entityRelationQuery();
 			$this->filterBySubject(qb: $qb, query: $query);
-
-			$result = $qb->executeQuery();
-			$rows = $result->fetchAll();
-			$result->closeCursor();
-			return $rows;
+			return $this->fetchRows(qb: $qb);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[DSAR] GdprEntity lookup failed',
@@ -627,6 +633,22 @@ class DsarService implements DsarServiceInterface {
 			return [];
 		}//end try
 	}//end matchEntities()
+
+	/**
+	 * Every row a query returns, with its cursor closed.
+	 *
+	 * @param IQueryBuilder $qb The query to run.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function fetchRows(IQueryBuilder $qb): array {
+		$result = $qb->executeQuery();
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
+
+		return $rows;
+
+	}//end fetchRows()
 
 
 	/**

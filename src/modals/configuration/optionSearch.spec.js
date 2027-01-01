@@ -1,4 +1,4 @@
-/**
+/*!
  * The debounced option search waits for the typing to stop, then fills the
  * options with the answer and the selected items it misses.
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of select-option search plumbing.
  */
+
 import { debouncedOptionSearch, searchUrl } from './optionSearch.js'
 
 const FIELDS = {

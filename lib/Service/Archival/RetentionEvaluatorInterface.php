@@ -48,7 +48,7 @@ interface RetentionEvaluatorInterface {
 	 *
 	 * @throws InvalidArgumentException When the annotation has no usable retention.
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
 	 */
 	public function evaluate(AnnotatedRow $subject): array;
 }//end interface

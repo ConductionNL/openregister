@@ -36,62 +36,11 @@ use Opis\JsonSchema\ValidationResult;
  */
 final class ValidationErrorMessages {
 	/**
-	 * Messages that name the property, one argument and the value: the argument key, its
-	 * default, and the sprintf template.
+	 * The simpleMessages, emptyValueMessages and jsonTypes tables, read once from validation-error-messages.json.
 	 *
-	 * @var array<string, array{0: string, 1: int|string, 2: string}>
+	 * @var array<string, array<array-key, mixed>>|null
 	 */
-	private const SIMPLE_MESSAGES = [
-		'format'  => [
-			'format',
-			'unknown',
-			"Property '%s' should match format '%s' but '%s' does not. Please provide a value in the correct format.",
-		],
-		'minimum' => ['min', 0, "Property '%s' should be at least %s, but is %s. Please provide a larger number."],
-		'maximum' => ['max', 0, "Property '%s' should be at most %s, but is %s. Please provide a smaller number."],
-		'pattern' => [
-			'pattern',
-			'unknown',
-			"Property '%s' should match pattern '%s' but '%s' does not. Please provide a value that matches the required pattern.",
-		],
-	];
-
-	/**
-	 * Per expected type, the empty value that gets its own message, and that message.
-	 *
-	 * @var array<string, array{0: string|array{}, 1: string}>
-	 */
-	private const EMPTY_VALUE_MESSAGES = [
-		'string' => [
-			'',
-			'expects non-empty string but got empty string. For non-required string properties, set this to null to clear the field. '
-			.'For required string properties, provide a valid string value.',
-		],
-		'object' => [
-			[],
-			'expects object but got empty ({}). For non-required object properties, set this to null to clear the field. '
-			.'For required object properties, provide a valid object with the necessary properties.',
-		],
-		'array'  => [
-			[],
-			'expects non-empty array but got empty array ([]). This likely has a minItems constraint. Please provide at least one item.',
-		],
-	];
-
-	/**
-	 * The JSON name of each PHP type.
-	 *
-	 * @var array<string, string>
-	 */
-	private const JSON_TYPES = [
-		'NULL'    => 'null',
-		'boolean' => 'boolean',
-		'integer' => 'integer',
-		'double'  => 'number',
-		'string'  => 'string',
-		'array'   => 'array',
-		'object'  => 'object',
-	];
+	private static ?array $tables = null;
 
 	/**
 	 * Build the message builder for one request.
@@ -130,7 +79,7 @@ final class ValidationErrorMessages {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function valueType(mixed $value): string {
-		return (self::JSON_TYPES[gettype($value)] ?? 'unknown');
+		return (self::table(name: 'jsonTypes')[gettype($value)] ?? 'unknown');
 	}//end valueType()
 
 	/**
@@ -150,7 +99,7 @@ final class ValidationErrorMessages {
 		$keyword = $error->keyword();
 		$path    = $this->propertyPath(error: $error);
 
-		if (isset(self::SIMPLE_MESSAGES[$keyword]) === true) {
+		if (isset(self::table(name: 'simpleMessages')[$keyword]) === true) {
 			return $this->simpleMessage(error: $error, path: $path);
 		}
 
@@ -181,7 +130,7 @@ final class ValidationErrorMessages {
 	}//end propertyPath()
 
 	/**
-	 * The message for a keyword in {@see self::SIMPLE_MESSAGES}.
+	 * The message for a keyword in the simpleMessages table.
 	 *
 	 * @param ValidationError $error The validation error.
 	 * @param string          $path  The property path.
@@ -189,7 +138,7 @@ final class ValidationErrorMessages {
 	 * @return string The message.
 	 */
 	private function simpleMessage(ValidationError $error, string $path): string {
-		[$argName, $default, $template] = self::SIMPLE_MESSAGES[$error->keyword()];
+		[$argName, $default, $template] = self::table(name: 'simpleMessages')[$error->keyword()];
 
 		return sprintf($template, $path, ($error->args()[$argName] ?? $default), $error->data()->value());
 	}//end simpleMessage()
@@ -260,7 +209,7 @@ final class ValidationErrorMessages {
 	 * @return string|null The hint, null for any other value.
 	 */
 	private function emptyValueMessage(mixed $expected, mixed $value): ?string {
-		[$empty, $message] = (self::EMPTY_VALUE_MESSAGES[$expected] ?? [null, null]);
+		[$empty, $message] = (self::table(name: 'emptyValueMessages')[$expected] ?? [null, null]);
 
 		if ($value === $empty) {
 			return $message;
@@ -388,4 +337,22 @@ final class ValidationErrorMessages {
 
 		return "Property '{$path}' failed validation for rule '{$error->keyword()}'. Please check the property value and schema requirements.";
 	}//end otherMessage()
+
+	/**
+	 * One of the tables read from validation-error-messages.json.
+	 *
+	 * @param string $name The table: simpleMessages, emptyValueMessages or jsonTypes.
+	 *
+	 * @return array<array-key, mixed> The table.
+	 *
+	 * @spec exclude reader of tables moved out of this class into JSON, no capability of its own
+	 */
+	private static function table(string $name): array {
+		if (self::$tables === null) {
+			$json = (string) file_get_contents(__DIR__.'/validation-error-messages.json');
+			self::$tables = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$tables[$name];
+	}//end table()
 }//end class

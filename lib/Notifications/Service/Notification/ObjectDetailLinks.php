@@ -50,7 +50,8 @@ final class ObjectDetailLinks {
 	}//end __construct()
 
 	/**
-	 * The detail link of the triggering object, or of the relation the target names.
+	 * The detail link of the triggering object, or of the relation the target names,
+	 * opening on the target's `section` when it names one.
 	 *
 	 * @param array<string, mixed> $target  The object-detail target.
 	 * @param ActionTargetContext  $context What the target resolves against.
@@ -58,15 +59,33 @@ final class ObjectDetailLinks {
 	 * @return string|null
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
+	 * @spec openspec/changes/notification-link-section/specs/notificatie-engine/spec.md#requirement-an-object-detail-link-can-open-on-a-section
 	 */
 	public function url(array $target, ActionTargetContext $context): string|null {
+		$link = $this->pageLink(target: $target, context: $context);
+		if ($link === null) {
+			return null;
+		}
+
+		return (new ObjectDetailSection())->addTo(url: $link, target: $target);
+	}//end url()
+
+	/**
+	 * The detail link of the triggering object, or of the relation the target names.
+	 *
+	 * @param array<string, mixed> $target  The object-detail target.
+	 * @param ActionTargetContext  $context What the target resolves against.
+	 *
+	 * @return string|null
+	 */
+	private function pageLink(array $target, ActionTargetContext $context): string|null {
 		$relationSpec = ($target['object'] ?? null);
 		if (is_array($relationSpec) === true && (string)($relationSpec['kind'] ?? '') === 'relation') {
 			return $this->relationLink(field: (string)($relationSpec['field'] ?? ''), data: $context->data);
 		}
 
 		return $this->objectLink(object: $context->object);
-	}//end url()
+	}//end pageLink()
 
 	/**
 	 * Resolve a relation-field deeplink ("Open client") through OR RBAC.
@@ -143,7 +162,7 @@ final class ObjectDetailLinks {
 	 *
 	 * @return string|null The deeplink, or null when ids are missing.
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/notificatie-engine/spec.md#requirement-an-object-notification-must-link-to-the-object
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-object-notification-must-link-to-the-object
 	 */
 	private function objectLink(ObjectEntity $object): string|null {
 		$ids = [(string)($object->getRegister() ?? ''), (string)($object->getSchema() ?? ''), (string)($object->getUuid() ?? '')];

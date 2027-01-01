@@ -18,33 +18,32 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Asserted from the caller, so the policy cannot be a guard with no call site.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveLookups
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceText
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup
- * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Exception\ValidationException
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FolderBind
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SelfSubmission
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FolderBind
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SelfSubmission
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FolderBind::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SelfSubmission::class)]
 class SaveObjectDraftStatusTest extends TestCase {
 
 	/**

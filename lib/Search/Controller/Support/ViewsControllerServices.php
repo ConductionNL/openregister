@@ -24,8 +24,6 @@ namespace OCA\OpenRegister\Search\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
-use OCA\OpenRegister\Search\Service\ViewPresentationService;
-use OCA\OpenRegister\Search\Service\ViewService;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -37,17 +35,15 @@ final class ViewsControllerServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ViewService             $viewService             The view service
-	 * @param ViewPresentationService $viewPresentation        The view presentation service
-	 * @param LoggerInterface         $logger                  Logger for error tracking
-	 * @param ViewerReachInterface    $viewers                 Resolves the caller and their reach (Core port)
-	 * @param ViewAlertsInterface     $alerts                  Reads the count alert a request body declares (Core port)
+	 * @param ViewStoreServices    $views   The view service and the view presentation service
+	 * @param LoggerInterface      $logger  Logger for error tracking
+	 * @param ViewerReachInterface $viewers Resolves the caller and their reach (Core port)
+	 * @param ViewAlertsInterface  $alerts  Reads the count alert a request body declares (Core port)
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
 	public function __construct(
-		public readonly ViewService $viewService,
-		public readonly ViewPresentationService $viewPresentation,
+		public readonly ViewStoreServices $views,
 		public readonly LoggerInterface $logger,
 		public readonly ViewerReachInterface $viewers,
 		public readonly ViewAlertsInterface $alerts,

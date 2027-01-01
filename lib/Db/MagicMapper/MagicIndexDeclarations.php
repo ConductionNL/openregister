@@ -59,28 +59,45 @@ final class MagicIndexDeclarations {
 	 * and without an index each such filter reads the whole table. A property
 	 * opts out with `indexed: false`.
 	 *
-	 * @param Schema $schema         The schema.
-	 * @param string $propertyName   The property.
-	 * @param array  $propertyConfig The property definition.
+	 * @param Schema                     $schema   The schema.
+	 * @param array{0: string, 1: array} $property Pair of property name and property definition.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public function wantsEqualityIndex(Schema $schema, string $propertyName, array $propertyConfig): bool {
+	public function wantsEqualityIndex(Schema $schema, array $property): bool {
+		[$propertyName, $propertyConfig] = $property;
 		if (in_array($propertyName, $schema->getRequired(), true) === false
 			&& ($propertyConfig['required'] ?? false) !== true
 		) {
 			return false;
 		}
 
-		if (in_array(($propertyConfig['type'] ?? 'string'), self::EQUALITY_TYPES, true) === false) {
+		if (self::hasEqualityType(propertyConfig: $propertyConfig) === false) {
 			return false;
 		}
 
 		return array_key_exists('indexed', $propertyConfig) === false
 			&& ($propertyConfig['facetable'] ?? false) !== true;
 	}//end wantsEqualityIndex()
+
+	/**
+	 * Whether a property's type takes an equality index. An untyped property's JSON
+	 * column takes no btree index on PostgreSQL, so it never does.
+	 *
+	 * @param array $propertyConfig The property definition.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
+	 */
+	private static function hasEqualityType(array $propertyConfig): bool {
+		return UntypedProperty::applies(config: $propertyConfig) === false
+			&& in_array(($propertyConfig['type'] ?? 'string'), self::EQUALITY_TYPES, true) === true;
+	}//end hasEqualityType()
 
 	/**
 	 * The property lists of the composite indexes a schema declares, each naming at least two defined properties.

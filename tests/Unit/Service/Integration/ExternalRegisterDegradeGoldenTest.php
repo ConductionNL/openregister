@@ -30,13 +30,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 
 use OCA\OpenRegister\Service\Integration\ExternalRegisterDegrade;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The external-register degrade states, recorded.
- *
- * @covers \OCA\OpenRegister\Service\Integration\ExternalRegisterDegrade
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\ExternalRegisterDegrade::class)]
 class ExternalRegisterDegradeGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/external-register-degrade-golden.json';

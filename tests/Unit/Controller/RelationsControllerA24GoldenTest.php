@@ -42,24 +42,25 @@ use OCA\OpenRegister\Tests\Unit\Support\RegistersContainerServices;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\RelationsController
- * @uses \OCA\OpenRegister\Controller\Support\RelationTypeLookup
- * @uses \OCA\OpenRegister\Controller\Support\RelationsCollaboration
- * @uses \OCA\OpenRegister\Controller\Support\RelationsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\RelationsObjectLookup
- * @uses \OCA\OpenRegister\Controller\Support\RelationsPlatform
- * @uses \OCA\OpenRegister\Controller\Support\RelationsRecords
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\RelationsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationTypeLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationsCollaboration::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationsObjectLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationsPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationsRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\RelationTimeline::class)]
 class RelationsControllerA24GoldenTest extends TestCase {
 	use RegistersContainerServices;
 

@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Handoff;
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\HandoffQueueEntryMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRowStoreInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -40,8 +40,8 @@ use OCA\OpenRegister\Service\Handoff\HandoffMappingEvaluator;
 use OCA\OpenRegister\Service\Handoff\HandoffObjectAccess;
 use OCA\OpenRegister\Service\Handoff\HandoffPlan;
 use OCA\OpenRegister\Service\Handoff\HandoffProviders;
-use OCA\OpenRegister\Service\Handoff\HandoffRequest;
-use OCA\OpenRegister\Service\Handoff\HandoffSourceRef;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffRequest;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffSourceRef;
 use OCA\OpenRegister\Service\Handoff\HandoffSourceUpdate;
 use OCA\OpenRegister\Service\Handoff\HandoffTarget;
 use OCP\IDBConnection;
@@ -66,9 +66,9 @@ class HandoffSourceUpdateTest extends TestCase {
 	/**
 	 * The object mapper.
 	 *
-	 * @var MagicMapperInterface&MockObject
+	 * @var ObjectRowStoreInterface&MockObject
 	 */
-	private MagicMapperInterface&MockObject $objectMapper;
+	private ObjectRowStoreInterface&MockObject $objectMapper;
 
 	/**
 	 * The semantic type resolver.
@@ -91,7 +91,7 @@ class HandoffSourceUpdateTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->objectService = $this->createMock(ObjectOperationsInterface::class);
-		$this->objectMapper  = $this->createMock(MagicMapperInterface::class);
+		$this->objectMapper  = $this->createMock(ObjectRowStoreInterface::class);
 		$this->resolver      = $this->createMock(SemanticTypeResolverInterface::class);
 		$this->logger        = $this->createMock(LoggerInterface::class);
 	}

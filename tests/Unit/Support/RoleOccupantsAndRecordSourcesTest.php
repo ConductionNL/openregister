@@ -33,18 +33,18 @@ use OCA\OpenRegister\Service\Rbac\OrphanCleanupFlag;
 use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\ContactLinkRoleOccupants
- * @covers \OCA\OpenRegister\Service\Flow\FlowCalendarRecords
- * @covers \OCA\OpenRegister\Service\Rbac\RbacRuleChecks
- * @uses \OCA\OpenRegister\Db\ContactLink
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Rbac\AggregateVisibility
- * @uses \OCA\OpenRegister\Service\Rbac\DefinitionWriteRights
- */
+#[CoversClass(\OCA\OpenRegister\Service\ContactLinkRoleOccupants::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowCalendarRecords::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RbacRuleChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AggregateVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DefinitionWriteRights::class)]
 final class RoleOccupantsAndRecordSourcesTest extends TestCase {
 
 	private function link(?string $userId, ?string $role, ?string $from = null, ?string $until = null): ContactLink {

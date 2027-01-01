@@ -1,4 +1,4 @@
-/**
+/*!
  * OpenRegister v2 component registry (ADR-036).
  *
  * Kind-tagged map passed as the `registry` prop to CnAppRoot. CnPageRenderer
@@ -55,6 +55,32 @@ function page(component) {
 	return { kind: 'page', component: defineAsyncComponent(component) }
 }
 
+/**
+ * Wrap an async component loader into a `{ kind: "widget", component }`
+ * registry entry, which a manifest dashboard widget of `type: "custom"`
+ * mounts by its `component` name.
+ *
+ * @param {Function} loader An async component loader `() => import(...)`.
+ *
+ * @return {object} A `{ kind: "widget", component }` registry entry.
+ */
+function widget(loader) {
+	return { kind: 'widget', component: defineAsyncComponent(loader) }
+}
+
+/**
+ * Wrap an async component loader into a `{ kind: "modal", component }`
+ * registry entry, which a manifest `open-modal` action opens by its key
+ * through the app root.
+ *
+ * @param {() => Promise<object>} loader An async component loader.
+ *
+ * @return {object} A `{ kind: "modal", component }` registry entry.
+ */
+function modal(loader) {
+	return { kind: 'modal', component: defineAsyncComponent(loader) }
+}
+
 export default {
 	// The view and its library widget chunks (the tasks inbox) load together.
 	Dashboard: page(loadDashboardView),
@@ -81,7 +107,6 @@ export default {
 	),
 	ObjectsIndex: page(() => import('./views/object/ObjectsIndex.vue')),
 	SearchIndex: page(() => import('./views/search/SearchIndex.vue')),
-	FilesIndex: page(() => import('./views/files/FilesIndex.vue')),
 	ConfigurationsIndex: page(
 		() => import('./views/configuration/ConfigurationsIndex.vue'),
 	),
@@ -97,13 +122,18 @@ export default {
 	EntityDetail: page(() => import('./views/entities/EntityDetail.vue')),
 	TemplatesIndex: page(() => import('./views/templates/TemplatesIndex.vue')),
 	MyAccount: page(() => import('./views/account/MyAccount.vue')),
-	AvgIndex: page(() => import('./views/avg/AvgIndex.vue')),
-	ReportsIndex: page(() => import('./views/reports/ReportsIndex.vue')),
+	// The DSAR tab of the declared AVG page (src/manifest.d/avg-page.json).
+	AvgDsarWidget: widget(() => import('./views/avg/widgets/AvgDsarWidget.vue')),
+	// The Cases tab of the declared AVG page (src/manifest.d/avg-page.json).
+	AvgCasesWidget: widget(() => import('./views/avg/widgets/AvgCasesWidget.vue')),
+	// Create and edit a processing activity from the declared AVG page.
+	EditActivityDialog: modal(() => import('./dialogs/avg/EditActivityDialog.vue')),
+	// Asks before a processing activity is archived from the declared AVG page.
+	ArchiveActivityDialog: modal(() => import('./dialogs/avg/ArchiveActivityDialog.vue')),
 	ReportView: page(() => import('./views/reports/ReportView.vue')),
 	FeaturesRoadmapIndex: page(
 		() => import('./views/roadmap/FeaturesRoadmapIndex.vue'),
 	),
-	IntegrationsView: page(() => import('./views/integration/IntegrationsView.vue')),
 	QualityIndex: page(() => import('./views/quality/QualityIndex.vue')),
 	DuplicatesIndex: page(() => import('./views/quality/DuplicatesIndex.vue')),
 	MasterEntitiesIndex: page(

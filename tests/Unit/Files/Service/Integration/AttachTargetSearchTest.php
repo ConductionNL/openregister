@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Files\Service\Integration\AttachTargetFilter;
 use OCA\OpenRegister\Files\Service\Integration\AttachTargetSearch;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -59,8 +60,6 @@ use RuntimeException;
 #[UsesClass(Schema::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(SchemaWriteRights::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
@@ -105,8 +104,7 @@ class AttachTargetSearchTest extends TestCase {
 
 	private function search(): AttachTargetSearch {
 		return new AttachTargetSearch(
-			registerMapper: $this->registers,
-			schemaMapper: $this->schemas,
+			catalog: $this->catalog(),
 			permissions: new SchemaWriteRights(permissions: $this->permissions),
 			objects: $this->objects,
 			logger: $this->createMock(LoggerInterface::class)
@@ -257,4 +255,16 @@ class AttachTargetSearchTest extends TestCase {
 		$this->assertSame('Zaak 0', $answer['results'][0]['title']);
 		$this->assertNotContains('Geen id', array_column($answer['results'], 'title'));
 	}//end testAFullFirstSchemaStopsTheSearchAndIdlessRowsAreDropped()
+
+	/**
+	 * The catalog handing out this test's register and schema mappers.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($this->registers);
+		$catalog->method('schemas')->willReturn($this->schemas);
+		return $catalog;
+	}
 }//end class

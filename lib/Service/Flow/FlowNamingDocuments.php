@@ -30,7 +30,7 @@ use Throwable;
 /**
  * Reads every flow, page by page, as its trigger schema, nodes, edges and annotations.
  *
- * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
+ * @spec openspec/specs/schema-migration/spec.md
  */
 class FlowNamingDocuments implements FlowNamingDocumentsInterface {
 
@@ -61,26 +61,18 @@ class FlowNamingDocuments implements FlowNamingDocumentsInterface {
 	 *
 	 * @return list<array{kind: string, id: mixed, name: string|null, content: array<mixed>}>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	#[\Override]
 	public function namingDocuments(): array {
 		$documents = [];
 		for ($page = 0; $page < self::MAX_PAGES; $page++) {
-			try {
-				$flows = $this->flows->findAllFlows(query: new ListQuery(limit: self::PAGE, offset: $page * self::PAGE));
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					message: '[FlowNamingDocuments] Could not list the flows; the rename preview does not check them',
-					context: ['error' => $e->getMessage()]
-				);
+			$flows = $this->page(page: $page);
+			if ($flows === null) {
 				break;
 			}
 
-			foreach ($flows as $flow) {
-				$documents[] = self::document(flow: $flow);
-			}
-
+			$documents = [...$documents, ...array_map(static fn (Flow $flow): array => self::document(flow: $flow), $flows)];
 			if (count($flows) < self::PAGE) {
 				break;
 			}
@@ -88,6 +80,25 @@ class FlowNamingDocuments implements FlowNamingDocumentsInterface {
 
 		return $documents;
 	}//end namingDocuments()
+
+	/**
+	 * One page of flows, or null when they cannot be listed.
+	 *
+	 * @param int $page The zero-based page.
+	 *
+	 * @return array|null The flows on that page.
+	 */
+	private function page(int $page): ?array {
+		try {
+			return $this->flows->findAllFlows(query: new ListQuery(limit: self::PAGE, offset: $page * self::PAGE));
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[FlowNamingDocuments] Could not list the flows; the rename preview does not check them',
+				context: ['error' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end page()
 
 	/**
 	 * One flow as a document.

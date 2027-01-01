@@ -30,18 +30,19 @@ use OCA\OpenRegister\Db\CaseItemAuditMapper;
 use OCA\OpenRegister\Db\CaseItemMapper;
 use OCA\OpenRegister\Db\Task;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Mapper coverage.
- *
- * @covers \OCA\OpenRegister\Db\CaseItemMapper
- * @covers \OCA\OpenRegister\Db\CaseItemAuditMapper
- * @covers \OCA\OpenRegister\Db\CaseItem
- * @covers \OCA\OpenRegister\Db\CaseItemAudit
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Db\CaseItemMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\CaseItemAuditMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[CoversClass(\OCA\OpenRegister\Db\CaseItemAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class CaseItemMapperQueriesTest extends TestCase {
 	use FluentQueryBuilderTrait;
 

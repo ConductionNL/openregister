@@ -103,7 +103,25 @@ class AttachTargetsController extends Controller {
 			return null;
 		}
 
-		$declared = [];
+		$declared = self::slugsOf(raw: $raw);
+		if ($declared === []) {
+			return null;
+		}
+
+		return $declared;
+	}//end declared()
+
+	/**
+	 * The trimmed, non-empty scalar entries of the list, in order.
+	 *
+	 * @param array<mixed> $raw The listed slugs.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	private static function slugsOf(array $raw): array {
+		$slugs = [];
 		foreach ($raw as $slug) {
 			if (is_scalar($slug) === false) {
 				continue;
@@ -111,14 +129,10 @@ class AttachTargetsController extends Controller {
 
 			$slug = trim((string)$slug);
 			if ($slug !== '') {
-				$declared[] = $slug;
+				$slugs[] = $slug;
 			}
 		}
 
-		if ($declared === []) {
-			return null;
-		}
-
-		return $declared;
-	}//end declared()
+		return $slugs;
+	}//end slugsOf()
 }//end class

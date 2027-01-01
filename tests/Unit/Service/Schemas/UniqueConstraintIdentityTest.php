@@ -13,7 +13,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 
 declare(strict_types=1);
@@ -23,13 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which constraint is a schema's identity, which identity declarations are refused, and an object's key.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
 final class UniqueConstraintIdentityTest extends TestCase {
 
 	/**
@@ -83,7 +83,10 @@ final class UniqueConstraintIdentityTest extends TestCase {
 		$refusals = $evaluator->identityRefusals(configuration: $config);
 		$this->assertCount(1, $refusals);
 		$this->assertSame('identity-on-report', $refusals[0]['code']);
-		$this->assertStringContainsString('"mail"', $refusals[0]['message']);
+		$this->assertSame(
+			'The constraint "mail" cannot be the identity: its action is "report", and only a "refuse" constraint keeps a key unique.',
+			$refusals[0]['message']
+		);
 	}//end testAReportConstraintIsNeverTheIdentity()
 
 	public function testASecondIdentityIsRefusedByName(): void {
@@ -98,8 +101,10 @@ final class UniqueConstraintIdentityTest extends TestCase {
 
 		$this->assertCount(1, $refusals);
 		$this->assertSame('identity-declared-twice', $refusals[0]['code']);
-		$this->assertStringContainsString('"second"', $refusals[0]['message']);
-		$this->assertStringContainsString('"first"', $refusals[0]['message']);
+		$this->assertSame(
+			'The constraint "second" cannot be the identity: "first" already is, and a schema has at most one.',
+			$refusals[0]['message']
+		);
 	}//end testASecondIdentityIsRefusedByName()
 
 	public function testOneIdentityOnARefuseConstraintIsAccepted(): void {

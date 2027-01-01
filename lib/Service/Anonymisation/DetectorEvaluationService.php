@@ -14,7 +14,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
  */
 
 
@@ -34,7 +34,7 @@ use OCP\IAppConfig;
  * @category Service
  * @package  OCA\OpenRegister\Service\Anonymisation
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
  */
 class DetectorEvaluationService {
 
@@ -46,7 +46,7 @@ class DetectorEvaluationService {
 	 * @param IAppConfig                   $appConfig   Where the evaluations are kept.
 	 * @param ITimeFactory                 $time        The moment of a run.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	public function __construct(
 		private readonly TextEntityDetectorInterface $recognition,
@@ -61,7 +61,7 @@ class DetectorEvaluationService {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	public function effectiveMethod(): string {
 		return $this->backends->getState()->effectiveMethod;
@@ -77,7 +77,7 @@ class DetectorEvaluationService {
 	 *
 	 * @throws InvalidArgumentException When the method is not a backend.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	public function evaluate(EvaluationCorpus $corpus, string $method): DetectorEvaluation {
 		$backend = ($this->backends->getState()->backends[$method] ?? null);
@@ -85,22 +85,46 @@ class DetectorEvaluationService {
 			throw new InvalidArgumentException('No backend is called "' . $method . '".');
 		}
 
-		$detections = [];
-		foreach ($corpus->documents as $document) {
-			$detections[$document['id']] = $this->recognition->detectInText(text: $document['text'], method: $method);
-		}
-
 		$evaluation = DetectorEvaluation::score(
 			corpus: $corpus,
-			detections: $detections,
-			measured: new DetectorMeasurement(
-				method: $method,
-				detector: ($backend->detector ?? new DetectorVersion(fields: []))->jsonSerialize(),
-				measuredAt: $this->time->getDateTime()->format(DATE_ATOM)
-			)
+			detections: $this->detectionsOver(corpus: $corpus, method: $method),
+			measured: $this->measurementOf(method: $method, backend: $backend)
 		);
 		(new DetectorEvaluationStore(appConfig: $this->appConfig))->save(evaluation: $evaluation);
 
 		return $evaluation;
 	}//end evaluate()
+
+	/**
+	 * What the backend detects in each document of the corpus.
+	 *
+	 * @param EvaluationCorpus $corpus The corpus.
+	 * @param string           $method The backend method.
+	 *
+	 * @return array<string, mixed> Document id => its detections.
+	 */
+	private function detectionsOver(EvaluationCorpus $corpus, string $method): array {
+		$detections = [];
+		foreach ($corpus->documents as $document) {
+			$detections[$document['id']] = $this->recognition->detectInText(text: $document['text'], method: $method);
+		}
+
+		return $detections;
+	}//end detectionsOver()
+
+	/**
+	 * The method, the detector version and the moment of this measurement.
+	 *
+	 * @param string      $method  The backend method.
+	 * @param BackendInfo $backend The backend's availability record.
+	 *
+	 * @return DetectorMeasurement
+	 */
+	private function measurementOf(string $method, BackendInfo $backend): DetectorMeasurement {
+		return new DetectorMeasurement(
+			method: $method,
+			detector: ($backend->detector ?? new DetectorVersion(fields: []))->jsonSerialize(),
+			measuredAt: $this->time->getDateTime()->format(DATE_ATOM)
+		);
+	}//end measurementOf()
 }//end class

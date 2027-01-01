@@ -12,6 +12,8 @@ use OCA\OpenRegister\Mcp\BuiltIn\IntegrationsToolProvider;
 use OCA\OpenRegister\Mcp\BuiltIn\ObjectsToolProvider;
 use OCA\OpenRegister\Mcp\BuiltIn\RegistersToolProvider;
 use OCA\OpenRegister\Mcp\BuiltIn\SchemasToolProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -19,14 +21,13 @@ use PHPUnit\Framework\TestCase;
  * Golden test for the tool definitions of the built-in MCP tool providers.
  *
  * Compared with fixtures/mcp-tool-definitions-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\FlowMcpToolProvider
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\IntegrationsToolProvider
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\ObjectsToolProvider
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\RegistersToolProvider
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\SchemasToolProvider
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\AbstractBuiltInToolProvider
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\FlowMcpToolProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\IntegrationsToolProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\ObjectsToolProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\RegistersToolProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\SchemasToolProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\AbstractBuiltInToolProvider::class)]
 class McpToolDefinitionsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/mcp-tool-definitions-golden.json';
 

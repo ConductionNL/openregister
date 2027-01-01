@@ -91,31 +91,53 @@ class ArchivalRetentionOverview {
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-the-archiving-work-has-one-overview-read-req-aov-001
 	 */
 	public function legalHolds(): array {
+		$scan = $this->scanHeldRecords();
+		if ($scan === null) {
+			return ['rows' => [], 'truncated' => true];
+		}
+
+		return [
+			'rows' => array_map(fn (ObjectEntity $object): array => $this->holdRow(object: $object), $scan['objects']),
+			'truncated' => ($scan['truncated'] === true),
+		];
+	}//end legalHolds()
+
+	/**
+	 * Scan the retention records for active legal holds, or null when the scan fails.
+	 *
+	 * @return array{objects: array<int, ObjectEntity>, truncated: bool}|null The scan, or null.
+	 */
+	private function scanHeldRecords(): ?array {
 		try {
-			$scan = $this->retention->scanObjectsWithRetention(
+			return $this->retention->scanObjectsWithRetention(
 				accept: static fn (ObjectEntity $object): bool => ((($object->getRetention() ?? [])['legalHold'] ?? [])['active'] ?? false) === true,
 				maxMatches: self::MAX_HELD_RECORDS
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('[ArchivalOverviewService] Could not scan for legal holds: ' . $e->getMessage());
-			return ['rows' => [], 'truncated' => true];
+			return null;
 		}
+	}//end scanHeldRecords()
 
-		$rows = [];
-		foreach ($scan['objects'] as $object) {
-			$hold = (($object->getRetention() ?? [])['legalHold'] ?? []);
-			$placedBy = ($hold['placedBy'] ?? null);
-			$rows[] = [
-				'uuid' => $object->getUuid(),
-				'title' => ($object->getName() ?? $object->getUuid()),
-				'reason' => ($hold['reason'] ?? null),
-				'placedBy' => $placedBy,
-				'placedByName' => $this->names->displayName(userId: $placedBy),
-				'placedDate' => ($hold['placedDate'] ?? null),
-				'holdCount' => count(($hold['holds'] ?? [])),
-			];
-		}
+	/**
+	 * One legal-hold row for an object.
+	 *
+	 * @param ObjectEntity $object The held object.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function holdRow(ObjectEntity $object): array {
+		$hold     = (($object->getRetention() ?? [])['legalHold'] ?? []);
+		$placedBy = ($hold['placedBy'] ?? null);
 
-		return ['rows' => $rows, 'truncated' => ($scan['truncated'] === true)];
-	}//end legalHolds()
+		return [
+			'uuid' => $object->getUuid(),
+			'title' => ($object->getName() ?? $object->getUuid()),
+			'reason' => ($hold['reason'] ?? null),
+			'placedBy' => $placedBy,
+			'placedByName' => $this->names->displayName(userId: $placedBy),
+			'placedDate' => ($hold['placedDate'] ?? null),
+			'holdCount' => count(($hold['holds'] ?? [])),
+		];
+	}//end holdRow()
 }//end class

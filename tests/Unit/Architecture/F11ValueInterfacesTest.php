@@ -26,14 +26,13 @@ use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
 use OCA\OpenRegister\Service\Anonymisation\BackendState;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F11ValueInterfacesTest extends TestCase {
 
 	/**
@@ -60,14 +59,9 @@ final class F11ValueInterfacesTest extends TestCase {
 	 * The e-Depot background jobs below still inject the classes; they are left for
 	 * the lane that owns lib/BackgroundJob.
 	 *
-	 * The Core field rules port returns the class: PropertyRbacHandlerInterface::stateFieldRulesFor()
-	 * publishes StateFieldRules to its callers, and the port answers that method.
-	 *
 	 * @var array<class-string, list<string>>
 	 */
-	private const KEPT_CALLERS = [
-		StateFieldRules::class => ['Kernel/Contracts/Core/FieldRulesSourceInterface.php'],
-	];
+	private const KEPT_CALLERS = [];
 
 	/**
 	 * One case per class.

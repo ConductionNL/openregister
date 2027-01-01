@@ -16,19 +16,20 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The incoming-webhook trigger refuses a config without an existing acting identity.
  *
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses \OCA\OpenRegister\Service\Flow\FlowWebhookResponse
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase
- *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication
+ * @spec openspec/specs/flow-engine/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWebhookResponse::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication::class)]
 class TriggerWebhookNodeTest extends TestCase {
 
 	/**

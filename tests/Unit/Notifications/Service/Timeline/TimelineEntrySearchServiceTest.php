@@ -34,6 +34,7 @@ use OCA\OpenRegister\Notifications\Db\TimelineSearch;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Notifications\Service\Timeline\EntrySearch;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntrySearchService;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineHitObjects;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -91,9 +92,8 @@ class TimelineEntrySearchServiceTest extends TestCase {
 
 		$this->service = new TimelineEntrySearchService(
 			$this->entries,
-			$this->objects,
-			$this->visibility,
-			$this->createMock(LoggerInterface::class)
+			new TimelineHitObjects($this->objects, $this->createMock(LoggerInterface::class)),
+			$this->visibility
 		);
 	}
 
@@ -265,5 +265,16 @@ class TimelineEntrySearchServiceTest extends TestCase {
 		$this->objects->method('find')->willThrowException(new \RuntimeException('forbidden'));
 
 		$this->assertSame([], $this->service->findHits(new EntrySearch('Jansen')));
+	}
+
+	public function testARefusalByAThrowingReadIsRememberedToo(): void {
+		$this->entries->method('searchEntries')->willReturn(
+			[$this->entry('e1', 'forbidden'), $this->entry('e2', 'forbidden'), $this->entry('e3', 'case-1')]
+		);
+		$this->objects->expects($this->exactly(2))->method('find')->willReturnCallback(
+			fn (string $id): object => $id === 'case-1' ? $this->object('case-1') : throw new \RuntimeException('forbidden')
+		);
+
+		$this->assertCount(1, $this->service->findHits(new EntrySearch('Jansen')));
 	}
 }

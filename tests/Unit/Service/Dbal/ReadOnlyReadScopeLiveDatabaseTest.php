@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-11-29-dbal-query-schema-guarded-and-previewed/tasks.md#task-1.2
+ * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
 
 declare(strict_types=1);
@@ -43,15 +43,15 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
 /**
  * A slow query is stopped and a data-changing function call is refused, on the database itself.
- *
- * @covers \OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope
  */
+#[CoversClass(\OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope::class)]
 class ReadOnlyReadScopeLiveDatabaseTest extends TestCase {
 
 	/**

@@ -14,13 +14,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\FormFieldRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The compatibility table, the format derivation, the constraint comparison and fixed values.
- *
- * @covers \OCA\OpenRegister\Service\Form\FormFieldRules
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormFieldRules::class)]
 class FormFieldRulesTest extends TestCase {
 
 	private FormFieldRules $rules;

@@ -1,4 +1,4 @@
-/**
+/*!
  * ObjectDetails — the tab-page watchers, the switch to another object on
  * update, teardown, the files fetch, and marking unread without an address,
  * exercised on the options object against a synthetic `this`.
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ObjectDetails from './ObjectDetails.vue'
 import { objectStore } from '../../store/store.js'
 

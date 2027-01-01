@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\Sync\QueueAudience;
 use OCA\OpenRegister\Service\Sync\ResolutionAsk;
 use OCA\OpenRegister\Service\Sync\ResolutionRefused;
 use OCA\OpenRegister\Service\Sync\ResolutionScope;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncLocalObjects;
 use OCA\OpenRegister\Service\Sync\SyncMappedItem;
@@ -52,42 +53,43 @@ use OCA\OpenRegister\Service\Sync\SyncQueueFilter;
 use OCA\OpenRegister\Service\Sync\SyncRecordResolver;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\SyncRecordResolver
- * @covers \OCA\OpenRegister\Service\Sync\ResolutionRefused
- * @covers \OCA\OpenRegister\Service\Sync\ConflictCase
- * @covers \OCA\OpenRegister\Service\Sync\ResolutionAsk
- * @covers \OCA\OpenRegister\Service\Sync\ResolutionScope
- * @covers \OCA\OpenRegister\Service\Sync\QueueAudience
- * @covers \OCA\OpenRegister\Service\Sync\ResolutionStep
- * @covers \OCA\OpenRegister\Service\Sync\SyncObjectRights
- * @covers \OCA\OpenRegister\Service\Sync\SyncQueueFilter
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Db\SyncRecord
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Sync\HarvestImportServices
- * @uses   \OCA\OpenRegister\Service\Sync\SyncConflictResolver
- * @uses   \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
- * @uses   \OCA\OpenRegister\Service\Sync\HarvestPipelineService
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Db\Mapping
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Sync\HarvestSourceRules
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SyncRecordResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\ResolutionRefused::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\ConflictCase::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\ResolutionAsk::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\ResolutionScope::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\QueueAudience::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\ResolutionStep::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SyncObjectRights::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SyncQueueFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestImportServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SyncConflictResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestPipelineService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestSourceRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\ConflictResolution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SyncLocalObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SyncMappedItem::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestedWrite::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\SourceMapping::class)]
 class SyncRecordResolverTest extends TestCase {
 
 	/** @var SyncRecordMapperInterface&MockObject */
@@ -128,7 +130,7 @@ class SyncRecordResolverTest extends TestCase {
 			mappingMapper: $this->mappings,
 			mappingService: $this->createMock(MappingService::class),
 			objectService: $this->objects,
-			conflictResolver: new SyncConflictResolver()
+			conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 		);
 		$locals = new SyncLocalObjects(import: $import, rights: new SyncObjectRights(permissions: $this->permissions, schemas: $schemas));
 		$mapped = new SyncMappedItem(import: $import, pipeline: $this->pipeline);

@@ -1,0 +1,805 @@
+{
+  "info": {
+    "_postman_id": "or-api-example-set-conduction-read-2026-12-28",
+    "name": "OpenRegister conduction example set read access",
+    "description": "A member of conduction-medewerkers (noor) lists shillinq/ARInvoice and pipelinq/lead and gets the set's objects; a user outside the set's groups gets none. Needs the conduction set installed on an instance with openregister, pipelinq and shillinq (occ openregister:example-set:install conduction); skips, naming what went unverified, when it is not. Sets noor's password and creates and deletes one outsider. Run it with COLLECTIONS=example-set-conduction-read bash tests/newman/run-all.sh.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Setup",
+      "item": [
+        {
+          "name": "setup: random names",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/status.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "status.php"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{username}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = Math.random().toString(36).slice(2, 10);",
+                  "pm.collectionVariables.set('outsider_user', 'es-outsider-' + suffix);",
+                  "pm.collectionVariables.set('outsider_pass', 'Outsider-' + suffix + '-Pw!9');",
+                  "pm.collectionVariables.set('member_pass', 'Member-' + suffix + '-Pw!9');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('the instance answers', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "setup: the conduction set is installed with pipelinq and shillinq (or skip)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/index.php/apps/openregister/api/example-sets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "apps",
+                "openregister",
+                "api",
+                "example-sets"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{username}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('the set list answers 200', () => pm.response.to.have.status(200));",
+                  "// This check needs the set installed on an instance that also runs pipelinq and shillinq.",
+                  "// The default CI stack has openregister alone, so the run is skipped there, and the skip",
+                  "// says what went unverified: 'skipped' alone cannot tell a missing app from emptied groups.",
+                  "let set = null;",
+                  "try { set = (pm.response.json().sets || []).find((s) => s.id === 'conduction') || null; } catch (e) { set = null; }",
+                  "const apps = set ? (set.apps || []) : [];",
+                  "const ready = set !== null && set.loaded === true && apps.includes('pipelinq') && apps.includes('shillinq');",
+                  "if (!ready) {",
+                  "  console.log('SKIPPING the conduction read check: the set is not installed with pipelinq and shillinq here (found ' + JSON.stringify(set) + '), so a member reading the set\\'s leads and invoices and an outsider reading none is UNVERIFIED by this run.');",
+                  "  postman.setNextRequest(null);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "setup: give the member noor a known password",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ocs/v2.php/cloud/users/{{member_user}}?format=json",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ocs",
+                "v2.php",
+                "cloud",
+                "users",
+                "{{member_user}}"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "json"
+                }
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{username}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"key\": \"password\", \"value\": \"{{member_pass}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// The set makes its accounts with passwords shown once, so the test sets its own.",
+                  "pm.test('the password is set', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "setup: noor is in conduction-medewerkers",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ocs/v2.php/cloud/users/{{member_user}}/groups?format=json",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ocs",
+                "v2.php",
+                "cloud",
+                "users",
+                "{{member_user}}",
+                "groups"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "json"
+                }
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{username}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answers 200', () => pm.response.to.have.status(200));",
+                  "pm.test('noor is a member of conduction-medewerkers', () => {",
+                  "  pm.expect(pm.response.json().ocs.data.groups).to.include('conduction-medewerkers');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "setup: create an outsider outside the set's groups",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ocs",
+                "v2.php",
+                "cloud",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "json"
+                }
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{username}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userid\": \"{{outsider_user}}\", \"password\": \"{{outsider_pass}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answers 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 - A staff member reads the set's leads and invoices",
+      "item": [
+        {
+          "name": "noor lists shillinq/ARInvoice: the set's invoices are returned",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice?_limit=5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "apps",
+                "openregister",
+                "api",
+                "objects",
+                "shillinq",
+                "ARInvoice"
+              ],
+              "query": [
+                {
+                  "key": "_limit",
+                  "value": "5"
+                }
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{member_user}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{member_pass}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answers 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the set\\'s invoices are returned', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.total, 'total').to.be.above(0);",
+                  "  pm.expect(body.results, 'results').to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "noor lists pipelinq/lead: the set's leads are returned",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/index.php/apps/openregister/api/objects/pipelinq/lead?_limit=5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "apps",
+                "openregister",
+                "api",
+                "objects",
+                "pipelinq",
+                "lead"
+              ],
+              "query": [
+                {
+                  "key": "_limit",
+                  "value": "5"
+                }
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{member_user}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{member_pass}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answers 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the set\\'s leads are returned', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.total, 'total').to.be.above(0);",
+                  "  pm.expect(body.results, 'results').to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - An outsider reads none of them",
+      "item": [
+        {
+          "name": "the outsider lists shillinq/ARInvoice: none of the set's invoices",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice?_limit=5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "apps",
+                "openregister",
+                "api",
+                "objects",
+                "shillinq",
+                "ARInvoice"
+              ],
+              "query": [
+                {
+                  "key": "_limit",
+                  "value": "5"
+                }
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{outsider_user}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{outsider_pass}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A refusal and an empty list both mean the outsider reads none of the set's objects.",
+                  "pm.test('answers 200, 403 or 404', () => pm.expect(pm.response.code).to.be.oneOf([200, 403, 404]));",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('no object is returned', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.total, 'total').to.eql(0);",
+                  "    pm.expect(body.results, 'results').to.be.an('array').that.is.empty;",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "the outsider lists pipelinq/lead: none of the set's leads",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/index.php/apps/openregister/api/objects/pipelinq/lead?_limit=5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index.php",
+                "apps",
+                "openregister",
+                "api",
+                "objects",
+                "pipelinq",
+                "lead"
+              ],
+              "query": [
+                {
+                  "key": "_limit",
+                  "value": "5"
+                }
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{outsider_user}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{outsider_pass}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A refusal and an empty list both mean the outsider reads none of the set's objects.",
+                  "pm.test('answers 200, 403 or 404', () => pm.expect(pm.response.code).to.be.oneOf([200, 403, 404]));",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('no object is returned', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.total, 'total').to.eql(0);",
+                  "    pm.expect(body.results, 'results').to.be.an('array').that.is.empty;",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Cleanup",
+      "item": [
+        {
+          "name": "teardown: delete the outsider",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ocs/v2.php/cloud/users/{{outsider_user}}?format=json",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ocs",
+                "v2.php",
+                "cloud",
+                "users",
+                "{{outsider_user}}"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "json"
+                }
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{username}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answers 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost",
+      "type": "string"
+    },
+    {
+      "key": "base_url",
+      "value": "http://localhost",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "admin",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "admin",
+      "type": "string"
+    },
+    {
+      "key": "member_user",
+      "value": "noor",
+      "type": "string"
+    },
+    {
+      "key": "member_pass",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "outsider_user",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "outsider_pass",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

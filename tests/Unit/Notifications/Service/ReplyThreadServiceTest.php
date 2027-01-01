@@ -29,17 +29,16 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ReplyThreadResolver;
 use OCA\OpenRegister\Notifications\Service\ReplyThreadService;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\ReplyThreadService
- * @covers \OCA\OpenRegister\Db\RfcMessageIdColumn
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ReplyThreadResolver
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\ReplyThreadService::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RfcMessageIdColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ReplyThreadResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 class ReplyThreadServiceTest extends TestCase {
 
 	/** @var array<int, array<int, mixed>> The arguments of each read. */
@@ -72,7 +71,7 @@ class ReplyThreadServiceTest extends TestCase {
 			}
 		);
 
-		return new ReplyThreadService(links: $mapper, objects: $objects, resolver: new ReplyThreadResolver());
+		return new ReplyThreadService(links: $mapper, objects: $objects);
 	}//end service()
 
 	public function testAReplyThreadsOntoTheObjectItsParentIsLinkedTo(): void {

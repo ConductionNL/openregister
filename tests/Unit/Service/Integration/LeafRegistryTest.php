@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+ * @spec openspec/specs/leaf-provider-registration/spec.md
  */
 
 declare(strict_types=1);
@@ -543,6 +543,38 @@ class LeafRegistryTest extends TestCase {
 		$ids = array_map(fn ($d) => $d->getId(), $registry->getDescriptors());
 		$this->assertSame(['acme-tab'], $ids);
 	}//end testAnnouncedLeafReachesCatalogue()
+
+	/**
+	 * Hermiq's leaf, built in the flat form, is registered and equals the value-object form.
+	 *
+	 * @spec openspec/specs/leaf-provider-registration/spec.md#scenario-an-apps-leaf-registers-through-the-flat-form
+	 *
+	 * @return void
+	 */
+	public function testAFlatFormLeafIsRegisteredAsItsValueObjectForm(): void {
+		$surfaces = ['user-dashboard', 'app-dashboard', 'detail-page', 'single-entity'];
+		$kinds    = [LeafDescriptor::KIND_RENDER_SURFACE, LeafDescriptor::KIND_AGENT_RUNNER];
+		$registry = $this->makeRegistry(
+			listeners: [
+				static function (RegisterLeafProvidersEvent $event) use ($surfaces, $kinds): void {
+					$event->registerLeaf(
+						new LeafDescriptor(id: 'agent', label: 'Agent', icon: 'Creation', kinds: $kinds, requiredApp: 'hermiq', group: 'workflow', surfaces: $surfaces)
+					);
+				},
+			]
+		);
+
+		$expected = new LeafDescriptor(
+			identity: new LeafIdentity(id: 'agent', label: 'Agent', icon: 'Creation', group: 'workflow'),
+			kinds: $kinds,
+			availability: new LeafAvailability(requiredApp: 'hermiq'),
+			rendering: new LeafRendering(surfaces: $surfaces),
+		);
+		$registered = array_values(array: $registry->getDescriptors());
+		$ids        = array_map(callback: static fn (LeafDescriptor $leaf): string => $leaf->getId(), array: $registered);
+		$this->assertSame(expected: ['agent'], actual: $ids);
+		$this->assertSame(expected: $expected->toArray(), actual: $registered[0]->toArray());
+	}//end testAFlatFormLeafIsRegisteredAsItsValueObjectForm()
 
 	/**
 	 * A data-provider leaf lands on the shared IntegrationRegistry and is

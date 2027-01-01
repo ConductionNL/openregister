@@ -100,7 +100,7 @@ final class WebhookOwned {
 	 *
 	 * @return JSONResponse 201, or 422 naming the refused field.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 	 */
 	public function createOwned(array $data): JSONResponse {
 		$uid = (string)$this->access->caller()?->getUID();
@@ -109,7 +109,7 @@ final class WebhookOwned {
 			return self::forbiddenResponse();
 		}
 
-		$checked = $this->ownership->validator->check(data: $data, owner: $uid, creating: true);
+		$checked = $this->ownership->validator->checkCreate(data: $data, owner: $uid);
 		if ($checked['refusal'] !== null) {
 			return self::ownedWebhookRefused(refusal: $checked['refusal']);
 		}
@@ -149,7 +149,7 @@ final class WebhookOwned {
 	 *
 	 * @throws DoesNotExistException When the webhook does not exist.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 	 */
 	public function ownedUpdate(int $id, array $data): array|JSONResponse {
 		if ($this->access->isCurrentUserAdmin() === false) {
@@ -185,7 +185,7 @@ final class WebhookOwned {
 			'configuration' => ($data['configuration'] ?? $webhook->getConfigurationArray()),
 		];
 		$owner   = trim((string)$webhook->getOwner());
-		$checked = $this->ownership->validator->check(data: $after, owner: $owner, creating: false);
+		$checked = $this->ownership->validator->checkUpdate(data: $after, owner: $owner);
 		if ($checked['refusal'] !== null) {
 			return self::ownedWebhookRefused(refusal: $checked['refusal']);
 		}

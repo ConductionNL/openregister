@@ -28,8 +28,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Both columns added once as nullable bigints; left alone when present or when the table is absent.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261116230000
  */
 class Version1Date20261116230000Test extends TestCase {
 	use SchemaTableMockTrait;

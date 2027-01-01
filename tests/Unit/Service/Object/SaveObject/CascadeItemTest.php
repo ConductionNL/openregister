@@ -18,15 +18,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeItem;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Uuids, 32-hex ids, prefixed ids and numeric ids are identifiers; prose is not.
  * A property's own register wins over the parent's, read from its id when it is an entity array.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeItem::class)]
 class CascadeItemTest extends TestCase {
 
 	/**

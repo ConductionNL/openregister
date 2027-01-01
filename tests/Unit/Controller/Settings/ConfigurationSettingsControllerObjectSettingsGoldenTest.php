@@ -30,6 +30,8 @@ use OCA\OpenRegister\Controller\Support\ConfigurationSettingsControllerServices;
 use OCA\OpenRegister\Controller\Settings\ConfigurationSettingsController;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,10 +43,9 @@ use Psr\Log\LoggerInterface;
  * data, and compares the recording with
  * fixtures/configuration-object-settings-golden.json.
  * Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\Settings\ConfigurationSettingsController
- * @uses \OCA\OpenRegister\Controller\Support\ConfigurationSettingsControllerServices
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Settings\ConfigurationSettingsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConfigurationSettingsControllerServices::class)]
 class ConfigurationSettingsControllerObjectSettingsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/configuration-object-settings-golden.json';
 

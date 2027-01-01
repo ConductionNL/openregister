@@ -26,15 +26,15 @@ use OCA\OpenRegister\Service\Consumer\EndpointAllowList;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Consumer\EndpointAudience;
 
-/**
- * @covers \OCA\OpenRegister\Service\Consumer\EndpointAllowList
- * @uses \OCA\OpenRegister\Exception\AuthenticationException
- * @uses \OCA\OpenRegister\Service\Consumer\EndpointAudience
- */
+#[CoversClass(\OCA\OpenRegister\Service\Consumer\EndpointAllowList::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AuthenticationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consumer\EndpointAudience::class)]
 class EndpointAllowListGoldenTest extends TestCase
 {
     /**

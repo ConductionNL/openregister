@@ -35,19 +35,19 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ExportKeysController
- * @uses   \OCA\OpenRegister\Service\Exchange\ExportKeyCreated
- * @uses   \OCA\OpenRegister\Service\Exchange\ExportKeyException
- * @covers \OCA\OpenRegister\Controller\Support\ExportKeysAccessServices
- * @covers \OCA\OpenRegister\Controller\Support\ExportKeysServices
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ExportKeysController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\ExportKeyCreated::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\ExportKeyException::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ExportKeysAccessServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ExportKeysServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExportKeysControllerTest extends TestCase {
 
 	/** @var ExportKeyService&MockObject */

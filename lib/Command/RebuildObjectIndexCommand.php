@@ -79,6 +79,18 @@ class RebuildObjectIndexCommand extends Command {
 			}
 		);
 
+		return self::reported(report: $report, output: $output);
+	}//end execute()
+
+	/**
+	 * Write the backfill's outcome and answer the exit code: 0 when the index is complete.
+	 *
+	 * @param array<string, mixed> $report The backfill's report: rows, tables, complete and failed.
+	 * @param OutputInterface      $output The console output.
+	 *
+	 * @return integer The exit code.
+	 */
+	private static function reported(array $report, OutputInterface $output): int {
 		$output->writeln(sprintf('Indexed %d object(s) from %d table(s).', $report['rows'], $report['tables']));
 		if ($report['complete'] === false) {
 			$output->writeln('<error>Not complete; these tables could not be copied: ' . implode(', ', $report['failed']) . '</error>');
@@ -87,5 +99,5 @@ class RebuildObjectIndexCommand extends Command {
 
 		$output->writeln('The object index is complete.');
 		return 0;
-	}//end execute()
+	}//end reported()
 }//end class

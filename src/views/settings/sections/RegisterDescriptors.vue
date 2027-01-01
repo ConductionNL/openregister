@@ -48,7 +48,12 @@
 						}}
 					</span>
 					<span
-						v-if="absent === 0 && behind === 0"
+						v-if="incomplete > 0"
+						class="descriptors__count descriptors__count--absent">
+						{{ t('openregister', 'Missing') }}: {{ incomplete }}
+					</span>
+					<span
+						v-if="absent === 0 && behind === 0 && incomplete === 0"
 						class="descriptors__count">
 						{{
 							t(
@@ -97,7 +102,7 @@
 								<span
 									class="descriptors__state"
 									:class="'descriptors__state--' + row.state">
-									{{ stateLabel(row.state) }}
+									{{ stateLabel(row.state, row) }}
 								</span>
 							</td>
 							<td class="descriptors__versions">
@@ -206,6 +211,7 @@ export default {
 			total: 0,
 			absent: 0,
 			behind: 0,
+			incomplete: 0,
 			loading: true,
 			error: '',
 			busy: '',
@@ -221,7 +227,7 @@ export default {
 		 *
 		 * @return {string} The modifier class.
 		 *
-		 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+		 * @spec openspec/specs/register-descriptor-admin/spec.md
 		 */
 		outcomeClass() {
 			if (!this.outcome?.ok) {
@@ -266,12 +272,16 @@ export default {
 		 * The reader-facing name of a state. `absent` and `behind` stay distinct —
 		 * they call for different actions and carry different risk.
 		 *
-		 * @param {string} state One of current/behind/absent.
+		 * @param {string} state One of current/behind/absent/incomplete.
+		 * @param {object|null} row The inventory row, for the missing schema slugs of an incomplete register.
 		 * @return {string} The translated label.
 		 *
 		 * @spec openspec/specs/register-descriptor-admin/spec.md
 		 */
-		stateLabel(state) {
+		stateLabel(state, row = null) {
+			if (state === 'incomplete') {
+				return this.incompleteLabel(row)
+			}
 			if (state === 'absent') {
 				return this.t('openregister', 'Missing')
 			}
@@ -279,6 +289,20 @@ export default {
 				return this.t('openregister', 'Out of date')
 			}
 			return this.t('openregister', 'Present')
+		},
+
+		/**
+		 * The label of an incomplete register: the missing schema slugs after the word.
+		 *
+		 * @param {object|null} row The inventory row.
+		 * @return {string} The translated label.
+		 *
+		 * @spec openspec/specs/register-descriptor-admin/spec.md
+		 */
+		incompleteLabel(row) {
+			const slugs = (row?.missingSchemas ?? []).join(', ')
+			const word = this.t('openregister', 'Missing')
+			return slugs === '' ? word : word + ': ' + slugs
 		},
 
 		/**
@@ -361,9 +385,9 @@ export default {
 		 */
 		showInventory(data) {
 			this.rows = data.results ?? []
-			this.total = data.total ?? 0
-			this.absent = data.absent ?? 0
-			this.behind = data.behind ?? 0
+			for (const key of ['total', 'absent', 'behind', 'incomplete']) {
+				this[key] = data[key] ?? 0
+			}
 		},
 
 		/**
@@ -373,7 +397,7 @@ export default {
 		 * @param {object} row The row whose descriptor to re-import.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+		 * @spec openspec/specs/register-descriptor-admin/spec.md
 		 */
 		askToReimport(row) {
 			this.confirming = row
@@ -384,7 +408,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+		 * @spec openspec/specs/register-descriptor-admin/spec.md
 		 */
 		cancelReimport() {
 			this.confirming = null
@@ -395,7 +419,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves once the outcome is rendered.
 		 *
-		 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+		 * @spec openspec/specs/register-descriptor-admin/spec.md
 		 */
 		async confirmReimport() {
 			const row = this.confirming
@@ -414,7 +438,7 @@ export default {
 		 * @param {object} row The row whose descriptor to re-import.
 		 * @return {Promise<void>} Resolves once the outcome is rendered.
 		 *
-		 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+		 * @spec openspec/specs/register-descriptor-admin/spec.md
 		 */
 		async reimport(row) {
 			this.busy = this.rowKey(row)
@@ -442,7 +466,7 @@ export default {
 		 * @param {object|undefined} data The import answer.
 		 * @return {{ok: boolean, message: string, replaced: Array}} The outcome.
 		 *
-		 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+		 * @spec openspec/specs/register-descriptor-admin/spec.md
 		 */
 		importedOutcome(row, data) {
 			const replaced = Array.isArray(data?.replaced) ? data.replaced : []
@@ -460,7 +484,7 @@ export default {
 		 * @param {object} row The row to re-import.
 		 * @return {string} The URL.
 		 *
-		 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+		 * @spec openspec/specs/register-descriptor-admin/spec.md
 		 */
 		importUrl(row) {
 			return generateUrl(
@@ -474,7 +498,7 @@ export default {
 		 * @param {object} row The re-imported row.
 		 * @return {string} The note.
 		 *
-		 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+		 * @spec openspec/specs/register-descriptor-admin/spec.md
 		 */
 		importedNote(row) {
 			return this.t('openregister', '{register} was imported from {app}.', {
@@ -490,7 +514,7 @@ export default {
 		 * @param {number} count The number of blocks taken over.
 		 * @return {string} The note.
 		 *
-		 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+		 * @spec openspec/specs/register-descriptor-admin/spec.md
 		 */
 		takenOverNote(count) {
 			return this.t(
@@ -507,7 +531,7 @@ export default {
 		 * @param {Error} e The failure.
 		 * @return {{ok: boolean, message: string, replaced: Array}} The outcome.
 		 *
-		 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+		 * @spec openspec/specs/register-descriptor-admin/spec.md
 		 */
 		failedImportOutcome(e) {
 			return {
@@ -578,6 +602,11 @@ export default {
 }
 
 .descriptors__state--absent {
+	color: var(--color-error);
+	font-weight: 600;
+}
+
+.descriptors__state--incomplete {
 	color: var(--color-error);
 	font-weight: 600;
 }

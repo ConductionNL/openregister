@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Fires the calendar moments that are due, once per interval.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class FlowCalendarWorker extends TimedJob {
 
@@ -66,7 +66,7 @@ class FlowCalendarWorker extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP TimedJob::run(); this job takes no argument.
 	 */
 	#[\Override]
@@ -81,11 +81,22 @@ class FlowCalendarWorker extends TimedJob {
 			return;
 		}
 
+		$this->reportQueued(queued: $queued);
+	}//end run()
+
+	/**
+	 * Log the calendar flow runs a tick queued, when it queued any.
+	 *
+	 * @param array<mixed> $queued The queued runs.
+	 *
+	 * @return void
+	 */
+	private function reportQueued(array $queued): void {
 		if ($queued !== []) {
 			$this->logger->info(
 				message: '[FlowCalendarWorker] Queued ' . count($queued) . ' calendar flow run(s)',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'runs' => $queued]
 			);
 		}
-	}//end run()
+	}//end reportQueued()
 }//end class

@@ -29,15 +29,15 @@ use OCA\OpenRegister\Service\FileServiceInterface;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\ObjectFolderBrowser
- * @uses   \OCA\OpenRegister\Files\Service\File\RenameInstruction
- * @uses   \OCA\OpenRegister\Files\Service\File\NodeRename
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\ObjectFolderBrowser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\RenameInstruction::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\NodeRename::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ObjectFolderBrowserCoverageTest extends TestCase {
 
 	private FileServiceInterface&MockObject $fileService;

@@ -23,10 +23,13 @@ use OCA\OpenRegister\Db\ConsumerMapperInterface;
 use OCA\OpenRegister\Exception\AuthenticationException;
 use OCA\OpenRegister\Kernel\Contracts\ConsumerCredentialCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\TokenAttributionContextInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsumerTokenGrantBinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
 use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
+use OCA\OpenRegister\Service\Consumer\BearerHeader;
 use OCA\OpenRegister\Service\Consumer\ConsumerMapperSource;
 use OCA\OpenRegister\Service\Consumer\ConsumerSource;
+use OCA\OpenRegister\Service\Consumer\CorsOriginReflection;
 use OCA\OpenRegister\Service\Consumer\EndpointAllowList;
 use OCA\OpenRegister\Service\Consumer\JwtValidator;
 use OCA\OpenRegister\Service\Consumer\ResolvedConsumer;
@@ -53,7 +56,7 @@ use OCP\IUserSession;
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * @SuppressWarnings(PHPMD.NPathComplexity)
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class AuthorizationService implements ConsumerCredentialCheckInterface {
 
@@ -112,7 +115,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 * @param UserDirectory $directory Nextcloud user session, user manager and group lookups for an
 	 *                                 endpoint's users/groups allow-list
 	 * @param ConsumerMapperInterface $consumerMapper Consumer database mapper
-	 * @param \OCA\OpenRegister\Service\Rbac\TokenGrantSource|null $tokenGrantSource What the calling token may do
+	 * @param ConsumerTokenGrantBinderInterface|null $tokenGrantSource What the calling token may do
 	 * @param TokenAttributionContextInterface|null $tokenContext Carries the calling token to the audit writer
 	 * @param ICacheFactory|null $cacheFactory Distributed cache for jti replay refusal
 	 * @param IRequest|null $request The current request (the OAuth Bearer guard)
@@ -125,7 +128,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 		// `tokenContext` carries who presented it to the audit writer. Keeping
 		// only one would have compiled, and quietly disabled the other's
 		// feature on an authorisation path.
-		private readonly ?\OCA\OpenRegister\Service\Rbac\TokenGrantSource $tokenGrantSource = null,
+		private readonly ?ConsumerTokenGrantBinderInterface $tokenGrantSource = null,
 		private readonly ?TokenAttributionContextInterface $tokenContext = null,
 		private readonly ?ICacheFactory $cacheFactory = null,
 		private readonly ?IRequest $request = null,
@@ -144,7 +147,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @return ResolvedConsumer|null The consumer, with its store's own row in `record`.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function getResolvedConsumer(): ?ResolvedConsumer {
 		return $this->resolvedConsumer;
@@ -215,13 +218,13 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function bindConsumerGrant(ResolvedConsumer $consumer, string $fallbackId): void {
-		$grant = $this->tokenGrantSource?->bindFromConsumer(
+		// Bound, then counted against the grant's own rate limit, before acting as the user.
+		$this->tokenGrantSource?->bindConsumerGrant(
 			storedAuthorization: $consumer->configuration,
-			tokenId: (string)($consumer->uuid ?? $fallbackId)
+			tokenId: (string)($consumer->uuid ?? $fallbackId),
+			cacheFactory: $this->cacheFactory,
+			now: time()
 		);
-
-		// Counted against the grant's own rate limit, before acting as the user.
-		$this->tokenGrantSource?->refuseOverGrantLimit(grant: $grant, cacheFactory: $this->cacheFactory, now: time());
 	}//end bindConsumerGrant()
 
 	/**
@@ -298,7 +301,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException If the token is missing iat, expired, not yet valid, issued in the future or replayed.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function validatePayload(array $payload): void {
 		(new JwtValidator(cacheFactory: $this->cacheFactory))->validateClaims(payload: $payload);
@@ -335,10 +338,10 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException If the token is invalid.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	#[\Override]
-	public function authorizeJwt(string $authorization, ?ConsumerSource $consumers=null): void {
+	public function authorizeJwt(string $authorization, ConsumerSource|null $consumers=null): void {
 		$this->resolvedConsumer = null;
 		$token = substr(string: $authorization, offset: strlen(string: 'Bearer '));
 
@@ -399,7 +402,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException If credentials are invalid or the user is outside the allow-list.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 *
 	 * @orphan-auth exclude cross-app entry point; caller is integriq's endpoint runtime (gate 23 gap 2)
 	 */
@@ -461,13 +464,13 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException If the token is invalid, the request carried no Bearer header, or the user is outside the allow-list.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 *
 	 * @orphan-auth exclude cross-app entry point; caller is integriq's endpoint runtime (gate 23 gap 2)
 	 */
 	public function authorizeOAuth(string $header, array $users = [], array $groups = []): void {
 		$this->resolvedConsumer = null;
-		$this->assertBearerHeader(header: $header);
+		(new BearerHeader(header: $header))->assertPresent();
 		$this->assertRequestCarriedBearer();
 		$user = $this->oauthSessionUser();
 
@@ -475,28 +478,6 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 		(new EndpointAllowList(groupManager: $this->groupManager))->assertAdmits(user: $user, audience: $audience);
 
 	}//end authorizeOAuth()
-
-	/**
-	 * Refuse a header that is not a non-empty Bearer value.
-	 *
-	 * @param string $header The authorization header value.
-	 *
-	 * @return void
-	 *
-	 * @throws AuthenticationException If the method is not Bearer or the token is empty.
-	 */
-	private function assertBearerHeader(string $header): void {
-		if (str_starts_with(haystack: $header, needle: 'Bearer') === false) {
-			throw new AuthenticationException(
-				message: 'Invalid method',
-				details: ['reason' => 'The authentication method you are using is not allowed on this resource.']
-			);
-		}
-
-		if (ltrim(substr($header, strlen('Bearer'))) === '') {
-			throw new AuthenticationException(message: 'Invalid token', details: ['reason' => 'Bearer token value is empty.']);
-		}
-	}//end assertBearerHeader()
 
 	/**
 	 * Refuse a request that did not itself carry a Bearer Authorization header.
@@ -551,7 +532,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException Without a signed-in user, without a passing CSRF check, or outside the allow-list.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 *
 	 * @orphan-auth exclude cross-app entry point; caller is integriq's endpoint runtime (gate 23 gap 2)
 	 */
@@ -590,21 +571,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-3/tasks.md#task-5
 	 */
 	public function corsAfterController(IRequest $request, Response $response): Response {
-		$origin = $request->getHeader('Origin');
-		if (empty($origin) === false) {
-			foreach ($response->getHeaders() as $header => $value) {
-				if (strtolower(string: $header) === 'access-control-allow-credentials'
-					&& strtolower(string: trim(string: $value)) === 'true'
-				) {
-					$msg = 'Access-Control-Allow-Credentials must not be set to true in order to prevent CSRF';
-					throw new SecurityException($msg);
-				}
-			}
-
-			$response->addHeader('Access-Control-Allow-Origin', $origin);
-		}
-
-		return $response;
+		return (new CorsOriginReflection())->apply(request: $request, response: $response);
 	}//end corsAfterController()
 
 	/**
@@ -623,7 +590,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException If the API key is invalid.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 *
 	 * @orphan-auth exclude cross-app entry point; caller is integriq's endpoint runtime (gate 23 gap 2)
 	 */

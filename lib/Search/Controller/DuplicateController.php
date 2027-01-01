@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 
 declare(strict_types=1);
@@ -95,13 +95,13 @@ class DuplicateController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	public function index(string $register, string $schema): JSONResponse {
 		$threshold = $this->thresholdFromRequest(key: 'threshold');
 
 		try {
-			$pairs = $this->services->duplicates->findDuplicates(
+			$pairs = $this->services->detection->duplicates->findDuplicates(
 				request: new DedupRun(register: $register, schema: $schema, matchRules: null, threshold: $threshold)
 			);
 		} catch (NotAuthorizedException | RuntimeException $e) {
@@ -190,7 +190,7 @@ class DuplicateController extends Controller {
 		$threshold = $this->thresholdFromRequest(key: '_threshold');
 
 		try {
-			$matches = $this->services->duplicates->checkCandidate(
+			$matches = $this->services->detection->duplicates->checkCandidate(
 				request: new DedupRun(register: $register, schema: $schema, threshold: $threshold),
 				candidate: $this->candidateFromRequest()
 			);
@@ -217,7 +217,7 @@ class DuplicateController extends Controller {
 			[
 				'matches' => $matches,
 				'total' => count($matches),
-				'threshold' => $this->services->duplicates->effectiveThreshold(request: $run),
+				'threshold' => $this->services->detection->duplicates->effectiveThreshold(request: $run),
 			]
 		);
 	}//end matchesResponse()
@@ -423,7 +423,7 @@ class DuplicateController extends Controller {
 	 * @return ReviewedPair The two uuids with the register and schema slugs.
 	 */
 	private function requestedPair(string $register, string $schema): ReviewedPair {
-		[$registerSlug, $schemaSlug] = $this->services->duplicates->dismissalScope(register: $register, schema: $schema);
+		[$registerSlug, $schemaSlug] = $this->services->detection->duplicates->dismissalScope(register: $register, schema: $schema);
 
 		return new ReviewedPair(
 			first: (string)$this->request->getParam('objectA', ''),

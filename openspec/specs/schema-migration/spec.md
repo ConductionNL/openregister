@@ -249,6 +249,7 @@ entry.
 - GIVEN an update adding an optional property
 - WHEN it is submitted without `acknowledgeBreaking`
 - THEN it succeeds
+- @e2e exclude schema change classification with no screen of its own; asserted by phpunit:Service\Schema\SchemaVersioningServiceTest::testAddingAnOptionalPropertyNeedsNoAcknowledgement (an added optional property classifies as compatible from the two definitions and passes the gate unacknowledged; the same property made required is breaking)
 
 ### Requirement: Migrations are reachable from the schema page
 
@@ -269,11 +270,13 @@ records the old slug in `formerSlugs`, and rewrites every `$ref` and `items.$ref
 other schemas that named the old slug, as one run that rollback undoes.
 
 #### Scenario: Links from other schemas follow the rename
+@e2e exclude no screen: a service rewrite of stored schema references; asserted by phpunit:Service\Schema\SchemaReferencePathsTest::testRewriteChangesOnlyReferencesThatNameTheSlug (a bare or path `$ref` to the old slug names the new one) and phpunit:Service\Schema\SchemaSlugRenameRollbackTest::testRestoredAndEditedPathsAreCountedPerPath (rolling back puts the old `$ref` and the old slug back)
 
 - **GIVEN** the schema `document` with a property `$ref: melding`
 - **WHEN** an administrator renames the schema `melding` to `signaal`
 - **THEN** `document`'s property carries `$ref: signaal`
 - **AND** rolling the run back restores `$ref: melding` and the slug `melding`
+- @e2e exclude covered by tests/Unit/Service/Schema/SchemaSlugRenameRunRollbackTest.php::testLinksFromOtherSchemasFollowTheRenameAndComeBackOnRollback (phpunit)
 
 ### Requirement: A former slug keeps answering and says where to go
 

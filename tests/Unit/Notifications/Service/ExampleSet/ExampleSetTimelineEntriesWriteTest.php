@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\ExampleSet;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- test doubles named for what they stand in for.
 
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
@@ -100,7 +101,7 @@ class ExampleSetTimelineEntriesWriteTest extends TestCase {
 		$earlier = new TimelineEntry();
 		$earlier->setUuid('earlier');
 		$earlier->setRawSource('example-set:alpha/status-1');
-		$this->mapper->expects($this->once())->method('findForObject')->with('obj-1', null, 500)->willReturn([$other, $earlier]);
+		$this->mapper->expects($this->once())->method('findForObject')->with('obj-1', $this->callback(static fn (ListQuery $page): bool => $page->limit === 500 && $page->offset === null && $page->filters === []))->willReturn([$other, $earlier]);
 		$this->mapper->expects($this->never())->method('insert');
 		$this->kinds->expects($this->never())->method('validateFields');
 

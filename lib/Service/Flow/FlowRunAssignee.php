@@ -46,7 +46,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
-use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry;
+use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistryInterface;
 use OCP\IGroupManager;
 
 /**
@@ -63,16 +63,16 @@ class FlowRunAssignee {
 	 *                                         container; absent, a group assignment
 	 *                                         REFUSES rather than admits — the
 	 *                                         fail-closed direction.
-	 * @param PrincipalResolverRegistry|null $principals Resolves a TYPED reference to the
+	 * @param PrincipalResolverRegistryInterface|null $principals Resolves a TYPED reference to the
 	 *                                         users it currently means. Nullable for the
 	 *                                         same reason and with the same direction:
 	 *                                         absent, a typed assignment refuses.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(
 		private readonly ?IGroupManager $groupManager = null,
-		private readonly ?PrincipalResolverRegistry $principals = null,
+		private readonly ?PrincipalResolverRegistryInterface $principals = null,
 	) {
 	}//end __construct()
 
@@ -136,7 +136,7 @@ class FlowRunAssignee {
 	 *
 	 * @return mixed The recorded value: a string, a reference, a list, or '' when unassigned.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function recordedValueFor(FlowRun $run, ?string $nodeId = null): mixed {
 		$context = ($run->getContext() ?? []);
@@ -217,7 +217,7 @@ class FlowRunAssignee {
 	 *
 	 * @return boolean True when the step is unassigned.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `PrincipalReference::from()` and
 	 * `listFrom()` are NAMED CONSTRUCTORS on a value object, which is the
@@ -299,7 +299,7 @@ class FlowRunAssignee {
 	 *
 	 * @return boolean Whether the actor may answer.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	private function matchesLegacyString(string $actor, string $assignee): bool {
 		if ($actor === $assignee) {
@@ -335,7 +335,7 @@ class FlowRunAssignee {
 	 *
 	 * @return boolean Whether the actor may answer.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `PrincipalReference::from()` and
 	 * `listFrom()` are NAMED CONSTRUCTORS on a value object, which is the

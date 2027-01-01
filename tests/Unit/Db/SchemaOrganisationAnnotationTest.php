@@ -20,27 +20,28 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks;
 use OCA\OpenRegister\Service\Organisation\OrganisationAnnotation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Locks what a schema may declare about the property its objects' organisation comes from.
- *
- * @covers \OCA\OpenRegister\Service\Organisation\OrganisationAnnotation
- * @covers \OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks
- *
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  */
+#[CoversClass(\OCA\OpenRegister\Service\Organisation\OrganisationAnnotation::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
 class SchemaOrganisationAnnotationTest extends TestCase {
 
 	/**
@@ -87,7 +88,7 @@ class SchemaOrganisationAnnotationTest extends TestCase {
 			['fromProperty' => 'organization'],
 			($schema->getConfiguration()[OrganisationAnnotation::ANNOTATION] ?? null)
 		);
-		$this->assertContains(OrganisationAnnotation::ANNOTATION, Schema::ANNOTATION_VOCABULARY);
+		$this->assertContains(OrganisationAnnotation::ANNOTATION, AnnotationVocabulary::keys());
 	}//end testTheAnnotationSurvivesSetConfiguration()
 
 	/**

@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Controller;
 use OCA\OpenRegister\Files\Controller\FilesController;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -35,9 +36,8 @@ use ReflectionMethod;
  * Nextcloud applies an anonymous rate limit to signed-in users when no user limit is declared,
  * which capped an editor uploading a large batch at 30 files a minute. A user limit that cannot be
  * reached lifts that for signed-in users; anonymous callers keep theirs.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class FileAddingPostureTest extends TestCase {
 
 	/**

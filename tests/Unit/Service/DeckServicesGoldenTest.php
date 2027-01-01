@@ -30,6 +30,8 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -48,18 +50,19 @@ foreach (['OCA\\Deck\\Service\\CardService', 'OCA\\Deck\\Db\\CardMapper', 'OCA\\
  * public methods of DeckLinkService and DeckCardService, compared with
  * tests/Unit/Service/fixtures/deck-services-golden.json.
  * Run with UPDATE_GOLDEN=1 to re-record.
- *
- * @covers \OCA\OpenRegister\Service\DeckLinkService
- * @covers \OCA\OpenRegister\Service\DeckCardService
- * @uses   \OCA\OpenRegister\Db\DeckLink
- * @uses   \OCA\OpenRegister\Service\CardDraft
- * @uses   \OCA\OpenRegister\Service\DeckRowMapper
- * @uses   \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\DeckCardRun
- * @uses \OCA\OpenRegister\Service\DeckPlatform
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
  */
+#[CoversClass(\OCA\OpenRegister\Service\DeckLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\DeckCardService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DeckLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CardDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeckRowMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeckCardFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeckPickerRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeckCardRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeckPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
 class DeckServicesGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/deck-services-golden.json';

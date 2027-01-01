@@ -333,6 +333,42 @@ class NotificationAnnotationValidatorTest extends TestCase {
 		$this->assertContains('notification-webhook-no-url', array_column($errors, 'code'));
 	}
 
+	public function testWebhookChannelRefusesABlockWithoutAStringUrl(): void {
+		foreach (['https://hooks.example.com/x', ['url' => ['https://hooks.example.com/x']], ['url' => 42], []] as $hook) {
+			$errors = $this->v->validate([
+				'x-openregister-notifications' => [
+					'opened' => [
+						'trigger' => ['type' => 'created'],
+						'recipients' => [['kind' => 'users', 'users' => ['admin']]],
+						'channels' => ['webhook'],
+						'webhook' => $hook,
+						'subject' => 'x',
+					],
+				],
+				'properties' => [],
+			]);
+			$this->assertContains('notification-webhook-no-url', array_column($errors, 'code'), json_encode($hook));
+		}
+	}
+
+	public function testWebhookChannelChecksAFixedUrlEvenWhenAUrlFieldIsNamed(): void {
+		foreach (['https://hooks.example.com/x' => false, 'ftp://hooks.example.com/x' => true] as $url => $refused) {
+			$errors = $this->v->validate([
+				'x-openregister-notifications' => [
+					'opened' => [
+						'trigger' => ['type' => 'created'],
+						'recipients' => [['kind' => 'users', 'users' => ['admin']]],
+						'channels' => ['webhook'],
+						'webhook' => ['url' => $url, 'urlField' => 'not a name'],
+						'subject' => 'x',
+					],
+				],
+				'properties' => [],
+			]);
+			$this->assertSame($refused, in_array('notification-webhook-no-url', array_column($errors, 'code'), true), $url);
+		}
+	}
+
 	public function testObjectAclRecipientRequiresPermission(): void {
 		$errors = $this->v->validate([
 			'x-openregister-notifications' => [
@@ -419,6 +455,68 @@ class NotificationAnnotationValidatorTest extends TestCase {
 					'recipients' => [['kind' => 'users', 'users' => ['admin']]],
 					'channels' => ['talk'],
 					'talk' => ['token' => 'abc123'],
+					'subject' => 'x',
+				],
+			],
+			'properties' => [],
+		]);
+		$this->assertSame([], $errors);
+	}
+
+	/**
+	 * @param array<string, mixed> $extra Extra rule keys.
+	 *
+	 * @return array<int, string> The error codes.
+	 */
+	private function smsRuleCodes(array $extra): array {
+		$errors = $this->v->validate([
+			'x-openregister-notifications' => [
+				'opened' => array_merge([
+					'trigger' => ['type' => 'transition', 'action' => 'open'],
+					'recipients' => [['kind' => 'users', 'users' => ['admin']]],
+					'channels' => ['sms'],
+					'subject' => 'x',
+				], $extra),
+			],
+			'properties' => [],
+		]);
+
+		return array_column($errors, 'code');
+	}
+
+	public function testSmsChannelWithSourceAndPhoneFieldAccepted(): void {
+		$this->assertSame([], $this->smsRuleCodes(['source' => 'cmcom-sms', 'phoneField' => 'mobile']));
+	}
+
+	public function testSmsChannelWithoutSourceIsRefused(): void {
+		$codes = $this->smsRuleCodes(['phoneField' => 'mobile']);
+		$this->assertContains('notification-sms-no-source', $codes);
+		$this->assertNotContains('notification-sms-no-phone-field', $codes);
+	}
+
+	public function testSmsChannelWithoutPhoneFieldIsRefused(): void {
+		$codes = $this->smsRuleCodes(['source' => 'twilio-sms']);
+		$this->assertContains('notification-sms-no-phone-field', $codes);
+		$this->assertNotContains('notification-sms-no-source', $codes);
+	}
+
+	public function testSmsSourceThatIsNoStringIsRefused(): void {
+		$codes = $this->smsRuleCodes(['source' => ['cmcom-sms'], 'phoneField' => 'mobile']);
+		$this->assertSame(['notification-sms-no-source'], $codes);
+	}
+
+	public function testSmsPhoneFieldThatIsEmptyIsRefused(): void {
+		$codes = $this->smsRuleCodes(['source' => 'cmcom-sms', 'phoneField' => '']);
+		$this->assertSame(['notification-sms-no-phone-field'], $codes);
+	}
+
+	public function testSourceAndPhoneFieldAreIgnoredWithoutTheSmsChannel(): void {
+		$errors = $this->v->validate([
+			'x-openregister-notifications' => [
+				'opened' => [
+					'trigger' => ['type' => 'transition', 'action' => 'open'],
+					'recipients' => [['kind' => 'users', 'users' => ['admin']]],
+					'channels' => ['email'],
 					'subject' => 'x',
 				],
 			],

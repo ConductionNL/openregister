@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -36,6 +36,7 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\UriInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Guarded, bounded HTTP for harvests.
@@ -46,7 +47,7 @@ use RuntimeException;
  *   after 2 s, then 4 s (a 429's `Retry-After` in seconds wins, capped at 60).
  * - A body over 50 MB is refused.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class HarvestHttpClient {
 
@@ -109,7 +110,7 @@ class HarvestHttpClient {
 	 *
 	 * @throws RuntimeException When the URL is refused, the body is too large, or every attempt failed.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function get(string $url, array $headers = []): ResponseInterface {
 		return $this->request(method: 'GET', url: $url, headers: $headers);
@@ -126,7 +127,7 @@ class HarvestHttpClient {
 	 *
 	 * @throws RuntimeException When the URL is refused, the body is too large, or every attempt failed.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function request(string $method, string $url, array $headers = []): ResponseInterface {
 		$this->guard->assertSafe(uri: $url);
@@ -134,7 +135,7 @@ class HarvestHttpClient {
 		$attempt = 0;
 		while (true) {
 			$attempt++;
-			$wait = $this->attempt(method: $method, url: $url, headers: $headers, attempt: $attempt);
+			$wait = $this->attempt(request: ['method' => $method, 'url' => $url, 'headers' => $headers], attempt: $attempt);
 			if ($wait instanceof ResponseInterface) {
 				return $this->capped(response: $wait);
 			}
@@ -146,33 +147,69 @@ class HarvestHttpClient {
 	/**
 	 * One attempt: the response to return, or the seconds to wait before the next attempt.
 	 *
-	 * @param string                $method  The HTTP method.
-	 * @param string                $url     The URL.
-	 * @param array<string, string> $headers Request headers.
-	 * @param int                   $attempt The attempt number, from 1.
+	 * @param array{method: string, url: string, headers: array<string, string>} $request The HTTP method, the URL and the request headers.
+	 * @param int                                                              $attempt The attempt number, from 1.
 	 *
 	 * @return ResponseInterface|int The response, or the wait.
 	 *
 	 * @throws RuntimeException When the last attempt failed.
 	 */
-	private function attempt(string $method, string $url, array $headers, int $attempt): ResponseInterface|int {
+	private function attempt(array $request, int $attempt): ResponseInterface|int {
 		try {
-			$response = $this->client->request($method, $url, $this->options(headers: $headers));
+			$response = $this->client->request($request['method'], $request['url'], $this->options(headers: $request['headers']));
 		} catch (ConnectException $e) {
-			if ($attempt >= self::MAX_ATTEMPTS) {
-				throw new RuntimeException('Harvest request failed after ' . $attempt . ' attempts: ' . $e->getMessage(), 0, $e);
-			}
-
-			return $this->backoff(attempt: $attempt);
+			return $this->afterConnectFailure(error: $e, attempt: $attempt);
 		} catch (RequestException $e) {
 			// Guzzle wraps a refusal raised in a callback (body cap, guarded redirect); surface the refusal.
-			if ($e->getPrevious() instanceof RuntimeException) {
-				throw $e->getPrevious();
-			}
-
-			throw $e;
+			throw $this->surfacedRefusal(error: $e);
 		}
 
+		return $this->afterResponse(response: $response, attempt: $attempt);
+	}//end attempt()
+
+	/**
+	 * The refusal a wrapped request error carries, or the error itself.
+	 *
+	 * @param RequestException $error The request error.
+	 *
+	 * @return Throwable The refusal to throw.
+	 */
+	private function surfacedRefusal(RequestException $error): Throwable {
+		$previous = $error->getPrevious();
+		if ($previous instanceof RuntimeException) {
+			return $previous;
+		}
+
+		return $error;
+	}//end surfacedRefusal()
+
+	/**
+	 * The wait after a failed connection, or the failure once the attempts are used up.
+	 *
+	 * @param ConnectException $error   The failure.
+	 * @param int              $attempt The attempt number, from 1.
+	 *
+	 * @return int The wait.
+	 *
+	 * @throws RuntimeException When the last attempt failed.
+	 */
+	private function afterConnectFailure(ConnectException $error, int $attempt): int {
+		if ($attempt >= self::MAX_ATTEMPTS) {
+			throw new RuntimeException('Harvest request failed after ' . $attempt . ' attempts: ' . $error->getMessage(), 0, $error);
+		}
+
+		return $this->backoff(attempt: $attempt);
+	}//end afterConnectFailure()
+
+	/**
+	 * The response when it is final, or the wait before the next attempt.
+	 *
+	 * @param ResponseInterface $response The response.
+	 * @param int               $attempt  The attempt number, from 1.
+	 *
+	 * @return ResponseInterface|int The response, or the wait.
+	 */
+	private function afterResponse(ResponseInterface $response, int $attempt): ResponseInterface|int {
 		$status = $response->getStatusCode();
 		if (($status >= 500 || $status === 429) === false || $attempt >= self::MAX_ATTEMPTS) {
 			return $response;
@@ -183,7 +220,7 @@ class HarvestHttpClient {
 		}
 
 		return $this->backoff(attempt: $attempt);
-	}//end attempt()
+	}//end afterResponse()
 
 	/**
 	 * The Guzzle options for one attempt.
@@ -191,7 +228,6 @@ class HarvestHttpClient {
 	 * @param array<string, string> $headers Request headers.
 	 *
 	 * @return array<string, mixed> The options.
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Guzzle's on_redirect callback receives request, response and uri; the guard checks the uri only.
 	 */
 	private function options(array $headers): array {
 		return [
@@ -199,16 +235,7 @@ class HarvestHttpClient {
 			'connect_timeout' => self::CONNECT_TIMEOUT,
 			'timeout' => self::READ_TIMEOUT,
 			'http_errors' => false,
-			'allow_redirects' => [
-				'max' => 5,
-				'strict' => true,
-				'referer' => false,
-				'protocols' => ['http', 'https'],
-				'on_redirect' => function (RequestInterface $request, ResponseInterface $response, UriInterface $uri): void {
-					// Every hop passes the same rules; throwing aborts the chain.
-					$this->guard->assertSafe(uri: (string)$uri);
-				},
-			],
+			'allow_redirects' => $this->redirectRules(),
 			'on_headers' => function (mixed $response): void {
 				// Refuse an over-large body before it is read.
 				if ($response instanceof ResponseInterface) {
@@ -217,6 +244,25 @@ class HarvestHttpClient {
 			},
 		];
 	}//end options()
+
+	/**
+	 * The redirect rules for one attempt: at most five hops over http(s), each passing the guard.
+	 *
+	 * @return array<string, mixed> Guzzle's allow_redirects options.
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Guzzle's on_redirect callback receives request, response and uri; the guard checks the uri only.
+	 */
+	private function redirectRules(): array {
+		return [
+			'max' => 5,
+			'strict' => true,
+			'referer' => false,
+			'protocols' => ['http', 'https'],
+			'on_redirect' => function (RequestInterface $request, ResponseInterface $response, UriInterface $uri): void {
+				// Every hop passes the same rules; throwing aborts the chain.
+				$this->guard->assertSafe(uri: (string)$uri);
+			},
+		];
+	}//end redirectRules()
 
 	/**
 	 * The wait before the next attempt: 2 s, then 4 s, then 8 s.

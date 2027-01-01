@@ -26,6 +26,7 @@ use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\AppFramework\Controller;
 use OCP\BackgroundJob\Job;
 use OCP\EventDispatcher\IEventListener;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -35,9 +36,8 @@ use Symfony\Component\Console\Command\Command;
 
 /**
  * Structural: the autowire graph against the container's bindings.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class AutowiredInterfacesAreBoundTest extends TestCase
 {
     private const NS = 'OCA\\OpenRegister\\';

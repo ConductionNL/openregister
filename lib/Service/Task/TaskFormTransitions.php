@@ -22,17 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Task;
 
-use OCA\OpenRegister\Exception\CustomValidationException;
-use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
-use OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException;
-use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskFormRefusedException;
 use OCA\OpenRegister\Exception\TaskSubjectWriteRefusedException;
-use OCA\OpenRegister\Exception\ValidationException;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
-use RuntimeException;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 
 /**
  * Runs a task form's allowlist and lifecycle transition, mapping their refusals to the task exceptions.
@@ -50,9 +44,9 @@ final class TaskFormTransitions {
 	/**
 	 * Take the transition engine.
 	 *
-	 * @param TransitionEngine $engine The lifecycle engine.
+	 * @param TransitionEngineInterface $engine The lifecycle engine.
 	 */
-	public function __construct(private readonly TransitionEngine $engine) {
+	public function __construct(private readonly TransitionEngineInterface $engine) {
 	}//end __construct()
 
 	/**
@@ -95,40 +89,13 @@ final class TaskFormTransitions {
 	 */
 	public function transition(TaskSubjectTransition $target, array $data): void {
 		try {
-			$this->engine->transition(objectId: $target->objectUuid, action: $target->action, data: $data);
+			(new TaskSubjectTransitionRun(engine: $this->engine))->run(target: $target, data: $data);
 		} catch (InvalidTransitionInputException $refused) {
 			// The engine's kind is not recoverable from its declaration here,
 			// so read it off the message the same method wrote.
 			throw self::refusal(refused: $refused, declared: null);
-		} catch (NotAuthorizedException $denied) {
-			throw new TaskAccessDeniedException(message: $denied->getMessage());
-		} catch (LifecycleSubjectNotFoundException $missing) {
-			throw self::subjectNotFound(missing: $missing);
-		} catch (HookStoppedException | ValidationException | CustomValidationException | RuntimeException $refused) {
-			throw new TaskSubjectWriteRefusedException(message: $refused->getMessage(), previous: $refused);
 		}
 	}//end transition()
-
-	/**
-	 * The task-side answer to the engine's "subject not found".
-	 *
-	 * The engine reports a subject the caller may not READ as "not found",
-	 * so the object endpoints do not leak its existence. The task endpoint
-	 * has already shown this performer the task, so it keeps answering a
-	 * read denial as the access denial it was.
-	 *
-	 * @param LifecycleSubjectNotFoundException $missing The engine's report.
-	 *
-	 * @return TaskAccessDeniedException|TaskSubjectWriteRefusedException The translated exception.
-	 */
-	private static function subjectNotFound(LifecycleSubjectNotFoundException $missing): TaskAccessDeniedException|TaskSubjectWriteRefusedException {
-		$cause = $missing->getPrevious();
-		if ($cause instanceof NotAuthorizedException) {
-			return new TaskAccessDeniedException(message: $cause->getMessage());
-		}
-
-		return new TaskSubjectWriteRefusedException(message: $missing->getMessage(), previous: $missing);
-	}//end subjectNotFound()
 
 	/**
 	 * The task-side 400 for an allowlist refusal, its kind derived rather than guessed.

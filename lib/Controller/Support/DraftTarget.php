@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\DraftVersion;
 /**
  * A draft the caller may see, with the object it belongs to.
  *
- * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+ * @spec openspec/specs/content-versioning/spec.md
  */
 final class DraftTarget {
 	/**
