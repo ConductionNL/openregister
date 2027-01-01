@@ -159,22 +159,18 @@ final class GeoListingParams {
 	 */
 	public function pageOf(array $result, array $window): array {
 		$rows = array_values((array) ($result['results'] ?? []));
-		$total = count($rows);
 		$limit = $window['limit'];
-
-		$result['results'] = $rows;
-		$result['pages'] = 0;
-		if ($limit > 0) {
-			$result['results'] = array_slice($rows, $window['offset'], $limit);
-			$result['pages'] = max(1, (int) ceil($total / $limit));
+		$shown = array_slice($rows, $window['offset'], max(1, $limit));
+		$pages = max(1, (int) ceil(count($rows) / max(1, $limit)));
+		if ($limit <= 0) {
+			$shown = $rows;
+			$pages = 0;
 		}
 
-		$result['total'] = $total;
-		$result['page'] = $window['page'];
-		$result['limit'] = $limit;
-		$result['offset'] = $window['offset'];
-
-		return $result;
+		return array_merge(
+			$result,
+			['results' => $shown, 'total' => count($rows), 'pages' => $pages, 'page' => $window['page'], 'limit' => $limit, 'offset' => $window['offset']]
+		);
 	}//end pageOf()
 
 	/**
