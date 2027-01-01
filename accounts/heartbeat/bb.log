@@ -3359,3 +3359,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T06:28:29Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T06:32:55Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T06:45:00Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T07:00:37Z bb-1 end ConductionNL/hermiq#2604 slice SseDataLine test, PR #3272
+- 2027-01-01T07:00:37Z bb-1 run-end 13m reason:other: first shell commands ran slow (st-push and review-queue timeouts); one review claim lost to another worker, one small coverage slice shipped stories:ConductionNL/hermiq#2604
