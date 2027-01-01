@@ -38,6 +38,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
+use OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -268,7 +269,8 @@ class ReportReadLogTest extends TestCase {
 		$generator = new ReportTemplateGenerator(
 			new ReportRowSections($this->createMock(ReportSectionQuery::class)),
 			$render,
-			trail: new ReportAuditTrailUse(counts: $trail, reads: new ReportReadLog($rows, $this->recorder()))
+			trails: new ReportTrailSources(auditTrail: $trail),
+			trail: new ReportAuditTrailUse(reads: new ReportReadLog($rows, $this->recorder()))
 		);
 
 		$template = ['id' => 'tpl-trail', 'logReads' => true, 'dataSource' => ['type' => 'auditTrail'], 'sections' => [['type' => 'grouped', 'groupBy' => 'action']]];
