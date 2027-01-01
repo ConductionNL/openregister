@@ -110,3 +110,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T12:58:52Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T13:06:28Z bb-3 end ConductionNL/pipelinq#6588 slice PR pipelinq#6887 opened (2 notifications-activity scenarios)
 - 2027-01-01T13:06:28Z bb-3 run-end 35m reason:other: one coverage slice done, stopped early for session limits stories:ConductionNL/pipelinq#6588
+2027-01-01T13:59:00Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T14:03:20Z bb-3 run-end 8m reason:other: review post refused by auto mode (hand-written marker line); claim released stories:none
