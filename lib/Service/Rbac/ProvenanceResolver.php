@@ -280,10 +280,9 @@ class ProvenanceResolver {
 		$configured = $this->configuredLevels(
 			levels: $this->levelsOf(blocks: $options->blocks)
 		);
-		$carrying = $this->rolesCarrying(action: $action, roleDefinitions: ($options->blocks['roleDefinitions'] ?? null));
 
 		foreach ($configured as $source => $block) {
-			$grant = $this->grantInLevel(level: $source, block: $block, action: $action, carrying: $carrying, options: $options);
+			$grant = $this->grantInLevel(level: $source, block: $block, action: $action, options: $options);
 			if ($grant !== null) {
 				return $grant;
 			}
@@ -295,21 +294,24 @@ class ProvenanceResolver {
 	/**
 	 * The grant one configured level gives an action: direct, through a role, then through a slot.
 	 *
-	 * @param string                 $level    The level's name.
-	 * @param array<string, mixed>   $block    The level's rule block.
-	 * @param string                 $action   The verb.
-	 * @param array<int, int|string> $carrying The roles whose definition carries the verb.
-	 * @param ProvenanceOptions      $options  What the resolver was given.
+	 * The roles carrying the verb are read from the role definitions only when
+	 * no direct grant answers first.
+	 *
+	 * @param string               $level   The level's name.
+	 * @param array<string, mixed> $block   The level's rule block.
+	 * @param string               $action  The verb.
+	 * @param ProvenanceOptions    $options What the resolver was given: the role definitions and the held slots.
 	 *
 	 * @return array<string, mixed>|null The grant half of the record, or null when the level gives none.
 	 */
-	private function grantInLevel(string $level, array $block, string $action, array $carrying, ProvenanceOptions $options): ?array {
+	private function grantInLevel(string $level, array $block, string $action, ProvenanceOptions $options): ?array {
 		$direct = $this->directGrantIn(block: $block, action: $action);
 		if ($direct !== null) {
 			return ['action' => $action, 'granted' => true, 'source' => $level] + $direct + ['role' => null];
 		}
 
-		$viaRole = $this->roleGrantIn(block: $block, carrying: $carrying);
+		$carrying = $this->rolesCarrying(action: $action, roleDefinitions: ($options->blocks['roleDefinitions'] ?? null));
+		$viaRole  = $this->roleGrantIn(block: $block, carrying: $carrying);
 		if ($viaRole !== null) {
 			return ['action' => $action, 'granted' => true, 'source' => self::SOURCE_ROLE] + $viaRole + ['declaredAt' => $level];
 		}
