@@ -522,7 +522,6 @@
   "lib/Kernel/Contracts/Core/ReadNoticeClearingInterface.php",
   "lib/Kernel/Contracts/Core/ReadPurposeGuardInterface.php",
   "lib/Kernel/Contracts/Core/ReadPurposeRefusalInterface.php",
-  "lib/Kernel/Contracts/Core/ReadStateServiceInterface.php",
   "lib/Kernel/Contracts/Core/ReadableFileHitsInterface.php",
   "lib/Kernel/Contracts/Core/ReadableObjectHistoryInterface.php",
   "lib/Kernel/Contracts/Core/RecordArchivalReadingInterface.php",
