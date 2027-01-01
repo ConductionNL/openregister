@@ -46,6 +46,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class ObjectVectorizationStrategyMetadataTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;

@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Db\DraftVersionMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Migration\Version1Date20261113140200::class)]
 final class DraftVersionMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 	use SchemaTableMockTrait;

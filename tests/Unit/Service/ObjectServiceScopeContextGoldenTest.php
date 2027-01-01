@@ -60,6 +60,7 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\RenderSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\RegisterSchemaSlugs::class)]
 class ObjectServiceScopeContextGoldenTest extends TestCase
 {
     /**

@@ -60,6 +60,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\EntityRelationDecisionNotices::class)]
+#[UsesClass(\OCA\OpenRegister\Migration\Version1Date20261114100100::class)]
 class EntityRelationDecisionTest extends TestCase {
 
 	/**

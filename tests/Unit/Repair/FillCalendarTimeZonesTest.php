@@ -46,6 +46,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Repair\Support\CalendarTimeZoneSources::class)]
 #[UsesClass(\OCA\OpenRegister\Repair\Support\WorkingCalendarStore::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\RegisterSchemaSlugs::class)]
 class FillCalendarTimeZonesTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;

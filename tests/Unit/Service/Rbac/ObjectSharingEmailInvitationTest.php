@@ -102,7 +102,7 @@ final class ObjectSharingEmailInvitationTest extends TestCase {
 		$this->record->setUuid('710d44a4-0000-4000-8000-000000000042');
 		$this->record->setOwner('pjansen');
 
-		$this->share = $this->createMock(originalClassName: IShare::class);
+		$this->share = $this->createMock(type: IShare::class);
 		$setters = ['setNode', 'setShareType', 'setSharedWith', 'setSharedBy', 'setPermissions'];
 		$setters = array_merge($setters, ['setExpirationDate', 'setPassword', 'setNote', 'setAttributes']);
 		foreach ($setters as $setter) {
@@ -123,7 +123,7 @@ final class ObjectSharingEmailInvitationTest extends TestCase {
 		$this->share->method('getSharedWith')->willReturnCallback(fn (): ?string => ($this->set['setSharedWith'] ?? null));
 		$this->share->method('getShareType')->willReturnCallback(fn (): int => ($this->set['setShareType'] ?? 0));
 
-		$this->shareManager = $this->createMock(originalClassName: IManager::class);
+		$this->shareManager = $this->createMock(type: IManager::class);
 		$this->shareManager->method('newShare')->willReturn($this->share);
 		$this->shareManager->method('createShare')->willReturnArgument(0);
 	}//end setUp()
@@ -134,38 +134,38 @@ final class ObjectSharingEmailInvitationTest extends TestCase {
 	 * @return ObjectSharingService The service.
 	 */
 	private function sharing(): ObjectSharingService {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('pjansen');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('getUserGroupIds')->willReturn([]);
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('getId')->willReturn(9);
-		$folders = $this->createMock(originalClassName: ObjectFolderLookupInterface::class);
+		$folders = $this->createMock(type: ObjectFolderLookupInterface::class);
 		$folders->method('getObjectFolder')->willReturn($folder);
 
 		return new ObjectSharingService(
 			shares: new ObjectShareSurface(
 				folders: $folders,
 				shareManager: $this->shareManager,
-				sharerAccess: $this->createMock(originalClassName: SharerFolderAccess::class)
+				sharerAccess: $this->createMock(type: SharerFolderAccess::class)
 			),
 			records: new ObjectGrantRecords(
-				authorizationWriter: $this->createMock(originalClassName: ObjectAuthorizationWriter::class),
+				authorizationWriter: $this->createMock(type: ObjectAuthorizationWriter::class),
 				scopeResolver: new ObjectScopeResolver(),
-				grantResolver: $this->createMock(originalClassName: ObjectGrantResolver::class),
-				inheritedGrants: $this->createMock(originalClassName: InheritedGrantLister::class)
+				grantResolver: $this->createMock(type: ObjectGrantResolver::class),
+				inheritedGrants: $this->createMock(type: InheritedGrantLister::class)
 			),
 			context: new ObjectSharingContext(
 				userSession: $session,
 				groupManager: $groups,
 				logger: new NullLogger(),
-				auditor: $this->createMock(originalClassName: GrantChangeAuditor::class)
+				auditor: $this->createMock(type: GrantChangeAuditor::class)
 			),
 			grantManage: new GrantManageGuard(
 				scopeResolver: new ObjectScopeResolver(),
-				specialRights: $this->createMock(originalClassName: OrganisationSpecialRights::class)
+				specialRights: $this->createMock(type: OrganisationSpecialRights::class)
 			)
 		);
 	}//end sharing()

@@ -27,6 +27,7 @@ use RuntimeException;
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
 #[UsesClass(ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\RegisterSchemaSlugs::class)]
 class WorkingCalendarStoreTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;
