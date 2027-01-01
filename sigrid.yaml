@@ -5146,9 +5146,17 @@ components:
       - ".*/src/.*[.](js|mjs|cjs|jsx|ts|tsx|vue|css|scss)"
       - ".*/js/[^/]*[.](js|mjs)"
       - ".*/css/.*[.]css"
+    exclude:
+      - ".*/clients/.*"
   - name: CodeRunner
     include:
       - ".*/exapps/.*[.](js|mjs|cjs|ts)"
+  - name: TypeScriptClient
+    include:
+      - ".*/clients/ts/.*[.](js|mjs|cjs|ts)"
+  - name: PythonClient
+    include:
+      - ".*/clients/python/.*[.]py"
 # END GENERATED components
 
 # Test-code patterns can only be set per language, and listing languages switches
