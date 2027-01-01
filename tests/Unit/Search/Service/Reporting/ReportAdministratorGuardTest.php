@@ -38,34 +38,34 @@ final class ReportAdministratorGuardTest extends TestCase {
 	private function guard(?string $uid, bool $admin): ReportAdministratorGuard {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $asked): bool => $admin === true && $asked === $uid);
 
-		return new ReportAdministratorGuard($session, $groups);
+		return new ReportAdministratorGuard(userSession: $session, groups: $groups);
 	}
 
 	public function testAnAdministratorPasses(): void {
-		$this->guard('admin', true)->assertAdministrator('No.');
+		$this->guard(uid: 'admin', admin: true)->assertAdministrator('No.');
 
-		$this->addToAssertionCount(1);
+		$this->addToAssertionCount(count: 1);
 	}
 
 	public function testAUserWhoIsNotAnAdministratorIsRefusedWithTheMessage(): void {
-		$this->expectException(NotAuthorizedException::class);
-		$this->expectExceptionMessage('Only administrators may read this.');
+		$this->expectException(exception: NotAuthorizedException::class);
+		$this->expectExceptionMessage(message: 'Only administrators may read this.');
 
-		$this->guard('ada', false)->assertAdministrator('Only administrators may read this.');
+		$this->guard(uid: 'ada', admin: false)->assertAdministrator('Only administrators may read this.');
 	}
 
 	public function testNobodySignedInIsRefused(): void {
-		$this->expectException(NotAuthorizedException::class);
+		$this->expectException(exception: NotAuthorizedException::class);
 
-		$this->guard(null, true)->assertAdministrator('No.');
+		$this->guard(uid: null, admin: true)->assertAdministrator('No.');
 	}
 }
