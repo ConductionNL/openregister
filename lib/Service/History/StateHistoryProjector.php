@@ -146,6 +146,19 @@ class StateHistoryProjector implements StateHistoryProjectorInterface, StateHist
 			return [];
 		}
 
+		return $this->distinctDeclared(schemas: $schemas);
+	}//end projectedProperties()
+
+	/**
+	 * The distinct lifecycle fields the given schemas declare, in first-seen order.
+	 *
+	 * @param iterable<Schema|null> $schemas The schemas to read.
+	 *
+	 * @return string[] The declared lifecycle fields, distinct.
+	 *
+	 * @psalm-return list<string>
+	 */
+	private function distinctDeclared(iterable $schemas): array {
 		$properties = [];
 		foreach ($schemas as $schema) {
 			$property = $this->declaredProperty(schema: $schema);
@@ -155,7 +168,7 @@ class StateHistoryProjector implements StateHistoryProjectorInterface, StateHist
 		}
 
 		return array_keys($properties);
-	}//end projectedProperties()
+	}//end distinctDeclared()
 
 	/**
 	 * The lifecycle field a schema declares, or null.

@@ -2732,6 +2732,7 @@
         "Tools respect the agent's views, permissions, and organization boundaries.": "Алатките ги почитуваат прегледите, дозволите и границите на организацијата на агентот.",
         "Top Deleters": "Врвни бришачи",
         "Total": "Вкупно",
+        "(no value)": "(нема вредност)",
         "Total Audit Trails": "Вкупни ревизорски траги",
         "Total Chunks Available:": "Вкупни достапни парчиња:",
         "Total Deleted Items": "Вкупно избришани ставки",

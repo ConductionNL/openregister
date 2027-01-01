@@ -215,7 +215,7 @@ class RecordImportService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	private function reportRowsRead(RecordImportRequest $request, int $rows): void {
 		if ($request->progressKey !== null) {
@@ -233,7 +233,7 @@ class RecordImportService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	private function reportFileRead(RecordImportRequest $request, int $rows): void {
 		if ($request->progressKey !== null) {

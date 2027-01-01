@@ -49,9 +49,8 @@ interface ObjectFileWriterInterface {
 	/**
 	 * Save a file in the object's folder as writeObjectFile() does, and share a new file by link.
 	 *
-	 * @param ObjectEntityInterface $object   The object.
-	 * @param string                $fileName The file name.
-	 * @param string                $content  The bytes.
+	 * @param ObjectEntityInterface                $object The object.
+	 * @param array{name: string, content: string} $file   The file name and the bytes.
 	 *
 	 * @return File The saved file.
 	 *
@@ -59,5 +58,5 @@ interface ObjectFileWriterInterface {
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
 	 */
-	public function writeSharedObjectFile(ObjectEntityInterface $object, string $fileName, string $content): File;
+	public function writeSharedObjectFile(ObjectEntityInterface $object, array $file): File;
 }//end interface

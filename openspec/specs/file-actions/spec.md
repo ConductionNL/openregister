@@ -2027,6 +2027,7 @@ at the next reconcile, with the reason logged (#4473).
 - **GIVEN** a register whose schemas grant `read` to `authenticated`, and multitenancy off
 - **WHEN** an admin sets `filesShare` to `{ "group": "team", "permission": "read" }`
 - **THEN** the members of `team` see the register folder in their Files app, read only
+- @e2e exclude the share is made by the register's own reconcile with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\RegisterFilesShareReadOnlyTest::testAnOpenRegisterIsSharedWithTheGroupReadOnly (one group share for `team` carrying the read permission only; seen red with the update bit added)
 
 #### Scenario: a conditional rule refuses the share
 @e2e exclude the refusal is logged by the share listener and job; the register dialog does not show it

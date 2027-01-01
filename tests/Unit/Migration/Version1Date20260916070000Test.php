@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Creates the API calls table, one counter per principal, route, method and API version, with its lookups, only when it is missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260916070000
  */
 final class Version1Date20260916070000Test extends TestCase {
 	use SchemaTableMockTrait;

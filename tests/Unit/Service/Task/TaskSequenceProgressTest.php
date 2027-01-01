@@ -24,21 +24,20 @@ use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @uses   \OCA\OpenRegister\Service\Task\TaskSequenceCloser
- * @uses   \OCA\OpenRegister\Service\Task\TaskSequenceServices
- * @uses   \OCA\OpenRegister\Service\Task\PositionAdvance
- * @uses   \OCA\OpenRegister\Service\Task\SequenceClosure
- * @uses   \OCA\OpenRegister\Service\Task\TaskState
- * @uses   \OCA\OpenRegister\Service\Task\TaskTrigger
- * @uses   \OCA\OpenRegister\Db\Task
- * @uses   \OCA\OpenRegister\Db\TaskSequence
- */
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSequenceCloser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSequenceServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\PositionAdvance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\SequenceClosure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskSequence::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Task\TaskSequenceProgress::class)]
 final class TaskSequenceProgressTest extends TestCase {
 

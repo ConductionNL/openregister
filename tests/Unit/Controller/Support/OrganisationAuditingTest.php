@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(OrganisationAuditing::class)]
 #[CoversClass(OrganisationDomain::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class OrganisationAuditingTest extends TestCase {
 
 	/**

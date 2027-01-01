@@ -53,7 +53,7 @@ use ReflectionMethod;
  * A Dutch owner's report mail reads Dutch, from the backend catalogue `l10n/nl.json`;
  * without a factory the mail stays the English source.
  *
- * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
+ * @spec openspec/specs/platform-provided-capabilities/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\ScheduledReportService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ScheduledReportDelivery::class)]
