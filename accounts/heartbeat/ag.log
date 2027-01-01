@@ -1601,3 +1601,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T02:11:49Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T02:22:09Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T02:31:35Z ag-2 start pat-check ag as=algorithm-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T02:39:34Z ag-2 end ConductionNL/thematiq#4422,ConductionNL/launchpad#5354 approved both reviews
+- 2027-01-01T02:39:34Z ag-2 run-end 19m reason:other: two reviews posted; remaining queue items are 4,000+ line PRs and conflict PRs I did not start, and my story work (portaliq#5104) is already held by ag-7 slices stories:ConductionNL/thematiq#4422,ConductionNL/launchpad#5354
