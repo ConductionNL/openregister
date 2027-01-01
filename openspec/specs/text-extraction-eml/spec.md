@@ -81,7 +81,7 @@ The flat output (returned by `extractEml`) MUST be ordered:
 
 The method MUST be public and accept an `\OCP\Files\File`. It MUST return an immutable `EmlStructure` value object with:
 
-- `headers` — associative array including `from` (string), `to` (string array), `cc` (string array), `subject` (string), `date` (DateTimeImmutable or null), `messageId` (string or null), and any other parsed headers the implementation chooses to expose.
+- `headers` — associative array including `from` (string, the sender's address), `fromName` (string or null, the sender's display name), `to` (string array), `cc` (string array), `subject` (string), `date` (DateTimeImmutable or null), `messageId` (string or null), and any other parsed headers the implementation chooses to expose.
 - `body` — value object with `plainText` (string or null) AND `html` (string or null). Both populated when each part exists; either or both can be null.
 - `attachments` — array of `EmlAttachment` value objects in multipart order.
 
