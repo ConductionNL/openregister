@@ -275,3 +275,5 @@
 2026-12-31T07:27:17Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T08:08:26Z cb-8 end reviews: APPROVE openregister#23000 #22998 #22997 #23009 #23014 #23017 #23019 #23020 #23021 #23026, pipelinq#6730, learniq#4478, versioniq#1581, shillinq#5347, keepiq#3195; FIXED (conflicts) openregister#22826 #22830
 - 2026-12-31T08:08:26Z cb-8 run-end 42m reason:other: 45-minute run used on the review queue stories:none
+2027-01-01T15:28:28Z cb-8 budget-stop n/a/99
+- 2027-01-01T15:28:28Z cb-8 run-end 2m reason:other: budget-stop, week at 99% (USAGE.md 15:07Z, resets Jan 3 8pm) stories:none

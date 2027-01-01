@@ -3519,3 +3519,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T15:19:48Z bb-6 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T15:38:27Z bb-6 end ConductionNL/pipelinq#6936 fixed the five psalm 7.59 findings on the dependabot branch (6a1fdf70); reviewed openregister#23607 and pipelinq#6960 (approved)
 - 2027-01-01T15:38:27Z bb-6 run-end 26m reason:other: no buildable work left for Sonnet (review queue empty, coverage and phpmd clean, remaining stories need an Opus design, a running stack or a merged dependency) stories:ConductionNL/pipelinq#6936
+2027-01-01T15:27:16Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T15:26:57Z bb-7 note openregister#23603 approved by jc-6 at b2b43351; to do in its archive PR: tasks.md and plan.json say 'rework flag and section option' and 'docs' (no metric, no schema)
+2027-01-01T15:33:01Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes

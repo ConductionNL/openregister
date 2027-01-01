@@ -46,13 +46,16 @@ def search(q):
 def deps(issue):
     """(owner/repo, number) pairs named under a `## Depends on` heading of the issue body."""
     body = issue.get("body") or ""
-    m = re.search(r"^##+\s*Depends on\s*$(.*?)(?=^##+\s|\Z)", body, re.M | re.S | re.I)
-    if not m:
+    # Every `## Depends on` heading counts, also one with a suffix such as `## Depends on (slices, 1 Jan 2027)`
+    # (1 Jan 2027: dossiq#10443 was released twice while its second section still named open slices).
+    sections = re.findall(r"^##+\s*Depends on\b[^\n]*$(.*?)(?=^##+\s|\Z)", body, re.M | re.S | re.I)
+    if not sections:
         return None
     own = issue["repository_url"].rsplit("/", 1)[-1]
     out = []
-    for repo, num in REF.findall(m.group(1)):
-        out.append((f"{ORG}/{repo or own}", int(num)))
+    for section in sections:
+        for repo, num in REF.findall(section):
+            out.append((f"{ORG}/{repo or own}", int(num)))
     return out
 
 
