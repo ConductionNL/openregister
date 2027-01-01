@@ -13701,28 +13701,44 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function findObject(MagicIdentifierFind $find, ?RegisterSchema $table=null, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity {
-		$run = function () use ($find, $table, $_rbac, $_multitenancy): ObjectEntity {
-			if ($table !== null) {
-				$entity = $this->findInTable(
-					table: $table,
-					find: new MagicIdentifierFind(identifier: $find->identifier, includeDeleted: $find->includeDeleted),
-					_rbac: $_rbac,
-					_multitenancy: $_multitenancy
-				);
-				$entity->setSource('orm');
-				return $entity;
-			}
-
-			// A register WITHOUT a schema still bounds the search: only that
-			// register's magic tables can hold the object. Passing it turns an
-			// instance-wide union into a handful of branches.
-			$result = $this->findAcross(find: $find, _rbac: $_rbac, _multitenancy: $_multitenancy);
-			$result['object']->setSource('orm');
-			return $result['object'];
-		};
+		$run = fn (): ObjectEntity => $this->findObjectUntimed(find: $find, table: $table, _rbac: $_rbac, _multitenancy: $_multitenancy);
 
 		return $this->timedSelect(run: $run, table: $table);
 	}//end findObject()
+
+	/**
+	 * Find one object in the given table, or across the register's magic tables when none is given.
+	 *
+	 * @param MagicIdentifierFind $find          The identifier to find and whether deleted objects count.
+	 * @param RegisterSchema|null $table         The register and schema whose table to search, or null to scan.
+	 * @param bool                $_rbac         Whether to apply RBAC filters.
+	 * @param bool                $_multitenancy Whether to apply multitenancy filters.
+	 *
+	 * @return ObjectEntity The found object, its source set to the ORM.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException If object not found.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function findObjectUntimed(MagicIdentifierFind $find, ?RegisterSchema $table, bool $_rbac, bool $_multitenancy): ObjectEntity {
+		if ($table !== null) {
+			$entity = $this->findInTable(
+				table: $table,
+				find: new MagicIdentifierFind(identifier: $find->identifier, includeDeleted: $find->includeDeleted),
+				_rbac: $_rbac,
+				_multitenancy: $_multitenancy
+			);
+			$entity->setSource('orm');
+			return $entity;
+		}
+
+		// A register WITHOUT a schema still bounds the search: only that
+		// register's magic tables can hold the object. Passing it turns an
+		// instance-wide union into a handful of branches.
+		$result = $this->findAcross(find: $find, _rbac: $_rbac, _multitenancy: $_multitenancy);
+		$result['object']->setSource('orm');
+		return $result['object'];
+	}//end findObjectUntimed()
 
 	/**
 	 * Find one live object as find() does, with the RBAC and multitenancy filters (ObjectReaderInterface).
