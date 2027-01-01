@@ -84,23 +84,22 @@ class ReportShareThreshold {
 		}
 
 		if ($this->isReadable(app: $threshold['app'], key: $threshold['key']) === false) {
-			throw self::notReadable(name: $name, app: $threshold['app'], key: $threshold['key']);
+			throw self::notReadable(name: $name, setting: $threshold['app'] . '.' . $threshold['key']);
 		}
 	}//end assertConfig()
 
 	/**
 	 * The refusal of a setting that is not readable for reports, naming it.
 	 *
-	 * @param string $name The section's key.
-	 * @param string $app  The app id.
-	 * @param string $key  The setting key.
+	 * @param string $name    The section's key.
+	 * @param string $setting The setting as `app.key`.
 	 *
 	 * @return InvalidArgumentException
 	 *
 	 * @spec openspec/changes/report-threshold-flag/specs/rapportage-bi-export/spec.md
 	 */
-	private static function notReadable(string $name, string $app, string $key): InvalidArgumentException {
-		return new InvalidArgumentException(sprintf('Section "%s": the setting %s.%s is not readable for reports', $name, $app, $key));
+	private static function notReadable(string $name, string $setting): InvalidArgumentException {
+		return new InvalidArgumentException(sprintf('Section "%s": the setting %s is not readable for reports', $name, $setting));
 	}//end notReadable()
 
 	/**
@@ -113,18 +112,37 @@ class ReportShareThreshold {
 	 * @spec openspec/changes/report-threshold-flag/specs/rapportage-bi-export/spec.md
 	 */
 	private static function isWellFormed(mixed $threshold): bool {
-		if (is_array($threshold) === false) {
-			return false;
-		}
-
-		foreach (['app', 'key'] as $part) {
-			if (is_string($threshold[$part] ?? null) === false || $threshold[$part] === '') {
-				return false;
-			}
-		}
-
-		return is_numeric($threshold['default'] ?? null) === true && (float)$threshold['default'] >= 0.0 && (float)$threshold['default'] <= 1.0;
+		return is_array($threshold) === true
+			&& self::isName(value: $threshold['app'] ?? null) === true
+			&& self::isName(value: $threshold['key'] ?? null) === true
+			&& self::isRatio(value: $threshold['default'] ?? null) === true;
 	}//end isWellFormed()
+
+	/**
+	 * Whether a value is a non-empty string.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return boolean
+	 *
+	 * @spec openspec/changes/report-threshold-flag/specs/rapportage-bi-export/spec.md
+	 */
+	private static function isName(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isName()
+
+	/**
+	 * Whether a value is a number between 0 and 1.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return boolean
+	 *
+	 * @spec openspec/changes/report-threshold-flag/specs/rapportage-bi-export/spec.md
+	 */
+	private static function isRatio(mixed $value): bool {
+		return is_numeric($value) === true && (float)$value >= 0.0 && (float)$value <= 1.0;
+	}//end isRatio()
 
 	/**
 	 * Flag each group and name the threshold used.
@@ -143,15 +161,10 @@ class ReportShareThreshold {
 		$app       = (string)$threshold['app'];
 		$key       = (string)$threshold['key'];
 		if ($this->isReadable(app: $app, key: $key) === false) {
-			throw self::notReadable(name: (string)($section['key'] ?? ''), app: $app, key: $key);
+			throw self::notReadable(name: (string)($section['key'] ?? ''), setting: $app . '.' . $key);
 		}
 
-		$value = (float)$threshold['default'];
-		$set   = $this->appConfig->getValueString($app, $key, '');
-		if (is_numeric($set) === true) {
-			$value = (float)$set;
-		}
-
+		$value   = $this->valueOf(threshold: $threshold);
 		$flagged = array_map(
 			static fn (array $group): array => $group + ['aboveThreshold' => ((float)($group['conditionalShare'] ?? 0.0) > $value)],
 			$groups
@@ -159,6 +172,24 @@ class ReportShareThreshold {
 
 		return ['groups' => $flagged, 'threshold' => ['app' => $app, 'key' => $key, 'value' => $value]];
 	}//end flag()
+
+	/**
+	 * The threshold's value: the app setting when it is a number, else the declared default.
+	 *
+	 * @param array<string, mixed> $threshold The declared threshold.
+	 *
+	 * @return float
+	 *
+	 * @spec openspec/changes/report-threshold-flag/specs/rapportage-bi-export/spec.md
+	 */
+	private function valueOf(array $threshold): float {
+		$set = $this->appConfig->getValueString((string)$threshold['app'], (string)$threshold['key'], '');
+		if (is_numeric($set) === true) {
+			return (float)$set;
+		}
+
+		return (float)$threshold['default'];
+	}//end valueOf()
 
 	/**
 	 * Whether the administrator listed the setting as readable for reports.

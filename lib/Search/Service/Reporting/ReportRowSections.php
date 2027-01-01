@@ -91,6 +91,7 @@ class ReportRowSections {
 		}
 
 		$this->assertConditionalShare(section: $section);
+		$this->threshold()->assertConfig(section: $section, name: (string)($section['key'] ?? ''));
 
 		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'classify') {
@@ -103,6 +104,17 @@ class ReportRowSections {
 
 		ReportMetricLevel::assertMetricSection(section: $section);
 	}//end assertConfig()
+
+	/**
+	 * The threshold flagger, one that reads no setting when none was injected.
+	 *
+	 * @return ReportShareThreshold
+	 *
+	 * @spec openspec/changes/report-threshold-flag/specs/rapportage-bi-export/spec.md
+	 */
+	private function threshold(): ReportShareThreshold {
+		return ($this->shareThreshold ?? new ReportShareThreshold());
+	}//end threshold()
 
 	/**
 	 * Refuse `conditionalShare` on a section that cannot give each group its own counts.
@@ -130,10 +142,6 @@ class ReportRowSections {
 
 		if ($section['conditionalShare'] === true) {
 			self::assertShareable(section: $section, name: $name);
-		}
-
-		if (array_key_exists('threshold', $section) === true) {
-			($this->shareThreshold ?? new ReportShareThreshold())->assertConfig(section: $section, name: $name);
 		}
 	}//end assertConditionalShare()
 
@@ -251,7 +259,7 @@ class ReportRowSections {
 
 		$groups = $this->groupedConditionData(section: $section, scope: $scope);
 		if (array_key_exists('threshold', $section) === true && ($section['conditionalShare'] ?? false) === true) {
-			return ($this->shareThreshold ?? new ReportShareThreshold())->flag(groups: $groups, section: $section);
+			return $this->threshold()->flag(groups: $groups, section: $section);
 		}
 
 		return ['groups' => $groups];
