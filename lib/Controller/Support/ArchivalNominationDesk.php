@@ -117,21 +117,6 @@ final class ArchivalNominationDesk {
 	}//end classifyFor()
 
 	/**
-	 * Set or clear a record's selectielijst category from the request's raw values.
-	 *
-	 * @param string $id             The record's uuid.
-	 * @param mixed  $classification The `classification` parameter: a category, null, or anything else to refuse.
-	 * @param string $reason         The `reason` parameter.
-	 *
-	 * @return JSONResponse The new category and nomination, or the refusal.
-	 *
-	 * @spec openspec/changes/archival-classification-one-action/specs/archival-destruction-workflow/spec.md
-	 */
-	public function classifyWith(string $id, mixed $classification, string $reason): JSONResponse {
-		return $this->classifyFor(id: $id, change: new ArchivalReclassification(classification: $classification, reason: $reason));
-	}//end classifyWith()
-
-	/**
 	 * Why a classification change is refused: not an archivist, no reason, or not a category.
 	 *
 	 * @param ArchivalReclassification $change The classification and reason the request gave.

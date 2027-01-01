@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\ArchivalAccess;
 use OCA\OpenRegister\Controller\Support\ArchivalMappers;
 use OCA\OpenRegister\Controller\Support\ArchivalNominationDesk;
+use OCA\OpenRegister\Controller\Support\ArchivalReclassification;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationServiceInterface;
@@ -105,28 +106,43 @@ class ArchivalClassificationController extends Controller {
 			return $refusal;
 		}
 
-		$sent           = array_key_exists('classification', $this->request->getParams());
-		$classification = $this->request->getParam('classification');
-		$reason         = $this->textParam(name: 'reason');
-		if ($sent === false || $reason === '' || (is_string($classification) === true && trim($classification) === '')) {
+		$change = new ArchivalReclassification(
+			classification: $this->request->getParam('classification'),
+			reason: $this->textParam(name: 'reason')
+		);
+		if ($this->isIncomplete(change: $change) === true) {
 			return $this->answer(error: 'Setting a category is recorded, so a classification and a reason are required', status: Http::STATUS_BAD_REQUEST);
 		}
 
-		return $this->setCategory(id: $id, classification: $classification, reason: $reason);
+		return $this->setCategory(id: $id, change: $change);
 	}//end update()
+
+	/**
+	 * Whether the request lacks a classification key or a reason, or sends an empty classification.
+	 *
+	 * @param ArchivalReclassification $change The classification and reason as sent.
+	 *
+	 * @return boolean True when the request must be refused with 400.
+	 */
+	private function isIncomplete(ArchivalReclassification $change): bool {
+		if (array_key_exists('classification', $this->request->getParams()) === false || $change->reasonText() === '') {
+			return true;
+		}
+
+		return is_string($change->classification) === true && trim($change->classification) === '';
+	}//end isIncomplete()
 
 	/**
 	 * Set an object's category with its reason, and answer what the write that was used answered.
 	 *
-	 * @param string $id             The record uuid.
-	 * @param mixed  $classification The category, null to remove the assignment, or anything else to refuse.
-	 * @param string $reason         Why, recorded with the act.
+	 * @param string                   $id     The record uuid.
+	 * @param ArchivalReclassification $change The category (null to remove the assignment, anything else to refuse) and why.
 	 *
 	 * @return JSONResponse
 	 */
-	private function setCategory(string $id, mixed $classification, string $reason): JSONResponse {
+	private function setCategory(string $id, ArchivalReclassification $change): JSONResponse {
 		try {
-			return $this->write(id: $id, classification: $classification, reason: $reason);
+			return $this->write(id: $id, change: $change);
 		} catch (Throwable $e) {
 			$this->session->logger->error('[ArchivalClassificationController] Could not set the category of ' . $id . ': ' . $e->getMessage());
 			return $this->answer(error: 'The category could not be set', status: Http::STATUS_INTERNAL_SERVER_ERROR);
@@ -136,21 +152,21 @@ class ArchivalClassificationController extends Controller {
 	/**
 	 * Write the category through the override property when the schema declares one, else as the assignment.
 	 *
-	 * @param string $id             The record uuid.
-	 * @param mixed  $classification The category, null to remove the assignment, or anything else to refuse.
-	 * @param string $reason         Why, recorded with the act.
+	 * @param string                   $id     The record uuid.
+	 * @param ArchivalReclassification $change The category (null to remove the assignment, anything else to refuse) and why.
 	 *
 	 * @return JSONResponse The answer of the write that was used.
 	 *
 	 * @throws Throwable When storing the record fails.
 	 */
-	private function write(string $id, mixed $classification, string $reason): JSONResponse {
-		if (is_string($classification) === true && $this->categories->allowsOverride(id: $id) === true) {
-			$answer = $this->categories->set(id: $id, category: trim($classification), reason: $reason);
+	private function write(string $id, ArchivalReclassification $change): JSONResponse {
+		$category = $change->category();
+		if ($category !== null && $this->categories->allowsOverride(id: $id) === true) {
+			$answer = $this->categories->set(id: $id, category: $category, reason: $change->reasonText());
 			return new JSONResponse(data: $answer->data, statusCode: $answer->status);
 		}
 
-		return $this->assignments->classifyWith(id: $id, classification: $classification, reason: $reason);
+		return $this->assignments->classifyFor(id: $id, change: $change);
 	}//end write()
 
 	/**
