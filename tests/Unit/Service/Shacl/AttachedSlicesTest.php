@@ -51,6 +51,18 @@ final class AttachedSlicesTest extends TestCase {
 		$this->assertNull(actual: $slices->bodyOf(schema: new Schema(), uuid: 'a', format: 'turtle'));
 	}//end testAnUnknownUuidASliceWithoutBodyAndNoShapesGiveNull()
 
+	/**
+	 * A slice that does not parse cannot be rewritten into another format: none is offered.
+	 *
+	 * @return void
+	 */
+	public function testASliceThatDoesNotParseHasNoOtherFormat(): void {
+		$schema = self::schema(shapes: [['uuid' => 'a', 'format' => 'turtle', 'body' => '<unclosed']]);
+
+		$this->assertNull(actual: (new AttachedSlices())->bodyOf(schema: $schema, uuid: 'a', format: 'jsonld'));
+		$this->assertSame(expected: '<unclosed', actual: (new AttachedSlices())->bodyOf(schema: $schema, uuid: 'a', format: 'turtle'));
+	}//end testASliceThatDoesNotParseHasNoOtherFormat()
+
 	public function testAnUndeclaredFormatIsReadAsTurtle(): void {
 		$schema = self::schema(shapes: [['uuid' => 'a', 'body' => self::TURTLE]]);
 

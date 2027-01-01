@@ -108,6 +108,22 @@ TTL;
 		self::assertCount(expectedCount: 2, haystack: $union->allOfType(type: self::SH.'NodeShape'));
 	}//end testASliceWithAnUnknownFormatIsReadAsTurtle()
 
+	/**
+	 * A stored slice that does not parse is left out; the generated shape and the good slice are still served.
+	 *
+	 * @return void
+	 */
+	public function testASliceThatDoesNotParseIsLeftOut(): void {
+		$union = self::serve(
+			schema: self::adres(
+				configuration: ['shacl' => ['shapes' => [['format' => 'turtle', 'body' => '<unclosed'], ['format' => 'turtle', 'body' => self::SLICE]]]]
+			)
+		);
+
+		self::assertSame(expected: [1], actual: self::valuesFor(graph: $union, path: self::POSTCODE, predicate: 'maxCount'));
+		self::assertCount(expectedCount: 2, haystack: $union->allOfType(type: self::SH.'NodeShape'));
+	}//end testASliceThatDoesNotParseIsLeftOut()
+
 	public function testWithoutSlicesTheGeneratedShapeIsServedAsIs(): void {
 		$union = self::serve(schema: self::adres(configuration: []));
 

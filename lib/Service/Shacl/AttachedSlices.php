@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Shacl;
 
 use EasyRdf\Graph;
 use OCA\OpenRegister\Db\Schema;
+use Throwable;
 
 /**
  * Reads one slice attached to a schema (`configuration.shacl.shapes[]`) in
@@ -39,7 +40,7 @@ final class AttachedSlices {
 	 * @param string $uuid   The slice's uuid.
 	 * @param string $format `turtle` or `jsonld`.
 	 *
-	 * @return string|null The body.
+	 * @return string|null The body; null also when the slice must be rewritten and does not parse.
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
 	 */
@@ -53,8 +54,13 @@ final class AttachedSlices {
 			return $slice['body'];
 		}
 
+		// A stored slice that does not parse has no other form to offer.
 		$graph = new Graph();
-		$graph->parse(data: $slice['body'], format: $slice['format']);
+		try {
+			$graph->parse(data: $slice['body'], format: $slice['format']);
+		} catch (Throwable) {
+			return null;
+		}
 
 		return (string) $graph->serialise(format: $format);
 	}//end bodyOf()

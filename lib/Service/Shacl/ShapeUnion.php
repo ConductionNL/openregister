@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service\Shacl;
 use EasyRdf\Graph;
 use EasyRdf\Resource;
 use OCA\OpenRegister\Db\Schema;
+use Throwable;
 
 /**
  * Both the generated property shapes and the attached ones are served. Where
@@ -62,8 +63,11 @@ final class ShapeUnion {
 		$union  = new Graph(uri: $generated->getUri());
 		$stated = [];
 		foreach (self::slices(schema: $schema) as $slice) {
-			$sliceGraph = new Graph();
-			$sliceGraph->parse(data: $slice['body'], format: $slice['format']);
+			$sliceGraph = self::parsed(slice: $slice);
+			if ($sliceGraph === null) {
+				continue;
+			}
+
 			$stated = array_merge_recursive($stated, self::statedPerPath(graph: $sliceGraph));
 			$union->parse(data: $slice['body'], format: $slice['format']);
 		}
@@ -73,6 +77,27 @@ final class ShapeUnion {
 
 		return $union;
 	}//end serve()
+
+	/**
+	 * A slice parsed on its own, or null when its body does not parse.
+	 *
+	 * A stored slice that does not parse is left out, so the generated shape
+	 * and the other slices are still served instead of an error.
+	 *
+	 * @param array{body: string, format: string} $slice The slice.
+	 *
+	 * @return Graph|null
+	 */
+	private static function parsed(array $slice): ?Graph {
+		$graph = new Graph();
+		try {
+			$graph->parse(data: $slice['body'], format: $slice['format']);
+		} catch (Throwable) {
+			return null;
+		}
+
+		return $graph;
+	}//end parsed()
 
 	/**
 	 * The attached slices with a body.
