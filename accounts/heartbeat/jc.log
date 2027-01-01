@@ -2419,6 +2419,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T01:58:00Z jc-4 run-end 16m reason:other: auto mode refused the review post (design-system#1614, released); build work done, no time to continue stories:ConductionNL/openregister#23445,ConductionNL/openregister#22277
 - 2027-01-01T01:59:38Z jc-4 note: run ended by the worker at about 15m, earlier than the 45 minutes; also opened openregister#23454
 2027-01-01T02:08:11Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T02:46:08Z jc-7 end ConductionNL/learniq#4154 admin dashboard PR #4599; teacher and landing pages converted on their branches, waiting for #4599; openregister#17230 PHPUnit fix pushed (3e94fa6f); integriq#6237 review post refused by auto mode, unclaimed
+- 2027-01-01T02:46:08Z jc-7 run-end 41m reason:other: time used, story continues stories:ConductionNL/learniq#4154,ConductionNL/openregister#17230
 - 2027-01-01T02:14:31Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T02:25:34Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T02:32:33Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
@@ -2427,3 +2429,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T02:39:36Z jc-2 end ConductionNL/openregister#22998 approved; integriq#5833 read in full but review post refused by auto mode, unclaimed
 - 2027-01-01T02:39:36Z jc-2 run-end 15m reason:other: auto mode refused a review post and the session stopped there stories:none
 - 2027-01-01T02:36:16Z jc-8 end ConductionNL/nextcloud-vue#3914 PR #3921 opened (endpoint index tree mode); reviewed integriq#6237 and openregister#22147 (APPROVE); refreshed openregister#23431 with three more named-argument files after main moved (auto-merge not set: --auto needs GraphQL)
+2027-01-01T02:46:48Z jc-4 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
