@@ -16,7 +16,7 @@ The `objects` and `organisation` pages SHALL be declared in `src/manifest.json` 
 - **WHEN** it loads on `/objects` with no register or schema in the address
 - **THEN** a register and schema picker shows in place of the list
 - **AND** choosing a schema opens `/objects/<register>/<schema>`
-- @e2e tests/e2e/spec-coverage/core-list-pages.spec.ts
+- @e2e tests/e2e/spec-coverage/core-list-pages.spec.ts (opens /objects with no register or schema and asserts the picker renders; choosing a schema is nextcloud-vue's picker, not asserted here)
 
 #### Scenario: Another schema in the address lists that schema
 - **GIVEN** the objects page open on one register and schema
