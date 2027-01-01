@@ -2772,5 +2772,10 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T21:08:14Z jc-3 end ConductionNL/humaniq#2266 PR #2283 (listener + queued job, unit suite green); ConductionNL/integriq#6269 PR #6302 (TraceDetail manifest page, vitest green); ConductionNL/learniq#4621 two slices pushed, claim kept, endpoint and reports page next
 - 2027-01-01T21:08:14Z jc-3 run-end 37m reason:other: time used across two built PRs and a third story's slices; review queue was empty stories:ConductionNL/humaniq#2266,ConductionNL/integriq#6269,ConductionNL/learniq#4621
 2027-01-01T21:09:21Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T21:48:03Z jc-7 end ConductionNL/openregister#24382 reviewed and approved
+2027-01-01T21:48:03Z jc-7 end ConductionNL/openregister#23815 built, PR #24383 open for review
+2027-01-01T21:48:03Z jc-7 end ConductionNL/hermiq#3280 part 1 PR #3295 open, part 2 (delete Runs.vue) next, claim kept
+- 2027-01-01T21:48:03Z jc-7 run-end 40m reason:other: time used; part 2 of hermiq#3280 waits on #3295 stories:ConductionNL/openregister#24382,ConductionNL/openregister#23815,ConductionNL/hermiq#3280
 2027-01-01T21:15:27Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T21:40:11Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T21:47:40Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
