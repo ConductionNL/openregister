@@ -141,18 +141,15 @@ class DeclaredDateCalendars {
 		$schema = $definition->schema;
 		$config = $definition->config;
 
-		return new ObjectDateCalendar(
-			scope: new ObjectDateCalendarScope(
-				label: new ObjectDateCalendarLabel(
-					displayName: $this->nameOr(candidate: ($config['displayName'] ?? $schema->getTitle())),
-					color: $this->colorOr(candidate: ($config['color'] ?? null))
-				),
-				listing: new ObjectDateCalendarListing(
-					target: new ObjectDateCalendarTarget(scopeType: ObjectDateEventsSourceInterface::SCOPE_SCHEMA, scopeId: (string)$schema->getId()),
-					principalUri: $principalUri
-				)
+		return $this->calendarOf(
+			label: new ObjectDateCalendarLabel(
+				displayName: $this->nameOr(candidate: ($config['displayName'] ?? $schema->getTitle())),
+				color: $this->colorOr(candidate: ($config['color'] ?? null))
 			),
-			source: $this
+			listing: new ObjectDateCalendarListing(
+				target: new ObjectDateCalendarTarget(scopeType: ObjectDateEventsSourceInterface::SCOPE_SCHEMA, scopeId: (string)$schema->getId()),
+				principalUri: $principalUri
+			)
 		);
 	}//end schemaCalendar()
 
@@ -298,20 +295,32 @@ class DeclaredDateCalendars {
 	 * @return ObjectDateCalendar The calendar.
 	 */
 	private function viewCalendar(SavedView $view, string $principalUri): ObjectDateCalendar {
-		return new ObjectDateCalendar(
-			scope: new ObjectDateCalendarScope(
-				label: new ObjectDateCalendarLabel(
-					displayName: $this->nameOr(candidate: $view->name),
-					color: $this->colorOr(candidate: self::declaredColor(view: $view))
-				),
-				listing: new ObjectDateCalendarListing(
-					target: new ObjectDateCalendarTarget(scopeType: ObjectDateEventsSourceInterface::SCOPE_VIEW, scopeId: (string)$view->id),
-					principalUri: $principalUri
-				)
+		return $this->calendarOf(
+			label: new ObjectDateCalendarLabel(
+				displayName: $this->nameOr(candidate: $view->name),
+				color: $this->colorOr(candidate: self::declaredColor(view: $view))
 			),
-			source: $this
+			listing: new ObjectDateCalendarListing(
+				target: new ObjectDateCalendarTarget(scopeType: ObjectDateEventsSourceInterface::SCOPE_VIEW, scopeId: (string)$view->id),
+				principalUri: $principalUri
+			)
 		);
 	}//end viewCalendar()
+
+	/**
+	 * A platform calendar served by these declared dates.
+	 *
+	 * @param ObjectDateCalendarLabel   $label   The calendar's name and colour.
+	 * @param ObjectDateCalendarListing $listing What the calendar lists, and for whom.
+	 *
+	 * @return ObjectDateCalendar The calendar.
+	 */
+	private function calendarOf(ObjectDateCalendarLabel $label, ObjectDateCalendarListing $listing): ObjectDateCalendar {
+		return new ObjectDateCalendar(
+			scope: new ObjectDateCalendarScope(label: $label, listing: $listing),
+			source: $this
+		);
+	}//end calendarOf()
 
 	/**
 	 * The colour a calendar view declares in its presentation, or null.

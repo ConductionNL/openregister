@@ -33,7 +33,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -98,7 +98,7 @@ final class ReportRollUpSectionTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function translator(): IL10N {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:'.$text);
 
 		return $l10n;
@@ -169,46 +169,46 @@ final class ReportRollUpSectionTest extends TestCase {
 			['id' => 'p', 'up' => null, 'name' => 'Parent'],
 			['id' => '1', 'up' => 'p', 'name' => 'One'],
 		];
-		$groups = self::rolledGroups($this->generator([['key' => '1', 'value' => 1], ['key' => '2', 'value' => 2], ['key' => '10', 'value' => 10]], $nodes), ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'label' => 'name']]);
+		$groups = self::rolledGroups(generator: $this->generator(groups: [['key' => '1', 'value' => 1], ['key' => '2', 'value' => 2], ['key' => '10', 'value' => 10]], nodes: $nodes), section: ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'label' => 'name']]);
 
-		$this->assertSame(['p', '1', '2', '10', 'Total'], array_column($groups, 'key'));
-		$this->assertEquals([13.0, 1.0, 2.0, 10.0, 13.0], array_column($groups, 'value'));
+		$this->assertSame(expected: ['p', '1', '2', '10', 'Total'], actual: array_column($groups, 'key'));
+		$this->assertEquals(expected: [13.0, 1.0, 2.0, 10.0, 13.0], actual: array_column($groups, 'value'));
 	}//end testSiblingsComeInNaturalKeyOrderDepthFirst()
 
 	public function testAnEmptyLabelFallsBackToTheKey(): void {
-		$groups = self::rolledGroups($this->generator([['key' => 'a', 'value' => 3]], [['id' => 'a', 'up' => null, 'name' => '']]), ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'label' => 'name']]);
+		$groups = self::rolledGroups(generator: $this->generator(groups: [['key' => 'a', 'value' => 3]], nodes: [['id' => 'a', 'up' => null, 'name' => '']]), section: ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'label' => 'name']]);
 
-		$this->assertSame('a', $groups[0]['label']);
+		$this->assertSame(expected: 'a', actual: $groups[0]['label']);
 	}//end testAnEmptyLabelFallsBackToTheKey()
 
 	public function testTheGroupWithoutAValueHasATranslatedCaption(): void {
-		$groups = self::rolledGroups($this->generator([['key' => '', 'value' => 5], ['key' => 'a', 'value' => 3]], [['id' => 'a', 'up' => null, 'name' => 'A']]), ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'label' => 'name']]);
+		$groups = self::rolledGroups(generator: $this->generator(groups: [['key' => '', 'value' => 5], ['key' => 'a', 'value' => 3]], nodes: [['id' => 'a', 'up' => null, 'name' => 'A']]), section: ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'label' => 'name']]);
 
-		$this->assertSame(['', 'a', 'Total'], array_column($groups, 'key'));
-		$this->assertSame('nl:(no value)', $groups[0]['label']);
-		$this->assertSame('A', $groups[1]['label']);
+		$this->assertSame(expected: ['', 'a', 'Total'], actual: array_column($groups, 'key'));
+		$this->assertSame(expected: 'nl:(no value)', actual: $groups[0]['label']);
+		$this->assertSame(expected: 'A', actual: $groups[1]['label']);
 	}//end testTheGroupWithoutAValueHasATranslatedCaption()
 
 	public function testTheTotalRowIsCaptionedThroughL10nOrByTheTemplate(): void {
 		$nodes = [['id' => 'a', 'up' => null, 'name' => 'A']];
 		$base  = ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'label' => 'name']];
 
-		$default = self::rolledGroups($this->generator([['key' => 'a', 'value' => 3]], $nodes), $base);
-		$this->assertSame('nl:Total', $default[1]['label']);
+		$default = self::rolledGroups(generator: $this->generator(groups: [['key' => 'a', 'value' => 3]], nodes: $nodes), section: $base);
+		$this->assertSame(expected: 'nl:Total', actual: $default[1]['label']);
 
 		$base['rollUp']['totalLabel'] = 'Grand total';
-		$own = self::rolledGroups($this->generator([['key' => 'a', 'value' => 3]], $nodes), $base);
-		$this->assertSame('Grand total', $own[1]['label']);
-		$this->assertSame('Total', $own[1]['key'], 'the key stays stable for consumers');
+		$own = self::rolledGroups(generator: $this->generator(groups: [['key' => 'a', 'value' => 3]], nodes: $nodes), section: $base);
+		$this->assertSame(expected: 'Grand total', actual: $own[1]['label']);
+		$this->assertSame(expected: 'Total', actual: $own[1]['key'], message: 'the key stays stable for consumers');
 	}//end testTheTotalRowIsCaptionedThroughL10nOrByTheTemplate()
 
 	public function testAFieldNameThatIsNotTextIsRefusedNamingTheOption(): void {
 		foreach (['parent', 'label', 'totalLabel'] as $option) {
 			try {
 				ReportRollUpSection::config(['rollUp' => ['key' => 'k', $option => ['x']]]);
-				$this->fail('refused: '.$option);
+				$this->fail(message: 'refused: '.$option);
 			} catch (InvalidArgumentException $e) {
-				$this->assertStringContainsString('`'.$option.'`', $e->getMessage());
+				$this->assertStringContainsString(needle: '`'.$option.'`', haystack: $e->getMessage());
 			}
 		}
 	}//end testAFieldNameThatIsNotTextIsRefusedNamingTheOption()

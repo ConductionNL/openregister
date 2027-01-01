@@ -274,14 +274,10 @@ class JourneyRunService {
 	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public function resume(JourneyRunLookup $run, FormSubmitter $submitter): array {
-		$journey     = $this->resolveForRun(journeyId: $run->journeyId, submitter: $submitter);
-		$destination = $journey->firstWrite();
-		$runner      = $this->runSubmitter(run: $run, submitter: $submitter);
-		if ($destination === null) {
-			throw $this->noSuchRun();
-		}
+		$journey = $this->resolveForRun(journeyId: $run->journeyId, submitter: $submitter);
+		$runner  = $this->runSubmitter(run: $run, submitter: $submitter);
 
-		return $this->resume->run(journey: $journey, destination: $destination, runner: $runner);
+		return $this->resume->run(journey: $journey, runner: $runner);
 	}//end resume()
 
 	/**

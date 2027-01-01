@@ -23,12 +23,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
- */
+#[CoversClass(FlowNodeRightsGuard::class)]
 class FlowNodeRightsContractTest extends TestCase {
 
 	/**
