@@ -56,16 +56,9 @@ final class BreakerCacheResolver {
 	 */
 	public function store(): BreakerStore {
 		try {
-			if ($this->cacheFactory->isAvailable() === true) {
-				$distributed = $this->cacheFactory->createDistributed('openregister_breakers');
-				if ($distributed instanceof IMemcache) {
-					return new BreakerStore(cache: $distributed, shared: true);
-				}
-			}
-
-			$local = $this->cacheFactory->createLocal('openregister_breakers');
-			if ($local instanceof IMemcache) {
-				return new BreakerStore(cache: $local, shared: false);
+			$found = ($this->distributedStore() ?? $this->localStore());
+			if ($found !== null) {
+				return $found;
 			}
 		} catch (Throwable $e) {
 			$this->logger->warning('[BreakerRegistry] no breaker cache, every call passes: ' . $e->getMessage());
@@ -73,4 +66,40 @@ final class BreakerCacheResolver {
 
 		return new BreakerStore(cache: null, shared: false);
 	}//end store()
+
+	/**
+	 * The shared store over the distributed memcache, or null when there is none.
+	 *
+	 * @return BreakerStore|null The store.
+	 *
+	 * @spec openspec/specs/load-shedding/spec.md
+	 */
+	private function distributedStore(): ?BreakerStore {
+		if ($this->cacheFactory->isAvailable() !== true) {
+			return null;
+		}
+
+		$distributed = $this->cacheFactory->createDistributed('openregister_breakers');
+		if ($distributed instanceof IMemcache) {
+			return new BreakerStore(cache: $distributed, shared: true);
+		}
+
+		return null;
+	}//end distributedStore()
+
+	/**
+	 * The instance-local store over the local memcache, or null when there is none.
+	 *
+	 * @return BreakerStore|null The store.
+	 *
+	 * @spec openspec/specs/load-shedding/spec.md
+	 */
+	private function localStore(): ?BreakerStore {
+		$local = $this->cacheFactory->createLocal('openregister_breakers');
+		if ($local instanceof IMemcache) {
+			return new BreakerStore(cache: $local, shared: false);
+		}
+
+		return null;
+	}//end localStore()
 }//end class

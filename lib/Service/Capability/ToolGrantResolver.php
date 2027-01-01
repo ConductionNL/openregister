@@ -717,22 +717,21 @@ class ToolGrantResolver {
 			];
 		}
 
-		return [
-			'mode' => self::CONSTRAINT_MODE_SET,
-			'values' => $this->setMembers(list: substr($rawValue, strlen(self::CONSTRAINT_SET_PREFIX))),
-		];
+		$members = explode(',', substr($rawValue, strlen(self::CONSTRAINT_SET_PREFIX)));
+
+		return ['mode' => self::CONSTRAINT_MODE_SET, 'values' => $this->distinctDecoded(members: $members)];
 	}//end parseConstraintValue()
 
 	/**
-	 * The decoded members of a comma-separated set, without empty or repeated members.
+	 * The decoded members of a constraint set, in order, without blanks or repeats.
 	 *
-	 * @param string $list The raw (still percent-encoded) comma-separated members.
+	 * @param array<int, string> $members The raw (still percent-encoded) members.
 	 *
-	 * @return array<int,string> The distinct decoded members, in order.
+	 * @return array<int, string> The decoded members.
 	 */
-	private function setMembers(string $list): array {
+	private function distinctDecoded(array $members): array {
 		$values = [];
-		foreach (explode(',', $list) as $member) {
+		foreach ($members as $member) {
 			$decoded = rawurldecode($member);
 			if ($decoded === '' || in_array($decoded, $values, true) === true) {
 				continue;
@@ -742,7 +741,7 @@ class ToolGrantResolver {
 		}
 
 		return $values;
-	}//end setMembers()
+	}//end distinctDecoded()
 
 	/**
 	 * Whether any grant entry uses the `{app}.{schema}.*` (or `.*:write`) wildcard

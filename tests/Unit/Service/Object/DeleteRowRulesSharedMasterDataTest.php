@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Service\DeclaredRow;
+use OCA\OpenRegister\Service\Object\DeletableRow;
 use OCA\OpenRegister\Service\Object\DeleteCaller;
 use OCA\OpenRegister\Service\Object\DeleteRowRules;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
@@ -120,7 +121,7 @@ final class DeleteRowRulesSharedMasterDataTest extends TestCase {
 
 		try {
 			$this->rules(refused: SharedMasterDataService::SCHEMAS, permission: $permission)
-				->assertDeletable(row: new ObjectEntity(), table: self::table(), caller: new DeleteCaller(userId: 'anna'));
+				->assertDeletable(target: new DeletableRow(row: new ObjectEntity(), table: self::table()), caller: new DeleteCaller(userId: 'anna'));
 			$this->fail('a row of a consumed schema was deletable');
 		} catch (SharedMasterDataWriteException $e) {
 			$this->assertSame('schema', $e->getResourceType());
@@ -139,7 +140,7 @@ final class DeleteRowRulesSharedMasterDataTest extends TestCase {
 		$permission->expects($this->once())->method('checkPermission');
 
 		$this->rules(refused: null, permission: $permission)
-			->assertDeletable(row: new ObjectEntity(), table: self::table(), caller: new DeleteCaller(userId: 'anna'));
+			->assertDeletable(target: new DeletableRow(row: new ObjectEntity(), table: self::table()), caller: new DeleteCaller(userId: 'anna'));
 
 		$this->assertSame([SharedMasterDataService::REGISTERS . '#4', SharedMasterDataService::SCHEMAS . '#9'], $this->asked);
 	}//end testAWritableRowIsAskedTheDeleteRight()

@@ -1346,6 +1346,22 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return false;
 		}
 
+		$this->logUndecidableGrant(check: $check, error: $error);
+		$this->lastRefusalFinal = false;
+		return true;
+	}//end undecidableVerdict()
+
+	/**
+	 * Log, at warning, that an unresolvable question was granted because the schema declares `onUndecidable: open`.
+	 *
+	 * @param PermissionCheck                    $check The check
+	 * @param AuthorizationUnresolvableException $error Why it did not resolve.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+	 */
+	private function logUndecidableGrant(PermissionCheck $check, AuthorizationUnresolvableException $error): void {
 		$this->data->logger->warning(
 			message: '[PermissionHandler] Authorization unresolvable; granting action because the schema declares onUndecidable: open',
 			context: [
@@ -1358,9 +1374,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 				'error' => $error->getMessage(),
 			]
 		);
-		$this->lastRefusalFinal = false;
-		return true;
-	}//end undecidableVerdict()
+	}//end logUndecidableGrant()
 
 	/**
 	 * The DENY pass: whether an enforced explicit deny removes the verb.
