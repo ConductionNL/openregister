@@ -41,6 +41,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FieldChangeCondition::class)]
 final class AnnotationNotificationDispatcherMatchesGoldenTest extends TestCase {
 
 	private const EVENTS = ['created', 'updated', 'transition', 'calculatedChange', 'deleted', 'booking.confirmed', ''];

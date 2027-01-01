@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\HookStoppedException;
-use OCA\OpenRegister\Listener\UniqueConstraintListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface;
 use OCA\OpenRegister\Service\Object\UpsertOnKeyException;
 use OCA\OpenRegister\Service\Object\UpsertOnKeyGuard;
 use OCP\Lock\ILockingProvider;

@@ -59,6 +59,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersion::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserExApp::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Anonymisation\PresidioHealthProbe::class)]
 class AnonymisationBackendQuietEdgesTest extends TestCase {
 
 	/**

@@ -30,9 +30,12 @@ use OCA\OpenRegister\Service\Anonymisation\BackendInfo;
 use OCA\OpenRegister\Service\Anonymisation\DetectorVersion;
 use OCA\OpenRegister\Service\Anonymisation\ProbeResult;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Anonymisation\BackendInfo::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\ProbeResult::class)]
 class BackendInfoCoverageTest extends TestCase {
 
 	/**

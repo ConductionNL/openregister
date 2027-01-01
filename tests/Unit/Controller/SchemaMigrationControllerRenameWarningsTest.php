@@ -58,6 +58,11 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Schema\MigrationRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\RequestIntParam::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\SchemaMigrationActions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\SchemaMigrationInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\SchemaRunReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schema\NameAtPath::class)]
 class SchemaMigrationControllerRenameWarningsTest extends TestCase {
 
 	public function testThePreviewListsTheSavedViewThatNamesTheRenamedProperty(): void {

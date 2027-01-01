@@ -64,6 +64,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionActor::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionMove::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 class WrittenObjectOfEventTest extends TestCase {
 
 	/**

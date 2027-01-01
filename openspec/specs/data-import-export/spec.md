@@ -81,6 +81,7 @@ The bulk import API MUST accept an array of objects in a single request body for
 - **THEN** `BulkValidationHandler` SHALL validate each object against the schema definition
 - **AND** objects that fail validation MUST appear in the `errors` array with their row index and error details
 - **AND** valid objects MUST still be created (partial success)
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ImportServiceDuplicateScenariosTest::testRefusedRowIsReportedWithItsRowAndTheValidRowStillCreated (a refused row is listed in `errors` with its row number and message, and the valid row is still created)
 
 #### Scenario: Bulk import with events disabled for performance
 - **GIVEN** the request includes query parameter `events=false`

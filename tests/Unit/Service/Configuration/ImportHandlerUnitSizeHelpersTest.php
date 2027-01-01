@@ -32,6 +32,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\AppImportJobRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\RegisterSchemaLinks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ArrayStructure::class)]
 final class ImportHandlerUnitSizeHelpersTest extends TestCase {
 
 	private function call(?ImportHandler $handler, string $method, mixed ...$args): mixed {

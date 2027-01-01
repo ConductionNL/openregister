@@ -77,6 +77,9 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Quality\TextSignature::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TextSignature::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateDetection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicatePairDismissals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Controller\Support\NearDuplicateSearch::class)]
 final class NearDuplicatesContractTest extends TestCase {
 
 	public function testTheRouteIsFixed(): void {

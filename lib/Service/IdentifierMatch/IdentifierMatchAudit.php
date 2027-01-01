@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\IdentifierMatch;
 
 use OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
-use OCA\OpenRegister\Service\Rbac\RevealFlusherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface;
 use OCA\OpenRegister\Service\Rbac\RevealScope;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;

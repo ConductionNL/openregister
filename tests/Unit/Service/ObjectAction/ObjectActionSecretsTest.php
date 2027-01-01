@@ -55,6 +55,12 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Service\ObjectAction\SecretCopies::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAttempts::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkLimit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowLastRunRecorder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunKit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunRecords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunResultWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowStoredContext::class)]
 class ObjectActionSecretsTest extends TestCase {
 
 	private const UUID = '2026aaaa-1111-4111-8111-000000002026';

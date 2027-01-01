@@ -212,12 +212,11 @@ class ActivityEntries {
 	 * @return string
 	 */
 	private function dashboardUrl(): string {
-		return RouteUrlTemplate::absolute(
+		return (new RouteUrlTemplate(
 			urls: $this->links->urls,
-			route: 'openregister.dashboard.page',
 			templates: $this->links->routeCache(),
 			scope: $this->links->routeScope()
-		);
+		))->absolute(route: 'openregister.dashboard.page');
 	}//end dashboardUrl()
 
 	/**

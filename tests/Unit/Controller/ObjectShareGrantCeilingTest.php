@@ -77,6 +77,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingStores::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingTargets::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingWrites::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingRequestParams::class)]
 final class ObjectShareGrantCeilingTest extends TestCase {
 
 	/**

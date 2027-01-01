@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Search\SearchWiring::class)]
 #[UsesClass(\OCA\OpenRegister\Search\SearchProviderRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SearchRegistrarTest extends TestCase {
 
 	/**

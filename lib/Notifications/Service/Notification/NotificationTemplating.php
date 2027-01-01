@@ -43,6 +43,12 @@ class NotificationTemplating implements NotificationTemplatingInterface {
 	private const PLACEHOLDER = '/\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/';
 
 	/**
+	 * Placeholders the templating answers itself, from the context's `_uuid`;
+	 * an object property of the same name never fills them.
+	 */
+	private const RESERVED = ['_uuid', '_reference'];
+
+	/**
 	 * Per-instance cache of resolved relation display names, keyed by UUID.
 	 * Avoids repeat ObjectService lookups when the same relation is
 	 * interpolated across a recipient fan-out.
@@ -128,6 +134,10 @@ class NotificationTemplating implements NotificationTemplatingInterface {
 	 */
 	private function fillPlaceholder(array $matches, PlaceholderValues $values): string {
 		$key = $matches[1];
+		if (in_array($key, self::RESERVED, true) === true) {
+			return $this->renderScalar(value: $this->reservedValue(key: $key, context: $values->context), placeholder: $matches[0]);
+		}
+
 		if (array_key_exists($key, $values->data) === true) {
 			return $this->renderDataValue(value: $this->translatedValue(value: $values->data[$key], languages: $values->languages), placeholder: $matches[0]);
 		}
@@ -135,6 +145,51 @@ class NotificationTemplating implements NotificationTemplatingInterface {
 		$value = $this->translatedValue(value: ($values->context[$key] ?? null), languages: $values->languages);
 		return $this->renderScalar(value: $value, placeholder: $matches[0]);
 	}//end fillPlaceholder()
+
+	/**
+	 * Whether nothing answers one placeholder: a reserved one only from the context's uuid.
+	 *
+	 * @param string            $key    The placeholder key.
+	 * @param PlaceholderValues $values The data and the context.
+	 *
+	 * @return bool
+	 */
+	private function isUnanswered(string $key, PlaceholderValues $values): bool {
+		if (in_array($key, self::RESERVED, true) === true) {
+			return $this->reservedValue(key: $key, context: $values->context) === null;
+		}
+
+		return $this->answers(source: $values->data, key: $key) === false
+			&& $this->answers(source: $values->context, key: $key) === false;
+	}//end isUnanswered()
+
+	/**
+	 * The value of a reserved placeholder, from the context only.
+	 *
+	 * `_uuid` is the object's own uuid as written; `_reference` is its first
+	 * eight hex characters in upper case, a number a citizen can quote. Neither
+	 * reads the object's data, so a property of the same name changes nothing,
+	 * and neither is looked up as a relation.
+	 *
+	 * @param string               $key     `_uuid` or `_reference`.
+	 * @param array<string, mixed> $context The secondary lookup values.
+	 *
+	 * @return string|null Null when the context names no uuid.
+	 *
+	 * @spec openspec/changes/notification-object-reference/specs/notificatie-engine/spec.md
+	 */
+	private function reservedValue(string $key, array $context): ?string {
+		$uuid = ($context['_uuid'] ?? null);
+		if (is_string($uuid) === false || $uuid === '') {
+			return null;
+		}
+
+		if ($key === '_uuid') {
+			return $uuid;
+		}
+
+		return strtoupper(substr(str_replace('-', '', $uuid), 0, 8));
+	}//end reservedValue()
 
 	/**
 	 * Render a data value: a relation UUID shows the related object's display
@@ -196,8 +251,7 @@ class NotificationTemplating implements NotificationTemplatingInterface {
 
 		$unanswered = array_filter(
 			$matches[1],
-			fn (string $key): bool => $this->answers(source: $values->data, key: $key) === false
-				&& $this->answers(source: $values->context, key: $key) === false
+			fn (string $key): bool => $this->isUnanswered(key: $key, values: $values)
 		);
 
 		return array_values(array_unique($unanswered));

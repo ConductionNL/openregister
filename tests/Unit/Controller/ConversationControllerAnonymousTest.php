@@ -46,6 +46,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationDomain::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationPlatform::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ConversationListing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\NewConversationRequest::class)]
 final class ConversationControllerAnonymousTest extends TestCase {
 
 	public function testControllerIsConstructibleForAnAnonymousRequest(): void {

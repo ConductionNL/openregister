@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ExplicitRevealMasksTest extends TestCase {
 
 	private function schema(): Schema {

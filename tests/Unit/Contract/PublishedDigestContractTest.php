@@ -76,6 +76,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\File\FileLockEnvelope::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FileLockFields::class)]
 class PublishedDigestContractTest extends TestCase {
 
 	private const BYTES = 'besluit op Woo-verzoek';

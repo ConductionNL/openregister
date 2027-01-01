@@ -108,10 +108,10 @@ final class ImportedFlows {
 			}
 
 			$flowUuid = ($component->data['uuid'] ?? $component->key);
-			$this->log(level: 'debug', message: '[ImportHandler] Flow imported successfully', context: ['flowUuid' => $flowUuid]);
+			$this->logDebug(message: '[ImportHandler] Flow imported successfully', context: ['flowUuid' => $flowUuid]);
 		} catch (Exception $e) {
 			$run->result['skipped']['flows']++;
-			$this->log(level: 'error', message: '[ImportHandler] Failed to import flow', context: ['flowKey' => $component->key, 'error' => $e->getMessage()]);
+			$this->logError(message: '[ImportHandler] Failed to import flow', context: ['flowKey' => $component->key, 'error' => $e->getMessage()]);
 		}
 	}//end importComponent()
 
@@ -133,21 +133,26 @@ final class ImportedFlows {
 	}//end importOne()
 
 	/**
-	 * Log at a level, with this file and line first in the context, as the flow import always did.
+	 * Log a debug line, with this file and line first in the context, as the flow import always did.
 	 *
-	 * @param string               $level   `debug` or `error`.
 	 * @param string               $message The message.
-	 * @param array<string, mixed> $context The flow and, on failure, the error.
+	 * @param array<string, mixed> $context The flow.
 	 *
 	 * @return void
 	 */
-	private function log(string $level, string $message, array $context): void {
-		$context = ['file' => __FILE__, 'line' => __LINE__] + $context;
-		if ($level === 'error') {
-			$this->logger->error(message: $message, context: $context);
-			return;
-		}
+	private function logDebug(string $message, array $context): void {
+		$this->logger->debug(message: $message, context: ['file' => __FILE__, 'line' => __LINE__] + $context);
+	}//end logDebug()
 
-		$this->logger->debug(message: $message, context: $context);
-	}//end log()
+	/**
+	 * Log an error, with this file and line first in the context, as the flow import always did.
+	 *
+	 * @param string               $message The message.
+	 * @param array<string, mixed> $context The flow and the error.
+	 *
+	 * @return void
+	 */
+	private function logError(string $message, array $context): void {
+		$this->logger->error(message: $message, context: ['file' => __FILE__, 'line' => __LINE__] + $context);
+	}//end logError()
 }//end class

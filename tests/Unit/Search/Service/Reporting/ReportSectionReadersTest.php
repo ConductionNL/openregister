@@ -20,18 +20,27 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
+use OCA\OpenRegister\Search\Service\Reporting\InstancePairAnswer;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\InstancePairAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders::class)]
 final class ReportSectionReadersTest extends TestCase {
 
 	public function testTheWiredReadersAreHandedOut(): void {
 		$related = new ReportRelatedReaders();
-		$instance = new ReportInstanceObjects($this->createMock(RegisterSchemaPairsInterface::class), $this->createMock(AdhocAggregationInterface::class));
+		$instance = new ReportInstanceObjects(
+			$this->createMock(RegisterSchemaPairsInterface::class),
+			new InstancePairAnswer($this->createMock(AdhocAggregationInterface::class), $this->createMock(LoggerInterface::class))
+		);
 		$readers = new ReportSectionReaders(related: $related, instance: $instance);
 
 		$this->assertSame($related, $readers->related());

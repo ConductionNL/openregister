@@ -135,7 +135,7 @@ OpenRegister integrates with Nextcloud's `INotificationManager` for user-facing 
 
 ### Notification Rules
 
-Rules live on the schema under `configuration['x-openregister-notifications']`. Each entry has `trigger`, `recipients`, `channels`, and a `subject` template (supports `{{prop}}` interpolation).
+Rules live on the schema under `configuration['x-openregister-notifications']`. Each entry has `trigger`, `recipients`, `channels`, and a `subject` template (supports `{{prop}}` interpolation). Two names are reserved and always come from the object itself: `{{_uuid}}` is the object's own uuid, and `{{_reference}}` is its first eight hex characters in upper case (`3F2A9C1E`), a reference number a citizen can quote. An object property of the same name never fills them, and every placeholder name that starts with an underscore is reserved.
 
 #### Triggers
 

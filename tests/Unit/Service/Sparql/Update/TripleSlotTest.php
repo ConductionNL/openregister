@@ -56,11 +56,11 @@ class TripleSlotTest extends TestCase {
 	public function testListAndValueShape(): void {
 		$list   = new TripleSlot(patch: self::patch(), triple: [], path: '/tags', shape: new PropertyShape(definition: ['type' => 'array', 'items' => ['type' => 'integer']]));
 		$scalar = new TripleSlot(patch: self::patch(), triple: [], path: '/naam', shape: new PropertyShape(definition: ['type' => 'string']));
-		$this->assertTrue($list->isList());
-		$this->assertSame('integer', $list->valueShape()->get(key: 'type'));
-		$this->assertFalse($scalar->isList());
-		$this->assertSame('string', $scalar->valueShape()->get(key: 'type'));
-		$this->assertNull($scalar->child);
+		$this->assertTrue(condition: $list->isList());
+		$this->assertSame(expected: 'integer', actual: $list->valueShape()->get(key: 'type'));
+		$this->assertFalse(condition: $scalar->isList());
+		$this->assertSame(expected: 'string', actual: $scalar->valueShape()->get(key: 'type'));
+		$this->assertNull(actual: $scalar->child);
 	}//end testListAndValueShape()
 
 	/**
@@ -72,7 +72,7 @@ class TripleSlotTest extends TestCase {
 		$patch = self::patch();
 		$slot  = new TripleSlot(patch: $patch, triple: [], path: '/adres/straat', shape: new PropertyShape(definition: ['type' => 'string']));
 		$slot->add(op: 'set', value: 'Kerkstraat');
-		$this->assertSame([['op' => 'set', 'path' => '/adres/straat', 'value' => 'Kerkstraat']], $patch->operations());
+		$this->assertSame(expected: [['op' => 'set', 'path' => '/adres/straat', 'value' => 'Kerkstraat']], actual: $patch->operations());
 	}//end testAddUsesTheSlotPath()
 
 	/**
@@ -84,9 +84,9 @@ class TripleSlotTest extends TestCase {
 		$patch = self::patch();
 		$node  = new NodeShape(predicates: [], properties: []);
 		$visit = new NodeVisit(patch: $patch, node: $node, pointer: '/adres', triples: []);
-		$this->assertSame($patch, $visit->patch);
-		$this->assertSame($node, $visit->node);
-		$this->assertSame('/adres', $visit->pointer);
-		$this->assertSame([], $visit->triples);
+		$this->assertSame(expected: $patch, actual: $visit->patch);
+		$this->assertSame(expected: $node, actual: $visit->node);
+		$this->assertSame(expected: '/adres', actual: $visit->pointer);
+		$this->assertSame(expected: [], actual: $visit->triples);
 	}//end testNodeVisitCarriesItsInputs()
 }//end class

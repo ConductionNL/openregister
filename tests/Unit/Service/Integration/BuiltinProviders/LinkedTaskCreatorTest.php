@@ -28,11 +28,17 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\BuiltinProviders\LinkedTaskCreator;
 use OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProviderServices;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(LinkedTaskCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProviderServices::class)]
 final class LinkedTaskCreatorTest extends TestCase {
 
 	/** @var ObjectCalendarTasksInterface&MockObject */

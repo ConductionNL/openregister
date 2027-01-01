@@ -63,12 +63,12 @@ class MapMarkerGeometryTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testPoint(): void {
+	public function testAPointBecomesLatAndLng(): void {
 		$this->assertSame(
 			['lat' => 52.37, 'lng' => 4.89],
 			(new MapMarkerGeometry())->representativeLatLng(['type' => 'Point', 'coordinates' => [4.89, 52.37]])
 		);
-	}//end testPoint()
+	}//end testAPointBecomesLatAndLng()
 
 	/**
 	 * A line, polygon or multipolygon is represented by its first vertex; numeric strings are accepted.
