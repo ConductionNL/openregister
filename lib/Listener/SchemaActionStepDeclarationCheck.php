@@ -22,8 +22,8 @@ namespace OCA\OpenRegister\Listener;
 use Closure;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\DeclaredActionCheck;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionValidatorInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -53,13 +53,13 @@ final class SchemaActionStepDeclarationCheck {
 	/**
 	 * The declared-action check, followed by the action-step author check.
 	 *
-	 * @param SchemaDeclarationChecksEvent|null $event The collection event, which answers the stored row when the check runs.
+	 * @param SchemaDeclarationChecksInterface|null $event The collection event, which answers the stored row when the check runs.
 	 *
 	 * @return Closure
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
-	public function check(?SchemaDeclarationChecksEvent $event): Closure {
+	public function check(?SchemaDeclarationChecksInterface $event): Closure {
 		$container = $this->container;
 		return function (Schema $schema) use ($container, $event): void {
 			(new DeclaredActionCheck(

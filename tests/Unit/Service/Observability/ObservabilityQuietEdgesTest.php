@@ -28,19 +28,19 @@ use OCA\OpenRegister\Service\Observability\RequestMetricsRecorder;
 use OCA\OpenRegister\Service\Observability\RequestMetricsStore;
 use OCA\OpenRegister\Service\Observability\RouteTemplates;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\ApcuCounters
- * @covers \OCA\OpenRegister\Service\Observability\RequestMetricsRecorder
- * @covers \OCA\OpenRegister\Service\Observability\DatabaseQueryTimer
- * @covers \OCA\OpenRegister\Service\Observability\RequestMetricsProvider
- * @uses   \OCA\OpenRegister\Service\Observability\RouteTemplates
- * @uses   \OCA\OpenRegister\Service\Observability\HistogramPoints
- * @uses   \OCA\OpenRegister\AppHost\Observability\MetricSample
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\ApcuCounters::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Observability\RequestMetricsRecorder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Observability\DatabaseQueryTimer::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Observability\RequestMetricsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\RouteTemplates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\HistogramPoints::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
 final class ObservabilityQuietEdgesTest extends TestCase {
 
 	/**
@@ -146,7 +146,7 @@ final class ObservabilityQuietEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutApcuAQueryIsNotCounted(): void {
-		$apcu = $this->createMock(originalClassName: ApcuCounters::class);
+		$apcu = $this->createMock(type: ApcuCounters::class);
 		$apcu->method('available')->willReturn(false);
 		$apcu->expects($this->never())->method('increment');
 
@@ -160,7 +160,7 @@ final class ObservabilityQuietEdgesTest extends TestCase {
 	 */
 	public function testABlankLabelIsCountedAsUnknown(): void {
 		$keys = [];
-		$apcu = $this->createMock(originalClassName: ApcuCounters::class);
+		$apcu = $this->createMock(type: ApcuCounters::class);
 		$apcu->method('available')->willReturn(true);
 		$apcu->method('increment')->willReturnCallback(
 			static function (string $key) use (&$keys): void {
@@ -183,15 +183,15 @@ final class ObservabilityQuietEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testASlowQueryWithoutATableIsLoggedAsUnknown(): void {
-		$recorder = $this->createMock(originalClassName: RequestMetricsRecorder::class);
+		$recorder = $this->createMock(type: RequestMetricsRecorder::class);
 		$recorder->expects($this->once())->method('recordQuery')->with('select', 1500, true);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'[Observability] slow database query',
 			['duration_ms' => 1500, 'query_type' => 'select', 'table' => 'unknown']
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturn(1000);
 		$timer = new DatabaseQueryTimer(recorder: $recorder, appConfig: $appConfig, logger: $logger);
 
@@ -205,12 +205,12 @@ final class ObservabilityQuietEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingQueryStoreDropsOnlyTheQueryFamilies(): void {
-		$store = $this->createMock(originalClassName: RequestMetricsStore::class);
+		$store = $this->createMock(type: RequestMetricsStore::class);
 		$store->method('requestTotals')->willReturn([]);
 		$store->method('bucketTotals')->willReturn([]);
 		$store->method('errorTotals')->willReturn([]);
 		$store->method('dbQueryTotals')->willThrowException(new RuntimeException('table gone'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('[Observability] database query metrics unavailable: table gone');
 
 		$metrics = (new RequestMetricsProvider(store: $store, templates: new RouteTemplates(), logger: $logger))->metrics();
@@ -231,8 +231,8 @@ final class ObservabilityQuietEdgesTest extends TestCase {
 	private function recorder(ApcuCounters $apcu): RequestMetricsRecorder {
 		return new RequestMetricsRecorder(
 			apcu: $apcu,
-			store: $this->createMock(originalClassName: RequestMetricsStore::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			store: $this->createMock(type: RequestMetricsStore::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end recorder()
 }//end class

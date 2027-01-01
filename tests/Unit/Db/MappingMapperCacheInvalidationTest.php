@@ -46,7 +46,9 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -55,13 +57,15 @@ use ReflectionMethod;
 
 /**
  * Write-path cache invalidation for mappings.
- *
- * @covers \OCA\OpenRegister\Db\MappingMapper
- * @uses \OCA\OpenRegister\Db\Mapping
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\Db\Mapping\MappingSlug
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\MappingMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping\MappingSlug::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MappingMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 class MappingMapperCacheInvalidationTest extends TestCase {
 
 	/**
@@ -91,16 +95,13 @@ class MappingMapperCacheInvalidationTest extends TestCase {
 		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($this->cache);
 
-		$this->mapper = new MappingMapper(
-			$this->createMock(IDBConnection::class),
-			new TenancyServices(
+		$db           = $this->createMock(IDBConnection::class);
+		$this->mapper = new MappingMapper(new \OCA\OpenRegister\Db\TenantedTable($db, new MapperTenancy(
+				$db,
 				$this->createMock(OrganisationMapper::class),
 				$this->createMock(IUserSession::class),
 				$this->createMock(IGroupManager::class)
-			),
-			$factory,
-			new NullLogger()
-		);
+			)), new \OCA\OpenRegister\Db\MappingMapperServices($factory, new NullLogger()));
 
 	}//end setUp()
 

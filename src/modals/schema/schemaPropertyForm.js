@@ -1,4 +1,4 @@
-/**
+/*!
  * Initial state of the schema property form (EditSchemaProperty).
  *
  * Each function returns a fresh object, so one form never shares nested

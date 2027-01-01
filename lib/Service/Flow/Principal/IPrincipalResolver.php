@@ -34,7 +34,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ interface IPrincipalResolver {
 	 *
 	 * @return string The principal type.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function type(): string;
 
@@ -71,7 +71,7 @@ interface IPrincipalResolver {
 	 *
 	 * @return array<int, string> The user ids, possibly empty.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function resolve(string $id): array;
 }//end interface

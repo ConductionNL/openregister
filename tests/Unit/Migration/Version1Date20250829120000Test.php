@@ -25,8 +25,6 @@ use PHPUnit\Framework\TestCase;
  * Pins that the first record of a group keeps its slug, every later one gets the next free
  * numbered slug, a numbered slug already taken is stepped over, and both tables are cleaned.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250829120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20250829120000Test extends TestCase {

@@ -35,14 +35,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Service\Schemas\PropertySourceDeclaration;
 use OCA\OpenRegister\Service\Schemas\PropertySourceException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `x-openregister-property-source`.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\PropertySourceDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\PropertySourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
 class PropertySourceDeclarationTest extends TestCase {
 
 	/**
@@ -103,10 +104,13 @@ class PropertySourceDeclarationTest extends TestCase {
 	 * Without one there is nothing to ask for the values, so the field would
 	 * be a registry-backed field bound to no registry.
 	 *
+	 * @spec openspec/specs/schema-vocabulaire/spec.md#scenario-a-binding-with-nothing-to-ask
+	 *
 	 * @return void
 	 */
 	public function testADeclarationWithNoProviderIsRefused(): void {
 		$this->expectException(PropertySourceException::class);
+		$this->expectExceptionMessage("at '/bedrijf' must name a provider");
 
 		PropertySourceDeclaration::assert($this->propertyWith(['mode' => 'live']), '/bedrijf');
 	}//end testADeclarationWithNoProviderIsRefused()
@@ -192,10 +196,13 @@ class PropertySourceDeclarationTest extends TestCase {
 	 * would be right about half the time and silent the rest, and the wrong
 	 * half serves an entire register from somewhere unexpected.
 	 *
+	 * @spec openspec/specs/schema-vocabulaire/spec.md#scenario-the-two-source-keys-are-not-interchangeable
+	 *
 	 * @return void
 	 */
 	public function testCarryingBothSourceKeysIsRefused(): void {
 		$this->expectException(PropertySourceException::class);
+		$this->expectExceptionMessage("at '/bedrijf' carries both");
 
 		PropertySourceDeclaration::assert(
 			[

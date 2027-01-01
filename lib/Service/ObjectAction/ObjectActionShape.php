@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+ * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\Flow\FlowNextHint;
  * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionElevation::refusals() is a stateless reader; the save path
  *   and the read path must reach the same answer.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+ * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
  */
 final class ObjectActionShape {
 
@@ -48,7 +48,7 @@ final class ObjectActionShape {
 	 *
 	 * @return SchemaRules The rules.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
 	public static function rulesFor(array $lifecycle, ?array $authorization): SchemaRules {
 		return new SchemaRules(lifecycle: $lifecycle, authorization: $authorization);
@@ -62,7 +62,7 @@ final class ObjectActionShape {
 	 *
 	 * @return array<string, list<string>> Action key => its refusals; an empty list when the entry is sound.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
 	public static function refusalsIn(array $declarations, SchemaRules $rules): array {
 		$keys = array_keys($declarations);
@@ -88,7 +88,7 @@ final class ObjectActionShape {
 	 *
 	 * @return list<string> The refusals.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
 	public static function refusals(ObjectActionEntry $action, SchemaRules $rules): array {
 		$bodies = ObjectActionDefinition::bodiesOf(definition: $action->definition);
@@ -106,6 +106,25 @@ final class ObjectActionShape {
 	}//end refusals()
 
 	/**
+	 * The refusals one declared entry earns, from the raw declaration and the schema's rules.
+	 *
+	 * @param string                    $key           The action key.
+	 * @param array<string, mixed>      $definition    The declared entry.
+	 * @param array<string, mixed>      $lifecycle     The lifecycle a `transition` must name, or [] to skip that check.
+	 * @param array<string, mixed>|null $authorization The schema's authorization block for `elevate`, or null when unknown.
+	 *
+	 * @return list<string> The refusals.
+	 *
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 */
+	public static function declarationRefusals(string $key, array $definition, array $lifecycle, ?array $authorization): array {
+		return self::refusals(
+			action: new ObjectActionEntry(key: $key, definition: $definition),
+			rules: new SchemaRules(lifecycle: $lifecycle, authorization: $authorization)
+		);
+	}//end declarationRefusals()
+
+	/**
 	 * Refusals about the body itself.
 	 *
 	 * @param ObjectActionEntry    $action    The declared action.
@@ -114,10 +133,11 @@ final class ObjectActionShape {
 	 * @return list<string> The refusals.
 	 */
 	private static function bodyRefusals(ObjectActionEntry $action, array $lifecycle): array {
-		return match (ObjectActionDefinition::bodiesOf(definition: $action->definition)[0] ?? null) {
+		$definition = $action->definition;
+		return match (ObjectActionDefinition::bodiesOf(definition: $definition)[0] ?? null) {
 			ObjectActionDefinition::KIND_TRANSITION => self::transitionRefusals(action: $action, lifecycle: $lifecycle),
-			ObjectActionDefinition::KIND_STEPS => self::stepsRefusals(key: $action->key, steps: $action->definition[ObjectActionDefinition::KIND_STEPS]),
-			ObjectActionDefinition::KIND_SELF_ASSIGN => ObjectActionSelfAssignShape::refusals(key: $action->key, definition: $action->definition),
+			ObjectActionDefinition::KIND_STEPS => ObjectActionStepsShape::refusals(key: $action->key, steps: $definition[ObjectActionDefinition::KIND_STEPS]),
+			ObjectActionDefinition::KIND_SELF_ASSIGN => ObjectActionSelfAssignShape::refusals(key: $action->key, definition: $definition),
 			default => [],
 		};
 	}//end bodyRefusals()
@@ -162,86 +182,6 @@ final class ObjectActionShape {
 
 		return $transitions;
 	}//end declaredTransitions()
-
-	/**
-	 * Refusals about the shape of a `steps` body.
-	 *
-	 * Whether each step names a known node with a sound config is asked of
-	 * the node registry when the steps are lowered.
-	 *
-	 * @param string $key   The action key.
-	 * @param mixed  $steps The declared steps.
-	 *
-	 * @return list<string> The refusals.
-	 */
-	private static function stepsRefusals(string $key, mixed $steps): array {
-		if (self::isStepList(steps: $steps) === false) {
-			return [sprintf('Action "%s": "steps" must be a non-empty list of flow steps.', $key)];
-		}
-
-		foreach ($steps as $index => $step) {
-			$refusal = self::stepRefusal(prefix: sprintf('Action "%s": step %d', $key, ($index + 1)), step: $step);
-			if ($refusal !== null) {
-				return [$refusal];
-			}
-		}
-
-		return [];
-	}//end stepsRefusals()
-
-	/**
-	 * Whether declared steps are a non-empty list.
-	 *
-	 * @param mixed $steps The declared steps.
-	 *
-	 * @return bool True when they are.
-	 */
-	private static function isStepList(mixed $steps): bool {
-		return is_array($steps) === true && $steps !== [] && array_is_list($steps) === true;
-	}//end isStepList()
-
-	/**
-	 * The refusal one step earns.
-	 *
-	 * @param string $prefix The refusal's opening, naming the action and the step's position from 1.
-	 * @param mixed  $step   The step.
-	 *
-	 * @return string|null The refusal.
-	 */
-	private static function stepRefusal(string $prefix, mixed $step): ?string {
-		if (is_array($step) === false || self::namesType(step: $step) === false) {
-			return $prefix.' must name its node "type".';
-		}
-
-		return self::configRefusal(prefix: $prefix, step: $step);
-	}//end stepRefusal()
-
-	/**
-	 * Why a step's config is malformed, or null.
-	 *
-	 * @param string $prefix The refusal's opening, naming the action and the step's position from 1.
-	 * @param array  $step   The step, which names its type.
-	 *
-	 * @return string|null The refusal.
-	 */
-	private static function configRefusal(string $prefix, array $step): ?string {
-		if (array_key_exists('config', $step) === true && is_array($step['config']) === false) {
-			return $prefix.' has a "config" that is not an object.';
-		}
-
-		return null;
-	}//end configRefusal()
-
-	/**
-	 * Whether a step names its node type.
-	 *
-	 * @param array<mixed> $step The step.
-	 *
-	 * @return bool True when `type` is a non-blank string.
-	 */
-	private static function namesType(array $step): bool {
-		return is_string($step['type'] ?? null) === true && trim((string)$step['type']) !== '';
-	}//end namesType()
 
 	/**
 	 * Refusals about `inputs` and `when`.

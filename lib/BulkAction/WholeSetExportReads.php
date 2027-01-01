@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\BulkAction;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Export\ExportProfileServiceInterface;
-use OCA\OpenRegister\Service\Export\ExportRightService;
+use OCA\OpenRegister\Service\Export\ExportRightServiceInterface;
 
 /**
  * The collaborators {@see ExportWholeSetAction} reads with: the profile, the
@@ -39,14 +39,14 @@ final class WholeSetExportReads {
 	 *
 	 * @param ExportProfileServiceInterface $profiles     Profile lookups and scope.
 	 * @param SchemaMapperInterface         $schemaMapper Schema lookups for the per-schema file.
-	 * @param ExportRightService            $rightService The export verb.
+	 * @param ExportRightServiceInterface            $rightService The export verb.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		public readonly ExportProfileServiceInterface $profiles,
 		public readonly SchemaMapperInterface $schemaMapper,
-		public readonly ExportRightService $rightService,
+		public readonly ExportRightServiceInterface $rightService,
 	) {
 	}//end __construct()
 }//end class

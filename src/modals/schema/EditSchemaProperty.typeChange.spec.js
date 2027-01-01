@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema property modal when the property's type changes: which
  * type-specific fields reset. Also the register and schema option labels and
  * the help-text annotation. Runs against the component's options with stub
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import EditSchemaProperty from './EditSchemaProperty.vue'
 
 jest.mock('../../store/store.js', () => ({
@@ -91,10 +92,10 @@ describe('EditSchemaProperty — changing the type', () => {
 		expect(ctx.properties.default).toBe('x')
 	})
 
-	it('zeroes the numeric bounds when switching to integer', () => {
+	it('zeroes the numeric bounds when a number becomes text', () => {
 		const ctx = filled()
 
-		onTypeChange.call(ctx, { type: 'integer' }, { type: 'string' })
+		onTypeChange.call(ctx, { type: 'string' }, { type: 'number' })
 
 		expect(ctx.properties).toMatchObject({
 			minimum: 0,
@@ -102,6 +103,36 @@ describe('EditSchemaProperty — changing the type', () => {
 			multipleOf: 0,
 			exclusiveMin: 0,
 			exclusiveMax: 0,
+		})
+	})
+
+	it('zeroes the numeric bounds when an integer becomes a boolean or an array', () => {
+		for (const type of ['boolean', 'array']) {
+			const ctx = filled()
+
+			onTypeChange.call(ctx, { type }, { type: 'integer' })
+
+			expect(ctx.properties).toMatchObject({
+				minimum: 0,
+				maximum: 0,
+				multipleOf: 0,
+				exclusiveMin: 0,
+				exclusiveMax: 0,
+			})
+		}
+	})
+
+	it('keeps the numeric bounds when a number becomes an integer', () => {
+		const ctx = filled()
+
+		onTypeChange.call(ctx, { type: 'integer' }, { type: 'number' })
+
+		expect(ctx.properties).toMatchObject({
+			minimum: 5,
+			maximum: 9,
+			multipleOf: 2,
+			exclusiveMin: 1,
+			exclusiveMax: 8,
 		})
 	})
 

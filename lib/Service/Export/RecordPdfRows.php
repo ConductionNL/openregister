@@ -31,7 +31,8 @@ namespace OCA\OpenRegister\Service\Export;
  *
  * A field is left out when the schema marks it not visible or when the reader
  * says the user may not read it, so a field the user cannot read never reaches
- * the PDF, not even its label. It reads nothing itself.
+ * the PDF, not even its label. It reads nothing itself: the caller hands it
+ * the two field callbacks when it builds it.
  *
  * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
@@ -52,35 +53,70 @@ final class RecordPdfRows {
 	private const METADATA_KEYS = ['id', 'uuid', 'uri', 'register', 'schema', 'created', 'updated'];
 
 	/**
+	 * Whether the user may read a field.
+	 *
+	 * @var \Closure(string): bool
+	 */
+	private readonly \Closure $readable;
+
+	/**
+	 * A field's value as text.
+	 *
+	 * @var \Closure(string): (string|null)
+	 */
+	private readonly \Closure $value;
+
+	/**
+	 * The rows of one record, read through the two field callbacks.
+	 *
+	 * @param callable(string): bool          $readable Whether the user may read a field.
+	 * @param callable(string): (string|null) $value    A field's value as text.
+	 *
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+	 */
+	public function __construct(callable $readable, callable $value) {
+		$this->readable = \Closure::fromCallable($readable);
+		$this->value    = \Closure::fromCallable($value);
+	}//end __construct()
+
+	/**
 	 * The table of one record.
 	 *
-	 * @param string                              $title      The heading: the record's name or id.
-	 * @param string|null                         $uuid       The record's id, the first row.
+	 * @param RecordPdfHeading                    $heading    The record's name and id: the title and the first row.
 	 * @param array<string, array<string, mixed>> $properties The schema's properties, in order.
-	 * @param callable(string): bool              $readable   Whether the user may read a field.
-	 * @param callable(string): (string|null)     $value      A field's value as text.
 	 *
 	 * @return RowsTable The rows, one per readable field.
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
 	 */
-	public function table(string $title, ?string $uuid, array $properties, callable $readable, callable $value): RowsTable {
-		$rows = [];
-		if ($uuid !== null && $uuid !== '') {
-			$rows[] = ['field' => 'ID', 'value' => $uuid];
-		}
-
+	public function table(RecordPdfHeading $heading, array $properties): RowsTable {
+		$rows = self::idRows(uuid: $heading->uuid);
 		foreach ($properties as $name => $property) {
 			$name = (string) $name;
-			if ($this->isShown(name: $name, property: $property) === false || $readable($name) !== true) {
+			if ($this->isShown(name: $name, property: $property) === false || ($this->readable)($name) !== true) {
 				continue;
 			}
 
-			$rows[] = ['field' => $this->label(name: $name, property: $property), 'value' => $value($name)];
+			$rows[] = ['field' => $this->label(name: $name, property: $property), 'value' => ($this->value)($name)];
 		}
 
-		return new RowsTable(title: $title, columns: self::COLUMNS, rows: $rows);
+		return new RowsTable(title: $heading->title(), columns: self::COLUMNS, rows: $rows);
 	}//end table()
+
+	/**
+	 * The ID row the table opens with, when the record has a UUID.
+	 *
+	 * @param string|null $uuid The record's UUID, or null.
+	 *
+	 * @return array<int, array{field: string, value: string}> One ID row, or none.
+	 */
+	private static function idRows(?string $uuid): array {
+		if ($uuid === null || $uuid === '') {
+			return [];
+		}
+
+		return [['field' => 'ID', 'value' => $uuid]];
+	}//end idRows()
 
 	/**
 	 * Whether a property is a field the record page shows.

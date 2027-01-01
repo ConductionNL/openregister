@@ -33,29 +33,32 @@ use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\SchemaImportSteps;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\ImportHandler
- * @uses   \OCA\OpenRegister\Service\Configuration\LocalConfigurationFile
- * @uses   \OCA\OpenRegister\Service\Configuration\ConfigurationFileImport
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Configuration\AppConfigurationRecord
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords
- * @uses \OCA\OpenRegister\Service\Configuration\ImportDuplicates
- * @uses \OCA\OpenRegister\Service\Configuration\ImportedSchemaShape
- * @uses \OCA\OpenRegister\Service\Configuration\RejectedSchemaReport
- * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportSteps
- * @uses \OCA\OpenRegister\Service\Configuration\SeedRelatedItems
- * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
- * @uses \OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Service\Configuration\ImportHandlerServices
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ImportHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\LocalConfigurationFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationFileImport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\AppConfigurationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportDuplicates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RejectedSchemaReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedRelatedItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandlerServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\AppImportJobRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ApplicationRegisterImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ApplicationRegisterStore::class)]
 final class ImportFileDirectTest extends TestCase {
 
 	/**

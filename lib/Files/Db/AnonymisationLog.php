@@ -9,7 +9,7 @@
  * {@see \OCA\OpenRegister\Files\Service\File\SanitizationReport} produced by the
  * Office document sanitiser. It is `null` for non-Office anonymisation runs
  * (PDF, plain text) per spec
- * `openspec/changes/office-document-sanitization/specs/office-document-sanitization/spec.md`
+ * `openspec/specs/office-document-sanitization/spec.md`
  * — see "Sanitisation report MUST be persisted on the anonymisation log".
  *
  * Per ADR-005 the entity stores ONLY counts and structural detail — never
@@ -213,27 +213,38 @@ class AnonymisationLog extends Entity implements JsonSerializable {
 	protected DateTime $created;
 
 	/**
+	 * The column type of each field, registered in the constructor.
+	 *
+	 * @var array<string, string>
+	 */
+	private const FIELD_TYPES = [
+		'fileId'       => 'integer',
+		'objectUuid'   => 'string',
+		'registerId'   => 'integer',
+		'schemaId'     => 'integer',
+		'mimeType'     => 'string',
+		'engine'       => 'string',
+		'status'       => 'string',
+		'reason'       => 'string',
+		'sanitization' => 'string',
+		'replacements' => 'integer',
+		'durationMs'   => 'integer',
+		'steps'        => 'string',
+		'verification' => 'string',
+		'detector'     => 'string',
+		'profile'      => 'string',
+		'created'      => 'datetime',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @return void
 	 */
 	public function __construct() {
-		$this->addType(fieldName: 'fileId', type: 'integer');
-		$this->addType(fieldName: 'objectUuid', type: 'string');
-		$this->addType(fieldName: 'registerId', type: 'integer');
-		$this->addType(fieldName: 'schemaId', type: 'integer');
-		$this->addType(fieldName: 'mimeType', type: 'string');
-		$this->addType(fieldName: 'engine', type: 'string');
-		$this->addType(fieldName: 'status', type: 'string');
-		$this->addType(fieldName: 'reason', type: 'string');
-		$this->addType(fieldName: 'sanitization', type: 'string');
-		$this->addType(fieldName: 'replacements', type: 'integer');
-		$this->addType(fieldName: 'durationMs', type: 'integer');
-		$this->addType(fieldName: 'steps', type: 'string');
-		$this->addType(fieldName: 'verification', type: 'string');
-		$this->addType(fieldName: 'detector', type: 'string');
-		$this->addType(fieldName: 'profile', type: 'string');
-		$this->addType(fieldName: 'created', type: 'datetime');
+		foreach (self::FIELD_TYPES as $fieldName => $type) {
+			$this->addType(fieldName: $fieldName, type: $type);
+		}
 
 		$this->created = new DateTime();
 	}//end __construct()
@@ -301,7 +312,7 @@ class AnonymisationLog extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed>|null The record, or null when absent.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
 	public function getDetectorArray(): ?array {
 		if ($this->detector === null) {
@@ -321,7 +332,7 @@ class AnonymisationLog extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed>|null The profile, or null when the run had none.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	public function getProfileArray(): ?array {
 		if ($this->profile === null) {

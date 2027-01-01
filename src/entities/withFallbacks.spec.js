@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of an entity model helper.
  */
+
 import { COPY, NO_QUOTA, NO_USAGE, withFallbacks } from './withFallbacks.js'
 
 describe('withFallbacks', () => {

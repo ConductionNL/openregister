@@ -32,6 +32,7 @@ use RuntimeException;
 #[UsesClass(Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesShareRefusals::class)]
 class RegisterFilesShareCoverageTest extends TestCase {
 
 	private function service(?Folder $folder, IShareManager $manager, LoggerInterface $logger): RegisterFilesShare {
@@ -40,10 +41,12 @@ class RegisterFilesShareCoverageTest extends TestCase {
 
 		return new RegisterFilesShare(
 			folders: $folders,
-			schemas: $this->createMock(SchemaMapper::class),
-			appConfig: $this->createMock(IAppConfig::class),
+			refusals: new \OCA\OpenRegister\Service\File\RegisterFilesShareRefusals(
+				schemas: $this->createMock(SchemaMapper::class),
+				appConfig: $this->createMock(IAppConfig::class),
+				groupManager: $this->createMock(IGroupManager::class)
+			),
 			shareManager: $manager,
-			groupManager: $this->createMock(IGroupManager::class),
 			logger: $logger
 		);
 	}//end service()

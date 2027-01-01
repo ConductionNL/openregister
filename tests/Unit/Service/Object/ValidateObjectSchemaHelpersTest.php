@@ -14,12 +14,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\ValidateObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ValidateObject
- * @uses   \OCA\OpenRegister\Exception\ValidationException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ValidateObject::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
 final class ValidateObjectSchemaHelpersTest extends TestCase {
 
 	/**

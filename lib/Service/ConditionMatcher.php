@@ -44,7 +44,7 @@ use Psr\Log\LoggerInterface;
  * Evaluates whether an object satisfies a set of match conditions,
  * including dynamic variable resolution and operator-based comparisons.
  */
-class ConditionMatcher {
+class ConditionMatcher implements ConditionMatcherInterface {
 
 	/**
 	 * Active organisation UUID, memoised PER SUBJECT.
@@ -92,17 +92,7 @@ class ConditionMatcher {
 		'groups',
 	];
 
-	/**
-	 * Match tokens that resolve to the caller's active organisation.
-	 *
-	 * @var string[]
-	 */
-	public const ORGANISATION_TOKENS = [
-		'$organisation',
-		'$activeOrganisation',
-		'$organisation.uuid',
-		'$activeOrganisation.uuid',
-	];
+	// ORGANISATION_TOKENS is declared on ConditionMatcherInterface.
 
 	/**
 	 * Supported `$organisation.<property>` dot-path tokens.
@@ -174,6 +164,7 @@ class ConditionMatcher {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-conditional-scopes-with-dynamic-variables
 	 */
+	#[\Override]
 	public function objectMatchesConditions(array $object, array $match): bool {
 		// A condition on metadata no record carries is never met, also where a
 		// missing value would satisfy it (`null`, `$exists: false`).
@@ -182,15 +173,7 @@ class ConditionMatcher {
 		}
 
 		foreach ($match as $property => $value) {
-			$objectValue = $this->getObjectValue(object: $object, property: (string)$property);
-			// A nested path reads the stored JSON as the list query does, never an unwrapped relation.
-			if (NestedMatchPath::isNested(key: (string)$property) === false) {
-				$objectValue = NestedMatchPath::unwrapRelation(value: $objectValue);
-			}
-
-			if (NestedMatchPath::isNested(key: (string)$property) === true) {
-				$objectValue = NestedMatchPath::containable(value: $objectValue, condition: $value);
-			}
+			$objectValue = $this->comparable(object: $object, condition: [(string)$property => $value]);
 
 			if ($this->conditionMet(objectValue: $objectValue, value: $value) === false) {
 				return false;
@@ -199,6 +182,26 @@ class ConditionMatcher {
 
 		return true;
 	}//end objectMatchesConditions()
+
+	/**
+	 * The object's value in the form a condition compares against.
+	 *
+	 * A nested path reads the stored JSON as the list query does, never an unwrapped relation.
+	 *
+	 * @param array $object    Object data to read.
+	 * @param array $condition One condition: the property path as key, the condition as value.
+	 *
+	 * @return mixed
+	 */
+	private function comparable(array $object, array $condition): mixed {
+		$property    = (string)array_key_first($condition);
+		$objectValue = $this->getObjectValue(object: $object, property: $property);
+		if (NestedMatchPath::isNested(key: $property) === true) {
+			return NestedMatchPath::containable(value: $objectValue, condition: $condition[$property]);
+		}
+
+		return NestedMatchPath::unwrapRelation(value: $objectValue);
+	}//end comparable()
 
 	/**
 	 * Whether a match clause names record metadata that no record carries, or a
@@ -216,6 +219,7 @@ class ConditionMatcher {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function namesUnknownMetadata(array $match, array $object = []): bool {
 		return $this->metadataConditions->refuses(match: $match, object: $object)
 			|| $this->undeclaredProperties->refuses(match: $match, object: $object);
@@ -233,6 +237,7 @@ class ConditionMatcher {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-schemas-must-support-row-level-security-rules-via-conditional-authorization-matching
 	 */
+	#[\Override]
 	public function filterOrganisationMatchForCreate(array $match): array {
 		$organisationKeys = ['_organisation', 'organisation'];
 		$organisationValues = ['$organisation', '$activeOrganisation'];
@@ -357,6 +362,7 @@ class ConditionMatcher {
 	 *
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md#requirement-the-single-object-and-list-access-decisions-agree
 	 */
+	#[\Override]
 	public function resolveDynamicValue(mixed $value): mixed {
 		if (isset($value[MemberOfResolver::OPERATOR]) === true) {
 			return $this->resolveMemberOf(operators: $value);
@@ -386,8 +392,10 @@ class ConditionMatcher {
 	private function resolveMemberOf(mixed $operators): ?array {
 		return $this->users->memberOfResolver?->resolveOperators(
 			operators: $operators,
-			userId: $this->users->userSession->getUser()?->getUID(),
-			resolveSibling: fn (mixed $sibling): mixed => $this->resolveDynamicValue(value: $sibling)
+			caller: [
+				'userId'         => $this->users->userSession->getUser()?->getUID(),
+				'resolveSibling' => fn (mixed $sibling): mixed => $this->resolveDynamicValue(value: $sibling),
+			]
 		);
 	}//end resolveMemberOf()
 

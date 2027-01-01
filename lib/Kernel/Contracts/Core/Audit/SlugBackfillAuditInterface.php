@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Core\Audit;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
 
 /**
  * Records a slug backfill and summarises its changes.

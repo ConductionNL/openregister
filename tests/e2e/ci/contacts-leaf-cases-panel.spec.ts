@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,6 +23,7 @@
  * the objects it created; the contact card stays in the admin's address book
  * (each run uses its own name and picks its result by UID).
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { seedFirstVisitOverlaysSeen } from '@conduction/nextcloud-vue/testing/playwright'

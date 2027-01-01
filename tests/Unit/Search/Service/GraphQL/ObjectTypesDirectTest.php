@@ -12,7 +12,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\GraphQL;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\ObjectTypes;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaCaller;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 

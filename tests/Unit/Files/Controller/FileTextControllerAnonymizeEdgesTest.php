@@ -26,6 +26,7 @@ use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Controller\FileTextController;
 use OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices;
+use OCA\OpenRegister\Files\Controller\Support\FileAccessScopes;
 use OCA\OpenRegister\Files\Controller\Support\FileTextDomain;
 use OCA\OpenRegister\Files\Controller\Support\FileTextMappers;
 use OCA\OpenRegister\Files\Controller\Support\FileTextPlatform;
@@ -47,6 +48,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -54,23 +57,31 @@ use RuntimeException;
 
 /**
  * The branches of anonymizeFile and provideFileText the other FileTextController tests leave unrun.
- *
- * @covers \OCA\OpenRegister\Files\Controller\FileTextController
- * @uses   \OCA\OpenRegister\Files\Service\File\FileChangeScope
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextDomain
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextMappers
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextPlatform
- * @uses \OCA\OpenRegister\Files\Controller\Support\PolicyContextParam
- * @uses \OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody
- * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
- * @uses \OCA\OpenRegister\Files\Service\ProvidedTextRequest
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners
- * @uses \OCA\OpenRegister\Service\File\DocumentAnonymization
- * @uses \OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier
- * @uses \OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver
  */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FileTextController::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileChangeScope::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\PolicyContextParam::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\CallerFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ProvidedTextRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentAnonymization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessScopes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\AnonymizationPlanner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\AnonymizationReport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\AnonymizeRequestOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextEndpoints::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\ManualEntityEndpoint::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\PdfAnonymisationFailure::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\ProvidedTextReader::class)]
 class FileTextControllerAnonymizeEdgesTest extends TestCase {
 
 	/**
@@ -163,7 +174,7 @@ class FileTextControllerAnonymizeEdgesTest extends TestCase {
 					fileService: $this->fileService,
 					manualEntityService: $this->createMock(ManualEntityService::class),
 					profiles: $profiles,
-					fileChangeScope: $changes
+					scopes: new FileAccessScopes(change: $changes)
 				),
 				platform: new FileTextPlatform(rootFolder: $rootFolder)
 			)

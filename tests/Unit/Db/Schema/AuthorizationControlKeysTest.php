@@ -26,14 +26,14 @@ use OCA\OpenRegister\Db\Schema\AuthorizationControlKeys;
 use OCA\OpenRegister\Db\Schema\AuthorizationEntry;
 use OCA\OpenRegister\Exception\InvalidAuthorizationRuleException;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema\AuthorizationControlKeys
- * @uses \OCA\OpenRegister\Db\Schema\AuthorizationEntry
- * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\AuthorizationControlKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
 class AuthorizationControlKeysTest extends TestCase {
 
 	/**

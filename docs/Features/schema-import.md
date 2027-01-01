@@ -103,6 +103,11 @@ Failures always have the shape `{ "error": "<code>", "message": "<a
 sentence you can act on>", "detail": {} }`. Errors never repeat what the
 upstream server sent, and never contain a secret.
 
+Never set the `OPENREGISTER_SCHEMA_IMPORT_FIXTURES` environment variable on a
+production server. It is for test runs: it makes schema import answer every
+fetch from the checked-in fixture files in that directory, so no real provider
+is ever reached and imports only see the test documents.
+
 ## The reference plan
 
 A source schema often points at other schemas. Before a batch import writes

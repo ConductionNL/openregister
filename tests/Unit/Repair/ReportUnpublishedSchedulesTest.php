@@ -20,15 +20,18 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStore;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\OnDiskSchedulesInterface;
 use OCA\OpenRegister\Repair\ReportUnpublishedSchedules;
+use OCA\OpenRegister\Repair\Support\ScheduleSources;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * An on-disk schedule with no publisher is logged, not run.
- *
- * @covers \OCA\OpenRegister\Repair\ReportUnpublishedSchedules
  */
+#[CoversClass(\OCA\OpenRegister\Repair\ReportUnpublishedSchedules::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\ScheduleSources::class)]
 class ReportUnpublishedSchedulesTest extends TestCase {
 	/**
 	 * Run the step against one app with one schedule.
@@ -52,7 +55,7 @@ class ReportUnpublishedSchedulesTest extends TestCase {
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->exactly($warnings))->method('warning');
 
-		(new ReportUnpublishedSchedules($manifests, $store, $logger))->run($output);
+		(new ReportUnpublishedSchedules(new ScheduleSources($manifests, $store), $logger))->run($output);
 	}
 
 	public function testTheSchedulesOfAnAppNobodyPublishedAreLogged(): void {

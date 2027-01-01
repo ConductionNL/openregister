@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\TalkLink;
 
-use OCA\OpenRegister\Service\LinkServiceRuntime;
+use OCA\OpenRegister\Service\LinkServiceRuntimeInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -57,11 +57,11 @@ final class TalkGateway {
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container Container for late-bound Talk classes.
-	 * @param LinkServiceRuntime $runtime   The app manager (is Talk enabled) and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime   The app manager (is Talk enabled) and the logger.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		private readonly LinkServiceRuntime $runtime,
+		public readonly LinkServiceRuntimeInterface $runtime,
 	) {
 	}//end __construct()
 

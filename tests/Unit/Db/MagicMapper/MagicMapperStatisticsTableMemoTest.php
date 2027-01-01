@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
@@ -85,7 +86,7 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 
 	public function testACountRemembersTheListedTablesAsExisting(): void {
 		$mapper = $this->makeMapper();
-		$handler = (new \ReflectionProperty(MagicMapper::class, 'statisticsHandler'))->getValue($mapper);
+		$handler = MagicMapperFields::get('statisticsHandler', $mapper);
 		$listed = ['openregister_table_1_10', 'openregister_table_2_10'];
 		(new \ReflectionProperty(MagicStatisticsHandler::class, 'magicTablesCache'))->setValue($handler, $listed);
 		$callback = (new \ReflectionProperty(MagicStatisticsHandler::class, 'countCallback'))->getValue($handler);
@@ -100,14 +101,14 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 			// The count itself needs a database; only the memo is under test.
 		}
 
-		$memo = (new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo'))->getValue($mapper);
+		$memo = (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists;
 		$this->assertSame(array_fill_keys($listed, true), array_intersect_key($memo, array_flip($listed)));
 		$this->assertTrue($mapper->checkTableExistsInDatabase('openregister_table_2_10'), 'a listed table is known to exist without a query');
 	}
 
 	public function testNothingListedRemembersNothing(): void {
 		$mapper = $this->makeMapper();
-		$handler = (new \ReflectionProperty(MagicMapper::class, 'statisticsHandler'))->getValue($mapper);
+		$handler = MagicMapperFields::get('statisticsHandler', $mapper);
 		$callback = (new \ReflectionProperty(MagicStatisticsHandler::class, 'countCallback'))->getValue($handler);
 
 		$register = new Register();
@@ -120,22 +121,22 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 			// The count itself needs a database; only the memo is under test.
 		}
 
-		$memo = (new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo'))->getValue($mapper);
+		$memo = (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists;
 		$this->assertArrayNotHasKey('openregister_table_2_10', $memo);
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-2
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 *
 	 * @return void
 	 */
 	public function testTheListedTablesAreCopiedOncePerChangeOfTheList(): void {
 		$mapper = $this->makeMapper();
-		$handler = (new \ReflectionProperty(MagicMapper::class, 'statisticsHandler'))->getValue($mapper);
+		$handler = MagicMapperFields::get('statisticsHandler', $mapper);
 		$tables = new \ReflectionProperty(MagicStatisticsHandler::class, 'magicTablesCache');
 		$tables->setValue($handler, ['openregister_table_1_10']);
 		$callback = (new \ReflectionProperty(MagicStatisticsHandler::class, 'countCallback'))->getValue($handler);
-		$memo = new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo');
+		$memo = (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper);
 		$register = new Register();
 		$register->setId(1);
 		$schema = new Schema();
@@ -149,28 +150,28 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 		};
 
 		$count();
-		$memo->setValue($mapper, []);
+		$memo->tableExists = [];
 		$count();
 		$this->assertSame(
 			[],
-			array_intersect_key($memo->getValue($mapper), ['openregister_table_1_10' => true]),
+			array_intersect_key($memo->tableExists, ['openregister_table_1_10' => true]),
 			'the same list is not copied again for the next count'
 		);
 
 		$tables->setValue($handler, ['openregister_table_1_10', 'openregister_table_2_10']);
 		$count();
-		$this->assertTrue($memo->getValue($mapper)['openregister_table_2_10'] ?? false, 'a changed list is copied');
+		$this->assertTrue($memo->tableExists['openregister_table_2_10'] ?? false, 'a changed list is copied');
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-2
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 *
 	 * @return void
 	 */
 	public function testABatchCountsATableWithoutATableOrMagicMappingAsZero(): void {
 		MagicMapper::clearAllStaticCaches();
 		$mapper = $this->makeMapper();
-		(new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo'))->setValue($mapper, ['openregister_table_1_10' => false]);
+		(new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists = (['openregister_table_1_10' => false]);
 		$register = new Register();
 		$register->setId(1);
 		$schema = new Schema();
@@ -184,16 +185,14 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 	 * An existing table's count query is built by the search handler and sent in the batch;
 	 * a table whose query cannot be built is left out for the caller to count.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-2
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 *
 	 * @return void
 	 */
 	public function testABatchSendsTheBuiltCountsTogetherAndLeavesOutAFailedOne(): void {
 		MagicMapper::clearAllStaticCaches();
 		$mapper = $this->makeMapper();
-		(new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo'))->setValue(
-			$mapper,
-			['openregister_table_1_10' => true, 'openregister_table_1_11' => true, 'openregister_table_1_12' => false]
+		(new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists = (['openregister_table_1_10' => true, 'openregister_table_1_11' => true, 'openregister_table_1_12' => false]
 		);
 		$built = [];
 		$handler = $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class);
@@ -211,7 +210,7 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 				return $qb;
 			}
 		);
-		(new \ReflectionProperty(MagicMapper::class, 'searchHandler'))->setValue($mapper, $handler);
+		MagicMapperFields::set('searchHandler', $mapper, $handler);
 		$sent = [];
 		$result = $this->createMock(\OCP\DB\IResult::class);
 		$result->method('fetchAll')->willReturn([['pair_index' => 0, 'count' => '7']]);

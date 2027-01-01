@@ -41,6 +41,8 @@ use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -48,19 +50,25 @@ use ReflectionMethod;
 
 /**
  * Locks path filters into `retention` and `tmlo` on both query paths and both platforms.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\NestedPathFilter
- * @uses \OCA\OpenRegister\Db\MagicMapper\NestedPathTarget
- * @uses \OCA\OpenRegister\Exception\UnknownMetadataFieldException
- * @uses \OCA\OpenRegister\Service\DateTimeNormalizer
- * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses \OCA\OpenRegister\Support\NullFilter
- * @uses \OCA\OpenRegister\Db\MagicMapper\BoundQueryColumn
- * @uses \OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\UnknownMetadataFieldException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NullFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\BoundQueryColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchTables::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules::class)]
 class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 
 	/**
@@ -94,13 +102,17 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 		$logger   = $this->createMock(LoggerInterface::class);
 
 		$this->handler = new MagicSearchHandler(
-			db: $this->db,
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer(logger: $logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $this->db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer(logger: $logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 
 		$this->captured = [];

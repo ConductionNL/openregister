@@ -317,23 +317,35 @@ class ExportProfilesController extends Controller {
 	 */
 	private function recordRun($profile, array $written): void {
 		try {
-			$this->exportRuns->record(
-				origin: $this->servedRunOrigin(written: $written),
-				content: new ExportRunContent(
-					format: (string)($profile->getFormat() ?? 'csv'),
-					rowCount: (int)($written['rowCount'] ?? 0)
-				),
-				file: new ExportRunFile(
-					filename: (string)($written['filename'] ?? ''),
-					downloadCount: 1
-				),
-				retentionSeconds: null
-			);
+			$this->recordServedRun(profile: $profile, written: $written);
 		} catch (\Throwable $e) {
 			// Deliberately swallowed: see the docblock.
 			unset($e);
 		}
 	}//end recordRun()
+
+	/**
+	 * Write the run of an export served straight to the caller: no expiry, one download.
+	 *
+	 * @param mixed $profile The export profile.
+	 * @param array $written The rendered export.
+	 *
+	 * @return void
+	 */
+	private function recordServedRun($profile, array $written): void {
+		$this->exportRuns->record(
+			origin: $this->servedRunOrigin(written: $written),
+			content: new ExportRunContent(
+				format: (string)($profile->getFormat() ?? 'csv'),
+				rowCount: (int)($written['rowCount'] ?? 0)
+			),
+			file: new ExportRunFile(
+				filename: (string)($written['filename'] ?? ''),
+				downloadCount: 1
+			),
+			retentionSeconds: null
+		);
+	}//end recordServedRun()
 
 	/**
 	 * Where a served profile run came from: this source, the caller and the profile.

@@ -31,8 +31,6 @@ namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use DateTime;
 use OCA\OpenRegister\Notifications\BackgroundJob\WebPushDispatchJob;
-use OCP\BackgroundJob\IJobList;
-use OCP\IUserManager;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
 use Psr\Log\LoggerInterface;
@@ -53,15 +51,13 @@ class NcNotificationSender implements NcNotificationSenderInterface {
 	 *
 	 * @param INotificationManager $notificationManager Nextcloud notification API.
 	 * @param LoggerInterface $logger Logger for dispatch diagnostics.
-	 * @param IUserManager|null $userManager User resolver for the web-push ride-along.
-	 * @param IJobList|null $jobList Job list used to enqueue the web-push dispatch job.
+	 * @param NcWebPushQueue $webPush The job list and user check for the web-push ride-along.
 	 * @param NotificationChannelPolicy|null $channelPolicy The subsystem's per-channel kill switches; null means enabled.
 	 */
 	public function __construct(
 		private readonly INotificationManager $notificationManager,
 		private readonly LoggerInterface $logger,
-		private readonly ?IUserManager $userManager = null,
-		private readonly ?IJobList $jobList = null,
+		private readonly NcWebPushQueue $webPush = new NcWebPushQueue(),
 		private readonly ?NotificationChannelPolicy $channelPolicy = null,
 	) {
 
@@ -89,21 +85,29 @@ class NcNotificationSender implements NcNotificationSenderInterface {
 	 */
 	#[\Override]
 	public function notify(InAppNotice $notice): string {
-		return $this->dispatch(
-			uid: $notice->uid,
-			notice: [
-				'object' => $notice->object,
-				'subjectKey' => $notice->content->subjectKey,
-				'name' => $notice->rule->name,
-				'subject' => $notice->content->subject,
-				'message' => $notice->content->message,
-				'context' => $notice->content->context,
-				'originApp' => $notice->rule->originApp,
-				'actions' => $notice->rule->actions,
-				'webPushActive' => $notice->rule->webPushActive,
-			]
-		);
+		return $this->dispatch(uid: $notice->uid, notice: $this->noticeFields(notice: $notice));
 	}//end notify()
+
+	/**
+	 * The notice as the fields dispatch() reads: the object, what it says and the rule that sent it.
+	 *
+	 * @param InAppNotice $notice The recipient, the object, the rule and what it says.
+	 *
+	 * @return array<string, mixed> The fields.
+	 */
+	private function noticeFields(InAppNotice $notice): array {
+		return [
+			'object' => $notice->object,
+			'subjectKey' => $notice->content->subjectKey,
+			'name' => $notice->rule->name,
+			'subject' => $notice->content->subject,
+			'message' => $notice->content->message,
+			'context' => $notice->content->context,
+			'originApp' => $notice->rule->originApp,
+			'actions' => $notice->rule->actions,
+			'webPushActive' => $notice->rule->webPushActive,
+		];
+	}//end noticeFields()
 
 	/**
 	 * Persist + dispatch one notification unless the channel is switched off.
@@ -203,17 +207,25 @@ class NcNotificationSender implements NcNotificationSenderInterface {
 			->setUser($uid)
 			->setDateTime(new DateTime())
 			->setObject('object', $notice['ref'])
-			->setSubject(
-				$notice['subjectKey'],
-				array_merge(
-					$notice['context'],
-					$notice['linkParams'],
-					['_text' => $notice['subject'], 'notificationType' => $notice['name']]
-				)
-			);
+			->setSubject($notice['subjectKey'], $this->subjectParameters(notice: $notice));
 
 		return $notification;
 	}//end newNotification()
+
+	/**
+	 * The subject parameters of a notice: its context, its link parameters, its text and its type.
+	 *
+	 * @param array<string, mixed> $notice The notice, with its `linkParams`.
+	 *
+	 * @return array<string, mixed> The parameters.
+	 */
+	private function subjectParameters(array $notice): array {
+		return array_merge(
+			$notice['context'],
+			$notice['linkParams'],
+			['_text' => $notice['subject'], 'notificationType' => $notice['name']]
+		);
+	}//end subjectParameters()
 
 	/**
 	 * Whether the nc-notification channel's kill switch is set.
@@ -263,7 +275,7 @@ class NcNotificationSender implements NcNotificationSenderInterface {
 	 * @return void
 	 */
 	private function enqueueFor(array $recipients, array $push): void {
-		if ($this->jobList === null) {
+		if ($this->webPush->jobList === null) {
 			$this->logger->debug('[NcNotificationSender] web-push declared but IJobList unavailable.');
 			return;
 		}
@@ -276,7 +288,7 @@ class NcNotificationSender implements NcNotificationSenderInterface {
 
 		foreach ($recipients as $uid) {
 			if ($this->enqueueable(uid: $uid) === true) {
-				$this->jobList->add(WebPushDispatchJob::class, ['uid' => $uid] + $payload);
+				$this->webPush->jobList->add(WebPushDispatchJob::class, ['uid' => $uid] + $payload);
 			}
 		}
 	}//end enqueueFor()
@@ -325,12 +337,12 @@ class NcNotificationSender implements NcNotificationSenderInterface {
 	 * @return bool True when the uid may be enqueued.
 	 */
 	private function recipientExists(string $uid): bool {
-		if ($this->userManager === null) {
+		if ($this->webPush->userManager === null) {
 			return true;
 		}
 
 		try {
-			return $this->userManager->userExists($uid);
+			return $this->webPush->userManager->userExists($uid);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				sprintf('[NcNotificationSender] userExists check failed for "%s": %s', $uid, $e->getMessage())

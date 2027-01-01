@@ -35,7 +35,7 @@ use InvalidArgumentException;
  * SchemaChangeNoticeService so callers reach it without static access to a
  * service with collaborators).
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+ * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
  * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md#task-3.2
  */
 final class SchemaChangeNote {
@@ -54,9 +54,9 @@ final class SchemaChangeNote {
 	 *
 	 * @throws InvalidArgumentException When it is not a text or too long.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
-	public static function of(mixed $note): ?string {
+	public static function of(mixed $note): string|null {
 		if ($note === null) {
 			return null;
 		}

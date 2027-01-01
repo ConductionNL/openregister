@@ -47,15 +47,15 @@ class WriteFileDiskTest extends TestCase {
 	public function testWritesTheFileOnTheFoundObject(): void {
 		$file  = $this->createMock(File::class);
 		$files = $this->createMock(ObjectFileWriterInterface::class);
-		$files->expects($this->once())->method('writeObjectFile')
-			->with($this->callback(static fn (ObjectEntity $o): bool => $o->getUuid() === 'o-1'), 'a.txt', 'abc', true)
+		$files->expects($this->once())->method('writeSharedObjectFile')
+			->with($this->callback(static fn (ObjectEntity $o): bool => $o->getUuid() === 'o-1'), ['name' => 'a.txt', 'content' => 'abc'])
 			->willReturn($file);
 		$this->assertSame($file, $this->disk($files)->stored(self::WRITE));
 	}
 
 	public function testAFailureNamesTheFileAndObjectAndKeepsTheCause(): void {
 		$files = $this->createMock(ObjectFileWriterInterface::class);
-		$files->method('writeObjectFile')->willThrowException(new \Exception('disk full'));
+		$files->method('writeSharedObjectFile')->willThrowException(new \Exception('disk full'));
 		try {
 			$this->disk($files)->stored(self::WRITE);
 			$this->fail('Expected a failure');

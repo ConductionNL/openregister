@@ -219,7 +219,7 @@ class ObjectsControllerAmbiguousSlugTest extends TestCase {
 
 		$this->assertAmbiguous($response);
 	}
-	public function patchRoutes(): array {
+	public static function patchRoutes(): array {
 		return [
 			'patch' => ['patch'],
 			'postPatch' => ['postPatch'],

@@ -1,4 +1,4 @@
-/**
+/*!
  * UploadNotice reports an upload's outcome (success, or the failure and the
  * server's reason) and offers the add button, which a disabled panel withholds.
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of a presentational upload prompt.
  */
+
 import { mount } from '@vue/test-utils'
 import UploadNotice from './UploadNotice.vue'
 

@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -34,16 +36,15 @@ use ReflectionMethod;
 
 /**
  * Pins what the list-row helpers and the extend list helpers of RenderObject answer.
- *
- * @covers \OCA\OpenRegister\Service\Object\RenderObject
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\RenderDerivations
- * @uses \OCA\OpenRegister\Service\Object\RenderEnrichers
- * @uses \OCA\OpenRegister\Service\Object\RenderTranslations
- * @uses \OCA\OpenRegister\Service\Object\TranslationScope
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RenderObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderDerivations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderEnrichers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderTranslations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\TranslationScope::class)]
 class RenderObjectRowsAndExtendGoldenTest extends TestCase {
 
 	/**

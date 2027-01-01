@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\Schema;
  * Built by {@see SurvivorshipRecomputeListener} once the annotation resolved;
  * it never leaves that class (ADR-011 Rule 3, modelled on CascadeRun).
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 final class SurvivorshipRecomputeRun {
 

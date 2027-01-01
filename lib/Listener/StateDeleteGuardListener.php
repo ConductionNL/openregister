@@ -32,8 +32,8 @@ namespace OCA\OpenRegister\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
 use OCA\OpenRegister\Listener\Support\ConflictVeto;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
 use OCA\OpenRegister\Service\Object\RetentionDestructionInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -99,23 +99,47 @@ class StateDeleteGuardListener implements IEventListener {
 			return;
 		}
 
-		$object = $event->getObject();
-		$schema = $this->schemaOf(object: $object);
-		if ($schema === null) {
-			return;
+		$block = $this->refusingBlockOf(object: $event->getObject());
+		if ($block !== null) {
+			$this->refuse(event: $event, block: $block);
 		}
+	}//end handle()
 
-		$block = self::refusingBlock(schema: $schema, data: $object->getObject());
-		if ($block === null) {
-			return;
-		}
-
+	/**
+	 * Veto the delete as a conflict, naming the state that refuses it.
+	 *
+	 * @param ObjectDeletingEvent                   $event The delete about to happen.
+	 * @param array{state: string, message: string} $block The refusing state and its message.
+	 *
+	 * @return void
+	 */
+	private function refuse(ObjectDeletingEvent $event, array $block): void {
 		$this->vetoAsConflict(
 			event: $event,
-			refusal: ['code' => self::ERROR_CODE, 'message' => $block['message']],
-			detail: ['state' => $block['state'], 'uuid' => $object->getUuid()]
+			refusal: [
+				'code' => self::ERROR_CODE,
+				'message' => $block['message'],
+				'state' => $block['state'],
+				'uuid' => $event->getObject()->getUuid(),
+			]
 		);
-	}//end handle()
+	}//end refuse()
+
+	/**
+	 * The lifecycle block that refuses deleting the object in its current state, or null.
+	 *
+	 * @param ObjectEntity $object The object about to be deleted.
+	 *
+	 * @return array{state: string, message: string}|null
+	 */
+	private function refusingBlockOf(ObjectEntity $object): ?array {
+		$schema = $this->schemaOf(object: $object);
+		if ($schema === null) {
+			return null;
+		}
+
+		return self::refusingBlock(schema: $schema, data: $object->getObject());
+	}//end refusingBlockOf()
 
 	/**
 	 * The object's schema, or null when it names none or the schema does not load.

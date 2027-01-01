@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Mcp\Tool;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Service\RegisterServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
 
 /**
  * Register Tool
@@ -83,36 +83,6 @@ class RegisterTool extends AbstractTool {
 	public function getDescription(): string {
 		return 'Manage registers: list, view, create, update, or delete registers. Registers organize schemas and objects.';
 	}//end getDescription()
-
-	/**
-	 * The function definitions, one row each: [name, subject, action,
-	 * description, [parameter => [type, description]], required], expanded
-	 * by {@see ToolFunctionTable::expand()}.
-	 *
-	 * @var array<int, array<int, mixed>>
-	 */
-	protected const FUNCTIONS = [
-		['list_registers', 'register', 'list', 'Get a list of all accessible registers', [
-			'limit' => ['integer', 'Maximum number of registers to return (default: 100)'],
-			'offset' => ['integer', 'Number of registers to skip for pagination (default: 0)'],
-		], []],
-		['get_register', 'register', 'get', 'Get details about a specific register by ID or slug', [
-			'id' => ['string', 'The register ID or slug to retrieve'],
-		], ['id']],
-		['create_register', 'register', 'create', 'Create a new register', [
-			'title' => ['string', 'The title of the register'],
-			'description' => ['string', 'A description of what this register is for'],
-			'slug' => ['string', 'URL-friendly identifier (optional, generated from title if not provided)'],
-		], ['title']],
-		['update_register', 'register', 'update', 'Update an existing register', [
-			'id' => ['string', 'The register ID to update'],
-			'title' => ['string', 'New title for the register'],
-			'description' => ['string', 'New description for the register'],
-		], ['id']],
-		['delete_register', 'register', 'delete', 'Delete a register (only if it has no objects)', [
-			'id' => ['string', 'The register ID to delete'],
-		], ['id']],
-	];
 
 	/**
 	 * Execute a function

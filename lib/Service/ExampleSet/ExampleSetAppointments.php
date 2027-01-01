@@ -403,13 +403,33 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/calendar-link-public-words/specs/calendar-link-public-words/spec.md#requirement-an-example-set-appointment-may-be-public
+	 * @spec openspec/specs/calendar-link-public-words/spec.md#requirement-an-example-set-appointment-may-be-public
 	 */
 	private function publicRefusal(mixed $public): string {
 		if ($public === null) {
 			return '';
 		}
 
+		$refusal = self::publicShapeRefusal(public: $public);
+		if ($refusal === '' && $this->ics->textOrNull(value: ($public['summary'] ?? null)) === null) {
+			$refusal = 'an appointment\'s "public" needs a "summary"';
+		}
+
+		if ($refusal === '') {
+			$refusal = self::publicLocationRefusal(public: $public);
+		}
+
+		return $refusal;
+	}//end publicRefusal()
+
+	/**
+	 * Why a `public` block is not an object of known fields, '' when it is.
+	 *
+	 * @param mixed $public The block, not null.
+	 *
+	 * @return string
+	 */
+	private static function publicShapeRefusal(mixed $public): string {
 		if (is_array($public) === false || array_is_list($public) === true) {
 			return 'an appointment\'s "public" is an object with a "summary" and an optional "location"';
 		}
@@ -419,16 +439,23 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 			return 'an appointment\'s "public" has an unknown field "'.(string) reset($unknown).'"';
 		}
 
-		if ($this->ics->textOrNull(value: ($public['summary'] ?? null)) === null) {
-			return 'an appointment\'s "public" needs a "summary"';
-		}
+		return '';
+	}//end publicShapeRefusal()
 
+	/**
+	 * Why a `public` block's location is wrong, '' when it is absent or text.
+	 *
+	 * @param array<string, mixed> $public The block.
+	 *
+	 * @return string
+	 */
+	private static function publicLocationRefusal(array $public): string {
 		if (isset($public['location']) === true && is_string($public['location']) === false) {
 			return 'an appointment\'s "public" "location" is text';
 		}
 
 		return '';
-	}//end publicRefusal()
+	}//end publicLocationRefusal()
 
 	/**
 	 * The CalDAV backend (`OCA\DAV\CalDAV\CalDavBackend`).

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,6 +22,7 @@
  * rendered table row — this is exactly the persistence guarantee the shell
  * tests do not cover.
  */
+
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
 import { makeRunId, twoPropertySchema } from '../_fixtures.ts'

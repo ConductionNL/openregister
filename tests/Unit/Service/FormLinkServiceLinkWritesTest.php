@@ -37,22 +37,22 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\FormLinkService
- * @covers \OCA\OpenRegister\Service\FormLinkScope
- * @uses   \OCA\OpenRegister\Db\FormLink
- * @uses   \OCA\OpenRegister\Db\FormSubmissionRef
- * @uses   \OCA\OpenRegister\Service\FormsAppRows
- * @uses   \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses   \OCA\OpenRegister\Service\NewForm
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\FormLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\FormLinkScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FormLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FormSubmissionRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\FormsAppRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\NewForm::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FormLinkServiceLinkWritesTest extends TestCase {
 
 	/**
@@ -349,6 +349,8 @@ final class FormLinkServiceLinkWritesTest extends TestCase {
 	 * A new submission link carries the submission id and its form's metadata.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/integration-forms/spec.md#scenario-individual-response-link
 	 */
 	public function testLinkSubmissionToInsertsASubmissionRow(): void {
 		$this->login('bob');

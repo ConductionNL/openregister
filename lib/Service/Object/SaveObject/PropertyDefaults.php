@@ -148,16 +148,32 @@ final class PropertyDefaults {
 		}
 
 		$required = $schema->getRequired();
-		$cleared  = [];
-		foreach ($declared as $key => $property) {
-			$empty = (array_key_exists($key, $data) === true && ($data[$key] === null || $data[$key] === ''));
-			if ($empty === true && in_array($key, $required, true) === true && ($property['default'] ?? null) !== null) {
-				$cleared[] = (string)$key;
-			}
+		// The keys the data sends as null or as an empty string; a key left out is not among them.
+		$sentEmpty = array_merge(array_keys($data, null, true), array_keys($data, '', true));
+		$cleared   = array_filter(
+			array_keys($declared),
+			static fn (int|string $key): bool => in_array($key, $sentEmpty, true) === true
+				&& self::isRequiredWithDefault(property: $declared[$key], listed: in_array($key, $required, true)) === true
+		);
+
+		return array_map('strval', array_values($cleared));
+	}//end clearedRequired()
+
+	/**
+	 * Whether a property is required, by the schema's list or by its own `required: true`, and has a default.
+	 *
+	 * @param mixed $property The property definition.
+	 * @param bool  $listed   Whether the schema's `required` list names it.
+	 *
+	 * @return bool
+	 */
+	private static function isRequiredWithDefault(mixed $property, bool $listed): bool {
+		if (is_array($property) === false || ($property['default'] ?? null) === null) {
+			return false;
 		}
 
-		return $cleared;
-	}//end clearedRequired()
+		return $listed === true || ($property['required'] ?? false) === true;
+	}//end isRequiredWithDefault()
 
 	/**
 	 * The property definitions of a schema, or null when it has none to read.

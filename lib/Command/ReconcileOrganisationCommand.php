@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * A dry run unless `--apply` is given, because the write changes who may read
  * those objects: an administrator chooses to run it.
  *
- * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
  *
  * @SuppressWarnings(PHPMD.StaticAccess) OrganisationAnnotation and OrganisationFromProperty::disagreement are pure readers.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) An occ command wires the mappers, audit and cause frame it drives.
@@ -73,7 +73,7 @@ class ReconcileOrganisationCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
 	 */
 	#[\Override]
 	protected function configure(): void {
@@ -94,7 +94,7 @@ class ReconcileOrganisationCommand extends Command {
 	 *
 	 * @return int The exit code.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
@@ -111,7 +111,8 @@ class ReconcileOrganisationCommand extends Command {
 			return Command::SUCCESS;
 		}
 
-		return $this->reconcile(table: $table, property: $property, apply: ($input->getOption('apply') === true), output: $output);
+		$target = ['table' => $table, 'property' => $property, 'apply' => ($input->getOption('apply') === true)];
+		return $this->reconcile(target: $target, output: $output);
 	}//end execute()
 
 	/**
@@ -158,29 +159,25 @@ class ReconcileOrganisationCommand extends Command {
 	/**
 	 * Walk one register and schema, reporting and optionally repairing.
 	 *
-	 * @param RegisterSchema  $table    The register and schema.
-	 * @param string          $property The property the schema names.
-	 * @param bool            $apply    Whether to write.
-	 * @param OutputInterface $output   Where the report goes.
+	 * @param array{table: RegisterSchema, property: string, apply: bool} $target The register and schema, the property it names and whether to write.
+	 * @param OutputInterface                                             $output Where the report goes.
 	 *
 	 * @return int The exit code.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The dry-run flag mirrors the other repair commands.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
 	 */
-	private function reconcile(RegisterSchema $table, string $property, bool $apply, OutputInterface $output): int {
-		$disagreements = $this->disagreementsOf(table: $table, property: $property);
+	private function reconcile(array $target, OutputInterface $output): int {
+		$disagreements = $this->disagreementsOf(table: $target['table'], property: $target['property']);
 		$changed = 0;
-		foreach ($disagreements as [$object, $named]) {
-			$output->writeln(self::disagreementLine(object: $object, property: $property, named: $named));
-			if ($apply === true && $this->moveObject(object: $object, table: $table, organisation: $named) === true) {
+		foreach ($disagreements as $disagreement) {
+			$output->writeln(self::disagreementLine(disagreement: $disagreement, property: $target['property']));
+			if ($target['apply'] === true && $this->moveObject(disagreement: $disagreement, table: $target['table']) === true) {
 				$changed += 1;
 			}
 		}
 
 		$output->writeln(
-			sprintf('<info>Disagreeing %d, changed %d%s</info>', count($disagreements), $changed, self::dryRunNote(apply: $apply))
+			sprintf('<info>Disagreeing %d, changed %d%s</info>', count($disagreements), $changed, self::dryRunNote(apply: $target['apply']))
 		);
 
 		return Command::SUCCESS;
@@ -226,13 +223,13 @@ class ReconcileOrganisationCommand extends Command {
 	/**
 	 * The report line of one disagreeing object.
 	 *
-	 * @param ObjectEntity $object   The stored object.
-	 * @param string       $property The property the schema names.
-	 * @param string       $named    The organisation the property names.
+	 * @param array{0: ObjectEntity, 1: string} $disagreement The stored object and the organisation its property names.
+	 * @param string                            $property     The property the schema names.
 	 *
 	 * @return string
 	 */
-	private static function disagreementLine(ObjectEntity $object, string $property, string $named): string {
+	private static function disagreementLine(array $disagreement, string $property): string {
+		[$object, $named] = $disagreement;
 		return sprintf(
 			'  %s: %s=%s @self.organisation=%s',
 			(string)$object->getUuid(),
@@ -282,36 +279,36 @@ class ReconcileOrganisationCommand extends Command {
 	 * reading as a person's edit would put this run's changes in with the
 	 * changes of whoever last touched the object.
 	 *
-	 * @param ObjectEntity  $object       The stored object.
-	 * @param RegisterSchema $table       The register and schema it belongs to.
-	 * @param string        $organisation The organisation its property names.
+	 * @param array{0: ObjectEntity, 1: string} $disagreement The stored object and the organisation its property names.
+	 * @param RegisterSchema                    $table        The register and schema it belongs to.
 	 *
 	 * @return bool True when the object was written.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->runAs() is the ambient audit-cause frame; there is no instance to inject.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
 	 */
-	private function moveObject(ObjectEntity $object, RegisterSchema $table, string $organisation): bool {
+	private function moveObject(array $disagreement, RegisterSchema $table): bool {
+		[$object, $organisation] = $disagreement;
 		$before = clone $object;
 		$object->setOrganisation($organisation);
 
 		return (bool)(new WriteCause())->runAs(
 			frame: new CauseFrame(cause: WriteCause::MIGRATION),
-			operation: fn (): bool => $this->writeRepair(object: $object, before: $before, table: $table)
+			operation: fn (): bool => $this->writeRepair(change: ['object' => $object, 'before' => $before], table: $table)
 		);
 	}//end moveObject()
 
 	/**
 	 * Write one repaired object and its audit row; runs inside the migration cause frame.
 	 *
-	 * @param ObjectEntity   $object The object with its new organisation.
-	 * @param ObjectEntity   $before The object as it was stored.
-	 * @param RegisterSchema $table  The register and schema it belongs to.
+	 * @param array{object: ObjectEntity, before: ObjectEntity} $change The object with its new organisation, and as it was stored.
+	 * @param RegisterSchema                                     $table  The register and schema it belongs to.
 	 *
 	 * @return bool True once written.
 	 */
-	private function writeRepair(ObjectEntity $object, ObjectEntity $before, RegisterSchema $table): bool {
+	private function writeRepair(array $change, RegisterSchema $table): bool {
+		['object' => $object, 'before' => $before] = $change;
 		$this->catalog->tables()->update(
 			$object,
 			$table->register,

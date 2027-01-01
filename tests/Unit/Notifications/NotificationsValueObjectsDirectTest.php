@@ -47,32 +47,34 @@ use OCA\OpenRegister\Notifications\Service\Notification\TokenBucket;
 use OCA\OpenRegister\Notifications\Service\Timeline\MentionRun;
 use OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Fifteen Notifications classes that no test constructed directly.
- *
- * @covers \OCA\OpenRegister\Notifications\BackgroundJob\TaskSweepRun
- * @covers \OCA\OpenRegister\Notifications\Controller\Support\NoteUpdate
- * @covers \OCA\OpenRegister\Notifications\Controller\Support\ObjectNote
- * @covers \OCA\OpenRegister\Notifications\Db\HistoryListFilter
- * @covers \OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar
- * @covers \OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerWiring
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\BucketReading
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\DeclaredNotification
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\DeliveryDetail
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\DeliveryRecord
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NoticeSubject
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationEvent
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\TaskAdapterOptions
- * @covers \OCA\OpenRegister\Notifications\Service\Timeline\MentionRun
- * @uses   \OCA\OpenRegister\Notifications\BackgroundJob\TaskSweep
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\TokenBucket
- * @uses   \OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Notifications\Db\TimelineEntry
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\BackgroundJob\TaskSweepRun::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteUpdate::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\Support\ObjectNote::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\HistoryListFilter::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\BucketReading::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\DeclaredNotification::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryDetail::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryRecord::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NoticeSubject::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskAdapterOptions::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Timeline\MentionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\TaskSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TokenBucket::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TimelineEntry::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class NotificationsValueObjectsDirectTest extends TestCase
 {
     /**

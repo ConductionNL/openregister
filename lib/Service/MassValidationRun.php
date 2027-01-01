@@ -29,8 +29,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -94,15 +94,15 @@ final class MassValidationRun {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface          $objectMapper Mapper that counts and reads the objects.
-	 * @param AppSettingsInterface $settings     Settings service, for formatting byte counts.
-	 * @param LoggerInterface      $logger       Logger.
-	 * @param ContainerInterface   $container    Container that provides the ObjectService at save time.
+	 * @param ObjectTableScanInterface $objectMapper Mapper that counts and reads the objects.
+	 * @param AppSettingsInterface     $settings     Settings service, for formatting byte counts.
+	 * @param LoggerInterface          $logger       Logger.
+	 * @param ContainerInterface       $container    Container that provides the ObjectService at save time.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-4
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objectMapper,
+		private readonly ObjectTableScanInterface $objectMapper,
 		private readonly AppSettingsInterface $settings,
 		private readonly LoggerInterface $logger,
 		private readonly ContainerInterface $container,
@@ -125,21 +125,31 @@ final class MassValidationRun {
 
 		$totalObjects = $this->countObjects();
 		$this->log->start(totalObjects: $totalObjects);
-		$this->outcome = new MassValidationOutcome(
-			settings: $this->settings,
-			logger: $this->logger,
-			config: $config,
-			start: $this->start,
-			totalObjects: $totalObjects
-		);
+		$this->outcome = $this->newOutcome(totalObjects: $totalObjects);
 		$batchJobs     = $this->createBatchJobs(totalObjects: $totalObjects, batchSize: $config['batch_size']);
 		$this->outcome->setBatchCount(count: count($batchJobs));
 		$this->log->batchJobsCreated(batchCount: count($batchJobs));
 
 		$this->processJobs(batchJobs: $batchJobs);
 
-		return $this->outcome->finish();
+		return $this->outcome->finish(start: $this->start);
 	}//end run()
+
+	/**
+	 * The outcome this run reports into, for the configuration already read.
+	 *
+	 * @param int $totalObjects The number of objects the run covers.
+	 *
+	 * @return MassValidationOutcome The outcome.
+	 */
+	private function newOutcome(int $totalObjects): MassValidationOutcome {
+		return new MassValidationOutcome(
+			settings: $this->settings,
+			logger: $this->logger,
+			config: $this->config,
+			totalObjects: $totalObjects
+		);
+	}//end newOutcome()
 
 	/**
 	 * Clock and memory readings at this moment.
@@ -207,7 +217,7 @@ final class MassValidationRun {
 		foreach ($batchJobs as $job) {
 			$batch = $this->saveBatch(job: $job);
 			$this->outcome->addBatch(batch: $batch);
-			$this->log->progress(job: $job, batch: $batch, totals: $this->totals());
+			$this->log->progress(batch: (['batchNumber' => $job['batchNumber']] + $batch), totals: $this->totals());
 			if ($job['batchNumber'] % 10 === 0) {
 				$this->log->cleanupMemory();
 			}
@@ -305,17 +315,29 @@ final class MassValidationRun {
 
 		$this->tables = [];
 		foreach ($this->objectMapper->getAllRegisterSchemaPairs() as $pair) {
-			$query = [
-				'@self' => ['register' => (int)$pair['registerId'], 'schema' => (int)$pair['schemaId']],
-				'_rbac' => false,
-				'_multitenancy' => false,
-			];
-			$count = $this->objectMapper->countSearchObjects(query: $query, _activeOrgUuid: null, _rbac: false, _multitenancy: false);
-			$this->tables[] = ['query' => $query, 'count' => $count];
+			$this->tables[] = $this->tableFor(pair: $pair);
 		}
 
 		return $this->tables;
 	}//end tables()
+
+	/**
+	 * The unscoped query for one register/schema table and its object count.
+	 *
+	 * @param array<string, mixed> $pair The register and schema ids.
+	 *
+	 * @return array{query: array<string, mixed>, count: int} The table.
+	 */
+	private function tableFor(array $pair): array {
+		$query = [
+			'@self' => ['register' => (int)$pair['registerId'], 'schema' => (int)$pair['schemaId']],
+			'_rbac' => false,
+			'_multitenancy' => false,
+		];
+		$count = $this->objectMapper->countSearchObjects(query: $query, _activeOrgUuid: null, _rbac: false, _multitenancy: false);
+
+		return ['query' => $query, 'count' => $count];
+	}//end tableFor()
 
 	/**
 	 * The objects at a run-wide offset, read table by table in the order of tables().
@@ -328,31 +350,42 @@ final class MassValidationRun {
 	private function objectsAt(int $offset, int $limit): array {
 		$objects = [];
 		foreach ($this->tables() as $table) {
-			if ($limit <= 0) {
-				break;
-			}
-
-			if ($offset >= $table['count']) {
+			// Once the limit is spent the remaining tables are passed over
+			// without a query.
+			if ($limit <= 0 || $offset >= $table['count']) {
 				$offset -= $table['count'];
 				continue;
 			}
 
-			$page = $this->objectMapper->searchObjects(
-				query: $table['query'] + ['_limit' => $limit, '_offset' => $offset],
-				_activeOrgUuid: null,
-				_rbac: false,
-				_multitenancy: false
-			);
-			if (is_array($page) === true) {
-				$objects = array_merge($objects, $page);
-			}
-
-			$limit -= min($limit, $table['count'] - $offset);
+			$objects = array_merge($objects, $this->pageOf(query: $table['query'], window: ['_limit' => $limit, '_offset' => $offset]));
+			$limit  -= min($limit, $table['count'] - $offset);
 			$offset = 0;
 		}//end foreach
 
 		return $objects;
 	}//end objectsAt()
+
+	/**
+	 * One page of one table, read without RBAC or multitenancy.
+	 *
+	 * @param array                              $query  The table's query.
+	 * @param array{_limit: int, _offset: int}   $window The page's limit and offset within the table.
+	 *
+	 * @return list<ObjectEntity> The page; empty when the mapper returns no list.
+	 */
+	private function pageOf(array $query, array $window): array {
+		$page = $this->objectMapper->searchObjects(
+			query: $query + $window,
+			_activeOrgUuid: null,
+			_rbac: false,
+			_multitenancy: false
+		);
+		if (is_array($page) === true) {
+			return $page;
+		}
+
+		return [];
+	}//end pageOf()
 
 	/**
 	 * Re-save objects in order, stopping at the first failure unless collect_errors is set.

@@ -17,24 +17,15 @@ use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
 use OCA\OpenRegister\Service\Sharing\CredentialShareGrantMigration;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sharing\CredentialShareGrantMigration
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Contract\RegisterSchemaSlugs
- * @uses   \OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver
- * @uses   \OCA\OpenRegister\Service\Sharing\CredentialGrantPass
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sharing\CredentialShareGrantMigration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\CredentialGrantPass::class)]
 final class CredentialShareGrantMigrationEdgeTest extends TestCase {
 
 	/**

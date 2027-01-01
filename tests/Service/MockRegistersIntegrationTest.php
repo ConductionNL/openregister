@@ -6,7 +6,7 @@
  * Drives the full ConfigurationService → ImportHandler pipeline against
  * each of the five `lib/Settings/*_register.json` files (BRP, KVK, BAG,
  * DSO, ORI) and asserts the structural invariants required by
- * `openspec/changes/mock-registers/specs/mock-registers/spec.md`:
+ * `openspec/specs/mock-registers/spec.md`:
  *
  * - Each JSON file parses, has the expected slug, the `mock` type, and
  *   the documented schema set.
@@ -35,11 +35,10 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class MockRegistersIntegrationTest extends TestCase {
 
 	private const MOCK_REGISTER_FILES = [

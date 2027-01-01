@@ -34,9 +34,6 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Search\Controller\AggregationController
- */
 class AggregationTimeseriesRefusalScenarioTest extends TestCase {
 
 	/**

@@ -29,6 +29,8 @@ namespace OCA\OpenRegister\Service\Flow\Timer;
 
 /**
  * A resolved calendar with its provenance.
+ *
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
  */
 final class ResolvedWorkingCalendar {
 
@@ -47,23 +49,32 @@ final class ResolvedWorkingCalendar {
 	public const PATTERN_CALENDAR = 'calendar';
 
 	/**
+	 * Whose working days decide: {@see self::PATTERN_PERSON} when a person's pattern was applied, else {@see self::PATTERN_CALENDAR}.
+	 *
+	 * @var string
+	 */
+	public readonly string $pattern;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param WorkingCalendar $calendar      The calendar the term measures against.
 	 * @param string          $scope         Which scope named it, a WorkingCalendarScope::SCOPE_* value.
-	 * @param string          $pattern       {@see self::PATTERN_PERSON} or {@see self::PATTERN_CALENDAR}.
 	 * @param string|null     $person        The person the term is computed for, or null.
-	 * @param string|null     $patternSource The app whose pattern was applied, or null.
+	 * @param string|null     $patternSource The app whose pattern was applied, or null when the calendar decided on its own.
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
 	 */
 	public function __construct(
 		public readonly WorkingCalendar $calendar,
 		public readonly string $scope,
-		public readonly string $pattern = self::PATTERN_CALENDAR,
 		public readonly ?string $person = null,
 		public readonly ?string $patternSource = null,
 	) {
+		$this->pattern = match ($patternSource) {
+			null => self::PATTERN_CALENDAR,
+			default => self::PATTERN_PERSON,
+		};
 	}//end __construct()
 
 	/**

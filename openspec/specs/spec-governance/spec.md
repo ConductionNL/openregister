@@ -16,10 +16,11 @@ documentation defect to reconcile.
 - **WHEN** a reviewer looks up a shipped capability (e.g. the credential broker)
 - **THEN** its canonical requirements are present under `openspec/specs/`
 - **AND** not only under an un-archived `openspec/changes/` folder
+- @e2e exclude a rule for the spec tree that reviewers apply; nothing in the app shows or drives it
 
 #### Scenario: Completed changes are archived
 
 - **WHEN** a change's code is merged to the development branch
 - **THEN** the change is archived rather than left indefinitely under
   `openspec/changes/`
-
+- @e2e exclude a step of the change workflow (opsx-archive after the merge); nothing in the app shows or drives it

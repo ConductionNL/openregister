@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Survey;
 
+use DateInterval;
 use DateTime;
 use DateTimeImmutable;
 use InvalidArgumentException;
@@ -31,8 +32,10 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Survey\FatigueLimit;
 use OCA\OpenRegister\Service\Survey\SurveyInvitationRequest;
+use OCA\OpenRegister\Service\Survey\SurveySubject;
 use OCA\OpenRegister\Service\Survey\SurveyInvitations;
 use OCA\OpenRegister\Service\Survey\SurveyRecords;
+use OCA\OpenRegister\Service\Survey\SurveyRespondent;
 use OCA\OpenRegister\Service\Survey\SurveyRules;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -49,13 +52,11 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyFatigueConfig::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyInvitationOutlets::class)]
 #[UsesClass(SurveyInvitationRequest::class)]
+#[UsesClass(SurveySubject::class)]
 #[UsesClass(SurveyRules::class)]
 #[UsesClass(FatigueLimit::class)]
+#[UsesClass(SurveyRespondent::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyRecords::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
@@ -175,9 +176,7 @@ class SurveyInvitationsTest extends TestCase {
 	 */
 	private static function request(string $respondent = 'jan@example.org', string $expiresAt = '2026-12-25T10:00:00+00:00'): SurveyInvitationRequest {
 		return new SurveyInvitationRequest(
-			register: '7',
-			survey: 's-1',
-			subjectObject: 'case-1',
+			subject: new SurveySubject(register: '7', survey: 's-1', subjectObject: 'case-1'),
 			respondent: $respondent,
 			expiresAt: $expiresAt,
 			minter: 'flow-owner'
@@ -281,10 +280,8 @@ class SurveyInvitationsTest extends TestCase {
 		]);
 
 		$count = $this->invitations->recentInvitations(
-			within: SurveyRecords::placeIn(register: '7'),
-			respondent: 'jan@example.org',
-			periodDays: 90,
-			now: new DateTimeImmutable(self::NOW)
+			respondent: new SurveyRespondent(within: SurveyRecords::placeIn(register: '7'), address: 'jan@example.org'),
+			since: (new DateTimeImmutable(self::NOW))->sub(new DateInterval('P90D'))
 		);
 
 		// 27 Aug is exactly 90 days back and counts; 26 Aug one second earlier does not.

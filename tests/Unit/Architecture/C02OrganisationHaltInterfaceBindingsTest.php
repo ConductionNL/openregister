@@ -27,14 +27,13 @@ use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltService;
 use OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltServiceInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C02OrganisationHaltInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -88,7 +87,7 @@ final class C02OrganisationHaltInterfaceBindingsTest extends TestCase {
 		foreach (self::CLASSES[$class] as $contract) {
 			$this->assertTrue(interface_exists($contract), $contract . ' exists');
 			$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-			$this->assertSame($class, (ContractBindings::BINDINGS + ProcessesServiceBindings::BINDINGS)[$contract] ?? null, $contract . ' is bound');
+			$this->assertSame($class, (ContractBindings::bindings() + ProcessesServiceBindings::BINDINGS)[$contract] ?? null, $contract . ' is bound');
 		}
 	}//end testEachInterfaceIsImplementedAndBound()
 

@@ -47,24 +47,24 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Controller\Support\ProcessingLogControllerServices;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ProcessingLogController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Controller\Support\GdprRegisterAccess
- * @uses \OCA\OpenRegister\Controller\Support\GdprRegisterReplies
- * @uses \OCA\OpenRegister\Controller\Support\GdprRequestParams
- * @uses \OCA\OpenRegister\Controller\Support\ProcessingLogAccess
- * @uses \OCA\OpenRegister\Controller\Support\ProcessingLogControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ProcessingLogPolicy
- * @uses \OCA\OpenRegister\Db\ProcessingLogReadScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ProcessingLogController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprRegisterAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprRegisterReplies::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprRequestParams::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ProcessingLogAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ProcessingLogControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ProcessingLogPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingLogReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 class ProcessingLogControllerTest extends TestCase {
 	use AdminFollowsGroups;
 
@@ -211,7 +211,8 @@ class ProcessingLogControllerTest extends TestCase {
 	}//end testPrivacyOfficerIsScopedAndSeesConfidential()
 
 	/**
-	 * Admin succeeds and is unscoped (organisationId null).
+	 * Admin succeeds and is unscoped (organisationId null), without the
+	 * confidential entries, which are FG-only.
 	 *
 	 * @return void
 	 */
@@ -226,7 +227,7 @@ class ProcessingLogControllerTest extends TestCase {
 					$organisationId = $scope->organisationId;
 					$includeConfidential = $scope->includeConfidential;
 					$this->assertNull($organisationId);
-					$this->assertTrue($includeConfidential);
+					$this->assertFalse($includeConfidential);
 					return [];
 				}
 			);

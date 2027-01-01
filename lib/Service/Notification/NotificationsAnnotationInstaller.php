@@ -68,7 +68,7 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-5
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -93,7 +93,7 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-5
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function installSchema(Schema $schema): void {
 		$config = ($schema->getConfiguration() ?? []);
@@ -105,20 +105,19 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 		$schemaSlug = (string)($schema->getSlug() ?? $schema->getId());
 
 		foreach ($notifications as $name => $spec) {
-			$this->installNotification(schemaSlug: $schemaSlug, name: (string)$name, spec: $spec);
+			$this->installNotification(webhookName: sprintf('or-notif-%s-%s', $schemaSlug, (string)$name), spec: $spec);
 		}
 	}//end installSchema()
 
 	/**
 	 * Upsert the Webhook of one declared notification, when it declares a persistent one and this save may write it.
 	 *
-	 * @param string $schemaSlug The schema's slug, or its id.
-	 * @param string $name       The notification's name.
-	 * @param mixed  $spec       The declared notification.
+	 * @param string $webhookName The Webhook's name: `or-notif-<schema slug or id>-<notification name>`.
+	 * @param mixed  $spec        The declared notification.
 	 *
 	 * @return void
 	 */
-	private function installNotification(string $schemaSlug, string $name, mixed $spec): void {
+	private function installNotification(string $webhookName, mixed $spec): void {
 		$hook = self::persistentHook(spec: $spec);
 		if ($hook === null) {
 			return;
@@ -126,12 +125,12 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 
 		if ($this->mayWriteWebhooks() === false) {
 			$this->logger->warning(
-				sprintf('[NotificationsAnnotationInstaller] skipped Webhook for "%s": only an administrator installs webhooks', $name)
+				sprintf('[NotificationsAnnotationInstaller] skipped Webhook "%s": only an administrator installs webhooks', $webhookName)
 			);
 			return;
 		}
 
-		$this->upsertWebhook(webhookName: sprintf('or-notif-%s-%s', $schemaSlug, $name), hookSpec: $hook);
+		$this->upsertWebhook(webhookName: $webhookName, hookSpec: $hook);
 	}//end installNotification()
 
 	/**
@@ -142,22 +141,51 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 	 * @return array<mixed>|null The webhook block, or null when the notification declares none to install.
 	 */
 	private static function persistentHook(mixed $spec): ?array {
-		if (is_array($spec) === false || in_array('webhook', (array)($spec['channels'] ?? []), true) === false) {
+		if (self::declaresWebhookChannel(spec: $spec) === false) {
 			return null;
 		}
 
 		$hook = ($spec['webhook'] ?? null);
-		if (is_array($hook) === false || ($hook['persistent'] ?? false) !== true) {
-			return null;
-		}
-
-		$url = (string)($hook['url'] ?? '');
-		if ($url === '' || filter_var($url, FILTER_VALIDATE_URL) === false) {
+		if (self::isPersistentWithUrl(hook: $hook) === false) {
 			return null;
 		}
 
 		return $hook;
 	}//end persistentHook()
+
+	/**
+	 * Whether a declared notification names the webhook channel.
+	 *
+	 * @param mixed $spec The declared notification.
+	 *
+	 * @return bool
+	 */
+	private static function declaresWebhookChannel(mixed $spec): bool {
+		return is_array($spec) === true && in_array('webhook', (array)($spec['channels'] ?? []), true) === true;
+	}//end declaresWebhookChannel()
+
+	/**
+	 * Whether a webhook block is marked persistent and carries a valid URL.
+	 *
+	 * @param mixed $hook The webhook block.
+	 *
+	 * @return bool
+	 */
+	private static function isPersistentWithUrl(mixed $hook): bool {
+		return is_array($hook) === true && ($hook['persistent'] ?? false) === true && self::hasValidUrl(hook: $hook) === true;
+	}//end isPersistentWithUrl()
+
+	/**
+	 * Whether a webhook block carries a valid URL.
+	 *
+	 * @param array<mixed> $hook The webhook block.
+	 *
+	 * @return bool
+	 */
+	private static function hasValidUrl(array $hook): bool {
+		$url = (string)($hook['url'] ?? '');
+		return $url !== '' && filter_var($url, FILTER_VALIDATE_URL) !== false;
+	}//end hasValidUrl()
 
 	/**
 	 * Whether this save may write instance webhooks: as an administrator, or without a signed-in user.

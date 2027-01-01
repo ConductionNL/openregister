@@ -85,15 +85,30 @@ final class SoftDeleteAnnouncements {
 		}
 
 		if ($event instanceof ObjectUpdatedEvent) {
-			$old = $event->getOldObject();
-			$new = $event->getNewObject();
-			if ($old !== null && $old->isSoftDeleted() === false && $new->isSoftDeleted() === true) {
-				return $new;
-			}
+			return $this->stampedByUpdate(event: $event);
 		}
 
 		return null;
 	}//end deletedObject()
+
+	/**
+	 * The written object when an update stamps a deletion the stored object did not carry.
+	 *
+	 * @param ObjectUpdatedEvent $event The update event.
+	 *
+	 * @return ObjectEntity|null
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 */
+	private function stampedByUpdate(ObjectUpdatedEvent $event): ?ObjectEntity {
+		$old = $event->getOldObject();
+		$new = $event->getNewObject();
+		if ($old !== null && $old->isSoftDeleted() === false && $new->isSoftDeleted() === true) {
+			return $new;
+		}
+
+		return null;
+	}//end stampedByUpdate()
 
 	/**
 	 * Whether this consumer records this soft delete for the first time; remembers it.

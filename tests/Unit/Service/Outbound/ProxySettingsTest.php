@@ -19,13 +19,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Outbound;
 use OCA\OpenRegister\Service\Outbound\ProxySettings;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Outbound\ProxySettings
- * @uses \OCA\OpenRegister\Support\AppConfigValue
- */
+#[CoversClass(\OCA\OpenRegister\Service\Outbound\ProxySettings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Outbound\AppConfigValue::class)]
 class ProxySettingsTest extends TestCase {
 
 	/**

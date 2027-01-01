@@ -902,6 +902,7 @@ everything", exactly as it is for schemas.
 - **WHEN** a component's key names another app's namespace
 - **THEN** the key is treated as a plain key of the declaring app, never as a
   cross-app write
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Store\GenericStoreInstallerTest::testAConfigKeyNamingAnotherAppStaysInTheDeclaringApp
 
 ### Requirement: A config value MUST be a scalar
 

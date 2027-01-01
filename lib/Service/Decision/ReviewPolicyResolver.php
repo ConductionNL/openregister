@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Decision;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
@@ -92,13 +92,13 @@ class ReviewPolicyResolver implements ReviewPolicySettingsInterface {
 	/**
 	 * The policy for a relation and a description of what it is on.
 	 *
-	 * @param EntityRelation $relation The relation.
+	 * @param EntityRelationInterface $relation The relation.
 	 *
 	 * @return array{policy: ReviewPolicy, subject: array<string, mixed>}
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
-	public function forRelation(EntityRelation $relation): array {
+	public function forRelation(EntityRelationInterface $relation): array {
 		$subject = $this->subjectOf(relation: $relation);
 		$lookupFailed = (($subject['lookupFailed'] ?? false) === true);
 		unset($subject['lookupFailed']);
@@ -151,7 +151,7 @@ class ReviewPolicyResolver implements ReviewPolicySettingsInterface {
 	/**
 	 * What the relation is on: its own object, or the object its file belongs to.
 	 *
-	 * @param EntityRelation $relation The relation.
+	 * @param EntityRelationInterface $relation The relation.
 	 *
 	 * @return array<string, mixed> subjectType, subjectId, fileId, objectId,
 	 *                              register, schema and objectUuid; `lookupFailed`
@@ -159,7 +159,7 @@ class ReviewPolicyResolver implements ReviewPolicySettingsInterface {
 	 *                              file itself could not be found, or the file
 	 *                              belongs to no object (#4692).
 	 */
-	private function subjectOf(EntityRelation $relation): array {
+	private function subjectOf(EntityRelationInterface $relation): array {
 		$subject = $this->relationSubject(relation: $relation);
 
 		$fileId = (int)($relation->getFileId() ?? 0);
@@ -173,11 +173,11 @@ class ReviewPolicyResolver implements ReviewPolicySettingsInterface {
 	/**
 	 * The subject as the relation itself records it.
 	 *
-	 * @param EntityRelation $relation The relation.
+	 * @param EntityRelationInterface $relation The relation.
 	 *
 	 * @return array<string, mixed> subjectType, subjectId, fileId, objectId, register, schema and objectUuid.
 	 */
-	private function relationSubject(EntityRelation $relation): array {
+	private function relationSubject(EntityRelationInterface $relation): array {
 		return [
 			'subjectType' => self::SUBJECT_TYPE,
 			'subjectId' => (string)$relation->getId(),
@@ -209,15 +209,27 @@ class ReviewPolicyResolver implements ReviewPolicySettingsInterface {
 
 			$object = $this->fileOwners->owners->find(file: $node);
 		} catch (Throwable $error) {
-			$this->logger->info(
-				message: '[ReviewPolicyResolver] The file\'s object could not be found; the decision stays with its decider.',
-				context: ['fileId' => $fileId, 'error' => $error->getMessage()]
-			);
+			$this->logOwnerLookupFailure(fileId: $fileId, error: $error);
 			return $this->withLookupFailed(subject: $subject);
 		}
 
 		return $this->withOwner(subject: $subject, object: $object);
 	}//end withFileOwner()
+
+	/**
+	 * Log that the object owning a file could not be looked up.
+	 *
+	 * @param int       $fileId The file the relation is on.
+	 * @param Throwable $error  What the lookup threw.
+	 *
+	 * @return void
+	 */
+	private function logOwnerLookupFailure(int $fileId, Throwable $error): void {
+		$this->logger->info(
+			message: '[ReviewPolicyResolver] The file\'s object could not be found; the decision stays with its decider.',
+			context: ['fileId' => $fileId, 'error' => $error->getMessage()]
+		);
+	}//end logOwnerLookupFailure()
 
 	/**
 	 * Mark a subject whose owning object is unknown or absent, so its policy is closed.

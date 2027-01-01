@@ -22,31 +22,30 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
-use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\PageWidgetDeclarationInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistrar;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCA\OpenRegister\Service\Integration\PageWidgetRegistryInterface;
 use OCA\OpenRegister\Service\Integration\Providers\KvkLookupInterface;
 use OCA\OpenRegister\Service\Integration\Providers\KvkProvider;
-use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider;
 use OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesProvider;
 use OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesSearchInterface;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar;
-use OCA\OpenRegister\Service\ObjectSource\TablesCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaRetirementInterface;
-use OCA\OpenRegister\Service\ObjectSource\TablesSchemaReconcilerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaReconcilerInterface;
 use OCA\OpenRegister\Service\ObjectSource\TablesSchemaSyncService;
 use OCA\OpenRegister\Service\ObjectSource\TablesTableReader;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class A14InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -81,12 +80,12 @@ final class A14InterfaceBindingsTest extends TestCase {
 	 */
 	private const CALLERS = [
 		IntegrationCatalogueInterface::class => [
-			'Capabilities/CapabilityRegistrar.php',
 			'Capabilities/IntegrationsCapability.php',
 			'Controller/IntegrationsController.php',
-			'Controller/ObjectIntegrationsController.php',
+			'Controller/Support/IntegrationDispatch.php',
 			'Controller/Support/ObjectIntegrationsDomain.php',
 			'Mcp/BuiltIn/IntegrationsToolProvider.php',
+			'Service/Integration/IntegrationsCapabilityFactory.php',
 			'Settings/IntegrationRegistryRows.php',
 		],
 		IntegrationIdIndexInterface::class => [
@@ -101,11 +100,11 @@ final class A14InterfaceBindingsTest extends TestCase {
 		PageWidgetDeclarationInterface::class => ['Search/Service/MapsOverviewSources.php'],
 		PageWidgetRegistryInterface::class => ['Service/AnalyticsSeriesService.php'],
 		TablesCatalogueInterface::class => [
-			'Command/TablesSyncCommand.php',
+			'Command/TablesSyncServices.php',
 			'Repair/SeedTablesVirtualSchemas.php',
 		],
 		TablesSchemaReconcilerInterface::class => [
-			'Command/TablesSyncCommand.php',
+			'Command/TablesSyncServices.php',
 			'Repair/SeedTablesVirtualSchemas.php',
 		],
 		TablesSchemaRetirementInterface::class => ['Listener/TablesTableDeletedListener.php'],
@@ -166,7 +165,7 @@ final class A14InterfaceBindingsTest extends TestCase {
 	#[DataProvider('contracts')]
 	public function testTheInterfaceIsBound(string $contract): void {
 		[$class, $registrar] = self::CONTRACTS[$contract];
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

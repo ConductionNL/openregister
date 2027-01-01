@@ -33,7 +33,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
-use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\DraftVersion;
@@ -42,6 +41,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\DraftPreviewInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 
 /**
  * The draft lifecycle short of promotion.
@@ -123,9 +123,7 @@ class DraftService implements DraftPreviewInterface {
 	public function update(DraftVersion $draft, DraftAccess $access, array $changes): DraftVersion {
 		$this->assertMayAccess(draft: $draft, access: $access);
 
-		$merged = array_replace(($draft->getDelta() ?? []), $changes);
-		$draft->setDelta((new DraftLiveData(object: $access->object))->delta(changes: $merged));
-		$draft->setUpdated(new DateTime());
+		(new DraftLiveData(object: $access->object))->revise(draft: $draft, changes: $changes);
 
 		return $this->drafts->update(entity: $draft);
 	}//end update()
@@ -195,7 +193,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
 	 */
-	public function visibleAmong(array $drafts, ?ObjectEntity $object, Schema $schema, ?string $caller): array {
+	public function visibleAmong(array $drafts, ObjectEntity|null $object, Schema $schema, string|null $caller): array {
 		if ($caller === null || $drafts === []) {
 			return [];
 		}
@@ -232,7 +230,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @return DraftVersion|null The draft, or null when there is none or the caller may not see it.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function find(DraftAccess $access, string $key): ?DraftVersion {
 		$draft = $this->drafts->findByKey(objectUuid: (string)$access->object->getUuid(), key: $key);
@@ -252,7 +250,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function mayCreate(DraftAccess $access): bool {
 		return $this->mayWrite(access: $access);
@@ -380,7 +378,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @throws InvalidArgumentException When the key is malformed or reserved.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/tasks.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public static function validKey(string $key): string {
 		if ($key === self::MAIN) {
@@ -424,10 +422,6 @@ class DraftService implements DraftPreviewInterface {
 			return false;
 		}
 
-		return $this->permissions->hasPermission(
-			ask: (new PermissionAsk(schema: $access->schema, action: 'update'))
-				->askedBy(userId: $access->caller, objectOwner: $access->object->getOwner())
-				->about(object: $access->object, register: null)
-		);
+		return $this->permissions->hasPermission(ask: $access->updateAsk(caller: $access->caller));
 	}//end mayWrite()
 }//end class

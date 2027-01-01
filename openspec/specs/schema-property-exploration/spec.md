@@ -98,7 +98,6 @@ base language, and SHALL keep the stored `title` when neither exists. A read
 without a language SHALL return the schema as stored.
 
 #### Scenario: a colleague who works in English
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the schema from the first scenario
 - **WHEN** a colleague's app reads `GET /api/schemas/{id}?_lang=en`

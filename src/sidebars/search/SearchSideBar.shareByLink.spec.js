@@ -1,4 +1,4 @@
-/**
+/*!
  * Sharing the active saved view by link: only its owner is offered the
  * action, and the dialog names the view by its id.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { getCurrentUser } from '@nextcloud/auth'
 import ViewAccessLinksModal from '../../modals/view/ViewAccessLinksModal.vue'
 import SearchSideBar from './SearchSideBar.vue'

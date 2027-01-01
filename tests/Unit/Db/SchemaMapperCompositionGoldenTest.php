@@ -32,101 +32,102 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 
-/**
- * @covers \OCA\OpenRegister\Db\SchemaMapper
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\MultiTenancyTrait
- * @uses   \OCA\OpenRegister\Service\WritePhaseProbe
- * @uses \OCA\OpenRegister\Db\EntityChangeDetector
- * @uses \OCA\OpenRegister\Db\SchemaPropertyInheritance
- * @uses \OCA\OpenRegister\Event\SchemaUpdatedEvent
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks
- * @uses \OCA\OpenRegister\Db\SchemaMapper\CalculationAnnotationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\DeclaredActionCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ReferenceLoopCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ReferenceLoops
- * @uses \OCA\OpenRegister\Db\SchemaMapper\LifecycleAnnotationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals
- * @uses \OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals
- * @uses \OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Service\BulkJob\ReversibilityAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Calculation\PropertyCalculations
- * @uses \OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Flow\MacroActionBinding
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition
- * @uses \OCA\OpenRegister\Service\Rbac\MetadataConditionFindings
- * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @uses \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
- * @uses \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
- * @uses \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Relation\RelationTypeResolver
- * @uses \OCA\OpenRegister\Service\Rules\DependentValueValidator
- * @uses \OCA\OpenRegister\Service\Rules\ExpressionDefaultResolver
- * @uses \OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ReferenceNormaliser
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ConfigurationFields
- * @uses \OCA\OpenRegister\Db\SchemaMapper\FacetConfiguration
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaComposition
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ParentReference
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PropertyMerge
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PropertyDelta
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ExtendedByReads
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck
- * @uses \OCA\OpenRegister\Db\MappingMapper
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaLookup
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\Service\WritePhase
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses \OCA\OpenRegister\Db\SchemaMapper\NotificationAnnotationCheck
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarationReader
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations
- * @uses \OCA\OpenRegister\Service\ObjectAction\SchemaRules
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationEdit
- * @uses \OCA\OpenRegister\Service\Rbac\RbacChecks
- * @uses \OCA\OpenRegister\Service\Rbac\SchemaSave
- * @uses \OCA\OpenRegister\Service\Relation\DeclaredProperty
- * @uses \OCA\OpenRegister\Service\Rules\ExpressionDefaultDeclarations
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
- * @uses \OCA\OpenRegister\Db\IdentifierArms
- * @uses \OCA\OpenRegister\Db\RequestIdentityMap
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses \OCA\OpenRegister\Db\SchemaMapper\IdentityDeclarationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo
- * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
- * @uses \OCA\OpenRegister\Service\Search\SearchResultDeclaration
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
- * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
- * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityChangeDetector::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaPropertyInheritance::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\CalculationAnnotationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DeclaredActionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ReferenceLoopCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ReferenceLoops::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\LifecycleAnnotationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\ReversibilityAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\PropertyCalculations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\MacroActionBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MetadataConditionFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredRuleBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationTypeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\DependentValueValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ExpressionDefaultResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ReferenceNormaliser::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ConfigurationFields::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\FacetConfiguration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaComposition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ParentReference::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyDelta::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ExtendedByReads::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MappingMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhase::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\NotificationAnnotationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarationReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\SchemaRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\DeclaredProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ExpressionDefaultDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IdentifierArms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RequestIdentityMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\IdentityDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchResultDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SchemaMapperCompositionGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

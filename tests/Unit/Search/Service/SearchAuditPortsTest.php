@@ -45,7 +45,7 @@ class SearchAuditPortsTest extends TestCase {
 
 	public function testCoresMapBindsTheReadAndEventPortsToTheSharedMapper(): void {
 		foreach ([AuditReaderInterface::class, EventRecorderInterface::class] as $port) {
-			$this->assertSame(AuditTrailMapperInterface::class, DbRegistrar::BINDINGS[$port] ?? null, $port);
+			$this->assertSame(AuditTrailMapperInterface::class, DbRegistrar::bindings()[$port] ?? null, $port);
 			$this->assertTrue(is_subclass_of(AuditTrailMapperInterface::class, $port), $port);
 		}
 	}//end testCoresMapBindsTheReadAndEventPortsToTheSharedMapper()

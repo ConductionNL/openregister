@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+ * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<SchemaFollower>
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+ * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
  */
 class SchemaFollowerMapper extends QBMapper {
 
@@ -46,7 +46,7 @@ class SchemaFollowerMapper extends QBMapper {
 	 *
 	 * @param IDBConnection $db The database.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
 	 */
 	public function __construct(IDBConnection $db) {
 		parent::__construct(db: $db, tableName: self::TABLE, entityClass: SchemaFollower::class);
@@ -60,7 +60,7 @@ class SchemaFollowerMapper extends QBMapper {
 	 *
 	 * @return bool True when they follow it.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
 	 */
 	public function isFollowing(int $schemaId, string $uid): bool {
 		$qb = $this->db->getQueryBuilder();
@@ -85,7 +85,7 @@ class SchemaFollowerMapper extends QBMapper {
 	 *
 	 * @return bool True when the user was not following it before.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
 	 */
 	public function follow(int $schemaId, string $uid): bool {
 		if ($this->isFollowing(schemaId: $schemaId, uid: $uid) === true) {
@@ -109,7 +109,7 @@ class SchemaFollowerMapper extends QBMapper {
 	 *
 	 * @return bool True when the user was following it.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
 	 */
 	public function unfollow(int $schemaId, string $uid): bool {
 		$qb = $this->db->getQueryBuilder();
@@ -128,7 +128,7 @@ class SchemaFollowerMapper extends QBMapper {
 	 *
 	 * @return array<int, string> The user ids.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	public function findUids(int $schemaId, int $limit = 1000): array {
 		$qb = $this->db->getQueryBuilder();
@@ -156,7 +156,7 @@ class SchemaFollowerMapper extends QBMapper {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	public function countFollowers(int $schemaId): int {
 		$qb = $this->db->getQueryBuilder();

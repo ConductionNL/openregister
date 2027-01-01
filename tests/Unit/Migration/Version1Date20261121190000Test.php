@@ -22,8 +22,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The `direction` column on the email links.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261121190000
  */
 class Version1Date20261121190000Test extends TestCase {
 	use SchemaTableMockTrait;

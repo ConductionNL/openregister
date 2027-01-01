@@ -26,8 +26,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Mock-driven test of the 2025-03-21 column additions.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250321061615
  */
 class Version1Date20250321061615Test extends TestCase {
 	use SchemaTableMockTrait;

@@ -36,7 +36,7 @@ final class NewRowStamps {
 	/**
 	 * Fill a blank uuid, then stamp created (when unset) and updated with the same time.
 	 *
-	 * @param ContentReport|ProcessingPurpose|Verwerkingsactiviteit $entity The row to insert.
+	 * @param ContentReport|ProcessingPurpose|ProcessingActivity $entity The row to insert.
 	 *
 	 * @return void
 	 *
@@ -50,7 +50,7 @@ final class NewRowStamps {
 	/**
 	 * Give a row without a uuid (null or empty) a new v4 uuid.
 	 *
-	 * @param ContentReport|ProcessingPurpose|Verwerkingsactiviteit $entity The row to insert.
+	 * @param ContentReport|ProcessingPurpose|ProcessingActivity $entity The row to insert.
 	 *
 	 * @return void
 	 *
@@ -67,7 +67,7 @@ final class NewRowStamps {
 	/**
 	 * Stamp created, when unset, and updated with the same time.
 	 *
-	 * @param ContentReport|ProcessingPurpose|Verwerkingsactiviteit $entity The row to insert.
+	 * @param ContentReport|ProcessingPurpose|ProcessingActivity $entity The row to insert.
 	 *
 	 * @return void
 	 *

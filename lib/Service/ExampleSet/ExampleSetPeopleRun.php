@@ -71,4 +71,18 @@ final class ExampleSetPeopleRun {
 	public function set(): string {
 		return $this->install->terms->set;
 	}//end set()
+
+	/**
+	 * Keep the first name change recorded for a group, so a rerun does not overwrite the original.
+	 *
+	 * @param string               $gid   The group id.
+	 * @param array<string,string> $names The old and the new display name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-accounts-and-groups-come-from-the-cast-and-are-never-taken-over-req-exs-003
+	 */
+	public function keepFirstGroupName(string $gid, array $names): void {
+		$this->record['groupNames'][$gid] = ($this->record['groupNames'][$gid] ?? $names);
+	}//end keepFirstGroupName()
 }//end class

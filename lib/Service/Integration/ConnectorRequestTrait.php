@@ -15,17 +15,19 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+ * @spec openspec/specs/integration-message-dispatch/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration;
 
+use RuntimeException;
+
 /**
  * Shapes one {@see ExternalIntegrationRouter} call for the connector.
  *
- * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+ * @spec openspec/specs/integration-message-dispatch/spec.md
  */
 trait ConnectorRequestTrait {
 	/**
@@ -43,7 +45,7 @@ trait ConnectorRequestTrait {
 	 *
 	 * @return string The endpoint to append to the source location.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	private function connectorEndpoint($source, string $path): string {
 		$relative = ltrim($path, '/');
@@ -110,7 +112,7 @@ trait ConnectorRequestTrait {
 	 *
 	 * @return array<string,mixed> Guzzle request options.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	private function connectorOptions(array $options): array {
 		if (isset($options['body']) === false || is_array($options['body']) === false) {
@@ -147,4 +149,71 @@ trait ConnectorRequestTrait {
 
 		return $contentType;
 	}//end connectorContentType()
+
+	/**
+	 * The connector call for a request: the source, the endpoint, the method, the
+	 * connector's options and whether the bodies are to be withheld.
+	 *
+	 * The `withholdBodies` option is taken out of the options: it steers the call,
+	 * it is not sent.
+	 *
+	 * @param mixed           $source  Resolved source entity.
+	 * @param UpstreamRequest $request The method, path and call options.
+	 *
+	 * @return array{source: mixed, path: string, method: string, options: array<string, mixed>, withhold: bool} The call.
+	 */
+	private function connectorCall(mixed $source, UpstreamRequest $request): array {
+		$options  = $request->options;
+		$withhold = (($options['withholdBodies'] ?? false) === true);
+		unset($options['withholdBodies']);
+
+		return [
+			'source'   => $source,
+			'path'     => $this->connectorEndpoint(source: $source, path: $request->path),
+			'method'   => $request->method,
+			'options'  => $this->connectorOptions(options: $options),
+			'withhold' => $withhold,
+		];
+	}//end connectorCall()
+
+	/**
+	 * Makes the call through whichever method the connector's CallService exposes:
+	 * `call` (newer versions), else `request` when no bodies are to be withheld.
+	 *
+	 * @param mixed                                                                                          $callService The connector CallService.
+	 * @param array{source: mixed, path: string, method: string, options: array<string, mixed>, withhold: bool} $call        The call.
+	 *
+	 * @return mixed The raw CallService response.
+	 *
+	 * @throws RuntimeException When CallService exposes neither method.
+	 */
+	private function callConnector(mixed $callService, array $call): mixed {
+		if (method_exists($callService, 'call') === true) {
+			$named = self::withholdArguments(withholdBodies: $call['withhold']);
+			return $callService->call($call['source'], $call['path'], $call['method'], $call['options'], ...$named);
+		}
+
+		if (method_exists($callService, 'request') === true && $call['withhold'] === false) {
+			return $callService->request($call['source'], $call['method'], $call['path'], $call['options']);
+		}
+
+		throw new RuntimeException(
+			'The connector CallService does not expose a known call/request method.'
+		);
+	}//end callConnector()
+
+	/**
+	 * The named arguments that ask the connector to withhold bodies, when asked.
+	 *
+	 * @param bool $withholdBodies Whether the call must be recorded without its bodies.
+	 *
+	 * @return array<string, bool>
+	 */
+	private static function withholdArguments(bool $withholdBodies): array {
+		if ($withholdBodies === true) {
+			return ['withholdBodies' => true];
+		}
+
+		return [];
+	}//end withholdArguments()
 }//end trait

@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the fetch-based actions of the views store: the request
  * each one sends, what it returns or throws, the state it leaves and what it
  * logs, for a good answer, an answer without a `view` wrapper, a failure with
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import { useViewsStore } from './views.js'
 

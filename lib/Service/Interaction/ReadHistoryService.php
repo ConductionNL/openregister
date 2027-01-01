@@ -55,7 +55,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
-use OCA\OpenRegister\Service\ProcessingRead;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -103,6 +103,28 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 * @var string
 	 */
 	public const REASON_UNAVAILABLE = ReadHistoryInterface::REASON_UNAVAILABLE;
+
+	/**
+	 * Recorded processing-log entries after which the log is flushed at once, so a
+	 * long-running process (cron, an occ command) does not hold every entry until it ends.
+	 *
+	 * @var integer
+	 */
+	public const PENDING_READS_MAX = 100;
+
+	/**
+	 * Whether the end-of-request flush of the processing log is registered.
+	 *
+	 * @var boolean
+	 */
+	private bool $flushRegistered = false;
+
+	/**
+	 * Processing-log entries recorded since the last flush.
+	 *
+	 * @var integer
+	 */
+	private int $pendingReads = 0;
 
 	/**
 	 * Constructor.
@@ -198,7 +220,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 		try {
 			$service = $this->container->get(ProcessingReadLogInterface::class);
 			$service->recordRead(object: $object, read: new ProcessingRead(action: $action));
-			$service->flush();
+			$this->flushAtShutdown(recorded: 1);
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				message: '[AVG] processing-log read hook skipped',
@@ -237,7 +259,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 				$service->recordReadList(objects: $group, read: new ProcessingRead(action: $read->action, query: $read->query));
 			}
 
-			$service->flush();
+			$this->flushAtShutdown(recorded: count($groups));
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				message: '[AVG] processing-log list read hook skipped',
@@ -246,6 +268,50 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 		}
 
 	}//end registerListRead()
+
+	/**
+	 * Flush the processing log once, when the request or run ends.
+	 *
+	 * Reads are only recorded while the response renders; this writes every
+	 * pending entry in one batch afterwards. Fail-soft, like the registration:
+	 * the processing log keeps a failed flush buffered for retry.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-one-request-flushes-as-one-batch
+	 */
+	public function flushProcessingLog(): void {
+		$this->pendingReads = 0;
+		try {
+			$this->container->get(ProcessingReadLogInterface::class)->flush();
+		} catch (\Throwable $e) {
+			$this->logger->debug(
+				message: '[AVG] processing-log flush skipped',
+				context: ['exception' => $e->getMessage()]
+			);
+		}
+
+	}//end flushProcessingLog()
+
+	/**
+	 * Register the one end-of-request flush of the processing log, and flush at once
+	 * when PENDING_READS_MAX entries are waiting.
+	 *
+	 * @param int $recorded The entries just recorded.
+	 *
+	 * @return void
+	 */
+	private function flushAtShutdown(int $recorded): void {
+		if ($this->flushRegistered === false) {
+			$this->flushRegistered = true;
+			register_shutdown_function([$this, 'flushProcessingLog']);
+		}
+
+		$this->pendingReads += $recorded;
+		if ($this->pendingReads >= self::PENDING_READS_MAX) {
+			$this->flushProcessingLog();
+		}
+	}//end flushAtShutdown()
 
 	/**
 	 * Register a list or search read with its query parameters, as a read.

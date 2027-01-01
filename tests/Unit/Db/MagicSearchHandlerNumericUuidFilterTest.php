@@ -68,13 +68,17 @@ class MagicSearchHandlerNumericUuidFilterTest extends TestCase {
 		$this->organizationHandler = $this->createMock(MagicOrganizationHandler::class);
 
 		$this->handler = new MagicSearchHandler(
-			db: $this->db,
-			logger: $this->logger,
-			rbacHandler: $this->rbacHandler,
-			organizationHandler: $this->organizationHandler,
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($this->logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $this->db,
+				logger: $this->logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($this->logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->rbacHandler,
+				organizationHandler: $this->organizationHandler,
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 	}//end setUp()
 

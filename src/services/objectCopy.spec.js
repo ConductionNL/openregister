@@ -1,8 +1,9 @@
-/**
+/*!
  * @spec exclude Client-side helper of the bulk copy on the object list.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { copyName, copyRows, originalName } from './objectCopy.js'
 
 const rows = [

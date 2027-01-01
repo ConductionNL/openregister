@@ -23,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Mail;
 
 use OCA\OpenRegister\Service\Mail\MailThreadAssembler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-RTH-011: threading is by `In-Reply-To` then the last `References`
  * entry, never by subject; an absent parent is a gap; a duplicate
  * Message-ID is one node.
- *
- * @covers \OCA\OpenRegister\Service\Mail\MailThreadAssembler
  */
+#[CoversClass(\OCA\OpenRegister\Service\Mail\MailThreadAssembler::class)]
 final class MailThreadAssemblerTest extends TestCase {
 
 	/**

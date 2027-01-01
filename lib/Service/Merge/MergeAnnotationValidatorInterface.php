@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-07-03-mdm-merge-engine/tasks.md#1.2
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Merge;
  * Declares only what callers outside the component use of MergeAnnotationValidator; the rest
  * of the class stays its own.
  *
- * @spec openspec/changes/archive/2026-07-03-mdm-merge-engine/tasks.md#1.2
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 interface MergeAnnotationValidatorInterface {
 	/**
@@ -38,7 +38,7 @@ interface MergeAnnotationValidatorInterface {
 	 *
 	 * @return array<int, array{code: string, message: string}> Errors; empty when valid.
 	 *
-	 * @spec openspec/changes/archive/2026-07-03-mdm-merge-engine/tasks.md#1.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function validate(array $schema): array;
 }//end interface

@@ -18,8 +18,8 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  * @link     https://github.com/OpenRegister/OpenRegister
  *
- * @spec openspec/changes/or-mcp-tool-attribute/specs/ai-mcp/spec.md
- * @spec openspec/changes/or-mcp-tool-attribute/specs/mcp-discovery/spec.md
+ * @spec openspec/specs/ai-mcp/spec.md
+ * @spec openspec/specs/mcp-discovery/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Mcp;

@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunWriterInterface;
-use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProcessRevealAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use Throwable;
 
@@ -43,6 +43,20 @@ use Throwable;
  * @spec openspec/specs/flow-runs/spec.md
  */
 class FlowRunAdvancer implements FlowRunAdvancerInterface {
+	/**
+	 * Persists a run that cannot proceed.
+	 *
+	 * @var FlowRunWriterInterface
+	 */
+	private readonly FlowRunWriterInterface $mapper;
+
+	/**
+	 * Records, once per pass, that the run revealed audited values.
+	 *
+	 * @var ProcessRevealAuditInterface|null
+	 */
+	private readonly ?ProcessRevealAuditInterface $processAudit;
+
 	/**
 	 * Resolves the flow and its subject, executes the run and logs.
 	 *
@@ -60,17 +74,14 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowRunWriterInterface $mapper    Persists a run that cannot proceed.
-	 * @param FlowExecution          $execution Resolves the flow and its subject, executes the run and logs.
-	 * @param ProcessRevealAuditInterface|null $processAudit Records, once per pass, that the run revealed audited values.
+	 * @param FlowRunAdvanceRecording $recording The run store and the reveal audit.
+	 * @param FlowExecution           $execution Resolves the flow and its subject, executes the run and logs.
 	 */
-	public function __construct(
-		private readonly FlowRunWriterInterface $mapper,
-		FlowExecution $execution,
-		private readonly ?ProcessRevealAuditInterface $processAudit = null,
-	) {
-		$this->execution = $execution;
-		$this->passes    = new FlowRunPassResolver(resolvers: $execution->resolvers);
+	public function __construct(FlowRunAdvanceRecording $recording, FlowExecution $execution) {
+		$this->mapper       = $recording->mapper;
+		$this->processAudit = $recording->processAudit;
+		$this->execution    = $execution;
+		$this->passes       = new FlowRunPassResolver(resolvers: $execution->resolvers);
 	}//end __construct()
 
 	/**
@@ -103,27 +114,7 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	#[\Override]
 	public function advance(FlowRun $run, bool $rethrow = false): FlowRun {
 		try {
-			$pass = $this->passes->resolvedPass(run: $run);
-			if (is_string($pass) === true) {
-				return $this->failRun(run: $run, error: $pass);
-			}
-
-			// 🔴 THE PIN. The pass carries the LIVE flow definition — which is
-			// correct for authorization (a revoked owner must stop the next
-			// hop) and wrong for the graph. A run parked on a human step for a
-			// week must finish the flow it started, not the one its author has
-			// since edited. So the graph, and only the graph, comes from the
-			// version this run was pinned to at queue time.
-			// The pin itself is enforced inside FlowRunService::execute(), which
-			// every path into the engine goes through. Checking it here as well
-			// would be a second copy of the rule — and the two would drift.
-
-			$seed = $this->payloadSeed(pass: $pass);
-
-			return $this->asRevealingProcess(
-				run: $run,
-				operation: fn (): FlowRun => $this->execution->runner->executePass(pass: $pass, origin: new FlowRunOrigin(items: $seed))
-			);
+			return $this->advancePinned(run: $run);
 		} catch (Throwable $e) {
 			$this->logAdvanceFailure(run: $run, error: $e);
 
@@ -133,8 +124,38 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 
 			return $run;
 		}//end try
-
 	}//end advance()
+
+	/**
+	 * Resolve the run's pass and execute it, or fail the run when it cannot be resolved.
+	 *
+	 * @param FlowRun $run The run.
+	 *
+	 * @return FlowRun The run after the pass.
+	 */
+	private function advancePinned(FlowRun $run): FlowRun {
+		$pass = $this->passes->resolvedPass(run: $run);
+		if (is_string($pass) === true) {
+			return $this->failRun(run: $run, error: $pass);
+		}
+
+		// 🔴 THE PIN. The pass carries the LIVE flow definition — which is
+		// correct for authorization (a revoked owner must stop the next
+		// hop) and wrong for the graph. A run parked on a human step for a
+		// week must finish the flow it started, not the one its author has
+		// since edited. So the graph, and only the graph, comes from the
+		// version this run was pinned to at queue time.
+		// The pin itself is enforced inside FlowRunService::execute(), which
+		// every path into the engine goes through. Checking it here as well
+		// would be a second copy of the rule — and the two would drift.
+
+		$seed = $this->payloadSeed(pass: $pass);
+
+		return $this->asRevealingProcess(
+			run: $run,
+			operation: fn (): FlowRun => $this->execution->runner->executePass(pass: $pass, origin: new FlowRunOrigin(items: $seed))
+		);
+	}//end advancePinned()
 
 	/**
 	 * Mark a run failed with a reason and store it.
@@ -211,9 +232,8 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	 * already committed the task and treats any failure here as "the worker
 	 * takes over", so it wants to see the error to log it.
 	 *
-	 * @param FlowRun $run The suspended run.
-	 * @param string $streamId The stream parked on the answered node.
-	 * @param int|string $budget `0`, `N`, or `"all"`.
+	 * @param FlowRun           $run     The suspended run.
+	 * @param FlowStreamAdvance $advance The stream parked on the answered node, and its budget: `0`, `N`, or `"all"`.
 	 *
 	 * @return FlowRun The run as it stands after the advance.
 	 *
@@ -221,7 +241,7 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	 *
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-advance-budget-says-how-far-a-completion-may-push-the-run
 	 */
-	public function advanceStream(FlowRun $run, string $streamId, int|string $budget): FlowRun {
+	public function advanceStream(FlowRun $run, FlowStreamAdvance $advance): FlowRun {
 		$pass = $this->passes->resolvedPass(run: $run);
 		if (is_string($pass) === true) {
 			$run->setStatus(FlowRun::STATUS_FAILED);
@@ -235,7 +255,7 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 			run: $run,
 			operation: fn (): FlowRun => $this->execution->runner->advanceBranch(
 				pass: $pass,
-				advance: new FlowStreamAdvance(streamId: $streamId, budget: $budget)
+				advance: $advance
 			)
 		);
 	}//end advanceStream()
@@ -248,7 +268,7 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	 *
 	 * @return FlowRun The run after the pass.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function asRevealingProcess(FlowRun $run, callable $operation): FlowRun {
 		if ($this->processAudit === null) {

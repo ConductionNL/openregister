@@ -77,7 +77,7 @@ use InvalidArgumentException;
 /**
  * Canonical AppHost route table builder.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-3.2
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  * @spec openspec/specs/apphost-boilerplate/spec.md — Requirement: Canonical Route Table
  */
 class Routes {
@@ -160,7 +160,7 @@ class Routes {
 	 * @throws \InvalidArgumentException When `$extra` contains duplicate route names.
 	 *
 	 * @spec openspec/specs/apphost-boilerplate/spec.md — Requirement: Canonical Route Table
-	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+	 * @spec openspec/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
 	 */
 	public static function standard(array $extra = []): array {
 		return self::build(extra: $extra, publicPages: false);
@@ -183,7 +183,7 @@ class Routes {
 	 *
 	 * @throws \InvalidArgumentException When `$extra` contains duplicate route names.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+	 * @spec openspec/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
 	 */
 	public static function standardWithPublicPages(array $extra = []): array {
 		return self::build(extra: $extra, publicPages: true);
@@ -260,7 +260,7 @@ class Routes {
 	 *
 	 * @return array<string, mixed> The route.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+	 * @spec openspec/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
 	 */
 	public static function publicPageRoute(): array {
 		return [

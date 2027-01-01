@@ -30,9 +30,6 @@ use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Migration\TargetedMigrationStep
- */
 class TargetedMigrationStepTest extends TestCase {
 
 	/**

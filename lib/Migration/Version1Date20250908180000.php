@@ -37,6 +37,32 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20250908180000 extends SimpleMigrationStep {
 	/**
+	 * Makes the updated column auto-update on row changes (MySQL / MariaDB syntax).
+	 */
+	private const ALTER_SQL = 'ALTER TABLE `oc_openregister_objects`
+                    MODIFY COLUMN `updated` datetime NOT NULL
+                    DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP';
+
+	/**
+	 * The lines reported once the updated column auto-updates.
+	 */
+	private const SUCCESS_LINES = [
+		'✅ Updated column now auto-updates on row modifications',
+		'🎯 This enables precise create vs update tracking:',
+		'   • created = updated → Object was just created (INSERT)',
+		'   • created ≠ updated → Object was updated (UPDATE)',
+		'🚀 Bulk imports can now distinguish creates vs updates per-object!',
+	];
+
+	/**
+	 * The lines reported after the failure itself when the column could not be changed.
+	 */
+	private const FAILURE_LINES = [
+		'⚠️  This may prevent precise create/update tracking',
+		'💡 Manual SQL fix: See migration docs for ALTER TABLE command',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $connection Database connection
@@ -84,24 +110,14 @@ class Version1Date20250908180000 extends SimpleMigrationStep {
 
 		try {
 			// Modify the updated column to include ON UPDATE CURRENT_TIMESTAMP.
-			$sql = 'ALTER TABLE `oc_openregister_objects`
-                    MODIFY COLUMN `updated` datetime NOT NULL
-                    DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP';
-
-			$this->connection->executeStatement($sql);
-
-			$output->info(message: '✅ Updated column now auto-updates on row modifications');
-			$output->info(message: '🎯 This enables precise create vs update tracking:');
-			$output->info(message: '   • created = updated → Object was just created (INSERT)');
-			$output->info(message: '   • created ≠ updated → Object was updated (UPDATE)');
-			$output->info(message: '🚀 Bulk imports can now distinguish creates vs updates per-object!');
+			$this->connection->executeStatement(self::ALTER_SQL);
+			$lines = self::SUCCESS_LINES;
 		} catch (\Exception $e) {
-			$output->info(message: '❌ Failed to modify updated column: ' . $e->getMessage());
-			$output->info(message: '⚠️  This may prevent precise create/update tracking');
-			$output->info(
-				message: '💡 Manual SQL fix: See migration docs for ALTER TABLE command'
-			);
-			// End try.
-		}//end try
+			$lines = array_merge(['❌ Failed to modify updated column: ' . $e->getMessage()], self::FAILURE_LINES);
+		}
+
+		foreach ($lines as $line) {
+			$output->info(message: $line);
+		}
 	}//end postSchemaChange()
 }//end class

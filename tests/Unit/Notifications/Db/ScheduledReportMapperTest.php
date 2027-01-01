@@ -25,12 +25,12 @@ use OCA\OpenRegister\Notifications\Db\ScheduledReportMapper;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\ScheduledReportMapper
- * @uses   \OCA\OpenRegister\Notifications\Db\ScheduledReport
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\ScheduledReportMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\ScheduledReport::class)]
 final class ScheduledReportMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -55,6 +55,19 @@ final class ScheduledReportMapperTest extends TestCase {
 		$log = $this->log();
 		$this->assertStringContainsString('param :p1 = 5, 1', $log);
 		$this->assertStringContainsString('where(eq(id, :p1, NULL))', $log);
+	}
+
+	public function testNewReportIsAFreshUnsavedEntityEachCall(): void {
+		$mapper = new ScheduledReportMapper($this->database());
+
+		$first = $mapper->newReport();
+		$second = $mapper->newReport();
+
+		$this->assertInstanceOf(ScheduledReport::class, $first);
+		$this->assertNotSame($first, $second);
+		$this->assertNull($first->getId());
+		$this->assertSame([], $first->getUpdatedFields());
+		$this->assertSame('', $this->log());
 	}
 
 	public function testFindThrowsWhenMissing(): void {

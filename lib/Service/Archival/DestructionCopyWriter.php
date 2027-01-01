@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#requirement-a-destruction-writes-a-restorable-copy-first-req-ipc-004
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-destruction-writes-a-restorable-copy-first-req-ipc-004
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * the object as the API serialises it plus its register and schema, which is
  * what a restore needs to put it back.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#requirement-a-destruction-writes-a-restorable-copy-first-req-ipc-004
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-destruction-writes-a-restorable-copy-first-req-ipc-004
  */
 final class DestructionCopyWriter {
 
@@ -64,7 +64,7 @@ final class DestructionCopyWriter {
 	 *
 	 * @throws RuntimeException When the copy cannot be written; the message names the location.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#requirement-a-destruction-writes-a-restorable-copy-first-req-ipc-004
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-destruction-writes-a-restorable-copy-first-req-ipc-004
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	public function write(string $location, string $listUuid, ObjectEntity $object): string {
@@ -180,18 +180,31 @@ final class DestructionCopyWriter {
 	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A failed write is checked and refused; @ silences its warning.
 	 */
 	private function listDirectory(string $location, string $listUuid): string {
-		$base = rtrim($location, '/');
-		if (str_starts_with($location, '/') === false || $base === '' || is_dir($base) === false || is_writable($base) === false) {
-			throw new RuntimeException(sprintf('The destruction copy location "%s" is not an absolute directory that can be written to.', $location));
-		}
-
-		$directory = $base . '/' . $this->safeName(name: $listUuid);
+		$directory = self::writableBase(location: $location) . '/' . $this->safeName(name: $listUuid);
 		if (is_dir($directory) === false && @mkdir($directory, 0750) === false && is_dir($directory) === false) {
 			throw new RuntimeException(sprintf('The destruction copy location "%s" refused a directory for list %s.', $location, $listUuid));
 		}
 
 		return $directory;
 	}//end listDirectory()
+
+	/**
+	 * The copy location without its trailing slash, when it is an absolute directory that can be written to.
+	 *
+	 * @param string $location The configured location.
+	 *
+	 * @return string The directory.
+	 *
+	 * @throws RuntimeException When the location is not absolute, absent or read-only.
+	 */
+	private static function writableBase(string $location): string {
+		$base = rtrim($location, '/');
+		if (str_starts_with($location, '/') === false || $base === '' || is_dir($base) === false || is_writable($base) === false) {
+			throw new RuntimeException(sprintf('The destruction copy location "%s" is not an absolute directory that can be written to.', $location));
+		}
+
+		return $base;
+	}//end writableBase()
 
 	/**
 	 * A uuid as a file name: anything but letters, digits, dash and underscore becomes an underscore.

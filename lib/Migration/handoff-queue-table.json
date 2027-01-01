@@ -1,0 +1,126 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "length": 20
+            }
+        ],
+        "source_object_uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "source_register": [
+            "integer",
+            {
+                "notnull": true,
+                "default": 0
+            }
+        ],
+        "source_schema": [
+            "integer",
+            {
+                "notnull": true,
+                "default": 0
+            }
+        ],
+        "handoff_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 128
+            }
+        ],
+        "target_kind": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "requesting_user": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        "correlation_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        "mapping_hash": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        "status": [
+            "string",
+            {
+                "notnull": true,
+                "length": 32,
+                "default": "parked"
+            }
+        ],
+        "attempt": [
+            "integer",
+            {
+                "notnull": true,
+                "default": 0
+            }
+        ],
+        "last_error": [
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        "last_attempt_at": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "executed_at": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ]
+    },
+    "indexes": {
+        "or_handoffq_status_kind": [
+            [
+                "status",
+                "target_kind"
+            ],
+            false
+        ],
+        "or_handoffq_src_uuid": [
+            [
+                "source_object_uuid"
+            ],
+            false
+        ]
+    }
+}

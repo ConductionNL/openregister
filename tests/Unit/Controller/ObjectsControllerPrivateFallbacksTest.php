@@ -32,6 +32,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -43,30 +45,28 @@ use RuntimeException;
 
 /**
  * The private fallbacks of ObjectsController: the branches that answer "nothing" when a collaborator fails or is absent.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Controller\Support\GeoServices
- * @uses   \OCA\OpenRegister\Controller\Support\LinkedDataServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectGovernanceServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectStore
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectTransfer
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectsControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectsExtensions
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectCountScope
- * @uses   \OCA\OpenRegister\Controller\Support\RawRequestBody
- * @uses   \OCA\OpenRegister\Service\Object\ListFacetCache
- * @uses   \OCA\OpenRegister\Service\WriteCause
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GeoServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LinkedDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectGovernanceServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectCountScope::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RawRequestBody::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ListFacetCache::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 class ObjectsControllerPrivateFallbacksTest extends TestCase {
 	private ObjectsController $controller;
 	private IRequest&MockObject $request;
@@ -124,11 +124,11 @@ class ObjectsControllerPrivateFallbacksTest extends TestCase {
 		$mapper = $this->createMock(MagicMapperInterface::class);
 		$mapper->expects($this->never())->method('existsTableForRegisterSchema');
 
-		$this->assertTrue($this->call('isCrossTablePair', $this->register(true), $this->schema(), $mapper));
+		$this->assertTrue($this->call('isCrossTablePair', ['register' => $this->register(true), 'schema' => $this->schema()], $mapper));
 	}
 
 	public function testCrossTablePairIsFalseWithoutAMapper(): void {
-		$this->assertFalse($this->call('isCrossTablePair', $this->register(false), $this->schema(), null));
+		$this->assertFalse($this->call('isCrossTablePair', ['register' => $this->register(false), 'schema' => $this->schema()], null));
 	}
 
 	public function testCrossTablePairAsksTheMapperWhetherTheTableExists(): void {
@@ -137,14 +137,14 @@ class ObjectsControllerPrivateFallbacksTest extends TestCase {
 		$mapper = $this->createMock(MagicMapperInterface::class);
 		$mapper->expects($this->once())->method('existsTableForRegisterSchema')->with($register, $schema)->willReturn(true);
 
-		$this->assertTrue($this->call('isCrossTablePair', $register, $schema, $mapper));
+		$this->assertTrue($this->call('isCrossTablePair', ['register' => $register, 'schema' => $schema], $mapper));
 	}
 
 	public function testCrossTablePairIsFalseWhenTheMapperThrows(): void {
 		$mapper = $this->createMock(MagicMapperInterface::class);
 		$mapper->method('existsTableForRegisterSchema')->willThrowException(new RuntimeException('db down'));
 
-		$this->assertFalse($this->call('isCrossTablePair', $this->register(false), $this->schema(), $mapper));
+		$this->assertFalse($this->call('isCrossTablePair', ['register' => $this->register(false), 'schema' => $this->schema()], $mapper));
 	}
 
 	public function testNextCursorLeavesAResponseWithoutResultsAlone(): void {

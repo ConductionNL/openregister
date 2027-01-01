@@ -18,6 +18,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\InboundMessageController;
+use OCA\OpenRegister\Controller\Support\InboundMessageAccess;
+use OCA\OpenRegister\Controller\Support\InboundMessageReader;
+use OCA\OpenRegister\Controller\Support\InboundMessageServices;
+use OCA\OpenRegister\Controller\Support\InboundMessageViewing;
 use OCA\OpenRegister\Files\Service\InboundMessage\InboundMessageView;
 use OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent;
 use OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceHold;
@@ -30,22 +34,28 @@ use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Controller\InboundMessageController
- * @uses   \OCA\OpenRegister\Files\Service\InboundMessage\InboundMessageView
- * @uses   \OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent
- * @uses   \OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceHold
- * @uses   \OCA\OpenRegister\Files\Service\File\CallerFileAccess
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\AddressListSplitter
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\InboundMessageController::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\InboundMessage\InboundMessageView::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceHold::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\CallerFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AddressListSplitter::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageReader::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageViewing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader::class)]
 class InboundMessageControllerReadTest extends TestCase {
 
 	/**
@@ -77,7 +87,21 @@ class InboundMessageControllerReadTest extends TestCase {
 			new RemoteContentConsent($config, $this->createMock(OperatorActionAuditInterface::class), $this->createMock(LoggerInterface::class))
 		);
 
-		return new InboundMessageController($this->createMock(IRequest::class), $view, $session, $root, $logger);
+		return new InboundMessageController(
+			request: $this->createMock(IRequest::class),
+			services: new InboundMessageServices(
+				viewing: new InboundMessageViewing(
+					view: $view,
+					logger: $logger
+				),
+				access: new InboundMessageAccess(
+					reader: new InboundMessageReader(
+						userSession: $session,
+						rootFolder: $root
+					)
+				)
+			)
+		);
 	}//end controller()
 
 	/**

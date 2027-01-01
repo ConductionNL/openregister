@@ -135,7 +135,7 @@ class VeventSearchShape {
 
 		$value  = $property[0];
 		$params = ($property[1] ?? []);
-		$zone   = $this->zoneOf(params: $params, value: $value, fallback: $timeZone);
+		$zone   = $this->zoneOf(property: $property, fallback: $timeZone);
 		$parsed = DateTimeImmutable::createFromFormat($this->formatOf(params: $params, value: $value), rtrim($value, 'Z'), $zone);
 		if ($parsed === false) {
 			return null;
@@ -174,18 +174,17 @@ class VeventSearchShape {
 	/**
 	 * The zone a date value is read in: UTC for a Z value, its TZID when it names a known one, else the fallback.
 	 *
-	 * @param mixed        $params   The property parameters.
-	 * @param string       $value    The value.
-	 * @param DateTimeZone $fallback The tenant zone.
+	 * @param array{0: string, 1?: mixed} $property The `[value, parameters]` pair.
+	 * @param DateTimeZone               $fallback The tenant zone.
 	 *
 	 * @return DateTimeZone The zone.
 	 */
-	private function zoneOf(mixed $params, string $value, DateTimeZone $fallback): DateTimeZone {
-		if (str_ends_with($value, 'Z') === true) {
+	private function zoneOf(array $property, DateTimeZone $fallback): DateTimeZone {
+		if (str_ends_with($property[0], 'Z') === true) {
 			return new DateTimeZone('UTC');
 		}
 
-		$tzid = (string)(((array)$params)['TZID'] ?? '');
+		$tzid = (string)(((array)($property[1] ?? []))['TZID'] ?? '');
 		if ($tzid === '') {
 			return $fallback;
 		}
@@ -209,7 +208,12 @@ class VeventSearchShape {
 	private function component(array $lines, string $name): ?array {
 		$stack = [];
 		foreach ($lines as $line) {
-			$result = $this->readLine(line: $line, stack: $stack, name: $name);
+			if (str_starts_with($line, 'END:') === false) {
+				$stack = $this->readLine(line: $line, stack: $stack);
+				continue;
+			}
+
+			$result = $this->closeComponent(stack: $stack, name: $name);
 			if ($result['done'] !== null) {
 				return $result['done'];
 			}
@@ -221,37 +225,43 @@ class VeventSearchShape {
 	}//end component()
 
 	/**
-	 * Apply one line to the component stack.
+	 * Apply one line other than an `END:` to the component stack.
 	 *
 	 * @param string                                                     $line  The line.
 	 * @param array<int, array{name: string, props: array<string, mixed>}> $stack The open components.
-	 * @param string                                                     $name  The component sought.
 	 *
-	 * @return array{stack: array<int, array{name: string, props: array<string, mixed>}>, done: array<string, mixed>|null}
-	 *         The new stack, and the sought component once it closes.
+	 * @return array<int, array{name: string, props: array<string, mixed>}> The new stack.
 	 */
-	private function readLine(string $line, array $stack, string $name): array {
+	private function readLine(string $line, array $stack): array {
 		if (str_starts_with($line, 'BEGIN:') === true) {
 			$stack[] = ['name' => strtoupper(substr($line, 6)), 'props' => []];
-			return ['stack' => $stack, 'done' => null];
+			return $stack;
 		}
 
-		if (str_starts_with($line, 'END:') === true) {
-			return $this->closeComponent(stack: $stack, name: $name);
+		if ($stack !== []) {
+			$stack = $this->applyProperty(line: $line, stack: $stack);
 		}
 
-		if ($stack === []) {
-			return ['stack' => $stack, 'done' => null];
-		}
+		return $stack;
+	}//end readLine()
 
+	/**
+	 * Add a property line to the innermost open component; any other line leaves the stack as it is.
+	 *
+	 * @param string                                                     $line  The line.
+	 * @param array<int, array{name: string, props: array<string, mixed>}> $stack The open components, at least one.
+	 *
+	 * @return array<int, array{name: string, props: array<string, mixed>}> The stack with the property added.
+	 */
+	private function applyProperty(string $line, array $stack): array {
 		$property = $this->property(line: $line);
 		if ($property !== null) {
 			$top = (count($stack) - 1);
 			$stack[$top]['props'] = $this->withProperty(props: $stack[$top]['props'], property: $property);
 		}
 
-		return ['stack' => $stack, 'done' => null];
-	}//end readLine()
+		return $stack;
+	}//end applyProperty()
 
 	/**
 	 * Close the innermost component: it is the result when it is the one sought, else it nests in its parent.

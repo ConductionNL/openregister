@@ -22,20 +22,25 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\Comments\ICommentsManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Contracts name the interfaces; the implementations get the stored row back or refuse.
- *
- * @covers \OCA\OpenRegister\Db\StoredEntity
- * @covers \OCA\OpenRegister\Db\AccessLink
- * @covers \OCA\OpenRegister\Files\Service\NoteService
- * @uses   \OCA\OpenRegister\Files\Service\NoteTimeline
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Files\Service\NoteAccounts
- * @uses \OCA\OpenRegister\Files\Service\NoteLockService
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\StoredEntity::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AccessLink::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\NoteService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteTimeline::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteAccounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteLockService::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteCommentView::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteMetadata::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NotePoster::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteReplies::class)]
 class StoredEntityObjectTest extends TestCase
 {
     public function testAStoredRowComesBackAsItself(): void
@@ -76,6 +81,15 @@ class StoredEntityObjectTest extends TestCase
 
         $this->assertTrue($this->noteService(versions: $versions)->auditEdit(object: $object, note: ['id' => 7, 'versionCount' => 2]));
     }//end testANoteEditIsAuditedOnTheStoredRow()
+
+    public function testANoteCreationIsAuditedOnTheStoredRow(): void
+    {
+        $object   = new ObjectEntity();
+        $versions = $this->createMock(NoteVersionService::class);
+        $versions->expects($this->once())->method('auditCreate')->with($object, ['id' => 7, 'message' => 'Hello'])->willReturn(true);
+
+        $this->assertTrue($this->noteService(versions: $versions)->auditCreate(object: $object, note: ['id' => 7, 'message' => 'Hello']));
+    }//end testANoteCreationIsAuditedOnTheStoredRow()
 
     public function testANoteEditOnAForeignObjectWritesNoAuditEntry(): void
     {

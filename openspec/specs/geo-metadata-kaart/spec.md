@@ -269,6 +269,7 @@ API endpoints MUST support filtering objects by geographic criteria. Spatial que
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}?geo.near=5.12,52.09&geo.radius=1000&status=open`
 - **THEN** only objects within 1000 meters AND with `status=open` MUST be returned
 - **AND** spatial filters MUST compose with all existing filter types (facet, search, date range)
+- @e2e exclude covered by ObjectsControllerGeoListingFilterTest::testTheUnderscoredParametersPhpHandsOverCombine (phpunit): the listing query carries `status` and no `geo` filter, and the spatial post-filter keeps only the open object within the radius; seen red with the geo keys left in the property filters
 
 ### Requirement: REQ-GEO-005 -- Geocoding via PDOK Locatieserver
 The system MUST support forward geocoding (address to coordinates) and reverse geocoding (coordinates to address) using the PDOK Locatieserver API (`https://api.pdok.nl/bzk/locatieserver/search/v3_1/`). This enables users to search for objects by address and automatically enrich objects with coordinates based on Dutch addresses.
@@ -396,6 +397,7 @@ The system MUST support exporting register objects with geospatial data as GeoJS
 - **WHEN** exported as GeoJSON
 - **THEN** each Feature MUST include a computed `_area_m2` property showing the polygon area in square meters
 - **AND** the area MUST be calculated using geodesic measurements (accounting for earth curvature)
+- @e2e exclude a computed export property with no screen of its own; asserted by phpunit:Search\Service\Geo\GeoFeatureCollectionBuilderTest::testPolygonAreaIsGeodesicNotPlanar and phpunit:Search\Service\Geo\GeoFeatureCollectionBuilderTest::testPolygonAreaIncluded
 
 ### Requirement: REQ-GEO-009 -- INSPIRE metadata compliance
 Register schemas with geospatial data MUST support INSPIRE (Infrastructure for Spatial Information in the European Community) metadata when required for government interoperability. INSPIRE metadata elements MUST be storable as schema-level configuration.
@@ -508,6 +510,7 @@ When OpenRegister is configured with Solr or Elasticsearch as a search backend, 
 - **THEN** the system MUST use application-level Haversine distance calculations for radius queries
 - **AND** bounding box queries MUST use simple coordinate range comparisons on the JSON column
 - **AND** polygon containment queries MUST use a ray-casting algorithm implementation
+- @e2e exclude the database fallback has no screen of its own; asserted by phpunit:Search\Service\Geo\GeoSpatialEvaluatorTest::testTheRadiusTestIsAccurateToTheMetre, phpunit:Search\Service\Geo\GeoSpatialEvaluatorTest::testBboxExcludesPointOutside and phpunit:Search\Service\Geo\GeoSpatialEvaluatorTest::testWithinAConcavePolygonExcludesThePointInItsNotch, applied to listing rows by phpunit:Search\Service\Geo\GeoFilterApplierTest::testBboxFilterKeepsOnlyMatchingRows
 
 ### Requirement: REQ-GEO-013 -- Map drawing and geometry editing
 The map component MUST support interactive geometry creation and editing for objects with geo properties. Users MUST be able to draw points, lines, and polygons directly on the map when creating or editing objects.

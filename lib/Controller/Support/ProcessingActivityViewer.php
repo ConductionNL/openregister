@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 
 /**
  * The caller a processing activity is shown to.
@@ -51,13 +51,13 @@ final class ProcessingActivityViewer {
 	/**
 	 * Whether this caller may see the activity, given its organisation binding.
 	 *
-	 * @param Verwerkingsactiviteit $activity Candidate activity.
+	 * @param ProcessingActivity $activity Candidate activity.
 	 *
 	 * @return bool True when the caller may see the activity.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	public function sees(Verwerkingsactiviteit $activity): bool {
+	public function sees(ProcessingActivity $activity): bool {
 		if ($this->isAdmin === true) {
 			return true;
 		}

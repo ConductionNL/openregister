@@ -19,6 +19,7 @@ TBD - created by archiving change integration-shares. Update Purpose after archi
 - **WHEN** `IntegrationRegistry::getEnabled()` is called
 - **THEN** exactly ONE provider with id='shares' MUST be included
 - **AND** the provider's `getRequiredApp()` MUST return `null`
+- @e2e exclude provider registration with no screen of its own; asserted by phpunit:Service\Integration\IntegrationWiringTest::testBootAddsEveryBuiltinProviderAndDropsOneThatFailsToConstruct (every built-in provider, SharesProvider among them, is added), Service\Integration\Providers\SharesProviderTest::testMetadataMatchesLeafSpec (id `shares`, no required app, enabled) and Service\Integration\IntegrationRegistryTest::testGetEnabledFiltersDisabledProviders (getEnabled keeps every enabled provider)
 
 ---
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
  
-/**
+/*!
  * Drive the REAL @nextcloud/l10n against a real locale bundle.
  *
  *   node scripts/l10n/runtime-check.mjs <loc>

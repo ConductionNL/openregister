@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use Closure;
-use DateTimeInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordArchivalReadingInterface;
@@ -177,7 +176,7 @@ final class RecordAnnotations {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function attachKey(ObjectEntity $entity, ?Schema $schema): void {
 		if ($schema === null) {
@@ -187,16 +186,28 @@ final class RecordAnnotations {
 		$this->guarded(
 			failure: 'identity key failed for ' . (string)$entity->getUuid(),
 			step: static function () use ($entity, $schema): void {
-				$evaluator = SchemaDeclarationValidators::uniqueConstraints();
-				$identity = $evaluator->identity(configuration: $schema->getConfiguration());
-				if ($identity === null) {
-					return;
-				}
-
-				$entity->setIdentityKey($evaluator->keyOf(identity: $identity, object: self::objectOf(entity: $entity)));
+				self::setIdentityKey(entity: $entity, schema: $schema);
 			}
 		);
 	}//end attachKey()
+
+	/**
+	 * Set the identity key the schema's unique constraints give the record, when it declares an identity.
+	 *
+	 * @param ObjectEntity $entity The record.
+	 * @param Schema       $schema The record's schema.
+	 *
+	 * @return void
+	 */
+	private static function setIdentityKey(ObjectEntity $entity, Schema $schema): void {
+		$evaluator = SchemaDeclarationValidators::uniqueConstraints();
+		$identity  = $evaluator->identity(configuration: $schema->getConfiguration());
+		if ($identity === null) {
+			return;
+		}
+
+		$entity->setIdentityKey($evaluator->keyOf(identity: $identity, object: self::objectOf(entity: $entity)));
+	}//end setIdentityKey()
 
 	/**
 	 * The object data with the links on its `@self`.
@@ -227,26 +238,25 @@ final class RecordAnnotations {
 	 * annotation gets no key. A faulty annotation still gets the mirror, with
 	 * no tier and `released` false, matching the fail-closed rule.
 	 *
-	 * @param ObjectEntity      $entity The rendered object.
-	 * @param Schema|null       $schema Its schema.
-	 * @param array             $stored The stored object data.
-	 * @param DateTimeInterface $now    The moment a release is measured against.
+	 * @param ObjectEntity           $entity  The rendered object.
+	 * @param ConfidentialityReading $reading Its schema, its stored data and the moment a release is measured against.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-the-resolved-classification-must-be-exposed-on-render-as-selfconfidentiality
 	 */
-	public function attachConfidentiality(ObjectEntity $entity, ?Schema $schema, array $stored, DateTimeInterface $now): void {
-		$block = (($schema?->getConfiguration() ?? [])[ConfidentialityAnnotationValidator::ANNOTATION] ?? null);
+	public function attachConfidentiality(ObjectEntity $entity, ConfidentialityReading $reading): void {
+		$schema = $reading->schema;
+		$block  = (($schema?->getConfiguration() ?? [])[ConfidentialityAnnotationValidator::ANNOTATION] ?? null);
 		if ($block === null) {
 			return;
 		}
 
 		$this->guarded(
 			failure: 'confidentiality mirror failed for ' . (string)$entity->getUuid(),
-			step: static function () use ($entity, $schema, $block, $stored, $now): void {
+			step: static function () use ($entity, $schema, $block, $reading): void {
 				$rule = ConfidentialityRule::fromBlock(block: $block, properties: ($schema?->getProperties() ?? []));
-				$entity->setConfidentiality($rule->describe(object: $stored, now: $now));
+				$entity->setConfidentiality($rule->describe(object: $reading->stored, now: $reading->now));
 			}
 		);
 	}//end attachConfidentiality()

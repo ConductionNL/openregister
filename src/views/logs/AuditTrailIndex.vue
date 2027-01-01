@@ -6,6 +6,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 
 <template>
 	<NcAppContent>
+		<!-- eslint-disable @nextcloud/no-deprecated-library-props -- NcRadioGroup migration is a separate change -->
 		<CnIndexPage
 			:documentationUrl="documentationUrl"
 			:title="t('openregister', 'Audit trails')"
@@ -412,6 +413,32 @@ function objectColumns() {
 }
 
 /**
+ * The view-details entry of a row's action menu.
+ *
+ * @param {() => void} run The handler
+ * @return {object} The ActionMenu entry
+ */
+function viewDetailsAction(run) {
+	return { label: t('openregister', 'View details'), icon: Eye, run }
+}
+
+/**
+ * The view-changes entry of a row's action menu.
+ *
+ * @param {() => void} run The handler
+ * @param {boolean} hidden Whether the row records no change
+ * @return {object} The ActionMenu entry
+ */
+function viewChangesAction(run, hidden) {
+	return {
+		label: t('openregister', 'View changes'),
+		icon: CompareHorizontal,
+		run,
+		hidden,
+	}
+}
+
+/**
  * The copy entry of a row's action menu.
  *
  * @param {boolean} copied Whether the row was just copied
@@ -665,17 +692,11 @@ export default {
 		 */
 		auditTrailActions(row) {
 			return [
-				{
-					label: t('openregister', 'View details'),
-					icon: Eye,
-					run: () => this.viewDetails(row),
-				},
-				{
-					label: t('openregister', 'View changes'),
-					icon: CompareHorizontal,
-					run: () => this.viewChanges(row),
-					hidden: !this.hasChanges(row),
-				},
+				viewDetailsAction(() => this.viewDetails(row)),
+				viewChangesAction(
+					() => this.viewChanges(row),
+					!this.hasChanges(row),
+				),
 				copyAction(this.copyStates[row.id], () => this.copyData(row)),
 			]
 		},
@@ -704,7 +725,7 @@ export default {
 		 * @param {object} row The audit trail row
 		 * @return {string} The setting, or '-' for any other row
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
+		 * @spec openspec/specs/apphost-settings-plane/spec.md
 		 */
 		settingOf(row) {
 			const change = settingsChangeOf(row)
@@ -723,7 +744,7 @@ export default {
 		 * @param {object} row The audit trail row
 		 * @return {string} The change, or '-' for any other row
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
+		 * @spec openspec/specs/apphost-settings-plane/spec.md
 		 */
 		settingDiffOf(row) {
 			const change = settingsChangeOf(row)
@@ -745,7 +766,7 @@ export default {
 		 * @param {string} category - `domain` or `administrative`
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
+		 * @spec openspec/specs/audit-trail-immutable/spec.md
 		 */
 		setCategory(category) {
 			auditTrailStore.setAuditTrailCategory(category)

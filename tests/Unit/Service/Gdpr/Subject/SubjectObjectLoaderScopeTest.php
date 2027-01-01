@@ -23,7 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Subject;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader;
+use OCA\OpenRegister\Service\Gdpr\Subject\SubjectReadScope;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,11 +34,11 @@ use RuntimeException;
 
 /**
  * A lookup by identifier is always RBAC- and tenant-scoped; a missing object is null without noise.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectReadScope::class)]
 final class SubjectObjectLoaderScopeTest extends TestCase {
 
 	private ObjectReaderInterface&MockObject $mapper;
@@ -90,7 +93,8 @@ final class SubjectObjectLoaderScopeTest extends TestCase {
 		$this->mapper->method('find')->willThrowException(new DoesNotExistException('gone'));
 		$this->logger->expects($this->never())->method('debug');
 
-		$this->assertNull($this->loader->loadEntry(entry: ['object_uuid' => 'u', 'object_id' => 3], rbac: true, multitenancy: true));
+		$scope = new SubjectReadScope(rbac: true, multitenancy: true);
+		$this->assertNull($this->loader->loadEntry(entry: ['object_uuid' => 'u', 'object_id' => 3], scope: $scope));
 	}//end testAMissingEntryObjectIsNullWithoutNoise()
 	/**
 	 * An entry naming neither uuid nor id is never looked up.
@@ -100,7 +104,8 @@ final class SubjectObjectLoaderScopeTest extends TestCase {
 	public function testAnEntryWithoutIdentifierIsNotLookedUp(): void {
 		$this->mapper->expects($this->never())->method('find');
 
-		$this->assertNull($this->loader->loadEntry(entry: ['object_uuid' => '', 'object_id' => 0], rbac: true, multitenancy: true));
+		$scope = new SubjectReadScope(rbac: true, multitenancy: true);
+		$this->assertNull($this->loader->loadEntry(entry: ['object_uuid' => '', 'object_id' => 0], scope: $scope));
 	}//end testAnEntryWithoutIdentifierIsNotLookedUp()
 
 	/**
@@ -114,7 +119,8 @@ final class SubjectObjectLoaderScopeTest extends TestCase {
 			->with(42, $this->anything(), $this->anything(), $this->anything(), false, true)
 			->willReturn($object);
 
-		$this->assertSame($object, $this->loader->loadEntry(entry: ['object_uuid' => '', 'object_id' => 42], rbac: false, multitenancy: true));
+		$scope = new SubjectReadScope(rbac: false, multitenancy: true);
+		$this->assertSame($object, $this->loader->loadEntry(entry: ['object_uuid' => '', 'object_id' => 42], scope: $scope));
 	}//end testAnEntryWithoutUuidIsLoadedByIdWithTheRequestedScope()
 
 	/**
@@ -129,6 +135,7 @@ final class SubjectObjectLoaderScopeTest extends TestCase {
 			['identifier' => 'u-7', 'error' => 'not authorised']
 		);
 
-		$this->assertNull($this->loader->loadEntry(entry: ['object_uuid' => 'u-7', 'object_id' => 7], rbac: true, multitenancy: true));
+		$scope = new SubjectReadScope(rbac: true, multitenancy: true);
+		$this->assertNull($this->loader->loadEntry(entry: ['object_uuid' => 'u-7', 'object_id' => 7], scope: $scope));
 	}//end testAnUnauthorisedEntryIsNullAndLogged()
 }//end class

@@ -17,12 +17,14 @@ answer to its owner, its owning group, administrators and invited principals onl
 - **GIVEN** a record declaring the `private` scope, owned by `alice`
 - **WHEN** `alice` updates it
 - **THEN** the update succeeds
+- @e2e exclude a permission decision with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerDenyOverGrantChainTest::testAStrangerCannotUpdateAPrivateRecordItsOwnerCan (owner `alice`, in no group the schema names, may update her private record)
 
 #### Scenario: a stranger cannot edit a private record
 
 - **GIVEN** a record declaring the `private` scope, owned by `alice`
 - **WHEN** `mallory`, who is neither owner nor administrator nor invited, updates it
 - **THEN** the update is refused
+- @e2e exclude a permission decision with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerDenyOverGrantChainTest::testAStrangerCannotUpdateAPrivateRecordItsOwnerCan (`mallory`, whose group the schema gives `update`, is refused on the private record `alice` owns)
 
 ### Requirement: Ownership is derived from the authenticated actor and is never claimable (REQ-OWN-002)
 

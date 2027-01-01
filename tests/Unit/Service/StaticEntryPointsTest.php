@@ -20,15 +20,15 @@ use OCA\OpenRegister\Service\MdiIconRenderer;
 use OCA\OpenRegister\Service\MdiIconSvg;
 use OCA\OpenRegister\Service\WritePhase;
 use OCA\OpenRegister\Service\WritePhaseProbe;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Service\WritePhase
- * @covers \OCA\OpenRegister\Service\MdiIconSvg
- * @uses \OCA\OpenRegister\Service\WritePhaseProbe
- * @uses \OCA\OpenRegister\Service\MdiIconRenderer
- */
+#[CoversClass(\OCA\OpenRegister\Service\WritePhase::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MdiIconSvg::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MdiIconRenderer::class)]
 final class StaticEntryPointsTest extends TestCase {
 
 	/** @var array<string,mixed> The probe's static state before the test */

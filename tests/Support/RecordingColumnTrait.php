@@ -41,7 +41,7 @@ trait RecordingColumnTrait {
 			return new ServerShapedColumn(typeName: $typeName, length: $length, record: $record);
 		}
 
-		$column = $this->createMock(originalClassName: '\Doctrine\DBAL\Schema\Column');
+		$column = $this->createMock(type: '\Doctrine\DBAL\Schema\Column');
 		$column->method('getType')->willReturn(DBALType::getType(name: $typeName));
 		$column->method('getLength')->willReturn($length);
 		$setters = [

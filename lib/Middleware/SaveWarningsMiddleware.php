@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\AppFramework\Middleware;
  * save carries its warnings in the 422 body already, so a failed response
  * only clears the collector.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class SaveWarningsMiddleware extends Middleware {
 
@@ -55,7 +55,7 @@ class SaveWarningsMiddleware extends Middleware {
 	 *
 	 * @param SaveWarningsInterface $warnings The request's save warnings.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		private readonly SaveWarningsInterface $warnings,
@@ -71,7 +71,7 @@ class SaveWarningsMiddleware extends Middleware {
 	 *
 	 * @return Response The response.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterController().
 	 */
 	#[\Override]
@@ -81,17 +81,28 @@ class SaveWarningsMiddleware extends Middleware {
 			return $response;
 		}
 
-		$header = json_encode($warnings, JSON_UNESCAPED_SLASHES);
-		if (is_string($header) === true) {
-			$response->addHeader(self::HEADER, $header);
-		}
-
+		$this->intoHeader(response: $response, warnings: $warnings);
 		if ($response instanceof JSONResponse) {
 			$this->intoBody(response: $response, warnings: $warnings);
 		}
 
 		return $response;
 	}//end afterController()
+
+	/**
+	 * Put the warnings on the response as a JSON header.
+	 *
+	 * @param Response     $response The response.
+	 * @param array<mixed> $warnings The request's save warnings.
+	 *
+	 * @return void
+	 */
+	private function intoHeader(Response $response, array $warnings): void {
+		$header = json_encode($warnings, JSON_UNESCAPED_SLASHES);
+		if (is_string($header) === true) {
+			$response->addHeader(self::HEADER, $header);
+		}
+	}//end intoHeader()
 
 	/**
 	 * Add the warnings to a single-object body as `@self.warnings`.
@@ -101,7 +112,7 @@ class SaveWarningsMiddleware extends Middleware {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function intoBody(JSONResponse $response, array $warnings): void {
 		$data = $response->getData();

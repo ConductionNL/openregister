@@ -1,4 +1,4 @@
-/**
+/*!
  * Labels and the version check shared by the configuration card, the
  * configuration list and the import modal.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'

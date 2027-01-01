@@ -21,16 +21,18 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject\NestedHealTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\NestedHealTarget
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\NestedHealTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
 class NestedHealTargetTest extends TestCase {
 
 	/**
@@ -65,7 +67,7 @@ class NestedHealTargetTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSavedSchemaIsDepthZeroKeyedByRegisterAndSchema(): void {
-		$target = new NestedHealTarget(register: self::register(4), schema: self::schema(7));
+		$target = new NestedHealTarget(table: new RegisterSchema(register: self::register(4), schema: self::schema(7)));
 
 		$this->assertSame(0, $target->depth);
 		$this->assertSame('4_7', $target->key());
@@ -79,7 +81,8 @@ class NestedHealTargetTest extends TestCase {
 	public function testANestedStepIsOneLevelDeeper(): void {
 		$register = self::register(5);
 		$schema = self::schema(9);
-		$nested = (new NestedHealTarget(register: self::register(4), schema: self::schema(7), depth: 2))->nested(register: $register, schema: $schema);
+		$parent = new NestedHealTarget(table: new RegisterSchema(register: self::register(4), schema: self::schema(7)), depth: 2);
+		$nested = $parent->nested(register: $register, schema: $schema);
 
 		$this->assertSame($register, $nested->register);
 		$this->assertSame($schema, $nested->schema);

@@ -30,9 +30,8 @@ namespace OCA\OpenRegister\Service;
 
 use DateTime;
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SearchTrailRecorderInterface;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrailMapperInterface;
 use OCA\OpenRegister\Db\SearchTrailOutcome;
@@ -86,8 +85,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 * Sets retention period and self-clearing flag if provided.
 	 *
 	 * @param SearchTrailMapperInterface $searchTrailMapper Mapper for search trail database operations
-	 * @param RegisterMapperInterface $registerMapper Names the registers of the trails.
-	 * @param SchemaMapperInterface $schemaMapper Names the schemas of the trails.
+	 * @param RegisterSchemaCatalogInterface $catalog The register and schema mappers that name the trails' registers and schemas.
 	 * @param int|null $retentionDays Optional retention period in days (default: 365)
 	 * @param bool|null $selfClearing Optional flag to enable/disable self-clearing
 	 *                                (default: false, use cron jobs instead)
@@ -96,14 +94,13 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 */
 	public function __construct(
 		private readonly SearchTrailMapperInterface $searchTrailMapper,
-		RegisterMapperInterface $registerMapper,
-		SchemaMapperInterface $schemaMapper,
+		RegisterSchemaCatalogInterface $catalog,
 		?int $retentionDays = null,
 		?bool $selfClearing = null,
 	) {
 		$this->retentionDays = $retentionDays ?? $this->retentionDays;
 		$this->selfClearingEnabled = $selfClearing ?? $this->selfClearingEnabled;
-		$this->listing = new SearchTrailListing(searchTrailMapper: $searchTrailMapper, registerMapper: $registerMapper, schemaMapper: $schemaMapper);
+		$this->listing = new SearchTrailListing(searchTrailMapper: $searchTrailMapper, catalog: $catalog);
 		$this->reports = new SearchTrailReports(searchTrailMapper: $searchTrailMapper);
 	}//end __construct()
 

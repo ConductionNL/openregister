@@ -1,4 +1,4 @@
-/**
+/*!
  * AvgIndex — the case detail: picking the selected case, filtering by overdue,
  * the transitions offered, running a transition, recording a regulator
  * reference and reloading the case.

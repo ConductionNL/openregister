@@ -1,0 +1,14 @@
+{
+    "flowUuid": "string",
+    "version": "integer",
+    "status": "string",
+    "definitionHash": "string",
+    "owner": "string",
+    "organisation": "string",
+    "publishedAt": "datetime",
+    "publishedBy": "string",
+    "deprecatedAt": "datetime",
+    "semver": "string",
+    "semverSource": "string",
+    "created": "datetime"
+}

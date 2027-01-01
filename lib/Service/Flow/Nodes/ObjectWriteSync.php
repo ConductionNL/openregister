@@ -238,7 +238,7 @@ final class ObjectWriteSync {
 	 */
 	public function recordOf(ObjectWriteItem $item): array {
 		$outcomes = new FlowWriteOutcomes();
-		$record = $outcomes->record(outcome: $item->outcome, uuid: $item->uuid(), error: $item->error);
+		$record = $outcomes->withError(record: $outcomes->record(outcome: $item->outcome, uuid: $item->uuid()), error: $item->error);
 		if ($item->kept === true) {
 			$record = $outcomes->kept(record: $record);
 		}
@@ -261,13 +261,13 @@ final class ObjectWriteSync {
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 */
 	private function withOwner(array $record, ObjectWriteItem $item): array {
-		if ($item->owner !== null) {
-			$record['owner'] = $item->owner;
-			$record['ownerChanged'] = $item->ownerChanged;
+		if ($item->ownership->uid !== null) {
+			$record['owner'] = $item->ownership->uid;
+			$record['ownerChanged'] = $item->ownership->changed;
 		}
 
-		if ($item->ownerUnresolved !== null) {
-			$record['ownerUnresolved'] = $item->ownerUnresolved;
+		if ($item->ownership->unresolved !== null) {
+			$record['ownerUnresolved'] = $item->ownership->unresolved;
 		}
 
 		return $record;
@@ -325,7 +325,7 @@ final class ObjectWriteSync {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-step-report-keeps-the-reason-of-every-failed-write
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-step-report-keeps-the-reason-of-every-failed-write-req-frls-005
 	 */
 	private function reportFailures(FlowStepReport $handle): void {
 		if ($this->failures !== []) {

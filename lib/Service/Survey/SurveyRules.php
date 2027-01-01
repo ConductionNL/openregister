@@ -164,7 +164,7 @@ class SurveyRules {
 	 *
 	 * @spec openspec/specs/survey-object/spec.md
 	 */
-	public function refuseInvitation(InvitationVisit $visit): ?string {
+	public function refuseInvitation(InvitationVisit $visit): string|null {
 		$invitation = $visit->invitation;
 		$state = (string)($invitation['state'] ?? self::SENT);
 

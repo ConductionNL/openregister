@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers take positional args by convention.
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -190,8 +191,7 @@ class DbalObjectSourceProviderWriteGateGoldenTest extends TestCase {
 	private function updating(DbalObjectSourceProvider $provider, array $change, array $config): callable {
 		return fn () => $provider->update(
 			source: new SourcedTable(new RegisterSchema($this->register(), $this->schema()), $config),
-			id: $change[0],
-			data: $change[1]
+			update: new SourcedObjectUpdate(id: $change[0], data: $change[1])
 		);
 	}//end updating()
 

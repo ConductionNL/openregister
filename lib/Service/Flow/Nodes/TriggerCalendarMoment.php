@@ -41,7 +41,7 @@ use RuntimeException;
  * outside the calendar's working hours moves to the next opening. A date
  * without a time is midnight in the calendar's zone, or in UTC without one.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class TriggerCalendarMoment {
 
@@ -79,7 +79,7 @@ final class TriggerCalendarMoment {
 	 *
 	 * @throws \InvalidArgumentException When the offset is not an ISO 8601 duration.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function moment(mixed $value, string $offset, ?WorkingCalendar $calendar): ?DateTimeImmutable {
 		$date = self::date(value: $value, zone: self::zoneOf(calendar: $calendar));
@@ -87,12 +87,12 @@ final class TriggerCalendarMoment {
 			return null;
 		}
 
-		[$sign, $interval] = self::duration(offset: $offset);
+		$duration = self::duration(offset: $offset);
 		if ($calendar === null) {
-			return self::shiftedPlainly(date: $date, duration: [$sign, $interval]);
+			return self::shiftedPlainly(date: $date, duration: $duration);
 		}
 
-		return $this->counted(date: $date, sign: $sign, interval: $interval, calendar: $calendar);
+		return $this->counted(date: $date, offset: new WorkingOffset(duration: $duration, calendar: $calendar));
 	}//end moment()
 
 	/**
@@ -130,45 +130,50 @@ final class TriggerCalendarMoment {
 	/**
 	 * The offset counted in the calendar's working time, then moved to an opening.
 	 *
-	 * @param DateTimeImmutable $date     The date, in the calendar's zone.
-	 * @param integer           $sign     1 or -1.
-	 * @param DateInterval      $interval The unsigned offset.
-	 * @param WorkingCalendar   $calendar The calendar.
+	 * @param DateTimeImmutable $date   The date, in the calendar's zone.
+	 * @param WorkingOffset     $offset The signed offset and the calendar it is counted in.
 	 *
 	 * @return DateTimeImmutable The moment.
 	 */
-	private function counted(DateTimeImmutable $date, int $sign, DateInterval $interval, WorkingCalendar $calendar): DateTimeImmutable {
-		$months = new DateInterval(sprintf('P%dY%dM', $interval->y, $interval->m));
-		$moment = $date->add($months);
-		if ($sign < 0) {
-			$moment = $date->sub($months);
+	private function counted(DateTimeImmutable $date, WorkingOffset $offset): DateTimeImmutable {
+		$calendar = $offset->calendar;
+		$moment   = $date->add($offset->months());
+		if ($offset->sign < 0) {
+			$moment = $date->sub($offset->months());
 		}
 
-		if ($interval->d > 0) {
+		foreach (self::workingSteps(sign: $offset->sign, interval: $offset->interval) as [$value, $unit]) {
 			$moment = $this->calculator->add(
-				addition: new SlaAddition(
-					start: $moment,
-					value: (float)($sign * $interval->d),
-					unit: SlaCalculatorInterface::UNIT_BUSINESS_DAYS,
-					calendar: $calendar
-				)
-			);
-		}
-
-		$hours = (float) (($interval->h * 3600) + ($interval->i * 60) + $interval->s) / 3600.0;
-		if ($hours > 0) {
-			$moment = $this->calculator->add(
-				addition: new SlaAddition(
-					start: $moment,
-					value: ((float) $sign * $hours),
-					unit: SlaCalculatorInterface::UNIT_HOURS,
-					calendar: $calendar
-				)
+				addition: new SlaAddition(start: $moment, value: $value, unit: $unit, calendar: $calendar)
 			);
 		}
 
 		return self::opening(moment: $moment->setTimezone(new DateTimeZone($calendar->getTimezone())), calendar: $calendar);
 	}//end counted()
+
+	/**
+	 * The working-time parts of an offset: its days as business days, then its time as hours.
+	 *
+	 * A part that is zero is left out, so a calendar without hours never counts an empty step.
+	 *
+	 * @param integer      $sign     1 or -1.
+	 * @param DateInterval $interval The unsigned offset.
+	 *
+	 * @return list<array{0: float, 1: string}> The signed value and the calculator unit of each part.
+	 */
+	private static function workingSteps(int $sign, DateInterval $interval): array {
+		$steps = [];
+		if ($interval->d > 0) {
+			$steps[] = [(float)($sign * $interval->d), SlaCalculatorInterface::UNIT_BUSINESS_DAYS];
+		}
+
+		$hours = (float) (($interval->h * 3600) + ($interval->i * 60) + $interval->s) / 3600.0;
+		if ($hours > 0) {
+			$steps[] = [((float) $sign * $hours), SlaCalculatorInterface::UNIT_HOURS];
+		}
+
+		return $steps;
+	}//end workingSteps()
 
 	/**
 	 * The moment itself when it falls in working hours, else the next opening.

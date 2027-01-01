@@ -1,14 +1,13 @@
 /**
  * Per-leaf screenshot harness.
  *
- * Logs in to the OR dev container, navigates to the standalone
- * IntegrationsView (/integrations/:register/:schema/:objectId), then
+ * Logs in to the OR dev container, navigates to the object detail page
+ * (/objects/:register/:schema/:id), then
  * walks every advertised provider tab and writes one PNG per leaf
  * under docs/static/screenshots/integrations/{id}.png.
  *
- * Designed to bypass ObjectDetails.vue and its legacy sub-resource
- * plugin races — IntegrationsView mounts CnIntegrationTab in isolation
- * so the screenshot reflects only the registry-driven surface.
+ * The standalone integrations page this used to drive is gone; the detail
+ * page's integrations tab renders the same registry-driven widget.
  *
  * Run:
  *   NEXTCLOUD_URL=http://localhost:8080 npx playwright test \
@@ -22,7 +21,7 @@ import * as path from 'path'
 // page; what it could not say in executable code was WHICH page host it drove.
 // Importing the builder makes that binding load-bearing: change the manifest
 // route and this line changes with it.
-import { IntegrationsView } from './_page-routes.ts'
+import { ObjectDetail } from './_page-routes.ts'
 
 const REGISTER = '21'
 const SCHEMA = '166'
@@ -48,8 +47,8 @@ test.describe('Per-leaf screenshot harness', () => {
 		//    sets the session cookie on the first authenticated page hit.
 		await page.goto(
 			// HASH form — the router runs in hash mode (src/main.js); the
-			// path-form URL renders the dashboard instead of the integrations view.
-			`${baseURL}/index.php/apps/openregister${IntegrationsView(
+			// path-form URL renders the dashboard instead of the object.
+			`${baseURL}/index.php/apps/openregister/#${ObjectDetail(
 				REGISTER,
 				SCHEMA,
 				OBJECT_ID,

@@ -1,0 +1,109 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true
+            }
+        ],
+        "rule_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "schema_id": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        "register_id": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        "object_uuid": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        "channel": [
+            "string",
+            {
+                "notnull": true,
+                "length": 32
+            }
+        ],
+        "recipient": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "subject": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "status": [
+            "string",
+            {
+                "notnull": true,
+                "length": 32,
+                "default": "dispatched"
+            }
+        ],
+        "error_message": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "locale": [
+            "string",
+            {
+                "notnull": false,
+                "length": 16
+            }
+        ],
+        "dispatched_at": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "or_notif_hist_obj_idx": [
+            [
+                "object_uuid",
+                "dispatched_at"
+            ],
+            false
+        ],
+        "or_notif_hist_rule_idx": [
+            [
+                "rule_id",
+                "dispatched_at"
+            ],
+            false
+        ],
+        "or_notif_hist_recip_idx": [
+            [
+                "recipient",
+                "dispatched_at"
+            ],
+            false
+        ]
+    }
+}

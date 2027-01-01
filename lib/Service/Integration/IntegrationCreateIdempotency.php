@@ -78,28 +78,55 @@ class IntegrationCreateIdempotency {
 			return ['answer' => $create(), 'replayed' => false];
 		}
 
-		$store   = $this->store;
-		$scope   = $request->scope();
-		$binding = $store->bindingFor(subject: $this->subject(), payload: $request->payload);
+		$reservation = new IdempotencyReservation(
+			store: $this->store,
+			scope: $request->scope(),
+			key: $key,
+			binding: $this->store->bindingFor(subject: $this->subject(), payload: $request->payload)
+		);
+		return self::reserved(reservation: $reservation, create: $create);
+	}//end run()
 
-		if ($store->tryReserve(scope: $scope, key: $key) === false) {
+	/**
+	 * Reserve the key, answer the create, and release the key whatever happens.
+	 *
+	 * @param IdempotencyReservation   $reservation The key to reserve.
+	 * @param callable(): array<mixed> $create      Runs the create and returns its answer.
+	 *
+	 * @return array{answer: array<mixed>, replayed: bool} The answer, and whether it was a remembered one.
+	 *
+	 * @throws IdempotencyConflictException When the key is in use by a running create, another user or another payload.
+	 */
+	private static function reserved(IdempotencyReservation $reservation, callable $create): array {
+		if ($reservation->reserve() === false) {
 			throw new IdempotencyConflictException(message: 'A create with this Idempotency-Key is still running.');
 		}
 
 		try {
-			$remembered = $store->remembered(scope: $scope, key: $key, binding: $binding);
 			return self::answerOnce(
-				remembered: $remembered,
-				create: static function () use ($store, $scope, $key, $binding, $create): array {
-					$answer = $create();
-					$store->remember(scope: $scope, key: $key, binding: $binding, answer: $answer);
-					return $answer;
-				}
+				remembered: $reservation->remembered(),
+				create: self::remembering(reservation: $reservation, create: $create)
 			);
 		} finally {
-			$store->release(scope: $scope, key: $key);
+			$reservation->release();
 		}
-	}//end run()
+	}//end reserved()
+
+	/**
+	 * The create, wrapped so its answer is remembered under the reserved key.
+	 *
+	 * @param IdempotencyReservation   $reservation The reserved key that remembers the answer.
+	 * @param callable(): array<mixed> $create      Runs the create and returns its answer.
+	 *
+	 * @return callable(): array<mixed> The remembering create.
+	 */
+	private static function remembering(IdempotencyReservation $reservation, callable $create): callable {
+		return static function () use ($reservation, $create): array {
+			$answer = $create();
+			$reservation->remember(answer: $answer);
+			return $answer;
+		};
+	}//end remembering()
 
 	/**
 	 * The remembered answer of a reserved key, or the answer of a fresh create, remembered.

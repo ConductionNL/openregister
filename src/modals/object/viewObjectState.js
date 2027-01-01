@@ -1,4 +1,4 @@
-/**
+/*!
  * The initial state of the ViewObject modal, grouped by what each part of the
  * modal keeps. Every call returns fresh objects so no two modals share state.
  *

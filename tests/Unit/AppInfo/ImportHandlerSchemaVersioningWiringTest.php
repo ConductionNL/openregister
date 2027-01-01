@@ -31,9 +31,10 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServiceFactories;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
+use OCA\OpenRegister\Service\Configuration\ImportHandlerBuildRun;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -48,7 +49,7 @@ use RuntimeException;
 class ImportHandlerSchemaVersioningWiringTest extends TestCase {
 
 	/**
-	 * The optional import services include the schema versioning service.
+	 * The optional import services include the schema versioning, through its Kernel contract.
 	 *
 	 * @return void
 	 */
@@ -72,11 +73,11 @@ class ImportHandlerSchemaVersioningWiringTest extends TestCase {
 			)
 		);
 
-		$versioning = $this->createMock(SchemaVersioningService::class);
+		$versioning = $this->createMock(SchemaEvolutionInterface::class);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($versioning): object {
-				if ($id === SchemaVersioningService::class) {
+				if ($id === SchemaEvolutionInterface::class) {
 					return $versioning;
 				}
 
@@ -87,8 +88,7 @@ class ImportHandlerSchemaVersioningWiringTest extends TestCase {
 		(new ReflectionMethod(ConfigurationServiceFactories::class, 'attachOptionalImportServices'))->invoke(
 			null,
 			$handler,
-			$container,
-			$this->createMock(LoggerInterface::class)
+			new ImportHandlerBuildRun(container: $container, logger: $this->createMock(LoggerInterface::class))
 		);
 
 		$this->assertSame($versioning, (new ReflectionProperty(ImportHandler::class, 'schemaVersioning'))->getValue($handler));
@@ -136,8 +136,7 @@ class ImportHandlerSchemaVersioningWiringTest extends TestCase {
 		(new ReflectionMethod(ConfigurationServiceFactories::class, 'attachOptionalImportServices'))->invoke(
 			null,
 			$handler,
-			$container,
-			$this->createMock(LoggerInterface::class)
+			new ImportHandlerBuildRun(container: $container, logger: $this->createMock(LoggerInterface::class))
 		);
 
 		$this->assertSame($seeder, (new ReflectionProperty(ImportHandler::class, 'selectionListSeeder'))->getValue($handler));

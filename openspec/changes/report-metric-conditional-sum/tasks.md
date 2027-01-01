@@ -1,0 +1,4 @@
+- [x] Write the OpenSpec change against `rapportage-bi-export` with these scenarios
+- [x] Parse `SUM|AVG|MIN|MAX(field, condition)` in the safe expression parser (already on main, 205fa2f4b)
+- [x] Answer it for plain and relation-path sections (relation-path tests added)
+- [x] Unit tests for every scenario

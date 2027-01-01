@@ -1,4 +1,4 @@
-/**
+/*!
  * The join-organisation modal's two pickers: the debounced organisation and
  * user searches, and clearing a pre-selection's transfer data once it is used.
  * Runs on the options object against a synthetic `this`.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import JoinOrganisation from './JoinOrganisation.vue'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))

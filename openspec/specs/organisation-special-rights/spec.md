@@ -112,6 +112,7 @@ whose stored block still carries them MUST load and be served unchanged.
 - **GIVEN** an organisation whose stored block holds `object_publish: ["*"]` and `dashboard_view: ["*"]`
 - **WHEN** it is loaded, and a member saves it with those keys left out
 - **THEN** it loads, the save is not refused, and `llm_use` is answered as before
+- @e2e exclude a stored block written before the retirement cannot be made from the current screens; covered by OrganisationSpecialRightsUseTest::testAnOrganisationSavedBeforeTheRetirementLoadsAndAnswersLlmUseAsBefore (loads, `llm_use` as before) and OrganisationSpecialRightsEditTest, whose stored block keeps both retired keys (a member's save is not refused for them)
 
 ### Requirement: Search does not need llm_use (REQ-OSR-007)
 

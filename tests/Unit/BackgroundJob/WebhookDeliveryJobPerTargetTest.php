@@ -28,7 +28,9 @@ use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,12 +38,11 @@ use ReflectionMethod;
 
 /**
  * Where a queued delivery goes.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\WebhookDeliveryJob
- * @uses   \OCA\OpenRegister\Db\Webhook
- * @uses   \OCA\OpenRegister\Service\WebhookDelivery
- * @uses   \OCA\OpenRegister\Service\WebhookEvent
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\WebhookDeliveryJob::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookEvent::class)]
 class WebhookDeliveryJobPerTargetTest extends TestCase {
 
 	/**

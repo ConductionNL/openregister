@@ -42,7 +42,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\OwnerTarget;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordOwnerAssignmentInterface;
 use OCP\IL10N;
-use OCP\IUserManager;
 use RuntimeException;
 
 /**
@@ -62,9 +61,9 @@ final class ObjectWriteOwner {
 	/**
 	 * Tells an account from a name nobody answers to.
 	 *
-	 * @var IUserManager
+	 * @var ObjectWritePlatform
 	 */
-	private readonly IUserManager $userManager;
+	private readonly ObjectWritePlatform $platform;
 
 	/**
 	 * Decides who may assign, and moves an existing object; null where the instance has none.
@@ -87,9 +86,9 @@ final class ObjectWriteOwner {
 	 * @param IL10N               $l10n     Translations.
 	 */
 	public function __construct(ObjectWritePlatform $platform, private readonly IL10N $l10n) {
-		$this->userManager = $platform->userManager;
-		$this->ownership   = $platform->ownership;
-		$this->port        = new ObjectWriteOwnerPort();
+		$this->platform  = $platform;
+		$this->ownership = $platform->checks->ownership;
+		$this->port      = new ObjectWriteOwnerPort();
 	}//end __construct()
 
 	/**
@@ -151,14 +150,14 @@ final class ObjectWriteOwner {
 		$tried = [];
 		foreach ((array)$plan->config[self::CONFIG_KEY] as $template) {
 			$tried[] = $this->uidOf(template: $template, json: $item->json);
-			$item->owner = $this->accountOf(uid: end($tried));
-			if ($item->owner !== null) {
+			$item->ownership->uid = $this->accountOf(uid: end($tried));
+			if ($item->ownership->uid !== null) {
 				$this->settle(plan: $plan, item: $item);
 				return;
 			}
 		}
 
-		$item->ownerUnresolved = self::firstNamed(tried: $tried);
+		$item->ownership->unresolved = self::firstNamed(tried: $tried);
 	}//end resolve()
 
 	/**
@@ -190,8 +189,8 @@ final class ObjectWriteOwner {
 	 */
 	private function settle(ObjectWritePlan $plan, ObjectWriteItem $item): void {
 		$stored = $item->matched?->getOwner();
-		$item->ownerChanged = ($item->matched !== null && $stored !== $item->owner);
-		$item->ownerFromRunIdentity = ($stored === $plan->owner->getUID());
+		$item->ownership->changed = ($item->matched !== null && $stored !== $item->ownership->uid);
+		$item->ownership->fromRunIdentity = ($stored === $plan->owner->getUID());
 
 		$object = $this->objectToAssign(plan: $plan, item: $item);
 		if ($object !== null && $this->ownership?->mayAssignOwner(target: $this->target(plan: $plan, object: $object)) === false) {
@@ -212,7 +211,7 @@ final class ObjectWriteOwner {
 			return $this->objectToCreate(plan: $plan, item: $item);
 		}
 
-		if ($item->ownerChanged === false) {
+		if ($item->ownership->changed === false) {
 			return null;
 		}
 
@@ -228,7 +227,7 @@ final class ObjectWriteOwner {
 	 * @return ObjectEntity|null The object, or null.
 	 */
 	private function objectToCreate(ObjectWritePlan $plan, ObjectWriteItem $item): ?ObjectEntity {
-		if ($item->owner === $plan->owner->getUID()) {
+		if ($item->ownership->uid === $plan->owner->getUID()) {
 			return null;
 		}
 
@@ -309,7 +308,7 @@ final class ObjectWriteOwner {
 			return null;
 		}
 
-		return $this->userManager->get($uid)?->getUID();
+		return $this->platform->accountOf(uid: $uid);
 	}//end accountOf()
 
 	/**
@@ -325,12 +324,12 @@ final class ObjectWriteOwner {
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 */
 	public function apply(OwnerTarget $target, ObjectWriteItem $item): ObjectEntity {
-		$item->ownerChanged = false;
-		if ($item->owner === null || $this->ownership === null || $target->object->getOwner() === $item->owner) {
+		$item->ownership->changed = false;
+		if ($item->ownership->uid === null || $this->ownership === null || $target->object->getOwner() === $item->ownership->uid) {
 			return $target->object;
 		}
 
-		$item->ownerChanged = $this->ownership->assignOwner(
+		$item->ownership->changed = $this->ownership->assignOwner(
 			target: $target,
 			handoff: $this->port->handoff(item: $item)
 		);

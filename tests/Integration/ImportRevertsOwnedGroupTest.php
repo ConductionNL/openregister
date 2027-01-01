@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-rights-administration-hardening/tasks.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Symfony\Component\Uid\Uuid;
  * rights back (REQ-RAH-003): update returns, the added delete is removed,
  * and a group the configuration does not declare keeps what it was given.
  *
- * @spec openspec/changes/archive/2026-12-05-rights-administration-hardening/tasks.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class ImportRevertsOwnedGroupTest extends TestCase {
 
@@ -121,7 +121,7 @@ class ImportRevertsOwnedGroupTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-rights-administration-hardening/tasks.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testASecondImportRevertsATamperedOwnedGroup(): void {
 		$app           = $this->app();

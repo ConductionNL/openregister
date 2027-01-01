@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand;
+use OCA\OpenRegister\Command\LeafOrganisationStores;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Service\ObjectService;
@@ -39,10 +40,7 @@ final class AdoptLeafOrganisationsCommandCharacterisationTest extends TestCase {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('searchObjectsBySlug')->willReturn($rows);
 
-		return new AdoptLeafOrganisationsCommand(
-			organisationMapper: $mapper,
-			objectService: $objectService,
-			logger: $this->createMock(LoggerInterface::class)
+		return new AdoptLeafOrganisationsCommand(stores: new LeafOrganisationStores(organisationMapper: $mapper, objectService: $objectService), logger: $this->createMock(LoggerInterface::class)
 		);
 
 	}//end command()

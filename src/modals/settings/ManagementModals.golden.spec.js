@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the file and object vectorization settings modals: the
  * rendered DOM in each of their states, and what loading and saving the
  * settings read, send, show and emit.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { flushPromises, mount } from '@vue/test-utils'

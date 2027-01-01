@@ -26,6 +26,8 @@ use OCA\OpenRegister\Command\MagicTableTarget;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Organisation\OrganisationlessRowAdoption;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
@@ -33,14 +35,13 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The command over three tables: one with nothing to adopt, one with an organisation to give, one without.
- *
- * @covers \OCA\OpenRegister\Command\AdoptOrganisationlessRowsCommand
- * @uses \OCA\OpenRegister\Command\MagicTableCommand
- * @uses \OCA\OpenRegister\Command\MagicTableRun
- * @uses \OCA\OpenRegister\Command\MagicTableTarget
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Command\AdoptOrganisationlessRowsCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Command\MagicTableCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Command\MagicTableRun::class)]
+#[UsesClass(\OCA\OpenRegister\Command\MagicTableTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class AdoptOrganisationlessRowsCommandTest extends TestCase {
 
 	/**

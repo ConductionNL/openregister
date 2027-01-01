@@ -47,6 +47,7 @@ stay append-only.
 - **GIVEN** a draft set where one value would fail validation
 - **WHEN** it is deployed
 - **THEN** nothing is applied and the refusing value is named
+- @e2e exclude a deployment refusal with no screen of its own; asserted by phpunit:Service\ConfigurationDeployment\DeploymentServiceTest::testASetHoldingOneRefusingValueWritesNothingAtAll (the store is never written, the refusal names `llm` and reports 0 applied)
 
 ### Requirement: The instance explains its effective configuration (REQ-CAD-003)
 

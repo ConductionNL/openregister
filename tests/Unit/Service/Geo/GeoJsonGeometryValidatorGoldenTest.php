@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Geo;
 
 use OCA\OpenRegister\Service\Geo\GeoJsonGeometryValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -29,9 +30,8 @@ use PHPUnit\Framework\TestCase;
  * Each case validates one value for one geo type, or reads the geo type a
  * property declares, and records the exact result. Compared with
  * fixtures/geo-json-geometry-validator-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\Geo\GeoJsonGeometryValidator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Geo\GeoJsonGeometryValidator::class)]
 class GeoJsonGeometryValidatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/geo-json-geometry-validator-golden.json';
 
