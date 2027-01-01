@@ -2,6 +2,8 @@
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
 ConductionNL/decidiq#3657  # MT meeting 4 Jan (Ruben 1 Jan): standing agenda per series, review first
 ConductionNL/decidiq#3682  # MT meeting 4 Jan (Ruben 1 Jan): portal answerWrittenRound, fix incoming, re-review
+ConductionNL/nextcloud-vue#3986  # MT meeting 4 Jan: CnDeleteDialog sentence prop, unblocks decidiq#3647
+ConductionNL/launchpad#5382  # MT meeting 4 Jan: Launchpad reference provider (story #5368; Newman/Playwright tests still to add)
 ConductionNL/openregister#23592  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/humaniq#2263  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/buildiq#2963  # dependabot @nextcloud/l10n 3.4.1->4.0.0
@@ -40,3 +42,4 @@ ConductionNL/pipelinq#5291  # dependabot (Ruben 30 Dec: Dependabot PRs ride alon
 ConductionNL/keepiq#2133  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/versioniq#986  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/hydra#791  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
+ConductionNL/nextcloud-vue#3987  # next-step card re-reads on cn:page:refresh (decidiq#3739 follows; not needed for 4 Jan)
