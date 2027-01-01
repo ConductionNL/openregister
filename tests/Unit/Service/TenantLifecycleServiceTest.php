@@ -182,6 +182,13 @@ class TenantLifecycleServiceTest extends TestCase {
 		$this->assertContains('alice', $result->getUsers());
 	}
 
+	/**
+	 * Deprovisioning an active organisation sets the deprovisioning status and its timestamp.
+	 *
+	 * @spec openspec/specs/tenant-lifecycle/spec.md#scenario-organisation-deprovisioning-initiates-graceful-teardown
+	 *
+	 * @return void
+	 */
 	public function testDeprovisionSetsStatusAndTimestamp(): void {
 		$org = new Organisation();
 		$org->setStatus('active');
