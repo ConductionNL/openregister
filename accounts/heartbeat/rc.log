@@ -2690,3 +2690,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T23:04:16Z rc-5 end ConductionNL/learniq#4631 library bumped to dev.96, change merged, progress comment with endpoint plan; claim kept
 2027-01-01T23:04:16Z rc-5 run-end 22m reason:other: stopped early, ended after one slice of learniq#4631 (page needs a backend endpoint and a publish widget) stories:ConductionNL/learniq#4631
 2027-01-01T23:10:49Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T23:53:31Z rc-7 end ConductionNL/openregister#23621 part 1 PR openregister#24385 gates 16 and 122 fixed (d25f25c8c), hold removed; part 2 branch merged and gate-clean at f0ddab82c; reviews learniq#4685 #4678 hermiq#3296 decidiq#3682 approved, learniq#4679 changes (sass 2 peer conflict)
+- 2027-01-01T23:53:31Z rc-7 run-end 43m reason:other: time used, openregister#23621 claimed for the next rc run (open part 2 PR) stories:ConductionNL/openregister#23621
