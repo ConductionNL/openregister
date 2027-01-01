@@ -2303,3 +2303,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T23:26:27Z cb-4 run-end 27m reason:other: stopped short of 45m, remaining time not used; context kept for next run stories:ConductionNL/decidiq#3660
 2026-12-31T23:21:03Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T23:27:07Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T00:05:34Z cb-8 end ConductionNL/openregister#23372 opened (HMAC broker fixture under PHPUnit 13, ready, under epic #23040)
+- 2027-01-01T00:05:34Z cb-8 run-end 41m reason:other: time used; 11 reviews posted (openregister 23350 23353 23358 23359 23360 23371 approved, 22092 22118 conflicts fixed; shillinq 5425; learniq 4581 4583 4584 approved), 23365 merged mid-review, story openregister#23372 opened stories:ConductionNL/openregister#23372
