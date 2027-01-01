@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-01T04:23:26Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-01T04:53:38Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
 ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
-ConductionNL/keepiq#3235	9c7e9523f304d7aa36a487cf734f04746c27a984	-	2026-12-31	main<-feature/2445/rotation-note-warning	feat(portal): the rotation form says not to name a password or key	review
-ConductionNL/dossiq#11162	2f8332f2b9265830db43e20a65f8bed666473c2b	-	2026-12-31	main<-feature/10919/new-case-deep-link	feat(cases): a link opens the New case dialog with the case type it names	conflict
+ConductionNL/integriq#6245	905a1c9eec829efb2b419c13f36ce6a906cdf4bf	-	2027-01-01	feature/test-coverage<-feature/5159/cov-integriq-a-m-egress-residency-policy	test(residency): EgressResidencyPolicy (A to M coverage slice)	review
+ConductionNL/integriq#6246	ed8bb332781b36f4fed0d5f79bcb63f6aafbd19a	-	2027-01-01	feature/test-coverage<-feature/5159/cov-integriq-a-m-endpoint-reference-translator	test(configuration): EndpointReferenceTranslator (A to M coverage slice)	review
