@@ -45,8 +45,8 @@ final class ConfigurationSettingsHandlerPhotosTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheGpsSwitchIsReadOffByDefault(): void {
-		$this->assertFalse($this->handler(stored: [])->getSettings()['photos']['stripGps']);
-		$this->assertTrue($this->handler(stored: [PhotoExifCache::STRIP_GPS_KEY => true])->getSettings()['photos']['stripGps']);
+		$this->assertFalse(condition: $this->handler(stored: [])->getSettings()['photos']['stripGps']);
+		$this->assertTrue(condition: $this->handler(stored: [PhotoExifCache::STRIP_GPS_KEY => true])->getSettings()['photos']['stripGps']);
 	}//end testTheGpsSwitchIsReadOffByDefault()
 
 	/**
@@ -60,7 +60,7 @@ final class ConfigurationSettingsHandlerPhotosTest extends TestCase {
 
 		$this->stored = [];
 		$this->handler(stored: [])->updateSettings(['photos' => []]);
-		$this->assertArrayNotHasKey(PhotoExifCache::STRIP_GPS_KEY, $this->stored);
+		$this->assertArrayNotHasKey(key: PhotoExifCache::STRIP_GPS_KEY, array: $this->stored);
 	}//end testASaveStoresTheSwitchOnlyWhenNamed()
 
 	/**
@@ -69,15 +69,15 @@ final class ConfigurationSettingsHandlerPhotosTest extends TestCase {
 	 * @return void
 	 */
 	public function testTurningTheSwitchOnQueuesTheGpsSweep(): void {
-		$jobs = $this->createMock(IJobList::class);
+		$jobs = $this->createMock(type: IJobList::class);
 		$jobs->expects($this->once())->method('add')->with(PhotoGpsSweepJob::class);
 		$this->handler(stored: [], jobs: $jobs)->updateSettings(['photos' => ['stripGps' => true]]);
 
-		$again = $this->createMock(IJobList::class);
+		$again = $this->createMock(type: IJobList::class);
 		$again->expects($this->never())->method('add');
 		$this->handler(stored: [PhotoExifCache::STRIP_GPS_KEY => true], jobs: $again)->updateSettings(['photos' => ['stripGps' => true]]);
 		$this->handler(stored: [PhotoExifCache::STRIP_GPS_KEY => true], jobs: $again)->updateSettings(['photos' => ['stripGps' => false]]);
-		$this->assertFalse($this->stored[PhotoExifCache::STRIP_GPS_KEY]);
+		$this->assertFalse(condition: $this->stored[PhotoExifCache::STRIP_GPS_KEY]);
 	}//end testTurningTheSwitchOnQueuesTheGpsSweep()
 
 	/**
@@ -86,12 +86,12 @@ final class ConfigurationSettingsHandlerPhotosTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyValueLeavesTheSwitchAlone(): void {
-		$jobs = $this->createMock(IJobList::class);
+		$jobs = $this->createMock(type: IJobList::class);
 		$jobs->expects($this->never())->method('add');
 		foreach (['', 'maybe', null] as $value) {
 			$this->stored = [];
 			$this->handler(stored: [PhotoExifCache::STRIP_GPS_KEY => true], jobs: $jobs)->updateSettings(['photos' => ['stripGps' => $value]]);
-			$this->assertArrayNotHasKey(PhotoExifCache::STRIP_GPS_KEY, $this->stored);
+			$this->assertArrayNotHasKey(key: PhotoExifCache::STRIP_GPS_KEY, array: $this->stored);
 		}
 	}//end testAnEmptyValueLeavesTheSwitchAlone()
 
@@ -111,7 +111,7 @@ final class ConfigurationSettingsHandlerPhotosTest extends TestCase {
 		foreach (['maybe', ['on'], 2] as $notABoolean) {
 			$this->stored = [];
 			$this->handler(stored: [])->updateSettings(['photos' => ['stripGps' => $notABoolean]]);
-			$this->assertArrayNotHasKey(PhotoExifCache::STRIP_GPS_KEY, $this->stored);
+			$this->assertArrayNotHasKey(key: PhotoExifCache::STRIP_GPS_KEY, array: $this->stored);
 		}
 	}//end testTheSwitchIsReadAsABoolean()
 
@@ -124,7 +124,7 @@ final class ConfigurationSettingsHandlerPhotosTest extends TestCase {
 	 * @return ConfigurationSettingsHandler
 	 */
 	private function handler(array $stored, ?IJobList $jobs = null): ConfigurationSettingsHandler {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => ($default === '' ? '{}' : $default));
 		$appConfig->method('getValueInt')->willReturnCallback(static fn (string $app, string $key, int $default = 0): int => $default);
 		$appConfig->method('getValueBool')->willReturnCallback(static fn (string $app, string $key, bool $default = false): bool => ($stored[$key] ?? $default));
@@ -134,17 +134,17 @@ final class ConfigurationSettingsHandlerPhotosTest extends TestCase {
 				return true;
 			}
 		);
-		$organisations = $this->createMock(TenancyInterface::class);
+		$organisations = $this->createMock(type: TenancyInterface::class);
 		$organisations->method('organisationNames')->willReturn([]);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('search')->willReturn([]);
-		$users = $this->createMock(IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('search')->willReturn([]);
 
 		return new ConfigurationSettingsHandler(
-			$appConfig,
-			new SettingsDirectory($groups, $users, $organisations),
-			new ConfigurationSettingsSupport($this->createMock(LoggerInterface::class), $this->createMock(IAppManager::class), null, null, $jobs)
+			appConfig: $appConfig,
+			directory: new SettingsDirectory(groupManager: $groups, userManager: $users, tenancy: $organisations),
+			support: new ConfigurationSettingsSupport(logger: $this->createMock(type: LoggerInterface::class), appManager: $this->createMock(type: IAppManager::class), jobList: $jobs)
 		);
 	}//end handler()
 }//end class

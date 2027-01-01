@@ -62,6 +62,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileActionRefusal::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\UploadDeclarationReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\UploadSettingsValues::class)]
 class ChunkedUploadServiceTest extends TestCase {
 
 	/**

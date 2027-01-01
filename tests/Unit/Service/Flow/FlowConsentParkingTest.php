@@ -102,7 +102,7 @@ class FlowConsentParkingTest extends TestCase {
 			$delegation->method('verdictFor')->willReturn($verdict);
 		}
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->once())->method('get')->with(DelegationVerdictsInterface::class)->willReturn($delegation);
 
 		return FlowConsentParking::resolved(runs: $mapper, container: $container, logger: new NullLogger());

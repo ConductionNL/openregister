@@ -12,12 +12,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline;
 
 use OCA\OpenRegister\Service\ShippedBaseline\PendingConflictRecord;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\PendingConflictRecord
- * @uses   \OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition
- */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\PendingConflictRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition::class)]
 final class PendingConflictRecordTest extends TestCase {
 
 	/**

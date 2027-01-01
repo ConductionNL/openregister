@@ -28,12 +28,11 @@ use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\PropertyRbacCaller;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\PropertyRbacCaller
- */
+#[CoversClass(\OCA\OpenRegister\Service\PropertyRbacCaller::class)]
 final class PropertyRbacCallerTest extends TestCase {
 
 	private PropertyRbacCaller $caller;

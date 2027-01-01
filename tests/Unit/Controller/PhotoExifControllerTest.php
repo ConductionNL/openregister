@@ -31,7 +31,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 
 /**
- * PhotoExifController::exif().
+ * PhotoExifController::exif() and ::files().
  */
 #[CoversClass(PhotoExifController::class)]
 #[UsesClass(PhotoExifControllerServices::class)]
@@ -106,5 +106,41 @@ class PhotoExifControllerTest extends LinkedSourceGoldenTestCase {
 		$this->givenObjectNeverResolved();
 
 		$this->assertResponse(501, ['error' => 'NC Photos app is not installed', 'code' => 'APP_NOT_AVAILABLE'], $this->controller->exif());
+	}
+	public function testALinkedAlbumListsItsPhotos(): void {
+		$this->links->method('isPhotosAvailable')->willReturn(true);
+		$this->givenObject();
+		$photos = [
+			['fileId' => 41, 'name' => 'a.jpg', 'mimetype' => 'image/jpeg', 'previewUrl' => '/core/preview?fileId=41'],
+			['fileId' => 42, 'name' => 'b.jpg', 'mimetype' => 'image/jpeg', 'previewUrl' => '/core/preview?fileId=42'],
+			['fileId' => 43, 'name' => 'c.png', 'mimetype' => 'image/png', 'previewUrl' => '/core/preview?fileId=43'],
+		];
+		$this->photoFiles->expects($this->once())->method('listIn')->with('abc-123', 7)->willReturn($photos);
+
+		$this->assertResponse(200, ['results' => $photos], $this->controller->files());
+	}
+
+	public function testAnAlbumNotLinkedToTheObjectIsNotFound(): void {
+		$this->links->method('isPhotosAvailable')->willReturn(true);
+		$this->givenObject();
+		$this->photoFiles->method('listIn')->willReturn(null);
+
+		$this->assertResponse(404, ['error' => 'Album not found'], $this->controller->files());
+	}
+
+	public function testTheAlbumOfAnUnreadableObjectIsNotListed(): void {
+		$this->links->method('isPhotosAvailable')->willReturn(true);
+		$this->givenNoObject();
+		$this->photoFiles->expects($this->never())->method('listIn');
+
+		$this->assertNotFound($this->controller->files());
+	}
+
+	public function testWithoutPhotosTheListAnswers501(): void {
+		$this->links->method('isPhotosAvailable')->willReturn(false);
+		$this->givenObjectNeverResolved();
+		$this->photoFiles->expects($this->never())->method('listIn');
+
+		$this->assertResponse(501, ['error' => 'NC Photos app is not installed', 'code' => 'APP_NOT_AVAILABLE'], $this->controller->files());
 	}
 }//end class

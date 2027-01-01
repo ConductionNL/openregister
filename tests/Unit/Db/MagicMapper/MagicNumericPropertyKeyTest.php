@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\MagicMapper\SearchLeafScope;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -42,7 +43,7 @@ use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
 use ReflectionProperty;
 
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
-#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn::class)]
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectReferenceShape::class)]

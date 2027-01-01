@@ -58,6 +58,11 @@ use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\UserGroupServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\EffectivePreferenceListing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceKeys::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceLayerStack::class)]
 class A26NotificationPreferenceServiceGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/a26-notification-preference-service-golden.json';

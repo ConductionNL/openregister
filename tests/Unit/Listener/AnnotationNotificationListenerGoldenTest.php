@@ -60,6 +60,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionMove::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Notification\UpdatedDataChanges::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 class AnnotationNotificationListenerGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/Golden/annotation-notification-listener.json';

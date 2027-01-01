@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Db\ProcessingPurpose;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 
 /**
  * The methods of PurposeRegistry that callers outside its component use.
@@ -36,9 +36,9 @@ interface PurposeRegistryInterface {
 	 *
 	 * @param ProcessingPurpose $purpose The purpose to resolve.
 	 *
-	 * @return Verwerkingsactiviteit|null The activity, or null when the purpose is unbound.
+	 * @return ProcessingActivity|null The activity, or null when the purpose is unbound.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	public function boundActivity(ProcessingPurpose $purpose): ?Verwerkingsactiviteit;
+	public function boundActivity(ProcessingPurpose $purpose): ?ProcessingActivity;
 }//end interface

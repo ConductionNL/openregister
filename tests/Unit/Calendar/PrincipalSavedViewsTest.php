@@ -25,12 +25,11 @@ use OCA\OpenRegister\Calendar\PrincipalSavedViews;
 use OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Calendar\PrincipalSavedViews
- */
+#[CoversClass(\OCA\OpenRegister\Calendar\PrincipalSavedViews::class)]
 final class PrincipalSavedViewsTest extends TestCase {
 
 	/**
@@ -39,11 +38,11 @@ final class PrincipalSavedViewsTest extends TestCase {
 	 * @return void
 	 */
 	public function testListsTheOwnedViewsAsThePrincipal(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('alice');
 
 		$inScope = false;
-		$scope   = $this->createMock(originalClassName: NamedUserScopeInterface::class);
+		$scope   = $this->createMock(type: NamedUserScopeInterface::class);
 		$scope->expects($this->once())->method('run')->with($user)->willReturnCallback(
 			static function (IUser $as, callable $work) use (&$inScope): mixed {
 				$inScope = true;
@@ -53,7 +52,7 @@ final class PrincipalSavedViewsTest extends TestCase {
 			}
 		);
 
-		$views = $this->createMock(originalClassName: SavedViewsInterface::class);
+		$views = $this->createMock(type: SavedViewsInterface::class);
 		$views->expects($this->once())->method('ownedBy')->with('alice')->willReturnCallback(
 			function () use (&$inScope): array {
 				$this->assertTrue(condition: $inScope, message: 'the views are listed inside the principal scope');
@@ -70,11 +69,11 @@ final class PrincipalSavedViewsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingListingIsThrown(): void {
-		$scope = $this->createMock(originalClassName: NamedUserScopeInterface::class);
+		$scope = $this->createMock(type: NamedUserScopeInterface::class);
 		$scope->method('run')->willThrowException(new RuntimeException('search down'));
 
 		$this->expectException(exception: RuntimeException::class);
-		(new PrincipalSavedViews(userScope: $scope, views: $this->createMock(originalClassName: SavedViewsInterface::class)))
-			->ownedBy(user: $this->createMock(originalClassName: IUser::class));
+		(new PrincipalSavedViews(userScope: $scope, views: $this->createMock(type: SavedViewsInterface::class)))
+			->ownedBy(user: $this->createMock(type: IUser::class));
 	}//end testAFailingListingIsThrown()
 }//end class

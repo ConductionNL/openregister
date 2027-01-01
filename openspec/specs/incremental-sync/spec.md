@@ -87,6 +87,7 @@ with HTTP 400.
 - **GIVEN** a destroyed object in an organisation the caller cannot read
 - **WHEN** the caller requests destroyed tombstones since before the destruction
 - **THEN** no tombstone for that object is returned
+- @e2e exclude API-only behaviour with no screen of its own; asserted by phpunit:Controller\DeletedControllerSyncFilterTest::testDestroyedTombstonesFollowTheBinRowsWithinTheCallersOwnRecords (a non-admin asks with its own user as actor, and a destruction the authorizer does not admit, another user's, yields no tombstone)
 
 #### Scenario: an unbounded destroyed scan is refused
 

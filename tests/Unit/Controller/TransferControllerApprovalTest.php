@@ -56,9 +56,9 @@ class TransferControllerApprovalTest extends TestCase {
 	private TransferListService&MockObject $listService;
 
 	protected function setUp(): void {
-		$this->records = $this->createMock(originalClassName: TransferRecordService::class);
-		$this->jobList = $this->createMock(originalClassName: IJobList::class);
-		$this->listService = $this->createMock(originalClassName: TransferListService::class);
+		$this->records = $this->createMock(type: TransferRecordService::class);
+		$this->jobList = $this->createMock(type: IJobList::class);
+		$this->listService = $this->createMock(type: TransferListService::class);
 	}//end setUp()
 
 	/**
@@ -70,10 +70,10 @@ class TransferControllerApprovalTest extends TestCase {
 	 * @return TransferController
 	 */
 	private function controllerFor(?string $uid, ?IGroupManager $groups): TransferController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -81,10 +81,10 @@ class TransferControllerApprovalTest extends TestCase {
 
 		return TransferControllerFactory::create(
 			'openregister',
-			$this->createMock(originalClassName: IRequest::class),
+			$this->createMock(type: IRequest::class),
 			$this->records,
 			$this->jobList,
-			$this->createMock(originalClassName: LoggerInterface::class),
+			$this->createMock(type: LoggerInterface::class),
 			$this->listService,
 			$session,
 			null,
@@ -102,7 +102,7 @@ class TransferControllerApprovalTest extends TestCase {
 	 * @return IGroupManager
 	 */
 	private function groupsWith(bool $archivist, bool $admin): IGroupManager {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
 			fn (string $uid, string $group): bool => ($archivist === true && $group === TransferController::ARCHIVIST_GROUP)
 		);
