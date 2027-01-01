@@ -148,3 +148,5 @@
 2027-01-01T04:42:29Z rc-7 end reviews: openregister#23488,#23464,#23489,#23491,#23497, decidiq#3692, dossiq#11194 approved; openregister#21157 and nextcloud-vue#3816 conflicts resolved (FIXED, handed back); openregister#21665 ObjectDetails gap list in tasks.md, head 032cdcfd1a
 - 2027-01-01T04:42:29Z rc-7 run-end 39m reason:other: review queue worked until every remaining item was held by another worker; story continues next run stories:ConductionNL/openregister#21665
 2027-01-01T09:10:40Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T09:50:17Z rc-7 end filinq#3435 slice 3 (SigningFolder as a manifest endpoint index) in PR filinq#3500, auto-merge on; reviews approved: shillinq#5493, portaliq#6128, #6126, #6125, #6123, keepiq#3266; .github#1443 closed as duplicate of approved #1441 (gate 67 fix that unblocks openregister#23522 and #23529)
+- 2027-01-01T09:50:17Z rc-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/filinq#3435
