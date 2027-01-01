@@ -28,9 +28,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Reference\AppRoute;
 
-use OCA\OpenRegister\Service\Reference\AppRoutePattern;
-use Psr\Log\LoggerInterface;
-
 /**
  * The compiled route index of one app.
  *
@@ -43,12 +40,6 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
  */
 final class AppRouteIndex {
-
-	/**
-	 * Placeholder names that name the object, in order of preference.
-	 */
-	private const IDENTIFIERS = ['uuid', 'id'];
-
 
 	/**
 	 * Constructor.
@@ -65,28 +56,17 @@ final class AppRouteIndex {
 	/**
 	 * Compile the route index of one app from its manifest.
 	 *
+	 * Use AppRouteCompiler directly to log the skipped templates and duplicates.
+	 *
 	 * @param string               $appId    The app id.
 	 * @param array<string, mixed> $manifest The decoded src/manifest.json.
-	 * @param LoggerInterface|null $logger   Receives one debug line per skipped template and duplicate.
 	 *
 	 * @return self
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
 	 */
-	public static function fromManifest(string $appId, array $manifest, ?LoggerInterface $logger=null): self {
-		$routes = [];
-		foreach (self::entries(value: $manifest['deepLinks'] ?? null) as $deepLink) {
-			$route = self::deepLinkRoute(appId: $appId, deepLink: $deepLink, logger: $logger);
-			if ($route !== null) {
-				$routes[] = $route;
-			}
-		}
-
-		foreach (self::entries(value: $manifest['pages'] ?? null) as $page) {
-			foreach (self::pageRoutes(appId: $appId, page: $page) as $route) {
-				$routes[] = $route;
-			}
-		}
-
-		return new self(appId: $appId, routes: self::withoutDuplicates(appId: $appId, routes: $routes, logger: $logger));
+	public static function fromManifest(string $appId, array $manifest): self {
+		return (new AppRouteCompiler(appId: $appId))->compile(manifest: $manifest);
 	}//end fromManifest()
 
 	/**
@@ -96,6 +76,8 @@ final class AppRouteIndex {
 	 *                     (`/index.php/apps/decidiq/#/meetings/<uuid>`).
 	 *
 	 * @return AppRouteMatch|null The first matching route, or null.
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
 	 */
 	public function match(string $path): ?AppRouteMatch {
 		if (self::appIdOf(path: $path) !== $this->appId) {
@@ -103,25 +85,35 @@ final class AppRouteIndex {
 		}
 
 		foreach ($this->routes as $route) {
-			if (preg_match($route->pattern, $path, $matches) !== 1) {
-				continue;
+			if (preg_match($route->pattern, $path, $matches) === 1) {
+				return self::matchOf(route: $route, matches: $matches);
 			}
-
-			$values = [];
-			foreach ($route->params as $position => $name) {
-				$values[$name] = rawurldecode($matches[($position + 1)]);
-			}
-
-			return new AppRouteMatch(
-				route: $route,
-				identifier: $values[$route->identifier ?? ''] ?? null,
-				registerSlug: $route->registerSlug ?? ($values['register'] ?? null),
-				schemaSlug: $route->schemaSlug ?? ($values['schema'] ?? null),
-			);
 		}
 
 		return null;
 	}//end match()
+
+	/**
+	 * The match of one route, its placeholders decoded.
+	 *
+	 * @param AppRoute            $route   The route that matched.
+	 * @param array<int, string> $matches The capture groups of the match.
+	 *
+	 * @return AppRouteMatch
+	 */
+	private static function matchOf(AppRoute $route, array $matches): AppRouteMatch {
+		$values = [];
+		foreach ($route->params as $position => $name) {
+			$values[$name] = rawurldecode($matches[($position + 1)]);
+		}
+
+		return new AppRouteMatch(
+			route: $route,
+			identifier: $values[$route->identifier ?? ''] ?? null,
+			registerSlug: $route->registerSlug ?? ($values['register'] ?? null),
+			schemaSlug: $route->schemaSlug ?? ($values['schema'] ?? null),
+		);
+	}//end matchOf()
 
 	/**
 	 * The app id a path names in its `/apps/<id>` segment, or null.
@@ -131,6 +123,8 @@ final class AppRouteIndex {
 	 * @param string $path The link below the web root.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
 	 */
 	public static function appIdOf(string $path): ?string {
 		if (preg_match('#^(?:/index\.php)?/apps/([a-z0-9_]+)(?:[/?\#]|$)#', $path, $matches) !== 1) {
@@ -144,6 +138,8 @@ final class AppRouteIndex {
 	 * The index as a plain array, for the distributed cache.
 	 *
 	 * @return array{appId: string, routes: array<int, array<string, mixed>>}
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
 	 */
 	public function toArray(): array {
 		return [
@@ -160,6 +156,7 @@ final class AppRouteIndex {
 	 * @return self
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AppRoute::fromArray() is the named constructor of the cached value object; there is no instance to inject.
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
 	 */
 	public static function fromArray(array $data): self {
 		return new self(
@@ -167,231 +164,4 @@ final class AppRouteIndex {
 			routes: array_map(static fn (array $route): AppRoute => AppRoute::fromArray($route), array_values((array)$data['routes'])),
 		);
 	}//end fromArray()
-
-	/**
-	 * The object route of one deepLinks entry, or null when it is not reversible.
-	 *
-	 * @param string               $appId    The app id.
-	 * @param array<string, mixed> $deepLink One deepLinks entry.
-	 * @param LoggerInterface|null $logger   Receives the skip line.
-	 *
-	 * @return AppRoute|null
-	 */
-	private static function deepLinkRoute(string $appId, array $deepLink, ?LoggerInterface $logger): ?AppRoute {
-		$template = $deepLink['urlTemplate'] ?? null;
-		$register = $deepLink['registerSlug'] ?? null;
-		$schema   = $deepLink['schemaSlug'] ?? null;
-		if (is_string($template) === false || is_string($register) === false || is_string($schema) === false) {
-			return null;
-		}
-
-		[$pattern, $params] = self::compile(path: $template);
-		$identifier         = self::identifierOf(params: $params);
-		if ($identifier === null || self::appIdOf(path: $template) !== $appId) {
-			$logger?->debug(
-				message: '[AppRouteIndex] Skipped a deep link of {app} that names no object of its own app: {template}',
-				context: ['app' => $appId, 'template' => $template]
-			);
-			return null;
-		}
-
-		return new AppRoute(
-			appId: $appId,
-			kind: AppRoute::KIND_OBJECT,
-			source: AppRoute::SOURCE_DEEP_LINK,
-			pattern: $pattern,
-			params: $params,
-			identifier: $identifier,
-			registerSlug: $register,
-			schemaSlug: $schema,
-		);
-	}//end deepLinkRoute()
-
-	/**
-	 * The routes of one manifest page: a detail page in history and hash form,
-	 * or a page card for a page without parameters.
-	 *
-	 * @param string               $appId The app id.
-	 * @param array<string, mixed> $page  One pages entry.
-	 *
-	 * @return array<int, AppRoute>
-	 */
-	private static function pageRoutes(string $appId, array $page): array {
-		$route = $page['route'] ?? null;
-		if (is_string($route) === false || str_starts_with($route, '/') === false) {
-			return [];
-		}
-
-		$routes = [];
-		foreach (['/apps/'.$appId, '/apps/'.$appId.'/#'] as $prefix) {
-			[$pattern, $params] = self::compile(path: $prefix.$route);
-			$built = self::pageRoute(appId: $appId, page: $page, pattern: $pattern, params: $params);
-			if ($built !== null) {
-				$routes[] = $built;
-			}
-		}
-
-		return $routes;
-	}//end pageRoutes()
-
-	/**
-	 * One compiled page route, or null when the page cannot be reversed.
-	 *
-	 * @param string               $appId   The app id.
-	 * @param array<string, mixed> $page    The pages entry.
-	 * @param string               $pattern The compiled pattern.
-	 * @param array<int, string>   $params  Its placeholder names.
-	 *
-	 * @return AppRoute|null
-	 */
-	private static function pageRoute(string $appId, array $page, string $pattern, array $params): ?AppRoute {
-		$pageId = null;
-		if (isset($page['id']) === true) {
-			$pageId = (string)$page['id'];
-		}
-
-		if ($params === []) {
-			return new AppRoute(appId: $appId, kind: AppRoute::KIND_PAGE, source: AppRoute::SOURCE_PAGE, pattern: $pattern, params: [], pageId: $pageId);
-		}
-
-		if (($page['type'] ?? null) !== 'detail' || self::identifierOf(params: $params) === null) {
-			return null;
-		}
-
-		return self::detailRoute(appId: $appId, config: $page['config'] ?? null, compiled: [$pattern, $params], pageId: $pageId);
-	}//end pageRoute()
-
-	/**
-	 * The object route of a detail page, or null when its register or schema is bound by neither config nor path.
-	 *
-	 * @param string                                   $appId    The app id.
-	 * @param mixed                                    $config   The page's config.
-	 * @param array{0: string, 1: array<int, string>} $compiled The compiled pattern and its placeholder names.
-	 * @param string|null                              $pageId   The manifest page id.
-	 *
-	 * @return AppRoute|null
-	 */
-	private static function detailRoute(string $appId, mixed $config, array $compiled, ?string $pageId): ?AppRoute {
-		[$pattern, $params] = $compiled;
-		if (is_array($config) === false) {
-			$config = [];
-		}
-
-		$register = self::literalSlug(value: $config['register'] ?? null, param: 'register', params: $params);
-		$schema   = self::literalSlug(value: $config['schema'] ?? null, param: 'schema', params: $params);
-		if ($register === false || $schema === false) {
-			return null;
-		}
-
-		return new AppRoute(
-			appId: $appId,
-			kind: AppRoute::KIND_OBJECT,
-			source: AppRoute::SOURCE_DETAIL,
-			pattern: $pattern,
-			params: $params,
-			identifier: self::identifierOf(params: $params),
-			registerSlug: $register,
-			schemaSlug: $schema,
-			pageId: $pageId,
-		);
-	}//end detailRoute()
-
-	/**
-	 * A literal slug from a page's config, null when the path binds it, false when neither does.
-	 *
-	 * @param mixed              $value  The config value.
-	 * @param string             $param  The path parameter that may bind it instead.
-	 * @param array<int, string> $params The route's parameters.
-	 *
-	 * @return string|null|false
-	 */
-	private static function literalSlug(mixed $value, string $param, array $params): string|null|false {
-		if (in_array($param, $params, true) === true) {
-			return null;
-		}
-
-		if (is_string($value) === true && preg_match('/^[A-Za-z0-9_-]+$/', $value) === 1) {
-			return $value;
-		}
-
-		return false;
-	}//end literalSlug()
-
-	/**
-	 * Compile a path template through the shared AppRoutePattern compiler.
-	 *
-	 * @param string $path The template, `{name}` or `:name` placeholders.
-	 *
-	 * @return array{0: string, 1: array<int, string>} The pattern and the placeholder names;
-	 *                                                 a pattern that never matches when the template is invalid.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AppRoutePattern is a stateless compiler shared with the object shapes; there is no instance to inject.
-	 */
-	private static function compile(string $path): array {
-		$compiled = AppRoutePattern::compileAny(template: $path);
-		if ($compiled === null) {
-			return ['~(?!)~', []];
-		}
-
-		return [$compiled['regex'], $compiled['params']];
-	}//end compile()
-
-	/**
-	 * The placeholder that names the object, or null.
-	 *
-	 * @param array<int, string> $params The placeholder names.
-	 *
-	 * @return string|null
-	 */
-	private static function identifierOf(array $params): ?string {
-		foreach (self::IDENTIFIERS as $name) {
-			if (in_array($name, $params, true) === true) {
-				return $name;
-			}
-		}
-
-		return null;
-	}//end identifierOf()
-
-	/**
-	 * Keep the first route per pattern, placeholder names aside; deep links come first, so they win.
-	 *
-	 * @param string               $appId  The app id.
-	 * @param array<int, AppRoute> $routes The routes in declaration order.
-	 * @param LoggerInterface|null $logger Receives one line per dropped duplicate.
-	 *
-	 * @return array<int, AppRoute>
-	 */
-	private static function withoutDuplicates(string $appId, array $routes, ?LoggerInterface $logger): array {
-		$kept = [];
-		foreach ($routes as $route) {
-			$key = (string)preg_replace('/\(\?P<[^>]+>/', '(', $route->pattern);
-			if (isset($kept[$key]) === true) {
-				$logger?->debug(
-					message: '[AppRouteIndex] {app} declares {pattern} twice; the {winner} declaration wins',
-					context: ['app' => $appId, 'pattern' => $route->pattern, 'winner' => $kept[$key]->source]
-				);
-				continue;
-			}
-
-			$kept[$key] = $route;
-		}
-
-		return array_values($kept);
-	}//end withoutDuplicates()
-
-	/**
-	 * The array entries of a manifest list, or none.
-	 *
-	 * @param mixed $value The manifest value.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private static function entries(mixed $value): array {
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($value, 'is_array'));
-	}//end list()
 }//end class

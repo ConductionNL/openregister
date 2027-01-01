@@ -76,6 +76,8 @@ final class AppRoute {
 	 * The route as a plain array, for the distributed cache.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
 	 */
 	public function toArray(): array {
 		return get_object_vars($this);
@@ -87,6 +89,8 @@ final class AppRoute {
 	 * @param array<string, mixed> $data The array toArray() wrote.
 	 *
 	 * @return self
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
 	 */
 	public static function fromArray(array $data): self {
 		return new self(

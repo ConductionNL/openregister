@@ -106,7 +106,7 @@ final class AppRouteIndexes {
 			return null;
 		}
 
-		$index = AppRouteIndex::fromManifest(appId: $appId, manifest: $decoded, logger: $this->logger);
+		$index = (new AppRouteCompiler(appId: $appId, logger: $this->logger))->compile(manifest: $decoded);
 		$this->cache()->set($key, $index->toArray(), self::TTL);
 
 		return $index;
