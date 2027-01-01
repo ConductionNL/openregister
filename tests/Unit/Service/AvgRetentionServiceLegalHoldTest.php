@@ -215,4 +215,31 @@ class AvgRetentionServiceLegalHoldTest extends TestCase {
 		$this->assertSame(1, $summary['objectsErased']);
 		$this->assertSame(0, $summary['objectsWithheld']);
 	}//end testAReleasedHoldDoesNotWithholdTheRecord()
+
+	/**
+	 * A record erased on retention expiry carries the audit stamp: who erased it,
+	 * why, and which processing activity and retention period gave the ground.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnErasedRecordCarriesTheRetentionGroundStamp(): void {
+		$service = $this->service([]);
+
+		$this->writer->expects($this->once())->method('update')->with(
+			$this->callback(
+				static function (ObjectEntity $object): bool {
+					$deleted = $object->getDeleted();
+					return $deleted['deletedBy'] === 'system'
+						&& $deleted['reason'] === 'avg-bewaartermijn'
+						&& $deleted['activityUuid'] === 'activity-1'
+						&& $deleted['retentionPeriod'] === 'P1Y'
+						&& $object->getProcessingActivityId() === 'activity-1';
+				}
+			)
+		);
+
+		$service->runRetentionPass();
+	}//end testAnErasedRecordCarriesTheRetentionGroundStamp()
 }//end class
