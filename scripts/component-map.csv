@@ -4992,6 +4992,10 @@ Exception/ReferenceCycle.php,,Exception,,,,,Core
 Exception/RuleRefusedException.php,,Exception,,,,,Kernel
 Calendar/CalendarDateValues.php,,Calendar,,,,,Integrations
 Listener/ChainGateRun.php,,Listener,,,,,Processes
+Listener/ChangeGateApproval.php,,Listener,,,,,Processes
+Listener/ChangeGateFieldDiff.php,,Listener,,,,,Processes
+Listener/ChangeGatePendingStore.php,,Listener,,,,,Processes
+Listener/ChangeGateSchemas.php,,Listener,,,,,Processes
 Listener/ConsentApplyRun.php,,Listener,,,,,Processes
 Listener/DecisionTableValidationListenerInterface.php,,Listener,,,,,Processes
 Listener/DeclaredFlowRun.php,,Listener,,,,,Processes
