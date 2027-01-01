@@ -1,4 +1,4 @@
-STATE: approach written, not built
+STATE: in progress (ag-8, 1 Jan 2027)
 # ConductionNL/.github#1392 Share rights per recipient on an application
 
 Branch (to create): `proto/share-rights-per-recipient` from `proto/base`, draft PR into `proto/integration`.
@@ -29,3 +29,13 @@ Read at `proto/base` on 1 Jan 2027 (ag-8).
 
 ## Open
 - Whether `manage` on a context share should also let that recipient manage the application itself (today only the owner and admins can). Proposed: no, manage stays on the node only, as the node mask defines it.
+
+## Built so far (ag-8, 1 Jan 2027), branch `proto/share-rights-per-recipient` no PR yet
+- `PermissionsService::getRecipientPermissionsForContext()`: the union of the flags of the context shares that reach the user (`ShareMapper::findAllSharesForNodeTo('context', ...)`); ANDed with each node mask in `getPermissionIfAvailableThroughContext()`. A user the context reaches by no share keeps the node mask (unchanged behaviour); a failed share read gives no rights.
+- Migration `Version3000Date20270101150000`: context shares with all five flags false get all five true. The app version is not bumped on this branch (`proto/base` is at 3.0.0-dev.9, `proto/integration` at dev.23): bump to the next dev version in the merge into `proto/integration`, or the migration does not run on an existing install.
+- `ShareService`: new context shares get all five rights; `updatePermission()` accepts a context share for a manager of the application (`canManageElementById(..., 'context')`), still refuses anyone else.
+- Tests run on SQLite-free unit level (server tests/ sparse-cloned from nextcloud/server stable35 next to /opt/nextcloud-35): PermissionsServiceContextShareTest 5 OK, ShareServiceTest 19 OK (old all-false default test updated in 4th commit), PermissionsServiceTest 8 OK: `tests/unit/Service/PermissionsServiceContextShareTest.php` (read-only recipient, union of two recipients, share never exceeds node, all-rights share keeps node mask, owner keeps all), two new cases in `ShareServiceTest` (manager narrows one recipient; non-manager refused).
+- Slip: commit c8a40765 carries the model id in its `Assisted-by` trailer; later commits use `Assisted-by: ClaudeCode`.
+
+## Next
+Psalm (full run, with an empty `lib/Vendor` because the scoped vendor build is not there) reports only the missing `OCA\\Tables\\Vendor` classes, nothing in the changed files. Still to do: bump the app version in the merge; route-group refusal tests; export test; share dialog; Playwright as two recipients; then the draft PR into `proto/integration`.
