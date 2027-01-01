@@ -3496,3 +3496,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T14:09:00Z bb-2 end ConductionNL/dossiq#10441 formats added to process-mining template; approved keepiq#3275
 2027-01-01T14:09:00Z bb-2 run-end 18m reason:other: context of this session used up on a slow review queue and a large removal story left for the next run stories:ConductionNL/dossiq#10441,ConductionNL/keepiq#3275
 2027-01-01T14:19:00Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2027-01-01T14:27:30Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
