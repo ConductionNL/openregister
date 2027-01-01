@@ -2046,6 +2046,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\ObjectSource\\TablesSchemaReconcilerInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TablesSchemaReconcilerInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\Aggregation\\AggregationRunnerInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AggregationRunnerInterface",
 			"eager": false,
@@ -2053,6 +2058,11 @@
 		},
 		"OCA\\OpenRegister\\Service\\TranslationStatusServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationStatusServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\SettingsServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SettingsServiceInterface",
 			"eager": false,
 			"service": true
 		}

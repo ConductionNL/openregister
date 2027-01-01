@@ -150,16 +150,13 @@ final class PropertyDefaults {
 		$required = $schema->getRequired();
 		// The keys the data sends as null or as an empty string; a key left out is not among them.
 		$sentEmpty = array_merge(array_keys($data, null, true), array_keys($data, '', true));
-		$cleared   = [];
-		foreach ($declared as $key => $property) {
-			if (in_array($key, $sentEmpty, true) === true
-				&& self::isRequiredWithDefault(property: $property, listed: in_array($key, $required, true)) === true
-			) {
-				$cleared[] = (string)$key;
-			}
-		}
+		$cleared   = array_filter(
+			array_keys($declared),
+			static fn (int|string $key): bool => in_array($key, $sentEmpty, true) === true
+				&& self::isRequiredWithDefault(property: $declared[$key], listed: in_array($key, $required, true)) === true
+		);
 
-		return $cleared;
+		return array_map('strval', array_values($cleared));
 	}//end clearedRequired()
 
 	/**
