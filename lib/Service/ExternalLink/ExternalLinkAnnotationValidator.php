@@ -102,6 +102,19 @@ final class ExternalLinkAnnotationValidator implements ExternalLinkAnnotationVal
 
 		$known = $this->knownPaths(properties: ($shape['properties'] ?? []));
 
+		return $this->linkErrors(declarations: $declarations, known: $known);
+
+	}//end validate()
+
+	/**
+	 * The errors of every declared link, each prefixed with the link's position in the list.
+	 *
+	 * @param array<int, mixed> $declarations The declared links.
+	 * @param array<int, string> $known       The property paths the schema defines.
+	 *
+	 * @return array<int, string> The errors; an empty list means every link is valid.
+	 */
+	private function linkErrors(array $declarations, array $known): array {
 		$errors = [];
 		foreach ($declarations as $index => $declaration) {
 			foreach ($this->validateOne(declaration: $declaration, known: $known) as $error) {
@@ -110,8 +123,7 @@ final class ExternalLinkAnnotationValidator implements ExternalLinkAnnotationVal
 		}
 
 		return $errors;
-
-	}//end validate()
+	}//end linkErrors()
 
 	/**
 	 * The error of an annotation that is not a list, or declares too many links; null when the list is usable.
