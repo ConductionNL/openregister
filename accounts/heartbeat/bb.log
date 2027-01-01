@@ -3495,6 +3495,11 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T13:51:16Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T14:09:00Z bb-2 end ConductionNL/dossiq#10441 formats added to process-mining template; approved keepiq#3275
 2027-01-01T14:09:00Z bb-2 run-end 18m reason:other: context of this session used up on a slow review queue and a large removal story left for the next run stories:ConductionNL/dossiq#10441,ConductionNL/keepiq#3275
+- 2027-01-01T14:13:13Z bb-5 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2027-01-01T14:25:35Z bb-5 end ConductionNL/larpinq#1453 3 slice PRs (#1781 test, #1782, #1783 links); dossiq#10441 left with a progress comment (engine gaps)
+- 2027-01-01T14:25:35Z bb-5 run-end 12m reason:other: review queue list timed out (120s) after humaniq#2263 was left unreviewed (promo-check vacuous, PHPUnit red); stopped early by tool limit stories:ConductionNL/larpinq#1453,ConductionNL/dossiq#10441
 2027-01-01T14:19:00Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T14:42:00Z bb-6 end ConductionNL/pipelinq#6883,#6884,#6885,#6886;ConductionNL/dossiq#11257,#11259,#11260;ConductionNL/portaliq#6165-6169 gap stories cut into 75 refactoring stories; approved keepiq#3276
 2027-01-01T14:42:00Z bb-6 run-end 24m reason:other: assigned gap-cut stories done, remaining ladder items need a measurement stack or belong to other accounts stories:ConductionNL/pipelinq#6883,ConductionNL/dossiq#11259,ConductionNL/portaliq#6166
+- 2027-01-01T14:27:30Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T14:33:30Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
