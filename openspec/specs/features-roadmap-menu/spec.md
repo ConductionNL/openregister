@@ -330,6 +330,7 @@ error.
 
 - **WHEN** the production bundle is built
 - **THEN** no entry chunk SHALL import `docs/features.json`
+- @e2e exclude covered by tests/Unit/Architecture/FeaturesManifestNotBundledTest.php::testNoSourceFileImportsTheFeaturesManifest (phpunit)
 
 #### Scenario: Missing initial state degrades to the empty state
 

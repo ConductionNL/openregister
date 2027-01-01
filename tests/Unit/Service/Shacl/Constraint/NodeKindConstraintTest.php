@@ -24,7 +24,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Shacl\Constraint;
 
 use EasyRdf\Graph;
 use EasyRdf\Literal;
+use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput;
 use OCA\OpenRegister\Service\Shacl\Constraint\NodeKindConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\ValueNodes;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -129,27 +131,23 @@ final class NodeKindConstraintTest extends TestCase {
 	}//end testNoValuesIsNoResults()
 
 	/**
-	 * Run the constraint through whichever signature this branch carries.
+	 * Run the constraint through whichever validate() signature the checked-out code has.
 	 *
-	 * Main passes a ConstraintInput; this branch may still pass the graph, focus and values.
+	 * Main passes one ConstraintInput; the test-coverage branch, until main is merged into it, passes the graph, focus and values.
 	 *
-	 * @param Graph                $data       The data graph.
-	 * @param mixed                $focus      The focus node.
-	 * @param array<int, mixed>    $values     The value nodes.
-	 * @param array<string, mixed> $parameters The constraint parameters.
+	 * @param Graph                                            $graph      The data graph.
+	 * @param object                                           $focus      The focus node.
+	 * @param array<int, object>                               $values     The value nodes.
+	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
 	 *
-	 * @return array<int, mixed>
+	 * @return array<int, object|null>
 	 */
-	private function validateNodes(Graph $data, mixed $focus, array $values, array $parameters): array {
+	private function validateNodes(Graph $graph, object $focus, array $values, array $parameters): array {
 		$constraint = new NodeKindConstraint();
-		if (class_exists(\OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput::class) === true) {
-			$input = new \OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput(
-				$data,
-				new \OCA\OpenRegister\Service\Shacl\Constraint\ValueNodes($focus, $values)
-			);
-			return $constraint->validate($input, $parameters);
+		if (class_exists(ConstraintInput::class) === true) {
+			return $constraint->validate(new ConstraintInput(data: $graph, nodes: new ValueNodes(focus: $focus, values: $values)), $parameters);
 		}
 
-		return $constraint->validate($data, $focus, $values, $parameters);
+		return $constraint->validate($graph, $focus, $values, $parameters);
 	}//end validateNodes()
 }
