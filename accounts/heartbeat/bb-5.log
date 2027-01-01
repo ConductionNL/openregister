@@ -860,3 +860,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T19:11:30Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T19:18:21Z bb-5 end ConductionNL/hermiq#2604 two descriptor test slices (PR #3288, #3289); humaniq#2276 fixed for gate 122
 - 2027-01-01T19:18:21Z bb-5 run-end 14m reason:other: review-queue list is slow and my own PRs were approved or belong to other workers; two slices and one handed-back PR fix done, ended early by choice stories:ConductionNL/hermiq#2604,ConductionNL/humaniq#2276
+2027-01-01T22:12:47Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T22:20:05Z bb-5 end ConductionNL/filinq#3569 approved (reviewed head, merge-only delta)
+- 2027-01-01T22:24:22Z bb-5 run-end 25m reason:other: context heavy after a review, one coverage slice (launchpad#5398) and a findings comment on decidiq#3660; claim released stories:ConductionNL/filinq#3569,ConductionNL/launchpad#5378,ConductionNL/decidiq#3660

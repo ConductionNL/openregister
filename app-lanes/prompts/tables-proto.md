@@ -56,5 +56,13 @@ Lines changed, files, and S / M / L compared with the issue's estimate.
 ```
 Write it in plain English, short sentences, no em-dashes.
 
+## Order of work and review, decided by Ruben on 1 January 2027 (overrides older lines in this file)
+- **Where code lands.** Build on a branch from `proto/integration` and merge into `proto/integration`. Fixes are no longer ported onto the per-issue `proto/<n>` branches; those branches and their draft pull requests stay as history. Review by Robert and Remko goes through dated snapshot branches `proto/review-<date>` with a map per upstream issue (branch `proto/review-map`, file `REVIEW-MAP.md`). Only the laptop session cuts a snapshot; workers never push to a `proto/review-*` branch unless a story says so.
+- **Priorities** (lower is more urgent): 4 = review stories ("Tables prototype review: ...") and the fix stories cut from their findings; 5 = what is left of roadmap buckets A and A+; 6 = bucket B demo items (#3469, #3477, #3436, #3432, the large-table filter); 7 = bucket B rest (#3481).
+- **Bucket C is on hold until the feature freeze of 12 January 2027.** Stories with the label `hold` are not claimed, not assigned and not re-cut. The coordinator does not remove `hold` and does not count these stories as buildable.
+- **Review stories** follow `tables-proto/review/BRIEF.md`: analysis only with the `review-pr` skill, only by a session that reports `reviewskill:yes`, findings to `tables-proto/review/findings/<chunk>.md`, possible security problems only to the private repository ConductionNL/hydra. The coordinator cuts fix stories (priority 4, at most 3 points, one per finding or per small group in one file) from a findings file once its review story is closed, and never copies a security finding into a public story.
+- **New code** in this programme is reviewed with the `review-pr` skill before it merges into `proto/integration`, by another worker than the author. A pull request above about 1,000 hand-written lines is split first.
+
 ## Finished
 When every issue in ISSUES has an insight note with `STATE: done`: say finished.
+

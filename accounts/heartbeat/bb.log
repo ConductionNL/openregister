@@ -3633,7 +3633,13 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T21:21:52Z bb-3 run-end 30m reason:other: clock showed 30m when I stopped; review queue held only a promotion PR with 0 merged PRs and PRs claimed by others, story slice needs a stack for Playwright stories:ConductionNL/filinq#3435
 2027-01-01T21:26:11Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T21:34:23Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T22:10:09Z bb-8 end ConductionNL/integriq#6294 conflict resolved (8e1c459e), full review posted as FIXED
+2027-01-01T22:10:09Z bb-8 end ConductionNL/pipelinq#6331 closed: 0 PHPUnit deprecations on main d3ae7ad; found main red OpenApiDocumentTest, fix PR pipelinq#7110
+2027-01-01T22:10:09Z bb-8 end ConductionNL/stackiq#3729 in progress on feature/3729/declarative-pages-g3-1-license-posture head 591a0ff0 (endpoint names + saas, manifest dashboard, tests); claim kept
+- 2027-01-01T22:10:09Z bb-8 run-end 36m reason:story-done-next-taken stories:ConductionNL/integriq#6294,ConductionNL/pipelinq#6331,ConductionNL/pipelinq#7110,ConductionNL/stackiq#3729
 2027-01-01T21:44:36Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T22:11:20Z bb-1 end ConductionNL/shillinq#5506 PR shillinq#5541 opened (links page, e2e rewritten); thematiq#3758 slice js/playground.js done in PR thematiq#4704; reviews approved: filinq#3570, integriq#6304; shillinq#5076 red is the vendored manifest schema lag (.github#1446/#1454 approved, not merged)
+2027-01-01T22:11:20Z bb-1 run-end 31m reason:other: stopped before the 45 minutes; the review queue was down to large PRs and the session context was long stories:ConductionNL/shillinq#5506,ConductionNL/thematiq#3758
 2027-01-01T21:49:13Z bb-6 end ConductionNL/portaliq#6245 PR #6248 opened (audience reader coupling)
 - 2027-01-01T21:49:13Z bb-6 run-end 42m reason:story-done-next-taken stories:pipelinq#6331,filinq#3516,decidiq#3761,portaliq#6245
 2027-01-01T21:51:30Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
@@ -3644,3 +3650,12 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T21:59:12Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T22:31:33Z bb-3 end ConductionNL/thematiq#3758 slices #4708,#4709,#4713,#4714,#4715 + error banner PR into feature/refactoring; portaliq#6245 was a duplicate of bb-6's #6248 (moved to in-review)
 - 2027-01-01T22:31:33Z bb-3 run-end 33m reason:other: review-queue list timed out (tool), slices done; window nearly used stories:ConductionNL/thematiq#3758,ConductionNL/portaliq#6245
+2027-01-01T22:03:17Z bb-7 end ConductionNL/opencatalogi#4233 Hydra Gates red: 5 of 7 gates fixed (8dcf7b6b, merged into part 2 as 7eeb4d27); gates 22/53 wait on the schema re-vendor ConductionNL/.github#1454
+- 2027-01-01T22:03:18Z bb-7 run-end 4m reason:other: final line, superseding the one above; handled the Hydra Gates failure on opencatalogi#4233 stories:ConductionNL/opencatalogi#4126
+2027-01-01T22:17:38Z bb-2 end ConductionNL/launchpad#5376 PR #5397 opened (5 of 8 scenarios covered, 3 left, claim kept)
+- 2027-01-01T22:17:38Z bb-2 run-end 37m reason:other: story slice pushed with PR, claim kept for the remaining 3 scenarios stories:launchpad#5376
+2027-01-01T22:20:09Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T22:21:07Z bb-2 end ConductionNL/filinq#3527 PR #3580 opened (1 of 2 scenarios, claim kept)
+- 2027-01-01T22:21:07Z bb-2 run-end 31m reason:story-done-next-taken stories:launchpad#5376,filinq#3527
+- 2027-01-01T22:27:30Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T22:28:24Z bb-7 end ConductionNL/opencatalogi#4233 accepted jc-8's fix (head ca455738); review findings on Redact/Preview fixed in part 2 #4234 (1150a147)

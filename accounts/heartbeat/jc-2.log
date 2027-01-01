@@ -433,3 +433,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T21:58:46Z jc-2 end ConductionNL/integriq#5797 PR integriq#6304
 - 2027-01-01T21:58:46Z jc-2 end ConductionNL/opencatalogi#4215 PR opencatalogi#4235 (stacked on #4232)
 - 2027-01-01T21:58:46Z jc-2 run-end 50m reason:other: reached the run time after review and four stories; review queue left only change-request rows on large openregister PRs stories:ConductionNL/pipelinq#6881,ConductionNL/integriq#5797,ConductionNL/opencatalogi#4215
+- 2027-01-01T22:05:17Z jc-2 end ConductionNL/shillinq#4978 PR shillinq#5542
+- 2027-01-01T22:05:17Z jc-2 end ConductionNL/integriq#5863 progress comment with the plan, no code (the event path is in a 10,000-line service and the sandbox cannot run its tests)
+- 2027-01-01T22:05:17Z jc-2 run-end 32m (correction of the 50m line above, written too early) reason:other: stopped at 32 minutes, the last story needed more time than was left and an untested change to the object-write path is worse than none; review queue left only a promotion conflict and change requests on large openregister PRs stories:ConductionNL/pipelinq#6881,ConductionNL/integriq#5797,ConductionNL/opencatalogi#4215,ConductionNL/shillinq#4978,ConductionNL/integriq#5863
+- 2027-01-01T22:06:44Z jc-2 end ConductionNL/integriq#5863 built after all, PR from feature/5863/slug-source-pairs (the earlier 'no code' line is superseded)
+- 2027-01-01T22:06:44Z jc-2 run-end 35m reason:other: run time used; the queue held only a promotion conflict and large change requests stories:ConductionNL/integriq#5863
