@@ -424,3 +424,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T05:54:16Z jc-2 end reviews: learniq#4608, decidiq#3698, openregister#23522, openregister#23516, openregister#23515, decidiq#3705 approved; shillinq#5115 slice looked at, its inventory-valuation-fifo-avg scenarios are already covered on the branch, lock released
 - 2027-01-01T05:54:16Z jc-2 run-end 33m reason:other: review queue emptied (remaining PRs held by siblings); shillinq#5115 slice already covered, no story built stories:none
 2027-01-01T10:33:20Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
+- 2027-01-01T10:43:05Z jc-2 end portaliq#5147 reviewed: found the card layouts ignored the new status tones, fixed in b5429e81 and posted FIXED (handed back to author)
+- 2027-01-01T10:43:05Z jc-2 run-end 20m reason:other: review queue emptied after one review; coverage slice on portaliq#5083 not started, so the run ended early stories:portaliq#5147
