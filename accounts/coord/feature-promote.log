@@ -2038,3 +2038,6 @@
 2027-01-01T10:13:12Z openregister feature/test-coverage #23549 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, sqlite);
 2027-01-01T10:13:15Z openregister story openregister#23557 not linked under epic #16949
 2027-01-01T10:13:16Z openregister feature/test-coverage #23549 red told on openregister#16949 (story #23557)
+2027-01-01T11:12:19Z pipelinq feature/test-coverage #6819 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T11:12:22Z pipelinq story pipelinq#6854 not linked under epic #5601
+2027-01-01T11:12:22Z pipelinq feature/test-coverage #6819 red told on pipelinq#5601 (story #6854)
