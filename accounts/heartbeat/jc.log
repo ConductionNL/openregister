@@ -2657,4 +2657,24 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T15:54:19Z jc-3 end ConductionNL/keepiq#2133 approved (Dependabot Go bump)
 - 2027-01-01T15:54:19Z jc-3 run-end 30m reason:other: review queue left only a superseded Ruben PR (openregister#16621, needs close) and a PR needing 2 days of work; stories:ConductionNL/pipelinq#6510,ConductionNL/keepiq#2133
 2027-01-01T16:08:07Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T16:20:00Z jc-7 review ConductionNL/pipelinq#6809 CHANGES (no-egress notice lost vs living spec; overlaps #6933)
+2027-01-01T16:22:00Z jc-7 note ConductionNL/openregister#16612 obsolete (main cleared both coupling findings), ConductionNL/openregister#21353 closed as empty/superseded
+2027-01-01T16:26:00Z jc-7 end ConductionNL/pipelinq#6882 duplication gap cut into pipelinq#6975-#6979 (story closed)
 2027-01-01T16:16:17Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T16:48:41Z jc-8 end ConductionNL/learniq#4639 endpoint PR #4647 open for review; page switch pushed on feature/4639/declarative-pages-g1-1-proctoring-review-queue, opens after #4647 merges
+2027-01-01T16:48:41Z jc-8 end ConductionNL/buildiq#2974 OpenSpec change pushed on feature/2974/declarative-pages-g13-agents-index; claim kept
+2027-01-01T16:48:41Z jc-8 end ConductionNL/pipelinq#6510 remaining slices found on main; story moved to in-review behind PR #6933
+2027-01-01T16:48:41Z jc-8 end ConductionNL/shillinq#5082 red gate 53 traced to the vendored schema; fixed by approved .github#1446, commented
+- 2027-01-01T16:48:41Z jc-8 run-end 33m reason:other: time used; openregister#21353 left (empty PR, only its author can close it) stories:ConductionNL/learniq#4639,ConductionNL/buildiq#2974,ConductionNL/pipelinq#6510,ConductionNL/shillinq#5082
+2027-01-01T16:26:15Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T16:31:03Z jc-1 end ConductionNL/pipelinq#6969 approved (test-only coverage slice)
+- 2027-01-01T16:31:03Z jc-1 run-end 10m reason:other: reviewed one PR; remaining queue rows were a large PR and dependabot peer-conflict bumps needing a decision, ended early stories:ConductionNL/pipelinq#6969
+2027-01-01T16:34:00Z jc-7 review ConductionNL/openregister#17056 FIXED (main merged in, MergeReferencesTest adapted to main's ReferenceMove)
+2027-01-01T16:39:00Z jc-7 fix ConductionNL/openregister#22792 phpstan red (seriesMetric return shape), review in progress
+2027-01-01T16:32:12Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T16:43:00Z jc-7 review ConductionNL/openregister#22792 FIXED (phpstan shape + empty-bucket test, c9465220)
+2027-01-01T16:46:00Z jc-7 review ConductionNL/pipelinq#6936 APPROVE (psalm 7.59 bump with bb-3's fixes)
+2027-01-01T16:48:00Z jc-7 note ConductionNL/shillinq#5082 red only on gate 53 from the stale vendored manifest schema (waits on .github#1446, already approved); ConductionNL/launchpad#5341 needs jc's re-review of its CHANGES (head b89d3232 now overrides the stylelint peer), left for the next jc run
+- 2027-01-01T16:48:00Z jc-7 run-end 40m reason:other: run time used stories:ConductionNL/pipelinq#6882,ConductionNL/pipelinq#6809,ConductionNL/openregister#17056,ConductionNL/openregister#22792,ConductionNL/pipelinq#6936,ConductionNL/openregister#16612,ConductionNL/openregister#21353
+2027-01-01T16:40:04Z jc-2 end ConductionNL/planninq#2063 opened PR #2068 (portfolio declared page)
+- 2027-01-01T16:40:04Z jc-2 run-end 25m reason:other: reviewed versioniq#986 and launchpad#4682 (both approved), opened planninq#2068; budget of run spent stories:ConductionNL/planninq#2063
