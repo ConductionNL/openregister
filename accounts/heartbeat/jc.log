@@ -2678,6 +2678,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T16:48:00Z jc-7 run-end 40m reason:other: run time used stories:ConductionNL/pipelinq#6882,ConductionNL/pipelinq#6809,ConductionNL/openregister#17056,ConductionNL/openregister#22792,ConductionNL/pipelinq#6936,ConductionNL/openregister#16612,ConductionNL/openregister#21353
 2027-01-01T16:40:04Z jc-2 end ConductionNL/planninq#2063 opened PR #2068 (portfolio declared page)
 - 2027-01-01T16:40:04Z jc-2 run-end 25m reason:other: reviewed versioniq#986 and launchpad#4682 (both approved), opened planninq#2068; budget of run spent stories:ConductionNL/planninq#2063
+- 2027-01-01T17:21:01Z jc-2 note planninq#2068 got CHANGES from algorithm-conduction (gate 122, spec/tasks mismatch, missing e2e); next jc run continues at ladder step 1
 2027-01-01T16:56:26Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T17:01:37Z jc-5 end ConductionNL/opencatalogi#4191 opened PR #4230 (dashboard category donut)
 - 2027-01-01T17:01:37Z jc-5 run-end 22m reason:other: one story built, reviewed queue empty stories:ConductionNL/opencatalogi#4191
