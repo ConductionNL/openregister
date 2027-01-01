@@ -2002,3 +2002,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T09:22:50Z bb-4 end ConductionNL/shillinq#5020 read BookingsForm and posted a progress comment (no code pushed); approved shillinq#5492, shillinq#5495, openregister#23548; closed nextcloud-vue#3931 (merged in #3932)
 - 2027-01-01T09:22:50Z bb-4 run-end 25m reason:other: review queue empty after three approvals, class-level coverage exhausted in larpinq/hermiq/humaniq, shillinq#5020 needs a reference stack for screenshots and a payload decision; versioniq#1608 promotion left for when its checks finish stories:ConductionNL/shillinq#5020
 2027-01-01T13:04:53Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T13:11:37Z bb-4 end ConductionNL/filinq#3497 review not posted (auto mode refused the post); claim released
+- 2027-01-01T13:11:37Z bb-4 run-end 12m reason:error: auto mode refused review-queue.py post (hand-written body with typed marker line); stopped rather than retry stories:none
