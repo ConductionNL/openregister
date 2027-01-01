@@ -57,6 +57,14 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Formats\EmailFormat::class)]
 #[UsesClass(\OCA\OpenRegister\Formats\IbanFormat::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfParsers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\DutchStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\FormattedProperty::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\WebStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft06::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft07::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft201909::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft202012::class)]
 class ValidateObjectStatedRequirementsTest extends TestCase {
 
 	/**

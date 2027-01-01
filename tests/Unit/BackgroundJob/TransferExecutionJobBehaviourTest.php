@@ -22,6 +22,7 @@ use OCA\OpenRegister\BackgroundJob\Support\TransferExecutionRecords;
 use OCA\OpenRegister\BackgroundJob\Support\TransferExecutionTransports;
 use OCA\OpenRegister\BackgroundJob\TransferExecutionJob;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferService;
+use OCA\OpenRegister\Service\Edepot\TransferAttempt;
 use OCA\OpenRegister\Service\Edepot\TransferListService;
 use OCA\OpenRegister\Service\Edepot\TransferRecordService;
 use OCA\OpenRegister\Service\Edepot\Transport\OpenConnectorTransport;
@@ -155,7 +156,7 @@ class TransferExecutionJobBehaviourTest extends TestCase {
 	}
 
 	public function testListWithoutStatusIsTreatedAsFailedAndRetried(): void {
-		$this->recordService->method('loadTransferList')->willReturn(['uuid' => 't1']);
+		$this->recordService->method('loadTransferList')->willReturn(['uuid' => 't1', 'status' => 'approved']);
 		$this->transferService->method('executeAttempt')->willReturn(['uuid' => 't1']);
 		$this->jobList->expects($this->once())->method('scheduleAfter');
 		$this->listService->expects($this->never())->method('notifyArchivists');
@@ -165,9 +166,9 @@ class TransferExecutionJobBehaviourTest extends TestCase {
 
 	public function testSftpTransportIsUsedWhenConfigured(): void {
 		$this->config['edepot_transport'] = 'sftp';
-		$this->recordService->method('loadTransferList')->willReturn(['uuid' => 't1']);
+		$this->recordService->method('loadTransferList')->willReturn(['uuid' => 't1', 'status' => 'approved']);
 		$this->transferService->expects($this->once())->method('executeAttempt')
-			->with(['uuid' => 't1', 'status' => 'in_progress'], $this->identicalTo($this->sftp), 1)
+			->with(['uuid' => 't1', 'status' => 'in_progress'], $this->callback(fn (TransferAttempt $attempt): bool => $attempt->transport === $this->sftp && $attempt->number === 1))
 			->willReturn(['uuid' => 't1', 'status' => 'completed']);
 
 		$this->runJob(['transferListId' => 't1']);
@@ -175,18 +176,18 @@ class TransferExecutionJobBehaviourTest extends TestCase {
 
 	public function testOpenConnectorTransportIsUsedWhenConfigured(): void {
 		$this->config['edepot_transport'] = 'openconnector';
-		$this->recordService->method('loadTransferList')->willReturn(['uuid' => 't1']);
+		$this->recordService->method('loadTransferList')->willReturn(['uuid' => 't1', 'status' => 'approved']);
 		$this->transferService->expects($this->once())->method('executeAttempt')
-			->with(['uuid' => 't1', 'status' => 'in_progress'], $this->identicalTo($this->oc), 1)
+			->with(['uuid' => 't1', 'status' => 'in_progress'], $this->callback(fn (TransferAttempt $attempt): bool => $attempt->transport === $this->oc && $attempt->number === 1))
 			->willReturn(['uuid' => 't1', 'status' => 'completed']);
 
 		$this->runJob(['transferListId' => 't1']);
 	}
 
 	public function testRestTransportIsTheDefault(): void {
-		$this->recordService->method('loadTransferList')->willReturn(['uuid' => 't1']);
+		$this->recordService->method('loadTransferList')->willReturn(['uuid' => 't1', 'status' => 'approved']);
 		$this->transferService->expects($this->once())->method('executeAttempt')
-			->with(['uuid' => 't1', 'status' => 'in_progress'], $this->identicalTo($this->rest), 1)
+			->with(['uuid' => 't1', 'status' => 'in_progress'], $this->callback(fn (TransferAttempt $attempt): bool => $attempt->transport === $this->rest && $attempt->number === 1))
 			->willReturn(['uuid' => 't1', 'status' => 'completed']);
 
 		$this->runJob(['transferListId' => 't1']);
@@ -194,7 +195,7 @@ class TransferExecutionJobBehaviourTest extends TestCase {
 
 	public function testNonPositiveCapFallsBackToTenAttempts(): void {
 		$this->config['edepot_transfer_max_attempts'] = '0';
-		$this->recordService->method('loadTransferList')->willReturn(['uuid' => 't1']);
+		$this->recordService->method('loadTransferList')->willReturn(['uuid' => 't1', 'status' => 'approved']);
 		$this->transferService->method('executeAttempt')->willReturn(['uuid' => 't1', 'status' => 'partially_failed']);
 
 		// Attempt 9 is below the default cap of 10: retried, not escalated.
@@ -206,7 +207,7 @@ class TransferExecutionJobBehaviourTest extends TestCase {
 
 	public function testNonPositiveCapStillEscalatesAtTenAttempts(): void {
 		$this->config['edepot_transfer_max_attempts'] = '-3';
-		$this->recordService->method('loadTransferList')->willReturn(['uuid' => 't1']);
+		$this->recordService->method('loadTransferList')->willReturn(['uuid' => 't1', 'status' => 'approved']);
 		$this->transferService->method('executeAttempt')->willReturn(['uuid' => 't1', 'status' => 'partially_failed']);
 
 		$saved = null;

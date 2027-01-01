@@ -44,6 +44,7 @@ use OCA\OpenRegister\Files\Service\FileSidebarSchemaLookup;
 use OCA\OpenRegister\Files\Service\FileSidebarService;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberReader;
+use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveOnDisk;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveTextExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
@@ -131,6 +132,21 @@ use ZipArchive;
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveOnDisk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\DocumentChunker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeServiceClient::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkDetection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\DetectedEntityStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\DetectionMarker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OpenAnonymiserClient::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OpenedFile::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PersonDetectionLookups::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PresidioDetector::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\RegexEntityDetector::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\RelationSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\RelationWriter::class)]
 class ArchiveMemberExtractionTest extends TestCase {
 
 	/**
@@ -298,7 +314,7 @@ class ArchiveMemberExtractionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function testDetectionRunsPerMember(): void {
 		$this->extract(
@@ -493,7 +509,7 @@ class ArchiveMemberExtractionTest extends TestCase {
 	public function testRefusedUnsupportedAndOverBoundMembersAreListed(): void {
 		$path = $this->zip(['../../config/config.php' => '<?php', 'programma.bin' => "\x00\x01", 'a.txt' => 'A.', 'b.txt' => 'B.']);
 
-		$extraction = $this->extractor()->extractPath(path: $path, bounds: new ArchiveBounds(maxMembers: 3));
+		$extraction = $this->extractor()->extractPath(archive: new ArchiveOnDisk(path: $path), bounds: new ArchiveBounds(maxMembers: 3));
 
 		$this->assertSame([['path' => 'a.txt', 'text' => 'A.']], $extraction->texts());
 		$this->assertSame(

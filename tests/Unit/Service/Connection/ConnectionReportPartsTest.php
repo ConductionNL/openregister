@@ -25,18 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Connection;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\AdminRecipientExpander;
-use OCA\OpenRegister\Service\Connection\ConnectionHealthReport;
-use OCA\OpenRegister\Service\Connection\ConnectionHealthReportBuilder;
-use OCA\OpenRegister\Service\Connection\ConnectionRegistryMissingException;
-use OCA\OpenRegister\Service\Connection\ConnectionRegistryReader;
+use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
+use OCA\OpenRegister\Service\Connection\ConnectionHealthTemplateMail;
 use OCA\OpenRegister\Service\Connection\ConnectionReportKind;
-use OCA\OpenRegister\Service\ObjectService;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -49,20 +41,12 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Connection\ConnectionReportKind::class)]
 #[CoversClass(\OCA\OpenRegister\Service\AdminRecipientExpander::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Connection\ConnectionRegistryReader::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Connection\ConnectionHealthReport::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Connection\ConnectionRegistryMissingException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Connection\ConnectionHealthTemplateMail::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionHealthOptions::class)]
 final class ConnectionReportPartsTest extends TestCase {
 
 	/**
@@ -85,27 +69,54 @@ final class ConnectionReportPartsTest extends TestCase {
 	}//end testOptionsDefaultAndRefuse()
 
 	/**
-	 * A run is quiet only when asked and nothing needs attention.
+	 * A run renders the template over the lookback, as json for the mail and csv for the
+	 * attachment, and is quiet only when asked and nothing needs attention.
 	 *
 	 * @return void
 	 */
 	public function testARunIsQuietOnlyWhenAskedAndAllClear(): void {
-		$builder = $this->createMock(ConnectionHealthReportBuilder::class);
-		$builder->method('build')->willReturnOnConsecutiveCalls(
-			new ConnectionHealthReport(attention: 0, subject: 'clear', lines: ['a'], csv: 'x', rowCount: 1),
-			new ConnectionHealthReport(attention: 2, subject: '2 need attention', lines: ['b'], csv: 'y', rowCount: 3),
-			new ConnectionHealthReport(attention: 0, subject: 'clear', lines: ['a'], csv: 'x', rowCount: 1)
+		$clear = json_encode(['sections' => []]);
+		$busy = json_encode(['sections' => [['key' => 'attention-failed', 'title' => 'Failed', 'type' => 'grouped', 'groups' => [['key' => 'sync-1', 'value' => 1], ['key' => 'sync-2', 'value' => 3]]]]]);
+		$asked = [];
+		$templates = $this->createMock(ScheduledTemplateReportInterface::class);
+		$templates->method('run')->willReturnCallback(
+			static function (array $options) use (&$asked, $clear, $busy): array {
+				$asked[] = $options;
+				$json = $clear;
+				if (count($asked) === 3) {
+					$json = $busy;
+				}
+
+				if ($options['format'] === 'csv') {
+					return ['bytes' => "\u{FEFF}a,b\r\n1,2\r\n\r\n3,4\r\n", 'rowCount' => 0, 'extension' => 'csv'];
+				}
+
+				return ['bytes' => $json, 'rowCount' => 0, 'extension' => 'json'];
+			}
 		);
-		$kind = new ConnectionReportKind(builder: $builder);
+		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
+		$kind = new ConnectionReportKind(templates: $templates, mail: new ConnectionHealthTemplateMail(l10n: $l10n));
 		$now = new DateTimeImmutable('2026-11-13T07:00:00+00:00');
 
 		$quiet = $kind->run(options: ['onlyWhenAttention' => true], now: $now);
-		$busy = $kind->run(options: ['onlyWhenAttention' => true], now: $now);
+		$busyRun = $kind->run(options: ['onlyWhenAttention' => true, 'lookbackHours' => 48], now: $now);
 		$everyDay = $kind->run(options: [], now: $now);
 
 		$this->assertTrue($quiet['quiet']);
-		$this->assertSame(['bytes' => 'y', 'rowCount' => 3, 'attention' => 2, 'subject' => '2 need attention', 'lines' => ['b'], 'quiet' => false], $busy);
+		$this->assertFalse($busyRun['quiet']);
+		$this->assertSame(2, $busyRun['attention']);
+		$this->assertSame('Connection report 2026-11-13: 2 need attention', $busyRun['subject']);
+		$this->assertSame(3, $busyRun['rowCount']);
+		$this->assertStringStartsWith("\u{FEFF}a,b", $busyRun['bytes']);
 		$this->assertFalse($everyDay['quiet']);
+		$this->assertSame(0, $everyDay['attention']);
+		$this->assertSame(
+			['templateId' => 'connection-health-report', 'period' => 'last-hours', 'hours' => 48, 'format' => 'json'],
+			$asked[2]
+		);
+		$this->assertSame('csv', $asked[3]['format']);
+		$this->assertSame(24, $asked[0]['hours']);
 	}//end testARunIsQuietOnlyWhenAskedAndAllClear()
 
 	/**
@@ -137,45 +148,4 @@ final class ConnectionReportPartsTest extends TestCase {
 		$this->assertSame(['ops@example.nl', 'alice@example.nl'], array_keys($capped['recipients']));
 		$this->assertSame('1 recipients were left out, over the cap of 2.', $capped['notes'][1]);
 	}//end testAdminsExpandWithNotes()
-
-	/**
-	 * Without register `integriq` the reader says integriq is not installed.
-	 *
-	 * @return void
-	 */
-	public function testTheReaderNamesAMissingRegistry(): void {
-		$registers = $this->createMock(RegisterMapperInterface::class);
-		$registers->method('find')->willThrowException(new DoesNotExistException('none'));
-		$reader = new ConnectionRegistryReader(registers: $registers, schemas: $this->createMock(SchemaMapperInterface::class), objects: $this->createMock(ObjectService::class));
-
-		$this->expectException(ConnectionRegistryMissingException::class);
-		$reader->rows(schemaSlug: 'app_connection', limit: 10);
-	}//end testTheReaderNamesAMissingRegistry()
-
-	/**
-	 * A schema not in the register reads as no rows; one in it reads bounded and sorted.
-	 *
-	 * @return void
-	 */
-	public function testTheReaderReadsBoundedRows(): void {
-		$register = new Register();
-		$register->setSchemas([4, 5]);
-		$registers = $this->createMock(RegisterMapperInterface::class);
-		$registers->method('find')->with('integriq', false, false)->willReturn($register);
-		$schema = new Schema();
-		$schemas = $this->createMock(SchemaMapperInterface::class);
-		$schemas->method('findBySlugInIds')->willReturnCallback(
-			static fn (string $slug, array $schemaIds): ?Schema => ($slug === 'synchronization_run' && $schemaIds === [4, 5] ? $schema : null)
-		);
-		$objects = $this->createMock(ObjectService::class);
-		$objects->method('setRegister')->willReturnSelf();
-		$objects->method('setSchema')->willReturnSelf();
-		$objects->expects($this->once())->method('findAll')
-			->with(['limit' => 5000, 'sort' => ['startedAt' => 'DESC']])
-			->willReturn([['status' => 'success'], 'not-a-row']);
-		$reader = new ConnectionRegistryReader(registers: $registers, schemas: $schemas, objects: $objects);
-
-		$this->assertSame([], $reader->rows(schemaSlug: 'app_connection', limit: 10));
-		$this->assertSame([['status' => 'success']], $reader->rows(schemaSlug: 'synchronization_run', limit: 5000, sort: ['startedAt' => 'DESC']));
-	}//end testTheReaderReadsBoundedRows()
 }//end class

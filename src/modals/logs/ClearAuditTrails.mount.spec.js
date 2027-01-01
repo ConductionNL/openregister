@@ -1,4 +1,4 @@
-/**
+/*!
  * The clear-audit-trails dialog mounted: the count and active filters it
  * shows when it opens, the warning without filters, the DELETE it sends with
  * those filters, and what it shows and does after a success or a refusal.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import ClearAuditTrails from './ClearAuditTrails.vue'
 

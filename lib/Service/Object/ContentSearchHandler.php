@@ -499,7 +499,7 @@ class ContentSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function rememberMatchedFile(array $hit, ?ObjectEntity $owner): void {
 		$uuid = $owner?->getUuid();
@@ -524,7 +524,7 @@ class ContentSearchHandler {
 	 *
 	 * @psalm-assert-if-true string $uuid
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function isNewFileMatch(array $hit, ?string $uuid): bool {
 		if ($uuid === null || ($hit['entity_type'] ?? 'file') === 'object') {
@@ -541,7 +541,7 @@ class ContentSearchHandler {
 	 *
 	 * @return string|null The member's path inside the archive.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private static function archiveMember(array $hit): ?string {
 		$member = ($hit['metadata']['member'] ?? null);
@@ -565,8 +565,8 @@ class ContentSearchHandler {
 	 *
 	 * @return ObjectEntity[] The same rows.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/design.md
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function withMatchedFiles(array $rows): array {
 		foreach ($rows as $row) {
@@ -593,7 +593,7 @@ class ContentSearchHandler {
 	 *
 	 * @return string|null The file name.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/design.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function matchedFileName(int $fileId): ?string {
 		try {

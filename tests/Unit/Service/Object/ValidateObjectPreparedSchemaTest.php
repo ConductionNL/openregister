@@ -47,6 +47,12 @@ use stdClass;
 #[UsesClass(\OCA\OpenRegister\Formats\IbanFormat::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfParsers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\DutchStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\WebStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft06::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft07::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft201909::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft202012::class)]
 class ValidateObjectPreparedSchemaTest extends TestCase {
 
 	private function validator(): ValidateObject {

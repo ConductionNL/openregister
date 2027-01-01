@@ -1,4 +1,4 @@
-/**
+/*!
  * The first list of a GraphQL result as a table, the way the export route flattens it.
  *
  * Mirrors AdminQueryExport::tableOf(): the first value of `data` that is a

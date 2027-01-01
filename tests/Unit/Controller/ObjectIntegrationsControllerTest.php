@@ -906,7 +906,7 @@ class ObjectIntegrationsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function testATimelineLeafIsFilteredForACallerWithoutUpdate(): void {
 		$registry = new IntegrationRegistry(new NullLogger());
@@ -949,7 +949,7 @@ class ObjectIntegrationsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function testANonTimelineLeafIsUntouched(): void {
 		$registry = new IntegrationRegistry(new NullLogger());

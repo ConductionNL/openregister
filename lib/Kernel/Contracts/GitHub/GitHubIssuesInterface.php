@@ -53,8 +53,8 @@ interface GitHubIssuesInterface {
 	 * @throws \RuntimeException `github_pat_not_configured` when neither PAT is available
 	 * @throws \GuzzleHttp\Exception\GuzzleException Network errors not covered by structured mapping
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-2
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-8
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function createIssue(GitHubIssueSubmission $submission, GitHubIssueText $text): array;
 
@@ -77,8 +77,8 @@ interface GitHubIssuesInterface {
 	 * @throws \GuzzleHttp\Exception\GuzzleException When the underlying HTTP client errors in a way not covered by the
 	 *                                               rate-limit / 4xx / 5xx mapping (e.g. DNS failure).
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-10
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function listIssues(GitHubIssueSelection $selection): array;
 }//end interface

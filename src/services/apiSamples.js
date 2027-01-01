@@ -1,4 +1,4 @@
-/**
+/*!
  * Code samples for one API operation (api-explorer-in-the-app, REQ-APIX-001).
  *
  * A pure function from an operation, its parameters and the instance URL to a
@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/archive/2026-12-05-api-explorer-in-the-app/tasks.md
+ * @spec openspec/specs/graphql-api/spec.md
  */
 
 /** The user name a sample shows in place of the reader's own. */

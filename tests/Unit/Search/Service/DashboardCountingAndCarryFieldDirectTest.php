@@ -83,17 +83,17 @@ final class DashboardCountingAndCarryFieldDirectTest extends TestCase {
 	}//end schema()
 
 	public function testAnUnguardedPropertyIsAlwaysCarried(): void {
-		$rbac = $this->createMock(PropertyRbacHandler::class);
+		$rbac = \OCA\OpenRegister\Tests\Support\PropertyRbacMocks::answeringVisibility($this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class));
 		$rbac->expects($this->never())->method('couldReadProperty');
 		$this->assertTrue($this->handler($rbac)->mayCarryField(self::schema(), 'naam'));
 	}//end testAnUnguardedPropertyIsAlwaysCarried()
 
 	public function testAGuardedPropertyIsCarriedOnlyWhenTheCallerCouldReadItOnSomeRow(): void {
-		$allowed = $this->createMock(PropertyRbacHandler::class);
+		$allowed = \OCA\OpenRegister\Tests\Support\PropertyRbacMocks::answeringVisibility($this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class));
 		$allowed->method('couldReadProperty')->willReturn(true);
-		$denied = $this->createMock(PropertyRbacHandler::class);
+		$denied = \OCA\OpenRegister\Tests\Support\PropertyRbacMocks::answeringVisibility($this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class));
 		$denied->method('couldReadProperty')->willReturn(false);
-		$broken = $this->createMock(PropertyRbacHandler::class);
+		$broken = \OCA\OpenRegister\Tests\Support\PropertyRbacMocks::answeringVisibility($this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class));
 		$broken->method('couldReadProperty')->willThrowException(new RuntimeException('rbac down'));
 
 		$this->assertTrue($this->handler($allowed)->mayCarryField(self::schema(), 'bsn'));

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  * @e2e files-sidebar-tabs::deletedsidebar-additionally-re-applies-filters-after-the-cascade
  * @e2e files-sidebar-tabs::applyfilters-writes-filter-state-to-the-url
  */
+
 import type { Locator, Page } from '@playwright/test'
 import type { SeededRegister, SeededSchema } from '../_fixtures.ts'
 

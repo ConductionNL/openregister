@@ -57,7 +57,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 final class FilesControllerUnreadableUploadTest extends TestCase {
 
 	/**
@@ -87,8 +86,8 @@ final class FilesControllerUnreadableUploadTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request     = $this->createMock(originalClassName: IRequest::class);
-		$this->fileService = $this->createMock(originalClassName: FileService::class);
+		$this->request     = $this->createMock(type: IRequest::class);
+		$this->fileService = $this->createMock(type: FileService::class);
 	}//end setUp()
 
 	/**
@@ -126,7 +125,7 @@ final class FilesControllerUnreadableUploadTest extends TestCase {
 			}
 		);
 		$this->uploads(names: ['a.pdf', 'b.pdf'], paths: [$readable, $unreadable]);
-		$stored = $this->createMock(originalClassName: File::class);
+		$stored = $this->createMock(type: File::class);
 		$stored->method('getId')->willReturn(40);
 		$this->fileService->expects($this->once())->method('addFile')->willReturn($stored);
 		$this->fileService->method('formatFiles')->willReturn(['results' => [['id' => 40]]]);
@@ -213,7 +212,7 @@ final class FilesControllerUnreadableUploadTest extends TestCase {
 	 * @return FilesController
 	 */
 	private function controller(PassingUploadMalwareCheck $check): FilesController {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('setSchema')->willReturnSelf();
 		$objectService->method('setRegister')->willReturnSelf();
 		$objectService->method('setObject')->willReturnSelf();
@@ -223,9 +222,9 @@ final class FilesControllerUnreadableUploadTest extends TestCase {
 			request: $this->request,
 			fileService: $this->fileService,
 			objectService: $objectService,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-			userManager: $this->createMock(originalClassName: IUserManager::class),
-			eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			rootFolder: $this->createMock(type: IRootFolder::class),
+			userManager: $this->createMock(type: IUserManager::class),
+			eventDispatcher: $this->createMock(type: IEventDispatcher::class),
 			malwareCheck: $check
 		);
 	}//end controller()

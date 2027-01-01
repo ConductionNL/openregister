@@ -465,7 +465,7 @@ class TransferController extends Controller {
 	 *
 	 * @return JSONResponse The 202 response.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	private function queueExecution(string $transferListUuid): JSONResponse {
 		$argument = ['transferListId' => $transferListUuid, 'attempt' => 1];
@@ -488,7 +488,7 @@ class TransferController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	private function addExecution(array $argument): void {
 		$this->services->jobList->add(ComplianceJobHandlesInterface::TRANSFER_EXECUTION, $argument);

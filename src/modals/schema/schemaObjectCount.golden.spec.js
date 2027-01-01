@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of how the schema validate and delete-objects dialogs count
  * the objects of the active schema: on mount, again when the schema changes
  * before any were counted, and what each shows after a failed count.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import DeleteSchemaObjects from './DeleteSchemaObjects.vue'

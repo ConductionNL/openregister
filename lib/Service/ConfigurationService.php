@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCA\OpenRegister\Service\Configuration\CacheHandler;
 use OCA\OpenRegister\Service\Configuration\ConfigurationGitHosts;
+use OCA\OpenRegister\Service\Configuration\ConfigurationJsonImport;
 use OCA\OpenRegister\Service\Configuration\ConfigurationFileImport;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform;
 use OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers;
@@ -402,6 +403,8 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *     rules: array
 	 * }
 	 *
+	 * @deprecated Use importConfiguration(ConfigurationJsonImport) instead; this wrapper is removed in the next major version.
+	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)    Force flag to override version checks
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Configuration import requires many optional parameters
 	 *
@@ -416,12 +419,26 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		?string $version = null,
 		bool $force = false,
 	): array {
-		$this->enableOpenConnectorFor(data: $data);
-		return $this->getImportHandler()->importFromJson(
-			data: $data, configuration: $configuration, owner: $owner,
-			appId: $appId, version: $version, force: $force
-		);
+		$import = (new ConfigurationJsonImport(data: $data, configuration: $configuration))->ownedBy(owner: $owner)->forApp(appId: $appId);
+		return $this->importConfiguration(import: $import->atVersion(version: $version)->forced(force: $force));
 	}//end importFromJson()
+
+	/**
+	 * Import one configuration array, tracked on its Configuration entity (the typed form of importFromJson()).
+	 *
+	 * @param ConfigurationJsonImport $import The data, the Configuration it is tracked on, owner, app, version and force.
+	 *
+	 * @throws Exception If the import has no Configuration entity or fails.
+	 *
+	 * @return array Array of created/updated entities, keyed as importFromJson() returns them.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	#[\Override]
+	public function importConfiguration(ConfigurationJsonImport $import): array {
+		$this->enableOpenConnectorFor(data: $import->data);
+		return $this->getImportHandler()->importConfiguration(import: $import);
+	}//end importConfiguration()
 
 	/**
 	 * Enable installing OpenConnector resources when the data carries an OpenConnector-specific component.
@@ -686,17 +703,12 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		try {
 			return $this->recordRemoteVersion(configuration: $configuration, sourceUrl: $sourceUrl);
 		} catch (GuzzleException $e) {
-			$configId = $configuration->getId();
-			$this->logger->error(
-				message: "[ConfigurationService] Failed to check remote version for configuration {$configId}: {$e->getMessage()}",
-				context: $this->logContext()
-			);
+			$message = "[ConfigurationService] Failed to check remote version for configuration {$configuration->getId()}: {$e->getMessage()}";
+			$this->logger->error(message: $message, context: $this->logContext());
 			throw $e;
 		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[ConfigurationService] Unexpected error checking remote version: '.$e->getMessage(),
-				context: $this->logContext()
-			);
+			$message = '[ConfigurationService] Unexpected error checking remote version: '.$e->getMessage();
+			$this->logger->error(message: $message, context: $this->logContext());
 			return null;
 		}//end try
 	}//end checkVersionAt()
@@ -751,19 +763,15 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 */
 	private function remoteSourceUrl(Configuration $configuration): ?string {
 		if ($configuration->isRemoteSource() === false) {
-			$this->logger->info(
-				message: '[ConfigurationService] Configuration is not from a remote source, skipping version check',
-				context: $this->logContext()
-			);
+			$message = '[ConfigurationService] Configuration is not from a remote source, skipping version check';
+			$this->logger->info(message: $message, context: $this->logContext());
 			return null;
 		}
 
 		$sourceUrl = $configuration->getSourceUrl();
 		if (empty($sourceUrl) === true) {
-			$this->logger->warning(
-				message: '[ConfigurationService] Configuration has no source URL, cannot check remote version',
-				context: $this->logContext()
-			);
+			$message = '[ConfigurationService] Configuration has no source URL, cannot check remote version';
+			$this->logger->warning(message: $message, context: $this->logContext());
 			return null;
 		}
 
@@ -1146,35 +1154,38 @@ class ConfigurationService implements ConfigurationServiceInterface {
 			return ['registers' => [], 'schemas' => [], 'objects' => []];
 		}
 
+		$result = $this->importSelectedPart(configuration: $configuration, data: $data);
 		$remoteVersion = $this->versionOf(document: $remoteData);
-		$result = $this->importSelectedPart(configuration: $configuration, data: $data, version: ($remoteVersion ?? $configuration->getVersion()));
 		if ($whole === true && $remoteVersion !== null) {
 			$configuration->setLocalVersion((string)$remoteVersion);
 		}
 
-		$this->trackImported(configuration: $configuration, result: $result, whole: $whole);
+		$this->trackImported(configuration: $configuration, result: $result);
+		$this->logImported(configuration: $configuration, context: (['whole' => $whole] + $this->importCounts(result: $result)));
 		return $result;
 	}//end importConfigurationWithSelection()
 
 	/**
 	 * Import a configuration document under the configuration's app, with the schemas whose local edits were kept.
 	 *
+	 * The document is imported as its own version, else the configuration's. A selection keeps the remote
+	 * document's `version` and `info`, so that is the remote document's version for a partial import too.
+	 *
 	 * @param Configuration $configuration The configuration.
 	 * @param array         $data          The document to import.
-	 * @param mixed         $version       The version to import it as.
 	 *
 	 * @return array Import results, keyed as importFromJson() returns them, plus `keptLocal`.
 	 *
 	 * @throws Exception When the import fails.
 	 */
-	private function importSelectedPart(Configuration $configuration, array $data, mixed $version): array {
+	private function importSelectedPart(Configuration $configuration, array $data): array {
 		$this->getImportHandler()->takeKeptLocalReport();
 		$result = $this->importFromJson(
 			data: $data,
 			configuration: $configuration,
 			owner: $configuration->getApp(),
 			appId: $configuration->getApp(),
-			version: $version,
+			version: ($this->versionOf(document: $data) ?? $configuration->getVersion()),
 			force: false
 		);
 		$result['keptLocal'] = ['schemas' => $this->getImportHandler()->takeKeptLocalReport()];
@@ -1225,24 +1236,34 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	}//end selectedPart()
 
 	/**
-	 * Track every register, schema and object an import returned on the configuration, save it and log the import.
+	 * Track every register, schema and object an import returned on the configuration, and save it.
 	 *
 	 * @param Configuration $configuration The configuration.
 	 * @param array         $result        The import results.
-	 * @param bool          $whole         Whether the whole remote document was imported.
 	 *
 	 * @return void
 	 */
-	private function trackImported(Configuration $configuration, array $result, bool $whole): void {
+	private function trackImported(Configuration $configuration, array $result): void {
 		$configuration->setRegisters($this->mergeIds(existing: $configuration->getRegisters(), entities: $result['registers'] ?? []));
 		$configuration->setSchemas($this->mergeIds(existing: $configuration->getSchemas(), entities: $result['schemas'] ?? []));
 		$configuration->setObjects($this->mergeIds(existing: $configuration->getObjects(), entities: $result['objects'] ?? []));
 		$this->configurationMapper->update($configuration);
+	}//end trackImported()
+
+	/**
+	 * Log that a configuration was imported.
+	 *
+	 * @param Configuration        $configuration The configuration.
+	 * @param array<string, mixed> $context       What was imported: `whole` and the counts per kind.
+	 *
+	 * @return void
+	 */
+	private function logImported(Configuration $configuration, array $context): void {
 		$this->logger->info(
 			message: '[ConfigurationService] Imported configuration ' . $configuration->getId(),
-			context: (['file' => __FILE__, 'line' => __LINE__, 'whole' => $whole] + $this->importCounts(result: $result))
+			context: (['file' => __FILE__, 'line' => __LINE__] + $context)
 		);
-	}//end trackImported()
+	}//end logImported()
 
 	/**
 	 * How many registers, schemas and objects an import returned.

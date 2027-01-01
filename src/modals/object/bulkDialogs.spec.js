@@ -1,4 +1,4 @@
-/**
+/*!
  * The object dialogs reached from the search list: a selection of ids becomes
  * rows, and each dialog calls the store and endpoint the way they answer.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import MassValidateObjects from './MassValidateObjects.vue'
 import MergeObject from './MergeObject.vue'
 import MigrationObject from './MigrationObject.vue'

@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\EveryItemField::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalRequest::class)]
 final class AwaitSignalAnswerCharacterisationTest extends TestCase {
 
 	/**

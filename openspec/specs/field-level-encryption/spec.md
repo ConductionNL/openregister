@@ -70,6 +70,7 @@ during rollout) SHALL be returned unchanged.
   migrated)
 - **THEN** the response contains that plaintext value unchanged — it is not
   treated as a decryption failure
+- @e2e exclude a decryption rule with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\FieldEncryptionHandlerTest::testDecryptPropertiesLeavesPlaintextRolloutStateUnchanged (seen red with a plaintext value no longer passed through)
 
 ### Requirement: Decryption failure surfaces a clear error, never silent data loss
 
@@ -150,12 +151,14 @@ nothing to the caller.
   where property `medicalRecord` is flagged `x-openregister-encrypted: true`
   (with or without `facetable: true` also set)
 - **THEN** `medicalRecord` is absent from the facetable-fields listing
+- @e2e exclude a facetable-fields listing with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\FacetHandlerFacetableFieldsGoldenTest::testScenariosMatchTheGolden (its schema flags a facetable property encrypted, which the recorded listing omits; seen red with the encrypted exclusion removed)
 
 #### Scenario: Full-text search does not scan an encrypted property
 - **WHEN** a caller issues a full-text search request against a schema with a
   flagged encrypted string property
 - **THEN** the encrypted property is not included in the full-text `LIKE`
   scan conditions
+- @e2e exclude a search SQL contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicMapper\MagicSearchHandlerSearchLeafGoldenTest::testSearchSqlMatchesGolden (its schema carries an encrypted string property which the recorded `LIKE` conditions never name; seen red with the encrypted check removed)
 
 ### Requirement: Existing plaintext values can be migrated to encrypted
 

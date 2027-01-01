@@ -30,13 +30,14 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\ProcessingConfigResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\ProcessingConfigResolver
  *
  * @spec openspec/specs/avg-verwerkingsregister/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\ProcessingConfigResolver::class)]
 class ProcessingConfigResolverTest extends TestCase {
 
 	/**

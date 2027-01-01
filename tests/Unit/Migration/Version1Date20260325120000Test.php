@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The file action columns on the files table.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260325120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260325120000Test extends TestCase {

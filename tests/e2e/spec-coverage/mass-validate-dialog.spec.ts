@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  * The mass-validate request is answered by `page.route()`, held open until the
  * test releases it, so no object on the instance is re-saved.
  */
+
 import type { Page, Route } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

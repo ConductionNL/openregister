@@ -98,7 +98,8 @@ class RedactionIrreversibilityVerifierOrderTest extends TestCase {
 	 * @return array<string, mixed> The scan result.
 	 */
 	private function scan(array $regions): array {
-		$method = new ReflectionMethod(RedactionIrreversibilityVerifier::class, 'scan');
-		return $method->invoke(new RedactionIrreversibilityVerifier(), $regions, ['jan jansen' => ['jan jansen']], 'pdf');
+		$verifier = new RedactionIrreversibilityVerifier();
+		$examined = (new ReflectionMethod($verifier, 'examine'))->invoke($verifier, $regions, ['jan jansen' => ['jan jansen']]);
+		return (new ReflectionMethod($verifier, 'resultFor'))->invoke($verifier, $examined, 'pdf');
 	}
 }

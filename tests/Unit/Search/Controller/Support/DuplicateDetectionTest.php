@@ -32,7 +32,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateDetection::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope::class)]
 class DuplicateDetectionTest extends TestCase {
 
 	/**

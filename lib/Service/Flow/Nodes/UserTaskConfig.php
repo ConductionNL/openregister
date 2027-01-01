@@ -239,18 +239,32 @@ final class UserTaskConfig {
 			$state = Task::STATE_ACTIVE;
 		}
 
-		return [
+		$fields = [
 			'state' => $state,
 			'performerType' => UserTaskPerformers::kindFor(config: $config, performers: $this->performers(config: $config)),
 			'priority' => trim((string)($config['priority'] ?? 'normal')),
 			'assignee' => $this->nullIfEmpty(value: $assignee),
+		];
+
+		return array_merge($fields, $this->candidateFields(config: $config));
+	}//end assignmentFields()
+
+	/**
+	 * Who else may take the task: the candidate users, groups and role, and the routing.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 *
+	 * @return array<string, mixed> The fields from candidateUsers to routingFallback, in payload order.
+	 */
+	private function candidateFields(array $config): array {
+		return [
 			'candidateUsers' => $this->nullIfEmptyList(value: $this->common->listOf(value: ($config['candidateUsers'] ?? null))),
 			'candidateGroups' => $this->nullIfEmptyList(value: $this->common->listOf(value: ($config['candidateGroups'] ?? null))),
 			'candidateRole' => $this->nullIfEmpty(value: trim((string)($config['candidateRole'] ?? ''))),
 			'routingStrategy' => $this->nullIfEmpty(value: trim((string)($config['routingStrategy'] ?? ''))),
 			'routingFallback' => $this->nullIfEmpty(value: PrincipalReference::storedString(value: ($config['routingFallback'] ?? ''))),
 		];
-	}//end assignmentFields()
+	}//end candidateFields()
 
 	/**
 	 * When the task is due or expires (templated), what happens on timeout or rejection,
@@ -328,7 +342,7 @@ final class UserTaskConfig {
 	 *
 	 * @return string The stored assignee, or ''.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function assignee(array $config): string {
 		return PrincipalReference::storedString(value: ($config['assignee'] ?? ''));
@@ -341,7 +355,7 @@ final class UserTaskConfig {
 	 *
 	 * @return string|array<mixed> The configured assignee.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function assigneeValue(array $config): string|array {
 		$value = ($config['assignee'] ?? '');
@@ -385,21 +399,37 @@ final class UserTaskConfig {
 	 * canonical PHP idiom and indistinguishable to this rule from a static call
 	 * into a service.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function performers(array $config): array {
-		return array_merge(
-			PrincipalReference::listFrom(value: ($config['assignee'] ?? null)),
-			PrincipalReference::listFrom(value: ($config['candidates'] ?? null)),
-			PrincipalReference::listFrom(value: ($config['routingFallback'] ?? null)),
-			PrincipalReference::listOfType(value: ($config['candidateUsers'] ?? null), type: 'user'),
-			PrincipalReference::listOfType(value: ($config['candidateGroups'] ?? null), type: 'group'),
+		return array_merge(...array_values($this->performersByField(config: $config)));
+	}//end performers()
+
+	/**
+	 * The same performers as {@see self::performers()}, keyed by the config field each came from.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 *
+	 * @return array<string, array<int, PrincipalReference>> The references per field name.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `PrincipalReference::listFrom()` and
+	 * `listOfType()` are named constructors on a value object.
+	 *
+	 * @spec openspec/specs/flow-typed-principals/spec.md
+	 */
+	public function performersByField(array $config): array {
+		return [
+			'assignee' => PrincipalReference::listFrom(value: ($config['assignee'] ?? null)),
+			'candidates' => PrincipalReference::listFrom(value: ($config['candidates'] ?? null)),
+			'routingFallback' => PrincipalReference::listFrom(value: ($config['routingFallback'] ?? null)),
+			'candidateUsers' => PrincipalReference::listOfType(value: ($config['candidateUsers'] ?? null), type: 'user'),
+			'candidateGroups' => PrincipalReference::listOfType(value: ($config['candidateGroups'] ?? null), type: 'group'),
 			// `candidateRole` names a GROUP: the pre-typed guard resolved it
 			// through `isInGroup()`, so reading it as anything else would move
 			// who may answer on every stored flow that uses it.
-			PrincipalReference::listOfType(value: ($config['candidateRole'] ?? null), type: 'group')
-		);
-	}//end performers()
+			'candidateRole' => PrincipalReference::listOfType(value: ($config['candidateRole'] ?? null), type: 'group'),
+		];
+	}//end performersByField()
 
 	/**
 	 * Refuse a set value outside a published vocabulary, naming both.

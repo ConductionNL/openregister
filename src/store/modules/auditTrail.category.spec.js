@@ -1,12 +1,13 @@
-/**
+/*!
  * The audit trail store reads one category at a time (REQ-HSA-011): record
  * history by default, the administrative changes on request, kept apart from
  * the sidebar filters, which replace theirs wholesale.
  *
- * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
+ * @spec openspec/specs/audit-trail-immutable/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import { useAuditTrailStore } from './auditTrail.js'
 

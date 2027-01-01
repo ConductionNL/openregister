@@ -24,12 +24,18 @@ use OCA\OpenRegister\Service\Lifecycle\SchemaReading;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Interaction\SubstantiveChangeEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The declared case, the undeclared default, and the computed-field exemption.
  */
+#[CoversClass(\OCA\OpenRegister\Service\Interaction\SubstantiveChangeEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\SchemaReading::class)]
 class SubstantiveChangeEvaluatorTest extends TestCase {
 
 	/**

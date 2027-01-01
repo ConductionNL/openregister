@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
  * app-local forks disagreed on is pinned: `www.nl`, `http://.nl` and a hyphen-only
  * label are refused, as the form clients refuse them.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
  */
 #[CoversClass(\OCA\OpenRegister\Formats\WebsiteFormat::class)]
 class WebsiteFormatTest extends TestCase {

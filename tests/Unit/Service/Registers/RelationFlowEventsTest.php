@@ -42,7 +42,7 @@ final class RelationFlowEventsTest extends TestCase {
 	 * @return RelationFlowEvents
 	 */
 	private function events(): RelationFlowEvents {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			callback: function (Event $event): void {
 				$this->dispatched[] = $event;
@@ -59,7 +59,7 @@ final class RelationFlowEventsTest extends TestCase {
 	 */
 	public function testADecisionUpdateCarriesTheRelationItsChangesAndTheActor(): void {
 		$relation = new EntityRelation();
-		$actor    = $this->createMock(originalClassName: IUser::class);
+		$actor    = $this->createMock(type: IUser::class);
 		$changes  = ['skipAnonymization' => ['previous' => false, 'new' => true]];
 
 		$this->events()->entityRelationDecisionUpdated(

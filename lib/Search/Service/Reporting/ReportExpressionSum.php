@@ -150,12 +150,23 @@ class ReportExpressionSum {
 			return (string) json_encode($value);
 		}
 
+		return self::scalarText(value: $value);
+	}//end keyText()
+
+	/**
+	 * A scalar group key as text; null for an empty string or a value that is not scalar.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 */
+	private static function scalarText(mixed $value): ?string {
 		if (is_scalar($value) === false || $value === '') {
 			return null;
 		}
 
 		return (string) $value;
-	}//end keyText()
+	}//end scalarText()
 
 	/**
 	 * The groups as the runner shapes them: `{key, value}` for one field, `{keys, value}` for more.

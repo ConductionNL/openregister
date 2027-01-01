@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
@@ -244,7 +245,7 @@ class OrganisationObjectSourceAccessGoldenTest extends TestCase {
 		$this->organisationService->method('isOrganisationAdmin')->willReturn(true);
 		$this->organisationMapper->expects($this->once())->method('save')->willReturnArgument(0);
 
-		$entity = $this->provider()->update(source: new SourcedTable(new RegisterSchema(new Register(), new Schema())), id: 'org-1', data: ['name' => 'New']);
+		$entity = $this->provider()->update(source: new SourcedTable(new RegisterSchema(new Register(), new Schema())), update: new SourcedObjectUpdate(id: 'org-1', data: ['name' => 'New']));
 
 		$this->assertSame('New', $entity->getObject()['name']);
 
@@ -280,7 +281,7 @@ class OrganisationObjectSourceAccessGoldenTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('does not exist');
 
-		$this->provider()->update(source: new SourcedTable(new RegisterSchema(new Register(), new Schema())), id: 'org-1', data: ['name' => 'New']);
+		$this->provider()->update(source: new SourcedTable(new RegisterSchema(new Register(), new Schema())), update: new SourcedObjectUpdate(id: 'org-1', data: ['name' => 'New']));
 
 	}//end testAWriteIsRefusedToAnyoneButTheAdministrator()
 }//end class

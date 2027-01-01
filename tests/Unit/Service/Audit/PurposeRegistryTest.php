@@ -28,8 +28,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
 use OCA\OpenRegister\Db\ProcessingPurpose;
 use OCA\OpenRegister\Db\ProcessingPurposeMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
 use OCA\OpenRegister\Service\Audit\PurposeRegistry;
 use PHPUnit\Framework\TestCase;
@@ -51,8 +51,8 @@ final class PurposeRegistryTest extends TestCase {
 		return $purpose;
 	}//end purpose()
 
-	private function activity(string $status = 'actief'): Verwerkingsactiviteit {
-		$activity = new Verwerkingsactiviteit();
+	private function activity(string $status = 'actief'): ProcessingActivity {
+		$activity = new ProcessingActivity();
 		$activity->setUuid('activity-uuid');
 		$activity->setCode('VA-01');
 		$activity->setName('Adresonderzoek BRP');
@@ -61,7 +61,7 @@ final class PurposeRegistryTest extends TestCase {
 		return $activity;
 	}//end activity()
 
-	private function registry(array $purposes, ?Verwerkingsactiviteit $activity): PurposeRegistry {
+	private function registry(array $purposes, ?ProcessingActivity $activity): PurposeRegistry {
 		$purposeMapper = $this->createMock(ProcessingPurposeMapper::class);
 		$purposeMapper->method('findAll')->willReturn($purposes);
 		$purposeMapper->method('resolveReference')->willReturnCallback(
@@ -76,7 +76,7 @@ final class PurposeRegistryTest extends TestCase {
 			}
 		);
 
-		$activityMapper = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$activityMapper = $this->createMock(ProcessingActivityMapper::class);
 		$activityMapper->method('resolveReference')->willReturn($activity);
 
 		return new PurposeRegistry($purposeMapper, $activityMapper);
@@ -172,7 +172,7 @@ final class PurposeRegistryTest extends TestCase {
 	public function testAPurposeWithoutAnActivityCodeIsBoundThroughItsActivityUuid(): void {
 		$purpose = $this->purpose(activity: '');
 		$activity = $this->activity();
-		$activities = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$activities = $this->createMock(ProcessingActivityMapper::class);
 		$activities->expects($this->once())->method('resolveReference')->with('activity-uuid')->willReturn($activity);
 		$registry = new PurposeRegistry($this->createMock(ProcessingPurposeMapper::class), $activities);
 
@@ -182,7 +182,7 @@ final class PurposeRegistryTest extends TestCase {
 	public function testAPurposeNamingNoActivityAtAllIsUnboundWithoutALookup(): void {
 		$purpose = $this->purpose(activity: '');
 		$purpose->setActivityUuid(null);
-		$activities = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$activities = $this->createMock(ProcessingActivityMapper::class);
 		$activities->expects($this->never())->method('resolveReference');
 		$registry = new PurposeRegistry($this->createMock(ProcessingPurposeMapper::class), $activities);
 

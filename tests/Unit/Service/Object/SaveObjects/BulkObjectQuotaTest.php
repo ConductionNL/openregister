@@ -44,6 +44,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkQuotaTallies::class)]
 final class BulkObjectQuotaTest extends TestCase {
 
 	private ObjectQuotaInterface&MockObject $quotas;
@@ -182,5 +183,28 @@ final class BulkObjectQuotaTest extends TestCase {
 		$this->assertSame(['b1'], $passed);
 		$this->assertSame(['object-quota-unchecked', 'object-quota-unchecked'], array_column($refused, 'code'));
 		$this->assertStringContainsString('could not be checked', $refused[0]['error']);
+	}
+
+	public function testARegisterThatCannotBeResolvedRefusesTheGroupAndIsLogged(): void {
+		$this->storedCounts(['org-a' => 0]);
+		$this->logger->expects($this->once())->method('error')->with(
+			'[BulkObjectQuota] The quota count failed, refusing the bulk creates: no such register',
+			['app' => 'openregister', 'schema' => '7', 'organisation' => 'org-a']
+		);
+		$schema = new Schema();
+		$schema->setSlug('schedule');
+
+		[$passed, $refused] = (new BulkObjectQuota($this->quotas, $this->logger))->screen(
+			rows: [self::row('a1')],
+			storedUuids: [],
+			schemaOf: static fn (string $ref): Schema => $schema,
+			registerOf: static function (string $ref): int {
+				throw new RuntimeException('no such register');
+			}
+		);
+
+		$this->assertSame([], $passed);
+		$this->assertSame(['object-quota-unchecked'], array_column($refused, 'code'));
+		$this->assertSame([], $this->counted);
 	}
 }

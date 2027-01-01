@@ -42,7 +42,7 @@ final class FlowControllerFactory {
 		\OCA\OpenRegister\Service\Flow\FlowService $flows,
 		\OCA\OpenRegister\Service\Flow\FlowAccess $access,
 		\OCA\OpenRegister\Service\Flow\FlowVersionService $flowVersionService,
-		?\OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface $nodeRights = null,
+		?\OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface $nodeRights = null,
 		?\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchangeInterface $bpmn = null,
 	): array {
 		if ($nodeRights === null) {

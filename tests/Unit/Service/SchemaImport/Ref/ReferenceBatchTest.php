@@ -158,4 +158,43 @@ class ReferenceBatchTest extends TestCase {
 		$this->assertCount(1, $run->schemas);
 		$this->assertSame(['street' => ['type' => 'string']], $run->schemas[0]['properties']['addresses']['items']['properties']);
 	}
+
+	private function parentReference(): array {
+		return [
+			'kind' => 'allOf', 'property' => 'allOf:Parent', 'ref' => 'https://static.developer.overheid.nl/schemas/don/parent', 'resolvedUrl' => self::BASE . 'parent',
+			'title' => 'Parent', 'array' => false, 'suggested' => 'imported', 'inherited' => ['type', 'title'],
+		];
+	}
+
+	public function testAnAllOfParentIsImportedAndLinkedByDefault(): void {
+		$this->documents[self::BASE . 'parent'] = $this->doc('Parent', ['type' => ['type' => 'string']]);
+		$run = new \OCA\OpenRegister\Service\SchemaImport\Ref\BatchRun($this->request([]));
+
+		$this->batch()->around([$this->parentReference()], $run);
+
+		$this->assertSame(['don-parent'], $run->parents);
+		$this->assertSame(['type', 'title'], $run->inherited);
+		$this->assertSame([], $run->root);
+		$this->assertSame(['don-parent'], array_column($run->schemas, 'slug'));
+	}
+
+	public function testAnInlinedAllOfParentIsNeitherImportedNorLinked(): void {
+		$run = new \OCA\OpenRegister\Service\SchemaImport\Ref\BatchRun($this->request(['allOf:Parent' => ['mode' => 'inline']]));
+
+		$this->batch()->around([$this->parentReference()], $run);
+
+		$this->assertSame([], $run->parents);
+		$this->assertSame([], $run->inherited);
+		$this->assertSame([], $run->schemas);
+		$this->assertSame([], $this->fetched);
+	}
+
+	public function testAnAllOfParentBoundToAnExistingSchemaLinksThatSlug(): void {
+		$run = new \OCA\OpenRegister\Service\SchemaImport\Ref\BatchRun($this->request(['allOf:Parent' => ['mode' => 'bound', 'schema' => 'problem-details']]));
+
+		$this->batch()->around([$this->parentReference()], $run);
+
+		$this->assertSame(['problem-details'], $run->parents);
+		$this->assertSame([], $run->schemas);
+	}
 }

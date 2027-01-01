@@ -59,6 +59,30 @@ final class ApiCallerMiddlewareTest extends TestCase {
 	}
 
 	/**
+	 * A call carrying case data records who called and where, never the body.
+	 *
+	 * The caller record is read by administrators for months; a body kept in
+	 * it would copy personal data out of the registers it was sent to.
+	 *
+	 * @spec openspec/specs/api-surface-governance/spec.md#scenario-no-payload-is-kept
+	 *
+	 * @return void
+	 */
+	public function testACallsBodyIsNotKeptInTheCallerRecord(): void {
+		$observation = $this->observe(
+			userAgent: 'openregister-client-ts/1.4.0',
+			method: 'POST',
+			params: ['bsn' => '999993653', 'omschrijving' => 'Bezwaar tegen aanslag']
+		);
+
+		$this->assertSame(['path', 'method', 'apiVersion', 'moment', 'client'], array_keys(get_object_vars($observation)));
+		$this->assertSame('POST', $observation->method);
+		$this->assertSame('/api/objects/zaken/zaak', $observation->path);
+		$this->assertStringNotContainsString('999993653', serialize($observation));
+		$this->assertStringNotContainsString('Bezwaar', serialize($observation));
+	}
+
+	/**
 	 * The client the middleware hands the recorder for one served call.
 	 *
 	 * @param string $userAgent The request's User-Agent.
@@ -73,14 +97,18 @@ final class ApiCallerMiddlewareTest extends TestCase {
 	 * Serve one API call and return what was recorded.
 	 *
 	 * @param string $userAgent The request's User-Agent.
+	 * @param string $method    The request's HTTP method.
+	 * @param array  $params    The request's body parameters.
 	 *
 	 * @return ApiCallObservation The observation.
 	 */
-	private function observe(string $userAgent): ApiCallObservation {
+	private function observe(string $userAgent, string $method='GET', array $params=[]): ApiCallObservation {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getPathInfo')->willReturn('/api/objects/zaken/zaak');
 		$request->method('getRemoteAddress')->willReturn('10.0.0.9');
-		$request->method('getMethod')->willReturn('GET');
+		$request->method('getMethod')->willReturn($method);
+		$request->method('getParams')->willReturn($params);
+		$request->method('getParam')->willReturnCallback(static fn (string $key): mixed => ($params[$key] ?? null));
 		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => strtolower($name) === 'user-agent' ? $userAgent : '');
 
 		$policy = $this->createMock(CallerPolicy::class);

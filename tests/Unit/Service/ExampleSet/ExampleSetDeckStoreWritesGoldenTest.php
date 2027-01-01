@@ -204,8 +204,8 @@ class ExampleSetDeckStoreWritesGoldenTest extends TestCase {
 	public function testLabel(): void {
 		$store         = $this->store();
 		$this->answers = [9, false];
-		$this->assertSame(['id' => 9, 'created' => false], $store->label(board: 2, title: 'Urgent', color: 'ff0000'));
-		$this->assertSame(['id' => 100, 'created' => true], $store->label(board: 2, title: 'Later', color: '00ff00'));
+		$this->assertSame(['id' => 9, 'created' => false], $store->label(board: 2, label: ['title' => 'Urgent', 'color' => 'ff0000']));
+		$this->assertSame(['id' => 100, 'created' => true], $store->label(board: 2, label: ['title' => 'Later', 'color' => '00ff00']));
 
 		$find = static fn (string $title): array => [
 			'new', 'select(id)', 'from(deck_labels)', 'where(board_id = 2/1)', "andWhere(title = '".$title."'/2)",

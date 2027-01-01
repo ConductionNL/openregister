@@ -51,6 +51,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
 #[UsesClass(\OCA\OpenRegister\Service\GraphQL\AdminQueryRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
 class AdminQueryAuditTest extends TestCase {
 
 	/** @var AuditTrailMapperInterface&MockObject */

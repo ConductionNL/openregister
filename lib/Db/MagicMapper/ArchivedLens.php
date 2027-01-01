@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 /**
  * Reads which archive lens a search query asks for: the working set, the archive only, or both.
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 final class ArchivedLens {
 
@@ -47,7 +47,7 @@ final class ArchivedLens {
 	 *
 	 * @return string One of MagicSearchHandler's ARCHIVED_* constants.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function modeOf(array $query): string {
 		$raw = ($query['_archived'] ?? null);

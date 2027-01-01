@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Structural: which handler answers the object share paths.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ObjectShareRoutesTest extends TestCase {
 
 	/**

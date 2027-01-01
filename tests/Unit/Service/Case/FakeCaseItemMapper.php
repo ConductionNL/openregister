@@ -70,7 +70,7 @@ class FakeCaseItemMapper extends CaseItemMapper {
 	 * @param TestCase $test The test, for the connection mock.
 	 */
 	public function __construct(TestCase $test) {
-		parent::__construct(db: $test->getMockBuilder(IDBConnection::class)->getMock());
+		parent::__construct(db: (new \PHPUnit\Framework\MockObject\MockBuilder($test, IDBConnection::class))->getMock());
 
 	}//end __construct()
 

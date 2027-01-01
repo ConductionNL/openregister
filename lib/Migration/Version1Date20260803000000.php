@@ -10,6 +10,35 @@
  * per-app duplication (hermiq's `agentflow` register, its own resolver, its own
  * executor).
  *
+ * The columns, in flows-table.json, and why they are shaped as they are:
+ * - `app` is the owning Nextcloud app id. It is the per-app scoping key that
+ *   replaces "one register+schema per app": OpenConnector lists
+ *   `app = openconnector`, OpenRegister lists everything.
+ * - `nodes`, `edges` and `limits` hold the graph itself, plus the ceilings that
+ *   make a walk provably terminate (`maxNodes` / `maxIterations`), carried over
+ *   from hermiq's `agentflow`, which is the only flow store that had them.
+ * - `retention_days` is a per-flow retention override, in days. NULL means
+ *   "follow the admin setting", and must stay NULL rather than being
+ *   materialised to the current default, otherwise a later change to that
+ *   default would silently skip every flow created before it.
+ * - `audit_enabled` and `oversight_enabled` are per-hop auditing and the
+ *   oversight gate: engine-wide behaviour, but optional. Both follow the
+ *   retention convention: NULL means "inherit the administrator setting", so
+ *   changing the instance default moves every flow that has not deliberately
+ *   opted out of it. They are separate flags because they trade off
+ *   differently. Auditing is write volume (one AuditTrail entry per node, per
+ *   run) and is therefore off by default. Oversight is a safety rail, because
+ *   it is what stops a running flow when the kill switch is thrown, and is
+ *   therefore on by default.
+ * - `owner` is the identity a run is attributed to and executes as, because a
+ *   trigger fires with no acting user. A flow with no owner MUST NOT dispatch,
+ *   and `owner` is never defaulted to an empty, system or admin owner.
+ * The indexes serve, in order: the index surface, one app's flows newest first
+ * (`or_flow_app_idx`); the trigger matcher's hot read of enabled flows for one
+ * event (`or_flow_trigger_idx`, where `enabled` leads because a disabled flow
+ * must never be considered); and organisation scoping, since every query is
+ * organisation-scoped (`or_flow_org_idx`).
+ *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *

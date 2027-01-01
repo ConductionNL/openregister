@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  * Hermetic: own groups, schemas under a per-run slug; the remaining schema is
  * removed afterwards.
  */
+
 import type { APIRequestContext, Page, Response } from '@playwright/test'
 
 import { expect, request as pwRequest, test } from '@playwright/test'

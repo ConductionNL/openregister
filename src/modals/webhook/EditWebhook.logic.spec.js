@@ -1,4 +1,4 @@
-/**
+/*!
  * The webhook modal's form logic: each field writes the webhook (creating it
  * when absent), headers and filters round-trip between text and objects, the
  * event picker resets the event property, mappings and events load from the
@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import EditWebhook from './EditWebhook.vue'

@@ -43,6 +43,10 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Files\Service\NoteAccounts::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\NoteTimeline::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\NoteLockService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteCommentView::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteMetadata::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NotePoster::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteReplies::class)]
 class NoteServiceFactoryTest extends TestCase {
 
 	/**

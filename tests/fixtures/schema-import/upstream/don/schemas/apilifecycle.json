@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.developer.overheid.nl/schemas/don/apilifecycle.json",
+  "title": "API lifecycle",
+  "description": "The lifecycle status of an API.",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "design",
+        "active",
+        "deprecated",
+        "retired"
+      ],
+      "title": "Status",
+      "description": "The lifecycle status."
+    },
+    "deprecated": {
+      "type": "string",
+      "format": "date",
+      "title": "Deprecated",
+      "description": "The date the API was deprecated."
+    }
+  }
+}

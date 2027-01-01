@@ -70,6 +70,27 @@ class Version1Date20260525130000 extends SimpleMigrationStep {
 	];
 
 	/**
+	 * The columns of a freshly created table, in the order they are created.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const CREATE_COLUMNS = [
+		'id'           => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		'object_uuid'  => [Types::STRING, ['notnull' => true, 'length' => 36]],
+		'register_id'  => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'schema_id'    => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+		'poll_id'      => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'poll_title'   => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+		'poll_type'    => [Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]],
+		'deadline'     => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+		'voter_count'  => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+		'option_count' => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+		'closed'       => [Types::BOOLEAN, ['notnull' => true, 'default' => false]],
+		'linked_by'    => [Types::STRING, ['notnull' => true, 'length' => 64]],
+		'linked_at'    => [Types::DATETIME, ['notnull' => true]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process
@@ -108,20 +129,9 @@ class Version1Date20260525130000 extends SimpleMigrationStep {
 	 */
 	private function createPollLinksTable(ISchemaWrapper $schema, IOutput $output): void {
 		$table = $schema->createTable('openregister_poll_links');
-
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('register_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
-		$table->addColumn('poll_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('poll_title', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('poll_type', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
-		$table->addColumn('deadline', Types::DATETIME, ['notnull' => false, 'default' => null]);
-		$table->addColumn('voter_count', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
-		$table->addColumn('option_count', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
-		$table->addColumn('closed', Types::BOOLEAN, ['notnull' => true, 'default' => false]);
-		$table->addColumn('linked_by', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('linked_at', Types::DATETIME, ['notnull' => true]);
+		foreach (self::CREATE_COLUMNS as $name => [$type, $columnOptions]) {
+			$table->addColumn($name, $type, $columnOptions);
+		}
 
 		$table->setPrimaryKey(['id']);
 		$table->addUniqueIndex(['object_uuid', 'poll_id'], 'idx_poll_object_poll');
@@ -141,26 +151,29 @@ class Version1Date20260525130000 extends SimpleMigrationStep {
 	 * @return bool True when a column was added.
 	 */
 	private function extendPollLinksTable(ISchemaWrapper $schema, IOutput $output): bool {
-		$table = $schema->getTable(self::TABLE_NAME);
-		$changed = false;
-
-		if ($table->hasColumn('schema_id') === false) {
-			$table->addColumn(
-				'schema_id',
-				Types::BIGINT,
-				['notnull' => false, 'unsigned' => true, 'default' => null]
-			);
-			$table->addIndex(['schema_id'], 'idx_poll_schema');
-			$output->info('Added schema_id column to openregister_poll_links');
-			$changed = true;
-		}
-
-		if ($this->addMissingColumns(output: $output, missing: ['table' => $table, 'columns' => self::POLL_COLUMNS]) === true) {
-			$changed = true;
-		}
-
-		return $changed;
+		$table   = $schema->getTable(self::TABLE_NAME);
+		$changed = $this->addSchemaId(table: $table, output: $output);
+		return ($this->addMissingColumns(output: $output, missing: ['table' => $table, 'columns' => self::POLL_COLUMNS]) || $changed);
 	}//end extendPollLinksTable()
+
+	/**
+	 * Add the schema_id column with its index when the column is missing.
+	 *
+	 * @param object  $table  The poll links table (an ITable or a Doctrine Table).
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return bool True when the column was added.
+	 */
+	private function addSchemaId(object $table, IOutput $output): bool {
+		if ($table->hasColumn('schema_id') === true) {
+			return false;
+		}
+
+		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
+		$table->addIndex(['schema_id'], 'idx_poll_schema');
+		$output->info('Added schema_id column to openregister_poll_links');
+		return true;
+	}//end addSchemaId()
 
 	/**
 	 * Add every column of the list that the table does not have yet, in list order.

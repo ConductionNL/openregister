@@ -87,6 +87,20 @@ class OAuth2RefreshServiceGoldenTest extends TestCase {
 	/** @var array<int, string|null> Stored documents returned by successive get() calls before the vault. */
 	private array $reads = [];
 
+	/**
+	 * The stored credential object, when a test needs another than credential().
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	private ?array $storedObject = null;
+
+	/**
+	 * The scope each custody write was made under.
+	 *
+	 * @var list<string>
+	 */
+	private array $putScopes = [];
+
 	protected function setUp(): void {
 		$this->vault = ['cred-1' => $this->stored(expiresAt: '2001-01-01T00:00:00+00:00')];
 	}
@@ -119,6 +133,22 @@ class OAuth2RefreshServiceGoldenTest extends TestCase {
 		}
 
 		$this->assertSame([], $this->events);
+	}
+
+	/**
+	 * An organisation-scoped set rotated by a member is written back under the organisation scope, not the member.
+	 *
+	 * The store keeps the organisation scope under the reserved system identity
+	 * (NextcloudVaultCredentialStoreTest::testOrganisationScopePutStoresUnderSystemIdentity), so the
+	 * rotation only has to keep the scope it read from; the refreshing user never becomes the vault.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#scenario-a-rotation-stays-in-the-scope-the-credential-was-minted-with
+	 */
+	public function testARotationByAMemberIsWrittenUnderTheOrganisationScope(): void {
+		$this->service()->accessTokenFor(target: new OAuth2RefreshTarget(credential: $this->credential(), provider: $this->provider(), address: new TokenSetAddress(credentialId: 'cred-1', scope: 'organisation'), actingUserId: 'bob'));
+
+		$this->assertSame(['organisation'], $this->putScopes);
+		$this->assertSame(['bob'], $this->actingUsers, 'bob drove the refresh, and still the set is not written under him');
 	}
 
 	public function testAFreshTokenIsReturnedWithoutLockOrExchange(): void {
@@ -321,9 +351,12 @@ class OAuth2RefreshServiceGoldenTest extends TestCase {
 	}
 
 	/**
+	 * A stored set that cannot be decoded is denied, naming the decode failure without quoting the value.
 	 *
 	 * @param string|null $stored The stored document.
 	 * @param string $message The expected refusal.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#scenario-a-malformed-stored-payload-fails-closed
 	 */
 	#[DataProvider('unusableStoredSets')]
 	public function testAnUnusableStoredSetIsRefused(?string $stored, string $message): void {
@@ -377,6 +410,29 @@ class OAuth2RefreshServiceGoldenTest extends TestCase {
 		$this->assertSame('', $save['lastError']);
 		$this->assertSame('2030-01-01T00:00:00+00:00', $save['expiresAt']);
 		$this->assertSame(['register' => 'credential-broker', 'schema' => 'brokeredcredential', 'uuid' => 'cred-1', '_rbac' => false, '_multitenancy' => false], $save['@args']);
+	}
+
+	/**
+	 * A re-authorisation's write keeps the credential's grants and makes it active again.
+	 *
+	 * The repair persists onto the credential it targets (OAuth2ReauthorisationTest shows it
+	 * mints nothing new); this is that write, on a credential shared with two apps and
+	 * waiting for a relink.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#scenario-re-authorisation-preserves-grants-and-identity
+	 */
+	public function testARepairWriteKeepsBothGrantsAndTheOwnerAndIsActive(): void {
+		$this->storedObject = array_merge($this->credential(), ['status' => 'relink_needed', 'allowedApps' => ['pipelinq', 'hermiq']]);
+
+		$this->service()->persist(
+			address: new \OCA\OpenRegister\Service\Credential\TokenSetAddress(credentialId: 'cred-1', scope: 'personal'),
+			set: \OCA\OpenRegister\Service\Credential\OAuth2TokenSet::fromStoredJson(stored: $this->stored(expiresAt: '2030-01-01T00:00:00+00:00'))
+		);
+
+		$this->assertCount(1, $this->saves);
+		$this->assertSame(['pipelinq', 'hermiq'], $this->saves[0]['allowedApps']);
+		$this->assertSame('alice', $this->saves[0]['owner']);
+		$this->assertSame('active', $this->saves[0]['status']);
 	}
 
 	/**
@@ -503,14 +559,15 @@ class OAuth2RefreshServiceGoldenTest extends TestCase {
 
 			return ($this->vault[$uuid] ?? null);
 		});
-		$store->method('put')->willReturnCallback(function (string $uuid, string $secret): void {
+		$store->method('put')->willReturnCallback(function (string $uuid, string $secret, string $scope = 'personal'): void {
 			$this->events[] = 'put';
+			$this->putScopes[] = $scope;
 			$this->vault[$uuid] = $secret;
 		});
 
 		$entity = new ObjectEntity();
 		$entity->setUuid('cred-1');
-		$entity->setObject($this->credential());
+		$entity->setObject(($this->storedObject ?? $this->credential()));
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('find')->willReturnCallback(function () use ($entity): ObjectEntity {
 			$this->events[] = 'find';

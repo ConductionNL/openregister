@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Service\ExampleSet\RecordLedger;
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetDate;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite;
@@ -53,6 +54,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RecordLedger::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RowInstallRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RowInstallStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDate::class)]
 class ExampleSetEngineRowsGoldenTest extends TestCase {
 	/**
 	 * A kind of row for the test: refuses `bad`, fails a write of `broken`, fails a revert of `stuck`, and records
@@ -129,7 +131,7 @@ class ExampleSetEngineRowsGoldenTest extends TestCase {
 			 * @return string
 			 */
 			public function date(mixed $value, array $context, bool $isEnd): string {
-				return $this->dateRefusal(field: 'until', value: $value, notBefore: ($isEnd === true ? ($context['today'] ?? null) : null));
+				return $this->dateRefusal(field: 'until', date: new ExampleSetDate(value: $value, notBefore: ($isEnd === true ? ($context['today'] ?? null) : null)));
 			}
 
 			/**

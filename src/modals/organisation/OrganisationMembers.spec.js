@@ -1,4 +1,4 @@
-/**
+/*!
  * OrganisationMembers: the Users tab of the organisation modal. Who is
  * listed, who can be removed (never the owner), what the buttons emit, and
  * the loading, empty and unsaved states.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import OrganisationMembers from './OrganisationMembers.vue'
 

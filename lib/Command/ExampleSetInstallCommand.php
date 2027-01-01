@@ -109,7 +109,8 @@ class ExampleSetInstallCommand extends Command {
 			return $this->reportCheck(result: $result, output: $output);
 		}
 
-		return $this->install(input: $input, install: new ExampleSetInstallInput(plan: $plan, adopt: $adopt), output: $output);
+		$install = $this->withInputOptions(input: $input, install: new ExampleSetInstallInput(plan: $plan, adopt: $adopt));
+		return $this->install(install: $install, output: $output);
 	}//end execute()
 
 	/**
@@ -157,25 +158,45 @@ class ExampleSetInstallCommand extends Command {
 	}//end printPlan()
 
 	/**
-	 * Write the set (or refresh it with `--refresh`) and report what arrived.
+	 * The set to write with the `--refresh` and `--password-from-env` options applied;
+	 * null when `--password-from-env` was given and OC_PASS is empty.
 	 *
 	 * @param InputInterface         $input   The command input.
 	 * @param ExampleSetInstallInput $install The gathered set and the adopted accounts.
-	 * @param OutputInterface        $output  The command output.
+	 *
+	 * @return ExampleSetInstallInput|null The set with its refresh flag and password.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-install-proves-what-arrived-req-exs-006
+	 */
+	private function withInputOptions(InputInterface $input, ExampleSetInstallInput $install): ?ExampleSetInstallInput {
+		$password = $this->password(input: $input);
+		if ($password === null) {
+			return null;
+		}
+
+		$plan = $install->plan;
+		$plan['refresh'] = ($input->getOption('refresh') === true);
+
+		return new ExampleSetInstallInput(plan: $plan, adopt: $install->adopt, password: $password);
+	}//end withInputOptions()
+
+	/**
+	 * Write the set (or refresh it with `--refresh`) and report what arrived.
+	 *
+	 * @param ExampleSetInstallInput|null $install The set with its options applied; null when the password is missing.
+	 * @param OutputInterface             $output  The command output.
 	 *
 	 * @return int 0 when everything arrived, 1 when refused or the password is missing, 2 when incomplete.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-install-proves-what-arrived-req-exs-006
 	 */
-	private function install(InputInterface $input, ExampleSetInstallInput $install, OutputInterface $output): int {
-		$password = $this->password(input: $input, output: $output);
-		if ($password === null) {
+	private function install(?ExampleSetInstallInput $install, OutputInterface $output): int {
+		if ($install === null) {
+			$output->writeln('<error>--password-from-env was given, but the environment variable OC_PASS is empty. Nothing was written.</error>');
 			return self::FAILURE;
 		}
 
-		$plan = $install->plan;
-		$plan['refresh'] = ($input->getOption('refresh') === true);
-		$report = $this->services->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $install->adopt, password: $password));
+		$report = $this->services->installer->install(input: $install);
 		if ($report['refusals'] !== []) {
 			$this->printRefusals(refusals: $report['refusals'], output: $output);
 			$output->writeln('<error>The set was refused, so none of its accounts, groups or objects was written.</error>');
@@ -188,19 +209,17 @@ class ExampleSetInstallCommand extends Command {
 	/**
 	 * The password for every new account: OC_PASS with `--password-from-env`, else '' (one made per account).
 	 *
-	 * @param InputInterface  $input  The command input.
-	 * @param OutputInterface $output The command output.
+	 * @param InputInterface $input The command input.
 	 *
-	 * @return string|null The password, or null after reporting that OC_PASS is empty.
+	 * @return string|null The password, or null when OC_PASS is empty.
 	 */
-	private function password(InputInterface $input, OutputInterface $output): ?string {
+	private function password(InputInterface $input): ?string {
 		if ($input->getOption('password-from-env') !== true) {
 			return '';
 		}
 
 		$password = (string) getenv('OC_PASS');
 		if ($password === '') {
-			$output->writeln('<error>--password-from-env was given, but the environment variable OC_PASS is empty. Nothing was written.</error>');
 			return null;
 		}
 

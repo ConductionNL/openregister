@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Notifications\Db\ScheduledReport;
-use OCA\OpenRegister\Db\ScheduledReportMapper;
+use OCA\OpenRegister\Notifications\Db\ScheduledReportMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ScheduledReportDelivery;
@@ -53,7 +53,7 @@ use ReflectionMethod;
  * A Dutch owner's report mail reads Dutch, from the backend catalogue `l10n/nl.json`;
  * without a factory the mail stays the English source.
  *
- * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
+ * @spec openspec/specs/platform-provided-capabilities/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\ScheduledReportService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ScheduledReportDelivery::class)]

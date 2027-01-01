@@ -270,4 +270,58 @@ class DeckCardServiceTest extends TestCase {
 
 		$this->assertSame(2, $this->service->deleteLinksForObject('abc-123'));
 	}
+
+	/**
+	 * @spec openspec/specs/nextcloud-entity-relations/spec.md#scenario-delete-object-with-deck-card-links
+	 */
+	public function testDeletingAnObjectTakesItsBackLinkOutOfTheLinkedCardAndKeepsTheCard(): void {
+		if (class_exists('OCA\\Deck\\Service\\CardService') === false) {
+			class_alias(\stdClass::class, 'OCA\\Deck\\Service\\CardService');
+		}
+
+		$cardService = new class {
+			public array $calls = [];
+
+			public function find(int $id): object {
+				$this->calls[] = ['find', $id];
+				return new class {
+					public function __call(string $name, array $arguments): mixed {
+						return match ($name) {
+							'getDescription' => "Replace the lamp\n\n[Object: abc-123](/apps/openregister/objects/abc-123)",
+							'getTitle' => 'Lamp',
+							'getType' => 'plain',
+							'getOwner' => 'alice',
+							'getStackId', 'getOrder' => 1,
+							default => null,
+						};
+					}
+				};
+			}
+
+			public function update(mixed ...$arguments): void {
+				$this->calls[] = ['update', $arguments[0], $arguments[5]];
+			}
+
+			public function delete(int $id): void {
+				$this->calls[] = ['delete', $id];
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($cardService);
+		$service = new DeckCardService(
+			$this->deckLinkMapper,
+			new LinkServiceRuntime($this->appManager, $this->userSession, $this->logger),
+			$this->urlGenerator,
+			new DeckPlatform($this->createMock(IUserManager::class), $container)
+		);
+
+		$link = new DeckLink();
+		$link->setObjectUuid('abc-123');
+		$link->setCardId(12);
+		$this->deckLinkMapper->method('findByObjectUuid')->with('abc-123')->willReturn([$link]);
+		$this->deckLinkMapper->expects($this->once())->method('deleteByObjectUuid')->with('abc-123')->willReturn(1);
+
+		$this->assertSame(1, $service->deleteLinksForObject('abc-123'));
+		$this->assertSame([['find', 12], ['update', 12, 'Replace the lamp']], $cardService->calls);
+	}
 }

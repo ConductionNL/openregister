@@ -150,7 +150,7 @@ class DashboardControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testIndexHandsTheTotalsOnlyFlagToTheService(): void {
 		$this->request->method('getParams')->willReturn(['_totals' => '1', 'registerId' => 5]);
@@ -165,7 +165,7 @@ class DashboardControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testIndexWithoutTheFlagAsksForTheFullAnswer(): void {
 		$this->request->method('getParams')->willReturn([]);
@@ -203,7 +203,7 @@ class DashboardControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testTotalsOnlyAcceptsTheUsualTruthyWords(): void {
 		foreach (['1', 'true', 'TRUE', 'yes', ' on '] as $yes) {

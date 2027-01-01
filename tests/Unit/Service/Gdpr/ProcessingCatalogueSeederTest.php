@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr;
 
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Service\Gdpr\ProcessingCatalogueSeeder;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -29,14 +29,14 @@ class ProcessingCatalogueSeederTest extends TestCase {
 	/**
 	 * The record of processing.
 	 *
-	 * @var VerwerkingsactiviteitMapperInterface&MockObject
+	 * @var ProcessingActivityMapperInterface&MockObject
 	 */
-	private VerwerkingsactiviteitMapperInterface&MockObject $mapper;
+	private ProcessingActivityMapperInterface&MockObject $mapper;
 
 	/**
 	 * The activities the seeder inserted.
 	 *
-	 * @var list<Verwerkingsactiviteit>
+	 * @var list<ProcessingActivity>
 	 */
 	private array $inserted = [];
 
@@ -49,18 +49,18 @@ class ProcessingCatalogueSeederTest extends TestCase {
 	 */
 	private function seeder(array $existing = []): ProcessingCatalogueSeeder {
 		$this->inserted = [];
-		$this->mapper = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$this->mapper = $this->createMock(ProcessingActivityMapperInterface::class);
 		$this->mapper->method('findByCode')->willReturnCallback(
-			static function (string $code) use ($existing): ?Verwerkingsactiviteit {
+			static function (string $code) use ($existing): ?ProcessingActivity {
 				if (in_array(needle: $code, haystack: $existing, strict: true) === true) {
-					return new Verwerkingsactiviteit();
+					return new ProcessingActivity();
 				}
 
 				return null;
 			}
 		);
 		$this->mapper->method('insert')->willReturnCallback(
-			function (Verwerkingsactiviteit $activity): Verwerkingsactiviteit {
+			function (ProcessingActivity $activity): ProcessingActivity {
 				$this->inserted[] = $activity;
 				return $activity;
 			}
@@ -131,7 +131,7 @@ class ProcessingCatalogueSeederTest extends TestCase {
 		);
 
 		self::assertSame(['act-b', 'act-a', 'act-c'], $counts['created']);
-		self::assertSame(['B', 'A', 'act-c'], array_map(static fn (Verwerkingsactiviteit $a): ?string => $a->getName(), $this->inserted));
+		self::assertSame(['B', 'A', 'act-c'], array_map(static fn (ProcessingActivity $a): ?string => $a->getName(), $this->inserted));
 		self::assertSame('consent', $this->inserted[0]->getLegalBasis());
 	}//end testEveryCodeIsWrittenOnceFromEveryPlaceItCanBeDeclared()
 
@@ -191,10 +191,10 @@ class ProcessingCatalogueSeederTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedWriteIsCountedAndTheRestGoOn(): void {
-		$mapper = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$mapper = $this->createMock(ProcessingActivityMapperInterface::class);
 		$mapper->method('findByCode')->willReturn(null);
 		$mapper->method('insert')->willReturnCallback(
-			static function (Verwerkingsactiviteit $activity): Verwerkingsactiviteit {
+			static function (ProcessingActivity $activity): ProcessingActivity {
 				if ($activity->getCode() === 'act-a') {
 					throw new RuntimeException('database down');
 				}

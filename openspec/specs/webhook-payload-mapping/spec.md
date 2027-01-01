@@ -698,6 +698,7 @@ The webhook dialog SHALL let an administrator choose the payload mapping and pre
 - **GIVEN** a mapping `to-zgw-notification` and a webhook on object creation
 - **WHEN** the administrator picks the mapping in the webhook dialog and presses preview
 - **THEN** the preview shows the mapped payload, and the next delivery sends the same shape
+- @e2e exclude covered by src/modals/webhook/EditWebhook.logic.spec.js 'picks a mapping and drops a stale preview' and 'previews the payload for the mapping and event' (jest; the dialog sends the picked mapping to the preview endpoint and shows its answer) and tests/Unit/Controller/WebhookMappingPreviewTest.php::testThePreviewIsWhatTheDeliverySends (phpunit; the previewed payload is the mapped body the delivery builds)
 
 ### Requirement: Request interception MUST short-circuit via a cached tenant-agnostic flag when no interception webhook exists
 

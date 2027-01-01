@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Survivorship;
  * (reverse-FK mode filters on it) and its register ref (the reverse-FK source
  * register when the annotation omits one).
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  */
 final class MasterRecord {
 
@@ -36,7 +36,7 @@ final class MasterRecord {
 	 * @param string               $uuid     Master object uuid.
 	 * @param string               $register Master's register ref; empty when unknown.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function __construct(
 		public readonly array $data,

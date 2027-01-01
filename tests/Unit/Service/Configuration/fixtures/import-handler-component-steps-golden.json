@@ -47,9 +47,9 @@
                 }
             },
             "calls": [
-                "debug [ImportHandler] Schema 'page' found in schemasMap {\"file\":\"ImportHandler.php\",\"schemaId\":3}",
-                "warning [ImportHandler] Schema with slug gone not found in schemasMap during register import. It was REJECTED by the schema import phase (bad shape). This register will be created without this schema reference. {\"file\":\"ImportHandler.php\"}",
-                "debug [ImportHandler] Schema 'menu' found in schemasMap {\"file\":\"ImportHandler.php\",\"schemaId\":4}",
+                "debug [ImportHandler] Schema 'page' found in schemasMap {\"file\":\"RegisterSchemaLinks.php\",\"schemaId\":3}",
+                "warning [ImportHandler] Schema with slug gone not found in schemasMap during register import. It was REJECTED by the schema import phase (bad shape). This register will be created without this schema reference. {\"file\":\"RegisterSchemaLinks.php\"}",
+                "debug [ImportHandler] Schema 'menu' found in schemasMap {\"file\":\"RegisterSchemaLinks.php\",\"schemaId\":4}",
                 "register.find [\"pub\",[false,false]]",
                 "debug [ImportHandler] Register 'pub' not found, will create new one {\"file\":\"ImportHandler.php\",\"appId\":\"app\"}",
                 "register.create {\"slug\":\"pub\",\"schemas\":[3,4],\"type\":\"mock\"}",
@@ -236,13 +236,13 @@
             "register.find [7,[false,false]]",
             "magic.ensure 7/41",
             "register.find [66,[false,false]]",
-            "warning [ImportHandler] Failed to reconcile magic table for imported schema {\"file\":\"ImportHandler.php\",\"schema_id\":41,\"schema_slug\":\"page\",\"register_id\":\"66\",\"error\":\"register 66 broken\"}",
+            "warning [ImportHandler] Failed to reconcile magic table for imported schema {\"file\":\"ImportedSchemaTables.php\",\"schema_id\":41,\"schema_slug\":\"page\",\"register_id\":\"66\",\"error\":\"register 66 broken\"}",
             "register.find [8,[false,false]]",
             "magic.ensure 8/41",
-            "warning [ImportHandler] Failed to reconcile magic table for imported schema {\"file\":\"ImportHandler.php\",\"schema_id\":41,\"schema_slug\":\"page\",\"register_id\":8,\"error\":\"ddl refused\"}",
+            "warning [ImportHandler] Failed to reconcile magic table for imported schema {\"file\":\"ImportedSchemaTables.php\",\"schema_id\":41,\"schema_slug\":\"page\",\"register_id\":8,\"error\":\"ddl refused\"}",
             "register.idsWithSchema 42",
             "register.idsWithSchema 99",
-            "warning [ImportHandler] Could not resolve registers for imported schema; magic table not reconciled {\"file\":\"ImportHandler.php\",\"schema_id\":99,\"error\":\"ids lookup failed\"}"
+            "warning [ImportHandler] Could not resolve registers for imported schema; magic table not reconciled {\"file\":\"ImportedSchemaTables.php\",\"schema_id\":99,\"error\":\"ids lookup failed\"}"
         ],
         "no magic mapper": []
     }

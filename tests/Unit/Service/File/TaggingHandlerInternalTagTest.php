@@ -52,7 +52,7 @@ class TaggingHandlerInternalTagTest extends TestCase {
 	private function createdTags(): array {
 		$created = [];
 		$manager = $this->createMock(ISystemTagManager::class);
-		$manager->method('getAllTags')->willReturn([]);
+		$manager->method('getTag')->willThrowException(new \OCP\SystemTag\TagNotFoundException());
 		$manager->method('createTag')->willReturnCallback(
 			function (string $tagName, bool $userVisible, bool $userAssignable) use (&$created): ISystemTag {
 				$created[$tagName] = ['visible' => $userVisible, 'assignable' => $userAssignable];
@@ -123,7 +123,7 @@ class TaggingHandlerInternalTagTest extends TestCase {
 		$tag->method('getColor')->willReturn('00ff00');
 
 		$manager = $this->createMock(ISystemTagManager::class);
-		$manager->method('getAllTags')->willReturn([$tag]);
+		$manager->method('getTag')->willReturn($tag);
 		$manager->expects($this->never())->method('createTag');
 		$manager->method('updateTag')->willReturnCallback(
 			function (string $tagId, string $newName, bool $userVisible, bool $userAssignable, ?string $color) use (&$updates, $updateFails): void {

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
 use OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveLookups;
 use OCA\OpenRegister\Service\Object\SaveObjectRelatedUpdateGuardInterface;
+use OCA\OpenRegister\Service\Object\SaveObjectWriteBackInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IURLGenerator;
@@ -55,10 +56,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveLookups::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
@@ -99,8 +96,8 @@ class InverseWriteBackBehaviourTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->objects = $this->createMock(MagicObjectFinderInterface::class);
-		$this->saver   = $this->createMock(SaveObjectWriterInterface::class);
-		$this->guard   = $this->createMock(SaveObjectRelatedUpdateGuardInterface::class);
+		$this->saver   = $this->createMock(SaveObjectWriteBackInterface::class);
+		$this->guard   = $this->saver;
 
 	}//end setUp()
 
@@ -142,8 +139,7 @@ class InverseWriteBackBehaviourTest extends TestCase {
 			$this->objects,
 			$this->saver,
 			new SaveLookups($schemas, $this->createMock(RegisterMapperInterface::class)),
-			$this->createMock(IURLGenerator::class),
-			$this->guard
+			$this->createMock(IURLGenerator::class)
 		))->write($run, $source);
 
 	}//end writeBack()

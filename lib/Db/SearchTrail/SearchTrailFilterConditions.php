@@ -46,7 +46,7 @@ final class SearchTrailFilterConditions {
 	 */
 	public function apply(SearchTrailFilterRun $run, mixed $value): void {
 		if (is_array($value) === true) {
-			$this->applyAnyOfFilter(run: $run, values: $value);
+			$this->applyArrayFilter(run: $run, value: $value);
 			return;
 		}
 
@@ -57,6 +57,24 @@ final class SearchTrailFilterConditions {
 
 		$run->qb->andWhere($this->valueCondition(run: $run, value: $value));
 	}//end apply()
+
+	/**
+	 * An array filter: a moment bound when it carries `before`, otherwise any of its values.
+	 *
+	 * @param SearchTrailFilterRun $run   The query and the column.
+	 * @param array<mixed>         $value The filter value.
+	 *
+	 * @return void
+	 */
+	private function applyArrayFilter(SearchTrailFilterRun $run, array $value): void {
+		if (isset($value['before']) === true) {
+			// A moment bound, such as an expiry before now: `['before' => 'Y-m-d H:i:s']`.
+			$run->qb->andWhere($run->qb->expr()->lt($run->field, $run->qb->createNamedParameter((string)$value['before'])));
+			return;
+		}
+
+		$this->applyAnyOfFilter(run: $run, values: $value);
+	}//end applyArrayFilter()
 
 	/**
 	 * Equality on a value, or membership of its trimmed parts when it is a string holding commas.

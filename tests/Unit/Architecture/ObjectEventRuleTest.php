@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-the-rule-must-be-kept-by-a-test-not-by-attention
+ * @spec openspec/specs/object-events/spec.md#requirement-the-rule-must-be-kept-by-a-test-not-by-attention
  */
 
 declare(strict_types=1);
@@ -28,6 +28,7 @@ use OCA\OpenRegister\Listener\TranslationProjectionListener;
 use OCA\OpenRegister\Listener\WatcherPruneListener;
 use OCA\OpenRegister\Service\Archival\DraftTrailRedactionListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -41,9 +42,8 @@ use RecursiveIteratorIterator;
  *    listeners that must see a draft.
  * 3. Doing creation work on ObjectActivatedEvent as well as on
  *    ObjectCreatedEvent, which runs it twice when a draft leaves draft.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ObjectEventRuleTest extends TestCase {
 
 	/**

@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * The sources a harvest reads and writes back to: the lookup by uuid or id, and the last sync
  * status and date, whose failed write is logged and never thrown.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class SourceSyncLedger {
 
@@ -60,7 +60,7 @@ class SourceSyncLedger {
 	 *
 	 * @return SourceInterface|null The source, or null when there is none.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function find(string $sourceId): ?SourceInterface {
 		return $this->sources->findForSystem(sourceId: $sourceId);
@@ -74,7 +74,7 @@ class SourceSyncLedger {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function record(Source $source, string $status): void {
 		$source->setLastSyncStatus($status);

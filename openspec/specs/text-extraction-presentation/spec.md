@@ -17,6 +17,7 @@ The extractor SHALL return the slides in the order the deck presents them, which
 - **WHEN** the deck is extracted
 - **THEN** the first returned slide has `number` 1 and carries the content of `slide2.xml`
 - **AND** the second returned slide carries the content of `slide1.xml`
+- @e2e exclude text extraction with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\PresentationExtractorTest::testSlidesComeBackInDeckOrderNotFileOrder (seen red with the slide list sorted by relationship id)
 
 #### Scenario: A hidden slide is returned and flagged
 
@@ -61,6 +62,7 @@ Each slide SHALL carry `notes`: the text of every text shape on that slide's not
 - **GIVEN** a slide whose notes page holds a slide-number placeholder "3" and a notes body "Vraag eerst wat ze al weten."
 - **WHEN** the deck is extracted
 - **THEN** the slide's `notes` is "Vraag eerst wat ze al weten."
+- @e2e exclude text extraction with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\PresentationExtractorTest::testNotesComeFromTheNotesBodyOnly (the notes hold only the body text, without the slide-number and slide-image placeholders; seen red with the furniture filter emptied)
 
 #### Scenario: Notes written as a plain text box are read
 

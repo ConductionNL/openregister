@@ -1,9 +1,10 @@
-/**
+/*!
  * EndpointsIndex: the empty state until an endpoint is selected, and the add action.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import EndpointsIndex from './EndpointsIndex.vue'
 import { endpointStore, navigationStore } from '../../store/store.js'

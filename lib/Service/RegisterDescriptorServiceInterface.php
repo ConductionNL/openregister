@@ -41,6 +41,13 @@ interface RegisterDescriptorServiceInterface {
 	public const STATE_BEHIND = 'behind';
 
 	/**
+	 * The register is at the shipped version but misses a schema its app ships; the row names the slugs in `missingSchemas`.
+	 *
+	 * @var string
+	 */
+	public const STATE_INCOMPLETE = 'incomplete';
+
+	/**
 	 * The app declares a register that does not exist on this instance.
 	 *
 	 * @var string
@@ -94,7 +101,7 @@ interface RegisterDescriptorServiceInterface {
 	 * @return array<string, mixed> outcome, reason, path, via, version, counts{registers, schemas, authorizationReplaced}, replaced,
 	 *                              and, when the import recorded a job, importJobId and importAppId (the configuration id it ran under).
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function reimportShipped(ShippedRegister $register, string $via = self::VIA_OCC): array;
 

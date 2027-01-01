@@ -89,6 +89,50 @@ class PhotoExifStore {
 	}//end save()
 
 	/**
+	 * Up to `$limit` rows with a file id above `$afterFileId`, lowest file id first.
+	 *
+	 * @param int $afterFileId The last file id already seen; 0 starts at the beginning.
+	 * @param int $limit       The most rows to return.
+	 *
+	 * @return array<int, array{fileId: int, exif: array<string, mixed>}> The rows with their decoded EXIF.
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
+	 */
+	public function rowsAfter(int $afterFileId, int $limit): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('file_id', 'exif_metadata')
+			->from(Version1Date20261228220000::TABLE)
+			->where($qb->expr()->gt('file_id', $qb->createNamedParameter($afterFileId, IQueryBuilder::PARAM_INT)))
+			->orderBy('file_id', 'ASC')
+			->setMaxResults($limit);
+
+		$rows = [];
+		foreach ($qb->executeQuery()->fetchAll() as $row) {
+			$rows[] = ['fileId' => (int) $row['file_id'], 'exif' => self::decoded(json: (string) ($row['exif_metadata'] ?? ''))];
+		}
+
+		return $rows;
+	}//end rowsAfter()
+
+	/**
+	 * Replace the stored EXIF of one file, keeping its etag.
+	 *
+	 * @param int                  $fileId The file id.
+	 * @param array<string, mixed> $exif   The EXIF to store.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
+	 */
+	public function replaceExif(int $fileId, array $exif): void {
+		$update = $this->db->getQueryBuilder();
+		$update->update(Version1Date20261228220000::TABLE)
+			->set('exif_metadata', $update->createNamedParameter(self::encoded(exif: $exif)))
+			->where($update->expr()->eq('file_id', $update->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)))
+			->executeStatement();
+	}//end replaceExif()
+
+	/**
 	 * Insert a file's row.
 	 *
 	 * @param PhotoExifStamp $stamp The file and the etag.

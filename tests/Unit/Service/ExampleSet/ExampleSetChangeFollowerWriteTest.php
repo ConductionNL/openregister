@@ -72,7 +72,7 @@ class ExampleSetChangeFollowerWriteTest extends TestCase {
 		$fields = $this->createMock(ExampleSetChangeFields::class);
 		$fields->expects($this->never())->method('setRows');
 		$fields->expects($this->never())->method('write');
-		$follower = new ExampleSetChangeFollower(new ExampleSetPaths(), $fields, new ExampleSetWrittenValue());
+		$follower = new ExampleSetChangeFollower($fields);
 
 		$this->assertSame(
 			['error' => 'object "case-1" is gone', 'entry' => self::ENTRY, 'wrote' => false],
@@ -93,7 +93,7 @@ class ExampleSetChangeFollowerWriteTest extends TestCase {
 		$fields->expects($this->once())->method('write')
 			->with(['register' => 'cases', 'schema' => 'case', 'id' => 'c-1'], ['id' => 'c-1', 'status' => 'open', 'priority' => 'high'])
 			->willReturn('the object is locked');
-		$follower = new ExampleSetChangeFollower(new ExampleSetPaths(), $fields, new ExampleSetWrittenValue());
+		$follower = new ExampleSetChangeFollower($fields);
 
 		$this->assertSame(
 			['error' => 'the object is locked', 'entry' => self::ENTRY, 'wrote' => false],

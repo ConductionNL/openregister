@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 
 declare(strict_types=1);
@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Form\LinkUpdateRun;
 use OCA\OpenRegister\Service\Hardening\ThrottledSurfacesInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUse;
+use OCA\OpenRegister\Service\Sharing\LinkAct;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -48,7 +49,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\Support\LinkJourneyGate::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]
-#[UsesClass(\OCA\OpenRegister\Db\AccessLink\AccessLinkFieldTypes::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
@@ -151,8 +151,7 @@ class AccessLinkJourneyControllerTest extends TestCase {
 		$saved = $this->object();
 		$saved->setObject(['telefoon' => '0687654321', 'status' => 'open']);
 		$this->runs->expects($this->once())->method('submit')->with(
-			$this->isInstanceOf(AccessLink::class),
-			$this->callback(static fn (ObjectEntity $object): bool => $object->getUuid() === self::OBJECT),
+			$this->callback(static fn (LinkAct $act): bool => $act->link instanceof AccessLink && $act->object->getUuid() === self::OBJECT),
 			['telefoon' => '0687654321']
 		)->willReturn(['journey' => self::JOURNEY, 'object' => self::OBJECT, 'changed' => ['telefoon'], 'answers' => ['telefoon' => '0687654321'], 'saved' => $saved]);
 

@@ -90,7 +90,7 @@ interface VocabularyImporterInterface {
 	 *
 	 * @return array{scheme: string, status: string} The scheme uri and `created` or `present`.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/tasks.md#3-the-dictionary
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function ensureScheme(array $schemeMeta): array;
 }//end interface

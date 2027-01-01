@@ -78,6 +78,6 @@ class FacetCacheSubject {
 	 * @return object The mock.
 	 */
 	private function mock(string $class): object {
-		return $this->test->getMockBuilder($class)->disableOriginalConstructor()->getMock();
+		return (new \PHPUnit\Framework\MockObject\MockBuilder($this->test, $class))->disableOriginalConstructor()->getMock();
 	}//end mock()
 }//end class
