@@ -508,3 +508,8 @@ pipelinq#6840@67b84638
 pipelinq#6819@692d30f4
 portaliq#6164@24c7a7a0
 openregister#23592@ef206605
+openregister#23633@0d3a9af5
+pipelinq#7089@ec62241a
+shillinq#5535@b4a8a54b
+learniq#4659@45398e5a
+hermiq#3290@0a5410a5
