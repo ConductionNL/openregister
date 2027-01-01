@@ -37,7 +37,8 @@ final class SchemaProviderPresets {
 	 * The preset records, keyed by id, in display order. One key per SchemaProvider field.
 	 *
 	 * - don: Developer Overheid (DON) schema register: a JSON Schema tree.
-	 * - ggm: Gemeentelijk Gegevensmodel v3.0.0 (Gemeente Delft): a release tree.
+	 * - ggm: Gemeentelijk Gegevensmodel (Gemeente Delft): a release tree. Until the real v3.0.0 import
+	 *   lands it serves the bundled 2.2.0 snapshot, and its title says so.
 	 * - schemaorg: Schema.org: the current JSON-LD vocabulary, read by the RDF importer.
 	 *   The spec names the dialect `schema.org`, the RDF profile it runs on.
 	 *
