@@ -2422,3 +2422,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T06:45:23Z rc-7 end ConductionNL/openregister#21665 Edit gated to admin or owner, Add reachability test, Playwright checks for both pages on the removal branch (head 161ad20); reviewed openregister#23527 (FIXED: modularity baseline), decidiq#3709 and openregister#23528 and shillinq#5463 (APPROVE), learniq#4606 (CHANGES); opened openregister#23529 (main ratchet red)
 - 2027-01-01T06:45:23Z rc-7 run-end 33m reason:other: time used; next queue items too large for the minutes left stories:ConductionNL/openregister#21665
 - 2027-01-01T06:51:14Z rc-4 start pat-check rc as=Rubenclaude-conduction pat=present verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T07:06:41Z rc-4 end ConductionNL/decidiq#3652 split the front-end gate 122 units on decidiq#3696 (head afad9d67); approved hermiq#3272, dossiq#11201, portaliq#6031
+- 2027-01-01T07:06:41Z rc-4 run-end 21m reason:other: review queue empty; remaining assigned stories are large manifest conversions other workers already stalled on, no time to start them stories:ConductionNL/decidiq#3652
