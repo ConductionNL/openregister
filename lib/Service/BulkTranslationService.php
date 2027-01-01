@@ -181,21 +181,39 @@ class BulkTranslationService implements BulkTranslationServiceInterface {
 				continue;
 			}
 
-			$value = $this->translateProperty(request: $request, property: (string) $property);
-			if ($value['translated'] === true) {
-				$result['translated'][$property] = $value['text'];
-				if (($value['draft'] ?? '') !== '') {
-					$result['skipped'][$property] = $value['draft'];
-				}
-
-				continue;
+			$outcome = $this->propertyOutcome(request: $request, property: (string) $property);
+			foreach ($outcome as $list => $text) {
+				$result[$list][$property] = $text;
 			}
-
-			$result['skipped'][$property] = $value['text'];
 		}
 
 		return $result;
 	}//end translateProperties()
+
+	/**
+	 * Translate one property and say where its result goes: the translated text under
+	 * `translated`, and a glossary draft reason or a skip reason under `skipped`.
+	 *
+	 * @param ObjectTranslationRequest $request  The object and language pair.
+	 * @param string                   $property The property name.
+	 *
+	 * @return array{translated?: string, skipped?: string} The entries for this property.
+	 *
+	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
+	 */
+	private function propertyOutcome(ObjectTranslationRequest $request, string $property): array {
+		$value = $this->translateProperty(request: $request, property: $property);
+		if ($value['translated'] === false) {
+			return ['skipped' => $value['text']];
+		}
+
+		$outcome = ['translated' => $value['text']];
+		if (($value['draft'] ?? '') !== '') {
+			$outcome['skipped'] = $value['draft'];
+		}
+
+		return $outcome;
+	}//end propertyOutcome()
 
 	/**
 	 * Translate one property into its target-language slot and mirror it into the sidecar.

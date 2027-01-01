@@ -561,7 +561,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 *
 	 * @return array The detections with the policy applied.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.2
+	 * @spec openspec/specs/redaction-policy/spec.md
 	 */
 	private function applyPolicy(ChunkDetection $found, array $options): array {
 		if ($this->policy === null) {
