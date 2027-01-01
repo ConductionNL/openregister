@@ -6,7 +6,7 @@
  *
  * Single source of truth mapping each manifest page's `component` (the Vue
  * page host under `src/views/**`, as registered in `src/registry.js`) to the
- * hash route `src/manifest.json` mounts it on. Specs navigate by importing the
+ * route `src/manifest.json` mounts it on. Specs navigate by importing the
  * binding rather than by repeating a bare path string.
  *
  * WHY THIS FILE EXISTS
@@ -36,10 +36,12 @@
  * the component without renaming the const silently removes that component's
  * only machine-readable coverage reference.
  *
- * ⚠️ THE ROUTER RUNS IN HASH MODE (`src/main.js`). These are hash routes: a
- * path-form deep link is rewritten by the hash router and renders the
- * DASHBOARD instead of the target page. Callers must compose them as
- * `…/apps/openregister${route}` — which every `gotoPage`/`gotoApp`/`go`
+ * ⚠️ THE ROUTER RUNS IN HISTORY MODE (`src/main.js`, `createWebHistory`). These are
+ * path routes: the browser address is `…/apps/openregister${route}`. An old
+ * hash-form link (`/apps/openregister/#/schemas/5`) is rewritten to its path
+ * once on load, but specs should use the path form directly. Callers must
+ * compose them as `…/apps/openregister${route}` — which every
+ * `gotoPage`/`gotoApp`/`go`
  * helper in this suite already does.
  */
 
@@ -169,7 +171,7 @@ export const ReportView = (id: string | number): string => `/reports/${id}`
 /**
  * The `objectDetail` page: one object, whose integrations tab shows the
  * registry-driven integration widget. `tests/e2e/leaf-screenshots.spec.ts`
- * drives it. The router runs in hash mode, so a link to it is `#` + this path.
+ * drives it. The router runs in history mode, so the address is `/apps/openregister` + this path.
  */
 export function ObjectDetail(
 	register: string | number,
@@ -184,7 +186,7 @@ export function ObjectDetail(
  * task address. Also the deep link every VTODO URL and notification button
  * carries, so the FULL-PAGE load of this route is itself a scenario:
  * `tests/e2e/task-inbox-page.spec.ts` reloads it cold and asserts the task
- * renders (not the dashboard, which is where the old hash redirect landed).
+ * renders (not the dashboard, which is where the old hash-mode redirect landed).
  */
 export const FlowTaskDetail = (uuid: string): string => `/flow-tasks/${uuid}`
 
