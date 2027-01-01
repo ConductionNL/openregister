@@ -152,3 +152,34 @@ and PostgreSQL SHALL keep their `information_schema` read.
 - **WHEN** its columns are read
 - **THEN** the decimal column answers precision 20 and scale 6, and the string column a maximum length of 255
 - @e2e exclude {catalogue read has no screen of its own; covered by SqliteCatalogueTest}
+
+### Requirement: An untyped property keeps the JSON type of its values (REQ-MTC-006)
+
+A property that declares no `type`, `format`, `$ref`, `items`, `properties`, translation or encryption SHALL accept any JSON value. Its column SHALL be a JSON column, nullable unless the property is required. A save, single or bulk, SHALL store the value as its JSON text, and a read SHALL decode that text, so a value reads back with the JSON type it was written with. On PostgreSQL an existing text column of an untyped property is retyped to JSON with every old value kept as a JSON string. Elsewhere a row written before this holds the value as plain text; a read that cannot decode it SHALL return the text as it is.
+
+An empty string SHALL be stored as NULL on both save paths. Only a column marked untyped SHALL be retyped this way: an array, object or other JSON-declared column stored as text holds JSON documents and SHALL be left as it is. An untyped property SHALL get no equality index, since PostgreSQL has no btree index on a JSON column.
+
+Required forms: "required" counts the same way it does for an `array` column, so a property listed in the schema's `required` list gets a NOT NULL column, where the earlier text column of an untyped property did not. A table that already holds NULL in such a column can fail that NOT NULL change on sync; the column then stays nullable and the sync logs the refusal (MagicColumnNullability), as for any other property made required later.
+
+Filtering and faceting on an untyped property still read it as a `string` (ConductionNL/openregister#22635). Free-text `_search` does not include an untyped property, because only `string` properties take part.
+
+#### Scenario: an untyped property gets a JSON column
+
+- **GIVEN** a schema property `lts` with only a title and a description
+- **WHEN** its column is derived
+- **THEN** the column is `json` and nullable, and not nullable when the property is required
+- @e2e exclude {column derivation has no screen of its own; covered by UntypedPropertyTest::testAnUntypedPropertyGetsANullableJsonColumn}
+
+#### Scenario: untyped values of any scalar shape round-trip
+
+- **GIVEN** that property
+- **WHEN** objects are saved with `lts: false`, `lts: true` and `lts: "2024-11-01"`
+- **THEN** the column holds `false`, `true` and `"2024-11-01"`, and a read returns `false`, `true` and `"2024-11-01"`
+- @e2e exclude {storage behaviour with no screen of its own; covered by UntypedPropertyTest::testASaveStoresTheJsonTextAndAReadReturnsTheSameType and testABulkSaveStoresTheSameJsonText}
+
+#### Scenario: a row written before reads as its text
+
+- **GIVEN** an untyped column holding the plain text `2024-11-01` from before this change
+- **WHEN** it is read
+- **THEN** the read returns the string `2024-11-01`
+- @e2e exclude {storage behaviour with no screen of its own; covered by UntypedPropertyTest::testARowWrittenBeforeTheChangeReadsAsItsText}

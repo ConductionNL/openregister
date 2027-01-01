@@ -1,10 +1,12 @@
 /*!
- * AvgIndex — the case detail: picking the selected case, filtering by overdue,
- * the transitions offered, running a transition, recording a regulator
- * reference and reloading the case.
+ * AvgCasesWidget, the Cases tab of the declared AVG page (story
+ * openregister#21926): loading the cases when the tab opens, picking the
+ * selected case, filtering by overdue, the transitions offered, running a
+ * transition, recording a regulator reference and reloading the case.
  *
- * Like AvgIndex.spec.js this exercises the options object (computed getters,
- * watchers and methods) against a synthetic `this`, with the AVG store mocked.
+ * Moved with the case logic from AvgIndex.cases.spec.js. Like the other AVG
+ * specs it exercises the options object (computed getters, hooks and methods)
+ * against a synthetic `this`, with the AVG store mocked.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
@@ -13,10 +15,10 @@
 // Mock the store singleton the component imports so we can assert dispatches.
 // The object is created inside the (hoisted) factory to avoid a TDZ, then
 // referenced in the tests via the mocked module export.
-import AvgIndex from './AvgIndex.vue'
-import { avgStore as mockStore } from '../../store/store.js'
+import AvgCasesWidget from './AvgCasesWidget.vue'
+import { avgStore as mockStore } from '../../../store/store.js'
 
-jest.mock('../../store/store.js', () => ({
+jest.mock('../../../store/store.js', () => ({
 	__esModule: true,
 	avgStore: {},
 }))
@@ -151,8 +153,8 @@ jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({
 	default: { name: 'icon', render: () => null },
 }))
 
-const computedCall = (key, ctx) => AvgIndex.computed[key].call(ctx)
-const methodCall = (key, ctx, ...args) => AvgIndex.methods[key].call(ctx, ...args)
+const computedCall = (key, ctx) => AvgCasesWidget.computed[key].call(ctx)
+const methodCall = (key, ctx, ...args) => AvgCasesWidget.methods[key].call(ctx, ...args)
 
 /**
  * A case-detail context with the view's methods bound to it.
@@ -180,7 +182,7 @@ function view(state = {}) {
 		'recordRegulatorReference',
 		'runExtendDeadline',
 	]) {
-		ctx[name] = AvgIndex.methods[name].bind(ctx)
+		ctx[name] = AvgCasesWidget.methods[name].bind(ctx)
 	}
 	return ctx
 }
@@ -189,7 +191,9 @@ beforeEach(() => {
 	for (const key of Object.keys(mockStore)) delete mockStore[key]
 	Object.assign(mockStore, {
 		getActiveCase: null,
-		getDsarSummary: { total: 3 },
+		getActivePolicyPack: null,
+		fetchCases: jest.fn().mockResolvedValue(),
+		fetchActivePolicyPack: jest.fn().mockResolvedValue(),
 		fetchCase: jest.fn().mockResolvedValue(),
 		transitionCase: jest.fn().mockResolvedValue(),
 		updateCase: jest.fn().mockResolvedValue(),
@@ -197,11 +201,53 @@ beforeEach(() => {
 	})
 })
 
-describe('AvgIndex — the selected case', () => {
-	it('reads the DSAR summary from the store', () => {
-		expect(computedCall('dsarSummary', {})).toEqual({ total: 3 })
+describe('AvgCasesWidget — opening the tab', () => {
+	it('loads the cases and the policy pack when it mounts without cases', async () => {
+		const ctx = {
+			cases: [],
+			caseFilters: { status: 'received', handler: '', overdue: true },
+			activePolicyPack: null,
+		}
+		ctx.refreshCases = AvgCasesWidget.methods.refreshCases.bind(ctx)
+
+		AvgCasesWidget.mounted.call(ctx)
+		await Promise.resolve()
+
+		expect(mockStore.fetchCases).toHaveBeenCalledWith({
+			status: 'received',
+			isOverdue: 'true',
+		})
+		expect(mockStore.fetchActivePolicyPack).toHaveBeenCalledTimes(1)
 	})
 
+	it('does not reload when the cases are already listed, nor the pack when it is known', async () => {
+		const listed = { cases: [{ uuid: 'c-1' }], refreshCases: jest.fn() }
+		AvgCasesWidget.mounted.call(listed)
+		expect(listed.refreshCases).not.toHaveBeenCalled()
+
+		await methodCall('refreshCases', {
+			caseFilters: { status: null, handler: null, overdue: false },
+			activePolicyPack: { id: 'nl' },
+		})
+		expect(mockStore.fetchCases).toHaveBeenCalledWith({})
+		expect(mockStore.fetchActivePolicyPack).not.toHaveBeenCalled()
+	})
+
+	it('starts with no case selected, no filters and no drafts', () => {
+		expect(AvgCasesWidget.data()).toEqual({
+			selectedCaseId: null,
+			caseFilters: { status: null, handler: null, overdue: false },
+			regulatorReferenceDraft: '',
+			extensionReasonDraft: '',
+			denialDialogOpen: false,
+			redactionDialogOpen: false,
+			identityResult: null,
+			escalateResult: null,
+		})
+	})
+})
+
+describe('AvgCasesWidget — the selected case', () => {
 	it("prefers the store's active case, then the listed case with the selected id", () => {
 		const listed = [
 			{ uuid: 'c-1' },
@@ -266,7 +312,7 @@ describe('AvgIndex — the selected case', () => {
 
 	// dsar-case-lifecycle 'State set is config, not hard-coded'.
 	it('offers the transitions the case schema declares, so a renamed state gets its buttons', () => {
-		const { avgStore } = require('../../store/store.js')
+		const { avgStore } = require('../../../store/store.js')
 		avgStore.getCaseTransitions = [
 			{ action: 'triage', from: ['intake'], to: 'checking' },
 		]
@@ -287,7 +333,7 @@ describe('AvgIndex — the selected case', () => {
 	})
 })
 
-describe('AvgIndex — acting on the case', () => {
+describe('AvgCasesWidget — acting on the case', () => {
 	it('opens the denial and redaction dialogs instead of transitioning', async () => {
 		const ctx = view()
 
