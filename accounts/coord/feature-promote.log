@@ -2050,3 +2050,7 @@
 2027-01-01T13:13:03Z portaliq feature/refactoring #6164 held: new red: Hydra Gates;
 2027-01-01T13:13:06Z portaliq story portaliq#6170 not linked under epic #5080
 2027-01-01T13:13:07Z portaliq feature/refactoring #6164 red told on portaliq#5080 (story #6170)
+2027-01-01T15:12:38Z openregister feature/test-coverage #23592 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T15:12:41Z openregister story openregister#23605 not linked under epic #16949
+2027-01-01T15:12:42Z openregister feature/test-coverage #23592 red told on openregister#16949 (story #23605)
+2027-01-01T15:13:13Z humaniq feature/test-coverage #2263 held: needs a bypass (ruleset blocks a normal merge)
