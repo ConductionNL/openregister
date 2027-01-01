@@ -3436,3 +3436,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T10:31:27Z bb-6 end ConductionNL/portaliq#5790 table metric tokens, PR #6137, not measured
 - 2027-01-01T10:31:27Z bb-6 run-end 30m reason:other: one review, one story slice pushed, next measure pending stories:ConductionNL/dossiq#11211,ConductionNL/portaliq#5790
 2027-01-01T10:26:29Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T10:32:18Z bb-6 run-end 15m reason:other: review queue emptied after one review; the only continue stories were held by siblings or waiting on PRs; coverage slices in larpinq found no genuine gap without node_modules (earlier run-end line of 30m was wrong) stories:ConductionNL/dossiq#11211,ConductionNL/portaliq#5790
