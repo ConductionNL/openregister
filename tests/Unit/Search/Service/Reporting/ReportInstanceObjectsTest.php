@@ -33,6 +33,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -114,14 +115,17 @@ final class ReportInstanceObjectsTest extends TestCase {
 		};
 	}//end pairsOf()
 
-	private function services(): AggregationControllerServices {
+	private function services(bool $throwingLookup=false): AggregationControllerServices {
 		$runner = $this->createMock(AggregationRunnerInterface::class);
+		if ($throwingLookup === true) {
+			$runner->method('findSchema')->willThrowException(new RuntimeException('findSchema must not run before the refusal'));
+		}
 
 		return new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class));
 	}//end services()
 
-	private function sectionQuery(ReportInstanceObjects $instance): ReportSectionQuery {
-		$services = $this->services();
+	private function sectionQuery(ReportInstanceObjects $instance, bool $throwingLookup=false): ReportSectionQuery {
+		$services = $this->services(throwingLookup: $throwingLookup);
 
 		return new ReportSectionQuery($services, null, new ReportSectionReaders(instance: $instance));
 	}//end sectionQuery()
@@ -268,6 +272,49 @@ final class ReportInstanceObjectsTest extends TestCase {
 			self::period()
 		);
 	}//end testAPerObjectMetricIsRefusedOnTheInstance()
+
+	public function testAHistogramIsRefusedOnTheInstanceBeforeAnySchemaLookup(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`scope: instance` can only count');
+		$this->sectionQuery($this->instance([]), throwingLookup: true)->data(
+			self::instanceSource(),
+			['type' => 'histogram', 'field' => 'amount', 'buckets' => [10, 20]],
+			self::period()
+		);
+	}//end testAHistogramIsRefusedOnTheInstanceBeforeAnySchemaLookup()
+
+	/**
+	 * @return array<string, array{0: array<string, mixed>}>
+	 */
+	public static function percentileSections(): array {
+		return [
+			'metric' => [['type' => 'metric', 'metric' => 'percentile', 'field' => 'amount']],
+			'median expression' => [['type' => 'metric', 'expression' => 'MEDIAN(amount)']],
+			'percentile expression' => [['type' => 'metric', 'expression' => 'p90(amount)']],
+		];
+	}//end percentileSections()
+
+	#[DataProvider('percentileSections')]
+	public function testAPercentileIsRefusedOnTheInstanceBeforeAnySchemaLookup(array $section): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`scope: instance` can only count');
+		$this->sectionQuery($this->instance([]), throwingLookup: true)->data(self::instanceSource(), $section, self::period());
+	}//end testAPercentileIsRefusedOnTheInstanceBeforeAnySchemaLookup()
+
+	/**
+	 * A field on a non-count section reaches no schema lookup with empty references: the refusal comes first.
+	 *
+	 * @return void
+	 */
+	public function testAFieldedNonCountSectionIsRefusedBeforeFindSchemaRuns(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('can only count');
+		$this->sectionQuery($this->instance([]), throwingLookup: true)->data(
+			self::instanceSource(),
+			['type' => 'total', 'metric' => 'sum', 'field' => 'amount'],
+			self::period()
+		);
+	}//end testAFieldedNonCountSectionIsRefusedBeforeFindSchemaRuns()
 
 	public function testWithoutTheInstanceRunnerTheSectionIsRefused(): void {
 		$query = new ReportSectionQuery($this->services());

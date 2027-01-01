@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 78139,
+	'jsonSize' => 78555,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -392,6 +392,7 @@ return [
 		'OCA\\OpenRegister\\Service\\ObjectSource\\TablesCatalogueInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TablesCatalogueInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\RunObjectLockMapperInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RunObjectLockMapperInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\DemoDataServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DemoDataServiceInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\ObjectRelationCleanupServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectRelationCleanupServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\LanguageServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\LanguageServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\Verwerkingsactiviteit' => ['class' => 'OCA\\OpenRegister\\Db\\ProcessingActivity', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper' => ['class' => 'OCA\\OpenRegister\\Db\\ProcessingActivityMapper', 'eager' => true, 'service' => true],
@@ -415,6 +416,7 @@ return [
 		'OCA\\OpenRegister\\Service\\RegisterServiceListInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterServiceListInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\RegisterServiceReaderInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterServiceReaderInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\RegisterServiceWriterInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterServiceWriterInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\SharedMasterDataServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SharedMasterDataServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Integration\\Providers\\MessageDispatcherInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\MessageDispatcherInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Integration\\Providers\\OutboundMessage' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\OutboundMessage', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Configuration\\DescriptorConfigIdsInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\DescriptorConfigIdsInterface', 'eager' => false, 'service' => true],

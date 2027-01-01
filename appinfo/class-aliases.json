@@ -1886,6 +1886,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\ObjectRelationCleanupServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectRelationCleanupServiceInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\LanguageServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\LanguageServiceInterface",
 			"eager": false,
@@ -1998,6 +2003,11 @@
 		},
 		"OCA\\OpenRegister\\Service\\RegisterServiceWriterInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterServiceWriterInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\SharedMasterDataServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SharedMasterDataServiceInterface",
 			"eager": false,
 			"service": true
 		},
