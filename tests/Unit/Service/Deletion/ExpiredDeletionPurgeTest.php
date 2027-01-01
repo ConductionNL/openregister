@@ -50,7 +50,7 @@ class ExpiredDeletionPurgeTest extends TestCase {
 		$order  = [];
 
 		$destruction = $this->createMock(originalClassName: ObjectDestructionInterface::class);
-		$destruction->method('destructionRefusal')->willReturn(null);
+		$destruction->method('systemDestructionRefusal')->willReturn(null);
 		$destruction->method('destroyScope')->willReturn(['scope' => []]);
 		$destruction->expects($this->once())->method('recordDestruction')->willReturnCallback(
 			static function (RecordDestructionCommand $command) use (&$order): array {
@@ -88,7 +88,7 @@ class ExpiredDeletionPurgeTest extends TestCase {
 	 */
 	public function testARowNotYetDueIsLeftAlone(): void {
 		$destruction = $this->createMock(originalClassName: ObjectDestructionInterface::class);
-		$destruction->expects($this->never())->method('destructionRefusal');
+		$destruction->expects($this->never())->method('systemDestructionRefusal');
 		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
 		$objects->expects($this->never())->method('delete');
 		$purge = self::purgeOver(
@@ -111,7 +111,7 @@ class ExpiredDeletionPurgeTest extends TestCase {
 	 */
 	public function testARefusedRowStaysAndSaysWhy(): void {
 		$destruction = $this->createMock(originalClassName: ObjectDestructionInterface::class);
-		$destruction->method('destructionRefusal')->willReturn(new DestructionRefusedException(rule: 'legal-hold', reason: 'under legal hold'));
+		$destruction->method('systemDestructionRefusal')->willReturn(new DestructionRefusedException(rule: 'legal-hold', reason: 'under legal hold'));
 		$destruction->expects($this->never())->method('destroyScope');
 		$audit = $this->createMock(originalClassName: ObjectAuditRecorderInterface::class);
 		$audit->expects($this->never())->method('writeObjectEvent');
@@ -145,7 +145,7 @@ class ExpiredDeletionPurgeTest extends TestCase {
 
 		$destruction = $this->createMock(originalClassName: ObjectDestructionInterface::class);
 		$refusal     = new DestructionRefusedException(rule: 'legal-hold', reason: 'under legal hold');
-		$destruction->method('destructionRefusal')->willReturnMap([[$due, null, null], [$held, null, $refusal]]);
+		$destruction->method('systemDestructionRefusal')->willReturnMap([[$due, null], [$held, $refusal]]);
 		$destruction->method('destroyScope')->willReturn([]);
 		$destruction->method('recordDestruction')->willReturn([]);
 
@@ -160,6 +160,48 @@ class ExpiredDeletionPurgeTest extends TestCase {
 		$this->assertSame(expected: ['held'], actual: array_keys($report['refused']));
 		$this->assertStringContainsString(needle: 'under legal hold', haystack: $report['refused']['held']);
 	}//end testTheSweepPurgesTheDueRowsAndReportsTheRefusedOnes()
+
+	/**
+	 * A row whose delete throws is reported as refused and the rows after it, on the same and the next page, still go.
+	 *
+	 * @return void
+	 */
+	public function testARowThatFailsDoesNotStopTheSweep(): void {
+		$broken = self::deleted(purgeDate: '2026-12-01T00:00:00+00:00', uuid: 'broken');
+		$page   = [$broken];
+		for ($i = 0; $i < 199; $i++) {
+			$page[] = self::deleted(purgeDate: '2027-02-01T00:00:00+00:00', uuid: 'later-' . $i);
+		}
+
+		$last    = self::deleted(purgeDate: '2026-12-01T00:00:00+00:00', uuid: 'last');
+		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects->expects($this->exactly(2))->method('findDeletedPageAcrossAllMagicTables')
+			->willReturnOnConsecutiveCalls(['objects' => $page, 'total' => 201], ['objects' => [$last], 'total' => 201]);
+		$objects->expects($this->exactly(2))->method('delete')->willReturnCallback(
+			static function (ObjectEntity $row) use ($broken) {
+				if ($row === $broken) {
+					throw new \RuntimeException('schema no longer resolves');
+				}
+
+				return $row;
+			}
+		);
+
+		$destruction = $this->createMock(originalClassName: ObjectDestructionInterface::class);
+		$destruction->method('systemDestructionRefusal')->willReturn(null);
+		$destruction->method('destroyScope')->willReturn([]);
+		$destruction->method('recordDestruction')->willReturn([]);
+
+		$report = self::purgeOver(
+			destruction: $destruction,
+			audit: $this->createMock(originalClassName: ObjectAuditRecorderInterface::class),
+			objects: $objects
+		)->sweep(now: new DateTimeImmutable('2026-12-27T00:00:00+00:00'));
+
+		$this->assertSame(expected: 1, actual: $report['purged']);
+		$this->assertSame(expected: ['broken'], actual: array_keys($report['refused']));
+		$this->assertStringContainsString(needle: 'schema no longer resolves', haystack: $report['refused']['broken']);
+	}//end testARowThatFailsDoesNotStopTheSweep()
 
 	/**
 	 * A purge over the given collaborators.

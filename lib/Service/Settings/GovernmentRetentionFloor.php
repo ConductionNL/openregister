@@ -56,20 +56,20 @@ class GovernmentRetentionFloor {
 	/**
 	 * Throw when the new retention is under the floor and a government record exists.
 	 *
-	 * @param mixed $retention The submitted value, in milliseconds; null or absent leaves the setting alone.
+	 * @param mixed $retention The value about to be stored, in milliseconds; a value that is not a number counts as under the floor.
 	 *
 	 * @return void
 	 *
-	 * @throws RetentionBelowGovernmentFloorException When the value is under ten years and an archival schema exists.
+	 * @throws RetentionBelowGovernmentFloorException When the value is under ten years or not a number and an archival schema exists.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-government-records-enforce-minimum-retention
 	 */
 	public function check(mixed $retention): void {
-		if (is_numeric($retention) === false) {
+		if (is_numeric($retention) === true && (int) $retention >= self::MINIMUM_MILLISECONDS) {
 			return;
 		}
 
-		if ((int) $retention >= self::MINIMUM_MILLISECONDS || $this->holdsGovernmentRecords() === false) {
+		if ($this->holdsGovernmentRecords() === false) {
 			return;
 		}
 

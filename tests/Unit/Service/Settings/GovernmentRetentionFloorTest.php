@@ -57,7 +57,6 @@ class GovernmentRetentionFloorTest extends TestCase {
 	public function testTenYearsOrNoGovernmentRecordPasses(): void {
 		$this->floor(archival: true)->check(retention: GovernmentRetentionFloor::MINIMUM_MILLISECONDS);
 		$this->floor(archival: false)->check(retention: 7776000000);
-		$this->floor(archival: true)->check(retention: null);
 		$this->assertSame(expected: 3653 * 86400 * 1000, actual: GovernmentRetentionFloor::MINIMUM_MILLISECONDS);
 	}//end testTenYearsOrNoGovernmentRecordPasses()
 
@@ -74,6 +73,33 @@ class GovernmentRetentionFloorTest extends TestCase {
 		$this->expectException(exception: RetentionBelowGovernmentFloorException::class);
 		$handler->updateRetentionSettingsOnly(retentionData: ['objectDeleteRetention' => self::NINE_YEARS]);
 	}//end testTheHandlerStoresNothingWhenRefused()
+
+	/**
+	 * A value that is not a number, or none at all, is refused while an archival schema exists.
+	 *
+	 * @return void
+	 */
+	public function testAValueThatIsNotANumberIsRefused(): void {
+		$this->floor(archival: false)->check(retention: 'soon');
+		$this->floor(archival: false)->check(retention: null);
+
+		$this->expectException(exception: RetentionBelowGovernmentFloorException::class);
+		$this->floor(archival: true)->check(retention: 'soon');
+	}//end testAValueThatIsNotANumberIsRefused()
+
+	/**
+	 * A PUT that leaves out the retention cannot store the two-year default while a government record exists.
+	 *
+	 * @return void
+	 */
+	public function testAnOmittedRetentionIsRefusedAndNothingIsStored(): void {
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->expects(matcher: $this->never())->method(constraint: 'setValueString');
+		$handler = new ObjectRetentionHandler(appConfig: $appConfig, hooks: new RetentionSaveHooks(governmentFloor: $this->floor(archival: true)));
+
+		$this->expectException(exception: RetentionBelowGovernmentFloorException::class);
+		$handler->updateRetentionSettingsOnly(retentionData: ['searchTrailRecordingMode' => 'off']);
+	}//end testAnOmittedRetentionIsRefusedAndNothingIsStored()
 
 	/**
 	 * A floor over an instance whose only schemas are, or are not, archival.

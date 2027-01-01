@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Service\Deletion;
 
 use DateTimeImmutable;
 use Exception;
+use Throwable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
@@ -109,14 +110,19 @@ class ExpiredDeletionPurge {
 			return 'not-due';
 		}
 
-		$refused = $this->recordOrRefuse(object: $object);
-		if ($refused !== null) {
-			return 'refused: ' . $refused;
-		}
+		// One failing row must not stop the sweep: report it and go on to the next.
+		try {
+			$refused = $this->recordOrRefuse(object: $object);
+			if ($refused !== null) {
+				return 'refused: ' . $refused;
+			}
 
-		$entry = new ObjectAuditEntry(object: $object, action: self::AUDIT_ACTION, context: self::contextOf(object: $object));
-		$this->records->auditTrail->writeObjectEvent(entry: $entry);
-		$this->targets->objects->delete($object);
+			$entry = new ObjectAuditEntry(object: $object, action: self::AUDIT_ACTION, context: self::contextOf(object: $object));
+			$this->records->auditTrail->writeObjectEvent(entry: $entry);
+			$this->targets->objects->delete($object);
+		} catch (Throwable $e) {
+			return 'refused: failed: ' . $e->getMessage();
+		}
 
 		return 'purged';
 	}//end purge()
@@ -176,7 +182,8 @@ class ExpiredDeletionPurge {
 	 */
 	private function recordOrRefuse(ObjectEntity $object): ?string {
 		$schema  = $this->schemaOf(object: $object);
-		$refusal = $this->records->destruction->destructionRefusal(object: $object, schema: $schema);
+		// A cron job has no session, so the destroy right cannot be asked: the retention clocks decide.
+		$refusal = $this->records->destruction->systemDestructionRefusal(object: $object);
 		if ($refusal !== null) {
 			return $refusal->getMessage();
 		}
