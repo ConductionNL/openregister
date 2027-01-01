@@ -63,14 +63,19 @@ final class ReportParameters {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function bind(array $template, array $values): array {
-		$bound = $this->resolve(declared: $this->declared(template: $template), values: $values);
+		$declared    = $this->declared(template: $template);
+		$bound       = $this->resolve(declared: $declared, values: $values);
+		$expressions = new ReportExpressionParameters(declared: $declared, bound: $bound);
 
 		if (isset($template['dataSource']) === true) {
 			$template['dataSource'] = $this->withFilters(entry: $template['dataSource'], bound: $bound);
 		}
 
 		if (is_array($template['sections'] ?? null) === true) {
-			$template['sections'] = array_map(fn (mixed $section): mixed => $this->withFilters(entry: $section, bound: $bound), $template['sections']);
+			$template['sections'] = array_map(
+				fn (mixed $section): mixed => $expressions->apply(node: $this->withFilters(entry: $section, bound: $bound)),
+				$template['sections']
+			);
 		}
 
 		return $template;
