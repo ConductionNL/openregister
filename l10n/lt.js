@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "Nepavyko pradėti jungimosi. Patikrinkite tiekėją ir bandykite dar kartą.",
     "Council Role" : "Vaidmuo taryboje",
     "Count" : "Kiekis",
-    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min arba max; jei tuščia, count. count_distinct skaičiuoja skirtingas lauko reikšmes.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min, max arba sumexpr; jei tuščia, count. count_distinct skaičiuoja skirtingas lauko reikšmes; sumexpr sudeda skyriaus išraišką per jo objektus.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min arba max; count, kai tuščia.",
     "Counted from Easter" : "Skaičiuojama nuo Velykų",
     "Counting objects..." : "Skaičiuojami objektai...",
