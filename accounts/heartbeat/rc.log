@@ -2620,3 +2620,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T19:18:03Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T19:29:48Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T19:37:49Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T20:12:20Z rc-2 review ConductionNL/integriq#6283 APPROVE (Thorough, head 422ab746); ConductionNL/decidiq#3751 FIXED (conflict in l10n/nl.js resolved, head 156d020b)
+- 2027-01-01T20:12:20Z rc-2 end ConductionNL/integriq#6268 PR opened: integriq#6294 (developer portal is an index page plus applications widget)
+- 2027-01-01T20:12:20Z rc-2 end ConductionNL/hermiq#3283 in progress: OpenSpec change and access-review widget pushed on feature/3283/declarative-pages-mixed-2-tenant-ops (f94294c3), claim kept
+- 2027-01-01T20:12:20Z rc-2 run-end 37m reason:other: queue empty and no budget left for the next slice; budgets and model policy extraction of hermiq#3283 is next stories:ConductionNL/integriq#6268,ConductionNL/hermiq#3283
