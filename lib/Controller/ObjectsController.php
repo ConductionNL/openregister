@@ -7860,7 +7860,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function pushArrival(ObjectEntity $object, string $objectUuid): void {
 		$present = $this->container->get(ObjectPresenceInterface::class)->present(objectUuid: $objectUuid);
-		$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)
+		$this->container->get(\OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface::class)
 			->pushPresence(object: $object, present: $present);
 	}//end pushArrival()
 
@@ -7944,7 +7944,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function pushPresenceOf(ObjectEntity $object, string $objectUuid): void {
 		$present = $this->container->get(ObjectPresenceInterface::class)->present(objectUuid: $objectUuid);
-		$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)->pushPresence(object: $object, present: $present);
+		$this->container->get(\OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface::class)->pushPresence(object: $object, present: $present);
 	}//end pushPresenceOf()
 
 	/**

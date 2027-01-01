@@ -91,6 +91,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Archival\ClassificationOverride::class)]
 #[UsesClass(\OCA\OpenRegister\Service\RecordUpdate::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\ObjectStateWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionReviewService::class)]
 class ArchivalClassificationControllerTest extends TestCase {
 
 	/**
