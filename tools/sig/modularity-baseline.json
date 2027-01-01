@@ -1060,7 +1060,7 @@
   "lib/Service/Authorization/AddedGrants.php",
   "lib/Service/AuthorizationChange.php",
   "lib/Service/Calculation/CalculationPayload.php",
-  "lib/Service/Calculation/Query/UntranslatableCalculationException.php",
+  "lib/Kernel/Contracts/Core/UntranslatableCalculationException.php",
   "lib/Service/Calendar/ObjectDateEvents.php",
   "lib/Service/CauseFrame.php",
   "lib/Service/ComplianceServiceRegistrar.php",
