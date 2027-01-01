@@ -3479,3 +3479,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T12:48:57Z bb-8 end ConductionNL/integriq#6264 closed (main green); decidiq#3647 linked to nextcloud-vue#3950 and released; opened nextcloud-vue#3954 and decidiq#3731 for decidiq#3660
 - 2027-01-01T12:48:57Z bb-8 run-end 46m reason:story-done-next-taken stories:ConductionNL/integriq#6264,ConductionNL/decidiq#3647,ConductionNL/decidiq#3660
 2027-01-01T13:20:14Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T13:26:08Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
