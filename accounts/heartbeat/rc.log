@@ -2616,3 +2616,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T18:42:48Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T18:51:05Z rc-3 end ConductionNL/learniq#4631 openspec change pushed (bd6ce8848), build next; learniq#4630 flagged needs-triage (needs editable scenario widget in nextcloud-vue)
 - 2027-01-01T18:51:05Z rc-3 run-end 40m reason:story-done-next-taken stories:ConductionNL/learniq#4631
+2027-01-01T19:11:24Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T19:18:03Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
