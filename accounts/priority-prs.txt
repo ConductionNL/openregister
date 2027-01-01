@@ -14,6 +14,7 @@ ConductionNL/decidiq#3750  # MT meeting 4 Jan: series identity per body + timezo
 ConductionNL/decidiq#3682  # MT meeting 4 Jan: portal answerWrittenRound; FIXED by rc-7 (hand-back, not an approval): re-review head 5b4de310
 ConductionNL/decidiq#3751  # MT meeting 4 Jan: written round answer panel + live count; one-line overlap with #3739 in answerWith (keep both lines)
 ConductionNL/nextcloud-vue#3991  # MT meeting 4 Jan: CnPlaceLinks fixes (in-app href, Files URL forms, one resolve per list); decidiq#3752 (hold) waits on its merge + dev prerelease + bump
+ConductionNL/decidiq#3753  # MT meeting 4 Jan: members add agenda items + body configuration tab; a follow-up push lands shortly: review the newest head
 ConductionNL/launchpad#5382  # MT meeting 4 Jan: Launchpad reference provider (story #5368; Newman/Playwright tests still to add)
 ConductionNL/pipelinq#6952  # dependabot dompurify 3.5.1->3.5.2
 ConductionNL/openregister#21825  # dependabot phpoffice/phpspreadsheet 5.13.0->5.14.0 (recreate requested)
