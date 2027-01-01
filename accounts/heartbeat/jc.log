@@ -2722,3 +2722,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T18:47:22Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T18:57:15Z jc-4 end ConductionNL/pipelinq#6986 summary endpoint built and pushed, branch kept, claim kept
 - 2027-01-01T18:57:15Z jc-4 run-end 19m reason:other: auto mode refused two calls (an APPROVE review post on decidiq#3749, an insteadOf git config); 1 CHANGES posted on decidiq#3750, summary endpoint for pipelinq#6986 pushed stories:ConductionNL/pipelinq#6986
+2027-01-01T19:00:43Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
