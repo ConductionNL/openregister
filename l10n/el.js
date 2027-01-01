@@ -3705,6 +3705,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Διαβάστηκε στις {time}. Πίνακες: {tables}, γραμμές: {rows}, πεδία συνδέσμων: {links}",
     "Read base" : "Ανάγνωση βάσης",
     "Read entry visibility updated" : "Η ορατότητα των καταχωρίσεων ανάγνωσης ενημερώθηκε",
+    "Read from the repository, not yet published on the static site" : "Ανάγνωση από το αποθετήριο, δεν έχει ακόμη δημοσιευτεί στον στατικό ιστότοπο",
     "Read from {directory}" : "Ανάγνωση από {directory}",
     "Read only" : "Μόνο για ανάγνωση",
     "Read, not changed: {count}" : "Αναγνώστηκαν, δεν άλλαξαν: {count}",
