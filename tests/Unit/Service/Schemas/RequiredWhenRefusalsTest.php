@@ -81,4 +81,36 @@ class RequiredWhenRefusalsTest extends TestCase {
 	public function testNoPropertiesMeansNoRefusals(): void {
 		$this->assertSame([], (new RequiredWhenRefusals())->refusalsFor([], ['requestType' => 'Klacht']));
 	}
+	/**
+	 * An empty list counts as empty, as an empty string does.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyListCountsAsEmpty(): void {
+		$refusals = (new RequiredWhenRefusals())->refusalsFor(
+			properties: $this->properties(),
+			data: ['requestType' => 'Klacht', 'complaintCategory' => []]
+		);
+
+		$this->assertSame(expected: ['complaintCategory'], actual: array_column($refusals, 'property'));
+	}//end testAnEmptyListCountsAsEmpty()
+
+	/**
+	 * Every broken rule is named, in the order of the schema, integer property names included.
+	 *
+	 * @return void
+	 */
+	public function testEveryBrokenRuleIsNamedInSchemaOrder(): void {
+		$properties = $this->properties();
+		$properties['complaintDate'] = [
+			'type' => 'string',
+			'x-openregister-required-when' => ['field' => 'requestType', 'op' => 'eq', 'value' => 'Klacht'],
+		];
+		$properties[7] = ['type' => 'string', 'x-openregister-required-when' => ['field' => 'requestType', 'op' => 'notEmpty']];
+
+		$refusals = (new RequiredWhenRefusals())->refusalsFor(properties: $properties, data: ['requestType' => 'Klacht']);
+
+		$this->assertSame(expected: ['complaintCategory', 'complaintDate', '7'], actual: array_column($refusals, 'property'));
+		$this->assertSame(expected: 'Required when requestType notEmpty', actual: $refusals[2]['message']);
+	}//end testEveryBrokenRuleIsNamedInSchemaOrder()
 }//end class
