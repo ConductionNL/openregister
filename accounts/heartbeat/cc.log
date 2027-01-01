@@ -2561,8 +2561,13 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T23:30:56Z cc-6 run-end 15m reason:other: ladder stopped early, I ended before 45 minutes stories:ConductionNL/learniq#3614
 2026-12-31T23:22:33Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T23:29:58Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T00:10:09Z cc-8 end ConductionNL/filinq#3432 entity search waits for input (requiresInput, eee06113); nextcloud-vue#3907 merged, bump waits for the next dev build
+2027-01-01T00:10:09Z cc-8 end ConductionNL/learniq#3614 eight slice PRs into feature/test-coverage (#4574 #4575 #4578 #4580 #4582 #4584 #4585 #4586 #4588); draft story #4587 for the admin dashboard spec mismatch
+2027-01-01T00:10:09Z cc-8 reviews APPROVE openregister#23350 #23357 #23356 #23364 #23362 #21269
+- 2027-01-01T00:10:09Z cc-8 run-end 41m reason:other: the only work left was openregister merge conflicts (#21269 #22113 #22118), too long for the 4 minutes left stories:ConductionNL/filinq#3432,ConductionNL/learniq#3614,ConductionNL/learniq#4587
 2026-12-31T23:55:53Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T00:09:59Z cc-3 run-end 47m reason:other: auto mode refused the commit+push of the last portaliq#6068 fix (spec tags, controller split); earlier push 9c856e1b landed stories:ConductionNL/portaliq#6047
 2027-01-01T00:00:53Z cc-7 end ConductionNL/learniq#3614 two coverage slices up (learniq#4581, #4583); reviews: versioniq#1602 approve, hermiq#3270 approve, openregister#22113 fixed (conflict), openregister#23367 approve, openregister#23364 approve
 - 2027-01-01T00:00:53Z cc-7 run-end 44m reason:story-done-next-taken stories:ConductionNL/learniq#3614,ConductionNL/openregister#22113
 2027-01-01T00:01:23Z cc-4 start pat-check cc as=ClaudiaCodeConduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T00:10:10Z cc-5 start pat-check cc as=ClaudiaCodeConduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
