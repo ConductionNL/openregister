@@ -120,7 +120,8 @@ final class ReportSectionSource {
 		$this->filter    = array_merge(self::inheritedFilters(section: $section, dataSource: $dataSource), self::map(value: ($section['filters'] ?? [])));
 		$this->dateField = self::firstText(key: 'dateField', sources: [$section, $template, ['dateField' => ReportTemplateGenerator::DEFAULT_DATE_FIELD]]);
 		$this->statusField = self::statusFieldOf(value: ($section['statusHistory'] ?? $dataSource['statusHistory'] ?? null));
-		$this->workingClock = ReportWorkingClock::fromDeclaration(value: ($section['workingClock'] ?? $dataSource['workingClock'] ?? null));
+		$declaredClock      = ($section['workingClock'] ?? $dataSource['workingClock'] ?? null);
+		$this->workingClock = ($declaredClock === null) ? null : new ReportWorkingClock(declaration: $declaredClock);
 	}//end __construct()
 
 	/**

@@ -37,54 +37,58 @@ use InvalidArgumentException;
  */
 final class ReportWorkingClock {
 	/**
-	 * Constructor.
+	 * The week days that count (1 is Monday).
 	 *
-	 * @param list<int>    $days     The ISO week days that count (1 is Monday).
-	 * @param int          $from     Seconds after midnight that a working day starts.
-	 * @param int          $to       Seconds after midnight that a working day ends.
-	 * @param DateTimeZone $timezone The zone the hours are read in.
+	 * @var list<int>
 	 */
-	private function __construct(
-		private readonly array $days,
-		private readonly int $from,
-		private readonly int $to,
-		private readonly DateTimeZone $timezone,
-	) {
-	}//end __construct()
+	private readonly array $days;
 
 	/**
-	 * The clock a `workingClock` declares.
+	 * Seconds after midnight that a working day starts.
 	 *
-	 * @param mixed $value The raw `workingClock`.
+	 * @var int
+	 */
+	private readonly int $from;
+
+	/**
+	 * Seconds after midnight that a working day ends.
 	 *
-	 * @return self|null Null when the value is null (calendar time).
+	 * @var int
+	 */
+	private readonly int $to;
+
+	/**
+	 * The zone the hours are read in.
+	 *
+	 * @var DateTimeZone
+	 */
+	private readonly DateTimeZone $timezone;
+
+	/**
+	 * Constructor: the clock a `workingClock` declares.
+	 *
+	 * @param mixed $declaration The raw `workingClock` map.
 	 *
 	 * @throws InvalidArgumentException When the declaration is not a usable clock.
 	 */
-	public static function fromDeclaration(mixed $value): ?self {
-		if ($value === null) {
-			return null;
-		}
-
-		if (is_array($value) === false) {
+	public function __construct(mixed $declaration) {
+		if (is_array($declaration) === false) {
 			throw new InvalidArgumentException('`workingClock` MUST be a map with `days`, `from` and `to`.');
 		}
 
-		$days = self::daysOf(value: ($value['days'] ?? [1, 2, 3, 4, 5]));
-		$from = self::secondsOf(value: ($value['from'] ?? '09:00'));
-		$to   = self::secondsOf(value: ($value['to'] ?? '17:00'));
-		if ($to <= $from) {
+		$this->days = self::daysOf(value: ($declaration['days'] ?? [1, 2, 3, 4, 5]));
+		$this->from = self::secondsOf(value: ($declaration['from'] ?? '09:00'));
+		$this->to   = self::secondsOf(value: ($declaration['to'] ?? '17:00'));
+		if ($this->to <= $this->from) {
 			throw new InvalidArgumentException('`workingClock.to` MUST be later than `workingClock.from`.');
 		}
 
 		try {
-			$zone = new DateTimeZone((string)($value['timezone'] ?? 'UTC'));
+			$this->timezone = new DateTimeZone((string)($declaration['timezone'] ?? 'UTC'));
 		} catch (\Exception) {
 			throw new InvalidArgumentException('`workingClock.timezone` is not a known time zone.');
 		}
-
-		return new self(days: $days, from: $from, to: $to, timezone: $zone);
-	}//end fromDeclaration()
+	}//end __construct()
 
 	/**
 	 * The working seconds between two moments.
@@ -146,10 +150,17 @@ final class ReportWorkingClock {
 	 * @throws InvalidArgumentException When it is not `HH:MM` (24:00 is allowed as an end).
 	 */
 	private static function secondsOf(mixed $value): int {
-		if (is_string($value) === false || preg_match('/^(\d{1,2}):([0-5]\d)$/', $value, $parts) !== 1 || (int)$parts[1] > 24 || ((int)$parts[1] === 24 && (int)$parts[2] > 0)) {
+		$parts = [];
+		$valid = (is_string($value) === true && preg_match('/^(\d{1,2}):([0-5]\d)$/', $value, $parts) === 1);
+		$total = 0;
+		if ($valid === true) {
+			$total = (((int)$parts[1] * 3600) + ((int)$parts[2] * 60));
+		}
+
+		if ($valid === false || $total > 86400) {
 			throw new InvalidArgumentException('`workingClock` hours MUST be written as HH:MM.');
 		}
 
-		return (((int)$parts[1] * 3600) + ((int)$parts[2] * 60));
+		return $total;
 	}//end secondsOf()
 }//end class

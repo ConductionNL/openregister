@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 
 final class ReportWorkingClockTest extends TestCase {
 	private static function clock(): ReportWorkingClock {
-		return ReportWorkingClock::fromDeclaration(value: ['days' => [1, 2, 3, 4, 5], 'from' => '09:00', 'to' => '17:00']);
+		return new ReportWorkingClock(declaration: ['days' => [1, 2, 3, 4, 5], 'from' => '09:00', 'to' => '17:00']);
 	}
 
 	private static function at(string $moment): int {
@@ -45,14 +45,13 @@ final class ReportWorkingClockTest extends TestCase {
 	}
 
 	public function testTheHoursAreReadInTheDeclaredTimeZone(): void {
-		$clock = ReportWorkingClock::fromDeclaration(value: ['from' => '09:00', 'to' => '17:00', 'timezone' => 'Europe/Amsterdam']);
+		$clock = new ReportWorkingClock(declaration: ['from' => '09:00', 'to' => '17:00', 'timezone' => 'Europe/Amsterdam']);
 		// 08:00 to 09:00 UTC on a winter Monday is 09:00 to 10:00 in Amsterdam.
 		self::assertSame(3600, $clock->secondsBetween(start: self::at('2026-03-09 08:00'), end: self::at('2026-03-09 09:00')));
 	}
 
 	public function testNoDeclarationMeansCalendarTime(): void {
-		self::assertNull(ReportWorkingClock::fromDeclaration(value: null));
-		$changes = [['value' => 'a', 'at' => self::at('2026-03-06 16:00')], ['value' => 'b', 'at' => self::at('2026-03-09 10:00')]];
+				$changes = [['value' => 'a', 'at' => self::at('2026-03-06 16:00')], ['value' => 'b', 'at' => self::at('2026-03-09 10:00')]];
 		self::assertSame(66 * 3600, ReportStatusHistory::transitions(changes: $changes)[0]['duration']);
 		self::assertSame(7200, ReportStatusHistory::transitions(changes: $changes, clock: self::clock())[0]['duration']);
 	}
@@ -71,7 +70,7 @@ final class ReportWorkingClockTest extends TestCase {
 	#[\PHPUnit\Framework\Attributes\DataProvider('badDeclarations')]
 	public function testAnUnusableClockIsRefused(mixed $value): void {
 		$this->expectException(InvalidArgumentException::class);
-		ReportWorkingClock::fromDeclaration(value: $value);
+		new ReportWorkingClock(declaration: $value);
 	}
 
 	public function testTheSourceReadsTheClockFromTheSectionOrTheTemplate(): void {
