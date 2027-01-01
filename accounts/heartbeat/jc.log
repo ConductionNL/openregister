@@ -2645,3 +2645,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T15:38:53Z jc-2 run-end 25m reason:other: story needed a running stack and an unresolved widget-props question; released with findings stories:ConductionNL/buildiq#2974
 2027-01-01T15:42:40Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T15:46:39Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T15:57:49Z jc-4 end ConductionNL/nextcloud-vue#3969 learniq#4621 needed a library widget; opened and built nextcloud-vue#3969 as PR #3970, blocked 4621 on it
+2027-01-01T15:57:49Z jc-4 run-end 20m reason:other: review queue held only an already-approved PR, built one story slice and pushed it stories:ConductionNL/learniq#4621,ConductionNL/nextcloud-vue#3969
