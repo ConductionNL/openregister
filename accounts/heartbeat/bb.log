@@ -3404,3 +3404,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T08:32:40Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T08:44:41Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T08:50:44Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T09:04:30Z bb-2 end ConductionNL/portaliq#5790 measured run 53105779726 (15 high/6 medium), progress posted; approved .github#1443 and filinq#3450
+- 2027-01-01T09:04:30Z bb-2 run-end 27m reason:other: remaining story work is blind visual CSS on portaliq needing a running stack; review queue otherwise only large conflicts stories:ConductionNL/portaliq#5790,ConductionNL/.github#1443,ConductionNL/filinq#3450
