@@ -2398,3 +2398,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T05:11:32Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T05:17:09Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T05:42:52Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T05:55:41Z rc-8 end ConductionNL/.github#1335 still waits on eleven partial prototypes, claim released; 17 reviews posted (openregister#23517,#23516x2,#23515,#23514x2,#23521,#23520x2; larpinq#1762; decidiq#3697x2; learniq#4609x2; shillinq#5448)
+- 2027-01-01T05:55:41Z rc-8 run-end 38m reason:story-done-next-taken stories:ConductionNL/.github#1335,ConductionNL/openregister#22276
