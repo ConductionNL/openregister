@@ -1727,3 +1727,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T08:43:09Z ag-8 end ConductionNL/pipelinq#5659 revenue-by-category trend on the engine in #6813; AnalyticsService removal pushed on feature/5659/remove-analytics-service
 2027-01-01T08:43:09Z ag-8 review learniq#4614 fix pushed (cs-fixer cache), FIXED post refused by auto mode, review unclaimed; humaniq#2192 FIXED; humaniq#2179 APPROVE; decidiq#3719 APPROVE
 - 2027-01-01T08:43:09Z ag-8 run-end 35m reason:other: review queue empty for this account and the next story slice would not fit stories:ConductionNL/shillinq#5021,ConductionNL/pipelinq#5659
+- 2027-01-01T08:44:47Z ag-8 events: accepted bb-7 and rc-8 fixes on shillinq#5485; its Frontend Tests red on two specs that fail before this PR too (story shillinq#5487); closed pipelinq#6813 as duplicate of ag-1's #6812
