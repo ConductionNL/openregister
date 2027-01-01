@@ -58,4 +58,4 @@ A section with `conditionalShare: true` can add `threshold: {"app": "dossiq", "k
 Each group then carries `aboveThreshold` (true when its share is above the limit), and the section names the
 threshold it used. The limit is read from that app setting; the default applies when the setting is not set.
 Only settings listed in the OpenRegister setting `report_readable_settings` (a JSON list such as
-`["dossiq.lateShareLimit"]`) can be read. A template that names any other key is refused when it is saved.
+`["dossiq.lateShareLimit"]`) can be read. A template that names any other key is refused when the report is generated, before anything is read, with an error that names the key. The section output includes the value used (`threshold.value`), so anyone who can render the report sees the value of a listed setting: list only settings that are fine to show. A setting that is not a number from 0 to 1 is ignored and the default applies.

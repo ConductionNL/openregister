@@ -22,10 +22,20 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use DateTimeImmutable;
 use InvalidArgumentException;
+use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
+use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
+use OCA\OpenRegister\Search\Service\Reporting\ReportConditionCount;
+use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use OCA\OpenRegister\Search\Service\Reporting\ReportReadScope;
+use OCA\OpenRegister\Search\Service\Reporting\ReportReadWindow;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportShareThreshold;
+use OCP\Exceptions\AppConfigTypeConflictException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
@@ -50,6 +60,10 @@ class ReportShareThresholdTest extends TestCase {
 			static function (string $app, string $key, string $default = '') use ($values, $readable): string {
 				if ($app === 'openregister' && $key === ReportShareThreshold::READABLE_SETTING) {
 					return json_encode($readable);
+				}
+
+				if (($values[$app . '.' . $key] ?? '') === 'typed') {
+					throw new AppConfigTypeConflictException('typed setting');
 				}
 
 				return ($values[$app . '.' . $key] ?? $default);
@@ -124,4 +138,60 @@ class ReportShareThresholdTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$sut->assertConfig($bad, 's');
 	}//end testReadableSettingPassesAndMalformedThresholdIsRefused()
+
+	/**
+	 * A setting that is not a number from 0 to 1, or stored with a typed setter, falls back to the default.
+	 *
+	 * @return void
+	 */
+	public function testAnUnusableSettingFallsBackToTheDefault(): void {
+		foreach (['abc', '20', '-1', 'typed'] as $stored) {
+			$sut    = new ReportShareThreshold($this->config(['dossiq.late' => $stored], ['dossiq.late']));
+			$result = $sut->flag([['key' => 'a', 'conditionalShare' => 0.25]], $this->section());
+
+			$this->assertSame(0.2, $result['threshold']['value'], $stored);
+			$this->assertSame([true], array_column($result['groups'], 'aboveThreshold'), $stored);
+		}
+	}//end testAnUnusableSettingFallsBackToTheDefault()
+
+	/**
+	 * An empty or malformed allow list refuses every threshold, at save and at render.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedAllowListRefusesEveryThreshold(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('not json');
+		$sut = new ReportShareThreshold($config);
+
+		$this->expectException(InvalidArgumentException::class);
+		$sut->flag([['key' => 'a', 'conditionalShare' => 0.5]], $this->section());
+	}//end testAMalformedAllowListRefusesEveryThreshold()
+
+	/**
+	 * The render path flags the groups of a section, and names the threshold.
+	 *
+	 * @return void
+	 */
+	public function testTheRenderPathFlagsTheGroupsAndNamesTheThreshold(): void {
+		$counter = $this->createMock(ReportConditionCount::class);
+		$counter->method('groupCounts')->willReturn(['a' => 1, 'b' => 3]);
+		$counter->method('groupTotals')->willReturn(['a' => ['count' => 4, 'matching' => 1], 'b' => ['count' => 4, 'matching' => 3]]);
+		$runner   = $this->createMock(AggregationRunnerInterface::class);
+		$sections = new ReportRowSections(
+			new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))),
+			$counter,
+			new ReportShareThreshold($this->config(['dossiq.late' => '0.5'], ['dossiq.late']))
+		);
+		$section = ['type' => 'grouped', 'groupBy' => 'category', 'rows' => ['a', 'b'], 'condition' => 'doneAt <= deadline'] + $this->section();
+		$source  = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'case'], 'dateField' => 'ingediend'], []);
+
+		$data = $sections->data(
+			new ReportReadScope($source, new ReportReadWindow(new ReportPeriod('2026-01-01', '2026-03-31'), new DateTimeImmutable('2026-12-25'))),
+			$section
+		);
+
+		$this->assertSame([false, true], array_column($data['groups'], 'aboveThreshold'));
+		$this->assertSame(['app' => 'dossiq', 'key' => 'late', 'value' => 0.5], $data['threshold']);
+	}//end testTheRenderPathFlagsTheGroupsAndNamesTheThreshold()
 }//end class

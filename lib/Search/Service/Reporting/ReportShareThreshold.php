@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
+use OCP\Exceptions\AppConfigTypeConflictException;
 use OCP\IAppConfig;
 
 /**
@@ -174,7 +175,7 @@ class ReportShareThreshold {
 	}//end flag()
 
 	/**
-	 * The threshold's value: the app setting when it is a number, else the declared default.
+	 * The threshold's value: the app setting when it is a number from 0 to 1, else the declared default.
 	 *
 	 * @param array<string, mixed> $threshold The declared threshold.
 	 *
@@ -183,8 +184,13 @@ class ReportShareThreshold {
 	 * @spec openspec/changes/report-threshold-flag/specs/rapportage-bi-export/spec.md
 	 */
 	private function valueOf(array $threshold): float {
-		$set = $this->appConfig->getValueString((string)$threshold['app'], (string)$threshold['key'], '');
-		if (is_numeric($set) === true) {
+		try {
+			$set = $this->appConfig->getValueString((string)$threshold['app'], (string)$threshold['key'], '');
+		} catch (AppConfigTypeConflictException) {
+			$set = '';
+		}
+
+		if (self::isRatio(value: $set) === true) {
 			return (float)$set;
 		}
 

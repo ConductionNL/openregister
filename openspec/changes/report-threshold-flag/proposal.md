@@ -6,7 +6,7 @@ A grouped section with `conditionalShare` gives each group its share, but a repo
 ## What changes
 - A section with `conditionalShare: true` accepts `threshold: {app, key, default}`.
 - At render, each group carries `aboveThreshold` (true when its share is above the threshold) and the section carries `threshold: {app, key, value}`, the value it used.
-- The setting is read through `IAppConfig`. Only settings listed in the OpenRegister setting `report_readable_settings` (a JSON list of `app.key` entries) can be read; a template naming any other key is refused when it is saved, and again when it renders.
+- The setting is read through `IAppConfig`. Only settings listed in the OpenRegister setting `report_readable_settings` (a JSON list of `app.key` entries) can be read; a template naming any other key is refused when the report is generated (the sections are checked before anything is read), and the read is checked again at render. Report templates are plain objects, so nothing runs at the moment they are stored. A setting that is not a number from 0 to 1 is ignored and the default applies.
 
 ## Out of scope
 The task-store read of the consultation report and the late-share option (separate stories).
