@@ -192,6 +192,8 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 * @param LoggerInterface           $logger       Logger.
 	 * @param EntityRecognitionRules    $rules        The organisation's settings, the jurisdiction patterns,
 	 *                                                the redaction policy and the person registers.
+	 *
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-005
 	 */
 	public function __construct(
 		private readonly EntityRecognitionStores $stores,
