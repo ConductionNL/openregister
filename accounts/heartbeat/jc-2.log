@@ -427,3 +427,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T10:43:05Z jc-2 end portaliq#5147 reviewed: found the card layouts ignored the new status tones, fixed in b5429e81 and posted FIXED (handed back to author)
 - 2027-01-01T10:43:05Z jc-2 run-end 20m reason:other: review queue emptied after one review; coverage slice on portaliq#5083 not started, so the run ended early stories:portaliq#5147
 2027-01-01T20:33:59Z jc-2 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T21:33:16Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T21:58:46Z jc-2 end ConductionNL/pipelinq#7093 reviewed, approved with one inline note
+- 2027-01-01T21:58:46Z jc-2 end ConductionNL/pipelinq#6881 PR pipelinq#7103 (declared dashboard page; callId link waits on nextcloud-vue#3995)
+- 2027-01-01T21:58:46Z jc-2 end ConductionNL/integriq#5797 PR integriq#6304
+- 2027-01-01T21:58:46Z jc-2 end ConductionNL/opencatalogi#4215 PR opencatalogi#4235 (stacked on #4232)
+- 2027-01-01T21:58:46Z jc-2 run-end 50m reason:other: reached the run time after review and four stories; review queue left only change-request rows on large openregister PRs stories:ConductionNL/pipelinq#6881,ConductionNL/integriq#5797,ConductionNL/opencatalogi#4215
