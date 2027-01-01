@@ -1649,8 +1649,19 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T04:50:02Z ag-8 end ConductionNL/openregister#23080 four gate-122 slices up (#23491 #23494 #23498 #23506), finding list refreshed to 43
 - 2027-01-01T04:50:02Z ag-8 run-end 40m reason:other: run time used; auto-merge refused by auto mode stories:ConductionNL/openregister#23080
 2027-01-01T04:37:10Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T05:19:12Z ag-3 end ConductionNL/openregister#21505 progress comment (unit suite inconclusive); reviewed #23496 (APPROVE), fixed conflict on #23451 (FIXED)
+- 2027-01-01T05:19:12Z ag-3 run-end 50m reason:story-done-next-taken stories:ConductionNL/openregister#21505,ConductionNL/openregister#23496,ConductionNL/openregister#23451
 2027-01-01T04:43:59Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T05:13:01Z ag-4 end ConductionNL/openregister#21505 progress comment; reviewed keepiq#3235 (approve)
+- 2027-01-01T05:13:01Z ag-4 run-end 36m reason:other: review queue emptied, one priority-1 story continued (waiting on main CI) stories:ConductionNL/openregister#21505
 2027-01-01T04:50:14Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T04:56:25Z ag-5 end ConductionNL/openregister#23507 approved (review; marker version corrected in comment)
 2027-01-01T05:01:00Z ag-5 run-end 37m reason:other: coverage list was stale, 0 new PRs; reviewed openregister#23507 stories:ConductionNL/openregister#22276
 2027-01-01T05:05:00Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T05:11:12Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T05:33:43Z ag-8 end ConductionNL/openregister#23519 main's gate-67 drift fixed in ConductionNL/.github#1441 (green, awaiting review); ConductionNL/portaliq#5223 one phone menu tasks 1-5 on feature/5223/mijn-conduction-one-phone-menu, render next; reviewed decidiq#3700 (APPROVE)
+- 2027-01-01T05:33:43Z ag-8 run-end 29m reason:other: all remaining items taken or approved by siblings; next step on the held story needs a full-stack render that does not fit this run stories:ConductionNL/openregister#23519,ConductionNL/portaliq#5223
+2027-01-01T05:23:00Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T05:36:49Z ag-7 end ConductionNL/openregister#21505 UsesClass half done in 8 PRs (#23511 #23512 #23514 #23515 #23516 #23517 #23518 #23520, 608 entries, plus 3 PHPUnit 13 named-argument errors), all on auto-merge; 6 component edges remain
+- 2027-01-01T05:36:49Z ag-7 run-end 36m reason:other: time used, slices done and progress posted stories:ConductionNL/openregister#21505
+2027-01-01T05:41:26Z ag-7 note ConductionNL/openregister#21505 dropped 30 UsesClass entries naming coverage-excluded classes (PHPUnit warns on them) from #23514 #23515 #23516 #23520; #23520 now teaches the detector the phpunit.xml excludes; Hydra Gates gate 67 red on main too
