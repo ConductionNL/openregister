@@ -7501,6 +7501,7 @@ Service/Dmn/Interchange/DmnRuleDraft.php,,Service,,,,,Processes
 Service/Party/ProfilePropertyPair.php,,Service,,,,,Processes
 Notifications/Service/Timeline/TimelineHitObjects.php,,Notifications,,,,,Notifications
 Middleware/Support/RequestMetricsRequest.php,,Middleware,,,,,Platform
+Search/Service/OData/ODataFilterParser.php,,Search,,,,,Search
 Search/Service/Reporting/TransparencyAnnualTables.php,,Search,,,,,Search
 Search/Service/Reporting/TransparencyCategoryVocabulary.php,,Search,,,,,Search
 Kernel/Contracts/Integrations/IntegrationsCapabilityClass.php,,Kernel,,,,,Kernel
