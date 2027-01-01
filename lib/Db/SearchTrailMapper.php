@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTime;
+use InvalidArgumentException;
 use LogicException;
 use OCA\OpenRegister\Support\NameList;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -263,12 +264,12 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 *
 	 * @return array<string, int> The count per value; an entry without a value is keyed by an empty string.
 	 *
-	 * @throws \InvalidArgumentException When the column is not one a search trail count may group by.
+	 * @throws InvalidArgumentException When the column is not one a search trail count may group by.
 	 */
 	#[\Override]
 	public function countGrouped(string $column, SearchTrailCriteria|null $criteria = null): array {
 		if (in_array($column, self::GROUPABLE_COLUMNS, true) === false) {
-			throw new \InvalidArgumentException(sprintf('A search trail count groups by one of: %s', implode(', ', self::GROUPABLE_COLUMNS)));
+			throw new InvalidArgumentException(sprintf('A search trail count groups by one of: %s', implode(', ', self::GROUPABLE_COLUMNS)));
 		}
 
 		$result = $this->groupedQuery(column: $column, criteria: ($criteria ?? new SearchTrailCriteria()))->executeQuery();
