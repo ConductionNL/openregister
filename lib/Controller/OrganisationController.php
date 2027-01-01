@@ -2026,11 +2026,7 @@ class OrganisationController extends Controller {
 			return null;
 		}
 
-		return self::errorAnswer(
-			error: 'Only an administrator or an administrator of this organisation may change '.implode(separator: ', ', array: $keys)
-				.'. Members can read them.',
-			status: Http::STATUS_FORBIDDEN
-		);
+		return self::errorAnswer(error: self::specialRightsRefusal(keys: $keys), status: Http::STATUS_FORBIDDEN);
 	}//end updateRefusal()
 
 	/**
@@ -2052,22 +2048,49 @@ class OrganisationController extends Controller {
 			return [];
 		}
 
-		$stored = $organisation->getAuthorization();
-		$changed = [];
-		foreach (OrganisationSpecialRightsInterface::ALL as $right) {
-			$default = [];
-			if (in_array(needle: $right, haystack: OrganisationSpecialRightsInterface::OPEN_BY_DEFAULT, strict: true) === true) {
-				$default = [OrganisationSpecialRightsInterface::EVERYONE];
-			}
+		$blocks = ['sent' => $sent, 'stored' => $organisation->getAuthorization()];
 
-			$after = self::sortedHolders(value: ($sent[$right] ?? $default));
-			if ($after !== self::sortedHolders(value: ($stored[$right] ?? $default))) {
-				$changed[] = $right;
-			}
+		return array_values(
+			array_filter(
+				OrganisationSpecialRightsInterface::ALL,
+				static fn (string $right): bool => self::holdersDiffer(right: $right, blocks: $blocks) === true
+			)
+		);
+	}//end changedSpecialRights()
+
+	/**
+	 * Whether the sent holders of a right differ from the stored ones.
+	 *
+	 * A right left out counts as its default: everyone for the rights in OPEN_BY_DEFAULT, nobody for the others.
+	 *
+	 * @param string                           $right  The special right.
+	 * @param array{sent: array, stored: array} $blocks The sent and the stored authorization block.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/organisation-special-rights/spec.md#requirement-only-an-administrator-or-the-owner-changes-special-rights-req-osr-005
+	 */
+	private static function holdersDiffer(string $right, array $blocks): bool {
+		$default = [];
+		if (in_array(needle: $right, haystack: OrganisationSpecialRightsInterface::OPEN_BY_DEFAULT, strict: true) === true) {
+			$default = [OrganisationSpecialRightsInterface::EVERYONE];
 		}
 
-		return $changed;
-	}//end changedSpecialRights()
+		$sent = self::sortedHolders(value: ($blocks['sent'][$right] ?? $default));
+
+		return $sent !== self::sortedHolders(value: ($blocks['stored'][$right] ?? $default));
+	}//end holdersDiffer()
+
+	/**
+	 * The sentence that refuses a member the special rights named.
+	 *
+	 * @param string[] $keys The rights the request would change.
+	 *
+	 * @return string
+	 */
+	private static function specialRightsRefusal(array $keys): string {
+		return 'Only an administrator or an administrator of this organisation may change '.implode(separator: ', ', array: $keys).'. Members can read them.';
+	}//end specialRightsRefusal()
 
 	/**
 	 * The holders of a right as a sorted list of strings, so a reordering is no change.
