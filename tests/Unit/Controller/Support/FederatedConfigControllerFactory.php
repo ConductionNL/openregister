@@ -40,11 +40,17 @@ final class FederatedConfigControllerFactory {
 		return [
 			$request,
 			new \OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices(
-				service: $service,
-				access: $access,
-				session: $session,
-				config: $config,
-				auditTrail: $auditTrail,
+				stores: new \OCA\OpenRegister\Controller\Support\FederatedConfigStores(
+					service: $service,
+					access: $access
+				),
+				platform: new \OCA\OpenRegister\Controller\Support\FederatedConfigPlatform(
+					settings: new \OCA\OpenRegister\Controller\Support\FederatedConfigSettings(
+						session: $session,
+						config: $config
+					),
+					auditTrail: $auditTrail
+				)
 			),
 		];
 	}//end args()

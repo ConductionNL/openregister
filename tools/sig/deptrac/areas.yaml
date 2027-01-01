@@ -622,6 +622,12 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/DeletedStore[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/DeletedStoreMappers[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/DeletedStoreObjects[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/DeletedStoreTrail[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/DenyRuleEntries[.]php$'
         - type: directory
           value: 'lib/Controller/Support/DerivedLineage[.]php$'
@@ -914,11 +920,17 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/SchemaMigrationControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/SchemaMigrationConversion[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/SchemaMigrationDomain[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SchemaMigrationInput[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SchemaMigrationMappers[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/SchemaMigrationRun[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/SchemaMigrationServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SchemaPlatform[.]php$'
         - type: directory
@@ -6060,7 +6072,13 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/FederatedConfigInstall[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/FederatedConfigPlatform[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/FederatedConfigPublish[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FederatedConfigSettings[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FederatedConfigStores[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedTrustUpdate[.]php$'
         - type: directory
@@ -7386,11 +7404,17 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/AuditTrailLog[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/AuditTrailLogHashing[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/AuditTrailLogging[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/AuditTrailMappers[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AuditTrailPlatform[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AuditTrailReaders[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/AuditTrailReading[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AuditTrailReads[.]php$'
         - type: directory
@@ -8125,6 +8149,12 @@ deptrac:
           value: 'lib/Controller/Support/CredentialUpdates[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialVault[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialVaultCatalogue[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialVaultProviders[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialVaultStore[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialsSharedWithCaller[.]php$'
         - type: directory

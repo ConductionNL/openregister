@@ -482,6 +482,9 @@ Controller/Support/ArchivalMappers.php,16,Controller,Compliance,Compliance/Contr
 Controller/Support/ArchivalNomination.php,12,Controller,Compliance,Compliance/Controller/Support/ArchivalNomination.php,0,,Compliance
 Controller/Support/AuditTrailControllerServices.php,12,Controller,Compliance,Compliance/Controller/Support/AuditTrailControllerServices.php,0,,Compliance
 Controller/Support/AuditTrailLog.php,16,Controller,Compliance,Compliance/Controller/Support/AuditTrailLog.php,0,,Compliance
+Controller/Support/AuditTrailLogHashing.php,12,Controller,Compliance,Compliance/Controller/Support/AuditTrailLogHashing.php,0,,Compliance
+Controller/Support/AuditTrailLogging.php,11,Controller,Compliance,Compliance/Controller/Support/AuditTrailLogging.php,0,,Compliance
+Controller/Support/AuditTrailReading.php,12,Controller,Compliance,Compliance/Controller/Support/AuditTrailReading.php,0,,Compliance
 Controller/Support/AuditTrailMappers.php,10,Controller,Compliance,Compliance/Controller/Support/AuditTrailMappers.php,0,,Compliance
 Controller/Support/AuditTrailPlatform.php,12,Controller,Compliance,Compliance/Controller/Support/AuditTrailPlatform.php,0,,Compliance
 Controller/Support/AuditTrailReaders.php,12,Controller,Compliance,Compliance/Controller/Support/AuditTrailReaders.php,0,,Compliance
@@ -530,6 +533,9 @@ Controller/Support/CredentialOauth2Mappers.php,10,Controller,Integrations,Integr
 Controller/Support/CredentialPlatform.php,10,Controller,Integrations,Integrations/Controller/Support/CredentialPlatform.php,0,,Integrations
 Controller/Support/CredentialTokens.php,14,Controller,Integrations,Integrations/Controller/Support/CredentialTokens.php,0,,Integrations
 Controller/Support/CredentialVault.php,16,Controller,Integrations,Integrations/Controller/Support/CredentialVault.php,0,,Integrations
+Controller/Support/CredentialVaultCatalogue.php,12,Controller,Integrations,Integrations/Controller/Support/CredentialVaultCatalogue.php,0,,Integrations
+Controller/Support/CredentialVaultProviders.php,11,Controller,Integrations,Integrations/Controller/Support/CredentialVaultProviders.php,0,,Integrations
+Controller/Support/CredentialVaultStore.php,12,Controller,Integrations,Integrations/Controller/Support/CredentialVaultStore.php,0,,Integrations
 Controller/Support/DelegationControllerServices.php,12,Controller,Access,Access/Controller/Support/DelegationControllerServices.php,0,,Core
 Controller/Support/DelegationDomain.php,14,Controller,Access,Access/Controller/Support/DelegationDomain.php,0,,Core
 Controller/Support/DelegationMappers.php,10,Controller,Access,Access/Controller/Support/DelegationMappers.php,0,,Core
@@ -538,6 +544,9 @@ Controller/Support/DeletedAccess.php,14,Controller,Service,Service/Controller/Su
 Controller/Support/DeletedBatchReplies.php,,Controller,,,,,Core
 Controller/Support/DeletedControllerServices.php,10,Controller,Service,Service/Controller/Support/DeletedControllerServices.php,0,,Core
 Controller/Support/DeletedStore.php,16,Controller,Service,Service/Controller/Support/DeletedStore.php,0,,Core
+Controller/Support/DeletedStoreTrail.php,12,Controller,Service,Service/Controller/Support/DeletedStoreTrail.php,0,,Core
+Controller/Support/DeletedStoreObjects.php,12,Controller,Service,Service/Controller/Support/DeletedStoreObjects.php,0,,Core
+Controller/Support/DeletedStoreMappers.php,10,Controller,Service,Service/Controller/Support/DeletedStoreMappers.php,0,,Core
 Controller/Support/DeletedDestructionSteps.php,,Controller,,,,,Core
 Controller/Support/DeletedListFilter.php,,Controller,,,,,Core
 Controller/Support/DeletedListParams.php,,Controller,,,,,Core
@@ -690,6 +699,9 @@ Controller/Support/SchemaProviderImports.php,12,Controller,Service,Service/Contr
 Controller/Support/SchemaProvidersControllerServices.php,15,Controller,Service,Service/Controller/Support/SchemaProvidersControllerServices.php,0,,Core
 Controller/Support/SchemaMigrationControllerServices.php,11,Controller,Service,Service/Controller/Support/SchemaMigrationControllerServices.php,0,,Core
 Controller/Support/SchemaMigrationDomain.php,16,Controller,Service,Service/Controller/Support/SchemaMigrationDomain.php,0,,Core
+Controller/Support/SchemaMigrationConversion.php,12,Controller,Service,Service/Controller/Support/SchemaMigrationConversion.php,0,,Core
+Controller/Support/SchemaMigrationServices.php,12,Controller,Service,Service/Controller/Support/SchemaMigrationServices.php,0,,Core
+Controller/Support/SchemaMigrationRun.php,11,Controller,Service,Service/Controller/Support/SchemaMigrationRun.php,0,,Core
 Controller/Support/SchemaMigrationMappers.php,16,Controller,Service,Service/Controller/Support/SchemaMigrationMappers.php,0,,Core
 Controller/Support/SchemaPlatform.php,16,Controller,Service,Service/Controller/Support/SchemaPlatform.php,0,,Core
 Controller/Support/SchemaSemantics.php,16,Controller,Service,Service/Controller/Support/SchemaSemantics.php,0,,Core
@@ -6088,6 +6100,9 @@ Controller/Support/ConfigPublishRequest.php,,Controller,,,,,Configuration
 Controller/Support/ConfigurationImport.php,,Controller,,,,,Configuration
 Controller/Support/ExportProfilesControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/FederatedConfigControllerServices.php,,Controller,,,,,Configuration
+Controller/Support/FederatedConfigSettings.php,11,Controller,,,,,Configuration
+Controller/Support/FederatedConfigPlatform.php,11,Controller,,,,,Configuration
+Controller/Support/FederatedConfigStores.php,12,Controller,,,,,Configuration
 Controller/Support/FormLinksControllerServices.php,53,Controller,Integrations,Integrations/Controller/Support/FormLinksControllerServices.php,0,,Integrations
 Controller/Support/GitHubPublishRun.php,,Controller,,,,,Configuration
 Controller/Support/MigrationPacksControllerServices.php,,Controller,,,,,Configuration

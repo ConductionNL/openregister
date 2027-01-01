@@ -24,6 +24,9 @@ use OCA\OpenRegister\Controller\SchemaMigrationController;
 use OCA\OpenRegister\Controller\Support\RetentionPlatform;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationControllerServices;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationDomain;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationConversion;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationRun;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationServices;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationMappers;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelogMapper;
@@ -92,10 +95,16 @@ class SchemaMigrationControllerRenameWarningsTest extends TestCase {
 			new SchemaMigrationControllerServices(
 				mappers: new SchemaMigrationMappers($schemas, $this->createMock(SchemaChangelogMapper::class), $this->createMock(SchemaRunMapper::class), $this->createMock(SchemaRunEntryMapper::class)),
 				domain: new SchemaMigrationDomain(
-					revalidationService: $this->createMock(SchemaRevalidationService::class),
-					migrationService: $migration,
-					objectReader: $reader,
-					renameWarnings: $warnings
+					migration: new SchemaMigrationRun(
+						services: new SchemaMigrationServices(
+							revalidationService: $this->createMock(SchemaRevalidationService::class),
+							migrationService: $migration
+						),
+						objectReader: $reader
+					),
+					conversion: new SchemaMigrationConversion(
+						renameWarnings: $warnings
+					)
 				),
 				platform: new RetentionPlatform(jobList: $this->createMock(IJobList::class), userSession: $this->createMock(IUserSession::class), logger: new NullLogger())
 			)

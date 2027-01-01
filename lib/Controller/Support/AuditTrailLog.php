@@ -34,23 +34,55 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
  */
 final class AuditTrailLog {
+
+	/**
+	 * Lists the trail within one caller's read scope.
+	 *
+	 * @var ReadableAuditTrailListerInterface
+	 */
+	public readonly ReadableAuditTrailListerInterface $readableLister;
+
+	/**
+	 * The audit page's keyset list and export.
+	 *
+	 * @var AuditTrailPageServiceInterface
+	 */
+	public readonly AuditTrailPageServiceInterface $auditPage;
+
+	/**
+	 * The log service
+	 *
+	 * @var LogServiceInterface
+	 */
+	public readonly LogServiceInterface $logService;
+
+	/**
+	 * The audit hash chain service
+	 *
+	 * @var AuditHashServiceInterface
+	 */
+	public readonly AuditHashServiceInterface $auditHashService;
+
+	/**
+	 * Logs an object history lookup that failed.
+	 *
+	 * @var LoggerInterface
+	 */
+	public readonly LoggerInterface $logger;
+
 	/**
 	 * Bundle the services.
 	 *
-	 * @param LogServiceInterface               $logService       The log service
-	 * @param AuditHashServiceInterface         $auditHashService The audit hash chain service
-	 * @param ReadableAuditTrailListerInterface $readableLister   Lists the trail within one caller's read scope.
-	 * @param AuditTrailPageServiceInterface    $auditPage        The audit page's keyset list and export.
-	 * @param LoggerInterface                   $logger           Logs an object history lookup that failed.
+	 * @param AuditTrailReading $reading The readable lister and the page.
+	 * @param AuditTrailLogging $logging The log, the hash check and the logger.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 	 */
-	public function __construct(
-		public readonly LogServiceInterface $logService,
-		public readonly AuditHashServiceInterface $auditHashService,
-		public readonly ReadableAuditTrailListerInterface $readableLister,
-		public readonly AuditTrailPageServiceInterface $auditPage,
-		public readonly LoggerInterface $logger,
-	) {
+	public function __construct(AuditTrailReading $reading, AuditTrailLogging $logging) {
+		$this->readableLister   = $reading->readableLister;
+		$this->auditPage        = $reading->auditPage;
+		$this->logService       = $logging->log->logService;
+		$this->auditHashService = $logging->log->auditHashService;
+		$this->logger           = $logging->logger;
 	}//end __construct()
 }//end class

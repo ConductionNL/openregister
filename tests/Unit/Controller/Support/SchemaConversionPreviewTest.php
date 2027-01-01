@@ -27,6 +27,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\SchemaConversionPreview;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationDomain;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationConversion;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationRun;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationServices;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Schema\PropertyConversionServiceInterface;
@@ -74,10 +77,16 @@ class SchemaConversionPreviewTest extends TestCase {
 			$conversions = $this->conversions;
 		}
 		$domain = new SchemaMigrationDomain(
-			$this->createMock(SchemaRevalidatorInterface::class),
-			$this->createMock(SchemaMigrationServiceInterface::class),
-			$this->reader,
-			$conversions
+			migration: new SchemaMigrationRun(
+				services: new SchemaMigrationServices(
+					revalidationService: $this->createMock(SchemaRevalidatorInterface::class),
+					migrationService: $this->createMock(SchemaMigrationServiceInterface::class)
+				),
+				objectReader: $this->reader
+			),
+			conversion: new SchemaMigrationConversion(
+				conversions: $conversions
+			)
 		);
 		return new SchemaConversionPreview($domain, $this->schemas, $request);
 	}

@@ -33,23 +33,55 @@ use OCP\IConfig;
  * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
  */
 final class FederatedConfigControllerServices {
+
+	/**
+	 * The federation engine.
+	 *
+	 * @var FederatedConfigServiceInterface
+	 */
+	public readonly FederatedConfigServiceInterface $service;
+
+	/**
+	 * Per-org publish/install gating.
+	 *
+	 * @var FederatedConfigAccessInterface
+	 */
+	public readonly FederatedConfigAccessInterface $access;
+
+	/**
+	 * Session, group manager and logger.
+	 *
+	 * @var ControllerSession
+	 */
+	public readonly ControllerSession $session;
+
+	/**
+	 * Reads the user's chosen store credential.
+	 *
+	 * @var IConfig
+	 */
+	public readonly IConfig $config;
+
+	/**
+	 * Puts a trust-configuration change on the audit trail.
+	 *
+	 * @var SettingsAuditTrail|null
+	 */
+	public readonly ?SettingsAuditTrail $auditTrail;
+
 	/**
 	 * Bundle the services.
 	 *
-	 * @param FederatedConfigServiceInterface $service The federation engine.
-	 * @param FederatedConfigAccessInterface $access Per-org publish/install gating.
-	 * @param ControllerSession $session Session, group manager and logger.
-	 * @param IConfig $config Reads the user's chosen store credential.
-	 * @param SettingsAuditTrail|null $auditTrail Puts a trust-configuration change on the audit trail.
+	 * @param FederatedConfigStores   $stores   The configuration service and its access rules.
+	 * @param FederatedConfigPlatform $platform The session, the instance configuration and the audit trail.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
-	public function __construct(
-		public readonly FederatedConfigServiceInterface $service,
-		public readonly FederatedConfigAccessInterface $access,
-		public readonly ControllerSession $session,
-		public readonly IConfig $config,
-		public readonly ?SettingsAuditTrail $auditTrail = null,
-	) {
+	public function __construct(FederatedConfigStores $stores, FederatedConfigPlatform $platform) {
+		$this->service    = $stores->service;
+		$this->access     = $stores->access;
+		$this->session    = $platform->settings->session;
+		$this->config     = $platform->settings->config;
+		$this->auditTrail = $platform->auditTrail;
 	}//end __construct()
 }//end class

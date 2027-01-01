@@ -26,6 +26,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices;
+use OCA\OpenRegister\Controller\Support\FederatedConfigPlatform;
+use OCA\OpenRegister\Controller\Support\FederatedConfigSettings;
+use OCA\OpenRegister\Controller\Support\FederatedConfigStores;
 use OCA\OpenRegister\Controller\Support\FederatedConfigPublish;
 use OCA\OpenRegister\Service\Config\ConfigPublishTarget;
 use OCA\OpenRegister\Service\Config\FederatedConfigAccessInterface;
@@ -94,14 +97,20 @@ final class FederatedConfigPublishTest extends TestCase {
 
 		return new FederatedConfigPublish(
 			services: new FederatedConfigControllerServices(
-				service: $this->service,
-				access: $this->createMock(FederatedConfigAccessInterface::class),
-				session: new ControllerSession(
+				stores: new FederatedConfigStores(
+					service: $this->service,
+					access: $this->createMock(FederatedConfigAccessInterface::class)
+				),
+				platform: new FederatedConfigPlatform(
+					settings: new FederatedConfigSettings(
+						session: new ControllerSession(
 					userSession: $this->createMock(IUserSession::class),
 					groupManager: $this->createMock(IGroupManager::class),
 					logger: $this->createMock(LoggerInterface::class)
 				),
-				config: $this->config
+						config: $this->config
+					)
+				)
 			),
 			request: $request
 		);

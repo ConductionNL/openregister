@@ -34,23 +34,55 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
  * @spec openspec/specs/credential-broker/spec.md
  */
 final class CredentialVault {
+
+	/**
+	 * OR object CRUD for credential metadata.
+	 *
+	 * @var ObjectOperationsInterface
+	 */
+	public readonly ObjectOperationsInterface $objectService;
+
+	/**
+	 * Secret store leaf (vault).
+	 *
+	 * @var CredentialStore
+	 */
+	public readonly CredentialStore $credentialStore;
+
+	/**
+	 * Read-only provider catalogue (validation).
+	 *
+	 * @var ProviderCatalogueInterface
+	 */
+	public readonly ProviderCatalogueInterface $catalogue;
+
+	/**
+	 * The guarded outbound broker.
+	 *
+	 * @var CredentialBrokerService
+	 */
+	public readonly CredentialBrokerService $broker;
+
+	/**
+	 * Admission of app-declared providers; null admits none.
+	 *
+	 * @var DeclaredProviderResolver|null
+	 */
+	public readonly ?DeclaredProviderResolver $declared;
+
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ObjectOperationsInterface           $objectService   OR object CRUD for credential metadata.
-	 * @param CredentialStore         $credentialStore Secret store leaf (vault).
-	 * @param ProviderCatalogueInterface $catalogue       Read-only provider catalogue (validation).
-	 * @param CredentialBrokerService $broker          The guarded outbound broker.
-	 * @param DeclaredProviderResolver|null $declared  Admission of app-declared providers; null admits none.
+	 * @param CredentialVaultStore     $store     The object service and the credential store.
+	 * @param CredentialVaultProviders $providers The catalogue, the broker and the declared providers.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	public function __construct(
-		public readonly ObjectOperationsInterface $objectService,
-		public readonly CredentialStore $credentialStore,
-		public readonly ProviderCatalogueInterface $catalogue,
-		public readonly CredentialBrokerService $broker,
-		public readonly ?DeclaredProviderResolver $declared = null,
-	) {
+	public function __construct(CredentialVaultStore $store, CredentialVaultProviders $providers) {
+		$this->objectService   = $store->objectService;
+		$this->credentialStore = $store->credentialStore;
+		$this->catalogue       = $providers->catalogue->catalogue;
+		$this->broker          = $providers->catalogue->broker;
+		$this->declared        = $providers->declared;
 	}//end __construct()
 }//end class

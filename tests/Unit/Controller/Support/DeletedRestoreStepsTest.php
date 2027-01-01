@@ -28,6 +28,9 @@ use OCA\OpenRegister\Controller\Support\DeletedAccess;
 use OCA\OpenRegister\Controller\Support\DeletedControllerServices;
 use OCA\OpenRegister\Controller\Support\DeletedRestoreSteps;
 use OCA\OpenRegister\Controller\Support\DeletedStore;
+use OCA\OpenRegister\Controller\Support\DeletedStoreMappers;
+use OCA\OpenRegister\Controller\Support\DeletedStoreObjects;
+use OCA\OpenRegister\Controller\Support\DeletedStoreTrail;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
@@ -119,9 +122,15 @@ class DeletedRestoreStepsTest extends TestCase {
 		return new DeletedRestoreSteps(
 			services: new DeletedControllerServices(
 				store: new DeletedStore(
-					objectEntityMapper: $this->objects,
-					registerMapper: $this->createMock(RegisterMapperInterface::class),
-					auditTrailMapper: $this->audit,
+					mappers: new DeletedStoreMappers(
+						objects: new DeletedStoreObjects(
+							objectEntityMapper: $this->objects,
+							registerMapper: $this->createMock(RegisterMapperInterface::class)
+						),
+						trail: new DeletedStoreTrail(
+							auditTrailMapper: $this->audit
+						)
+					),
 					deletion: new DeletionServiceBundle(
 						window: $blank(DeletionWindowService::class),
 						destroyRight: $blank(DestroyRightService::class),

@@ -23,6 +23,9 @@ use OCA\OpenRegister\Controller\SchemaMigrationController;
 use OCA\OpenRegister\Controller\Support\RetentionPlatform;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationControllerServices;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationDomain;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationConversion;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationRun;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationServices;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationMappers;
 use OCA\OpenRegister\Db\OutcomeFilter;
 use OCA\OpenRegister\Db\SchemaChangelogMapper;
@@ -73,10 +76,16 @@ final class SchemaMigrationControllerTailTest extends TestCase {
 			new SchemaMigrationControllerServices(
 				mappers: new SchemaMigrationMappers($this->createMock(SchemaMapperInterface::class), $this->createMock(SchemaChangelogMapper::class), $runs, $entries),
 				domain: new SchemaMigrationDomain(
-					$this->createMock(SchemaRevalidationService::class),
-					$this->createMock(SchemaMigrationService::class),
-					$this->createMock(SchemaObjectReader::class),
-					$this->createMock(PropertyConversionServiceInterface::class)
+					migration: new SchemaMigrationRun(
+						services: new SchemaMigrationServices(
+							revalidationService: $this->createMock(SchemaRevalidationService::class),
+							migrationService: $this->createMock(SchemaMigrationService::class)
+						),
+						objectReader: $this->createMock(SchemaObjectReader::class)
+					),
+					conversion: new SchemaMigrationConversion(
+						conversions: $this->createMock(PropertyConversionServiceInterface::class)
+					)
 				),
 				platform: new RetentionPlatform(jobList: $this->createMock(IJobList::class), userSession: $this->createMock(IUserSession::class), logger: new NullLogger())
 			)
