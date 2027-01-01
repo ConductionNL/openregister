@@ -42,6 +42,19 @@ class Next(unittest.TestCase):
         pick.cmd_next(Args())
         self.assertEqual(tried[:2], ["ConductionNL/dossiq#1", "ConductionNL/dossiq#2"])
 
+    def test_next_skips_a_story_its_token_cannot_claim(self):
+        pick.search = lambda q, pages=10: [] if " label:status:claimed" in q else [story(1, 5, 3), story(2, 5, 2)]
+        tried = []
+
+        def claim(a):
+            tried.append(a.story)
+            if a.story.endswith("#1"):
+                raise RuntimeError("HTTP 403: Resource not accessible by personal access token")
+        pick.cmd_claim = claim
+        pick.gh = lambda path, *args, data=None: {"title": "two", "body": ""}
+        pick.cmd_next(Args())
+        self.assertEqual(tried[:2], ["ConductionNL/dossiq#1", "ConductionNL/dossiq#2"])
+
     def test_next_exits_2_when_nothing_is_left(self):
         pick.search = lambda q, pages=10: []
         with self.assertRaises(SystemExit) as e:
