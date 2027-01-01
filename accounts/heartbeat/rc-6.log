@@ -2385,3 +2385,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction verdict=NO-GRAPHQL
 2026-12-31T23:02:56Z rc-6 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2026-12-31T23:34:25Z rc-6 end ConductionNL/keepiq#2978 IncomingShares and ApplicationDetail are manifest pages on draft PR keepiq#3236 (head c07a358c); reviewed integriq#5499, integriq#6229, larpinq#1750, openregister#23336 and openregister#20893 (all approved)
+- 2026-12-31T23:34:25Z rc-6 run-end 33m reason:other: review queue emptied (remaining PRs held by siblings or already approved at their head) and the next stories need a browser stack or are siblings' claims; the open story keepiq#2978 continues next run stories:ConductionNL/keepiq#2978
+2027-01-01T00:03:36Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T00:13:58Z rc-6 end ConductionNL/shillinq#5021 library bump + l10n rebuilt on branch, progress comment posted
+- 2027-01-01T00:13:58Z rc-6 run-end 40m reason:other: review post refused by auto mode (unclaimed openregister#23373); continued shillinq#5021 stories:ConductionNL/shillinq#5021

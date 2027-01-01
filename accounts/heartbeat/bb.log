@@ -3241,6 +3241,11 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T23:24:42Z bb-5 end ConductionNL/versioniq#1343 PR #1601 refactor slice
 - 2026-12-31T23:24:42Z bb-5 run-end 45m reason:other: two refactor slice PRs opened (larpinq#1755, versioniq#1601); review queue claimed by others stories:ConductionNL/larpinq#1459,ConductionNL/versioniq#1343
 2026-12-31T23:26:27Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T00:05:47Z bb-7 end ConductionNL/openregister#23080 four slice PRs (#23365 #23370 #23371 #23373) into main with auto-merge; review queue had no unreviewed head
+- 2027-01-01T00:05:47Z bb-7 run-end 39m reason:other: 45-minute run used, story continues next run stories:ConductionNL/openregister#23080
 2026-12-31T23:33:36Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T00:15:19Z bb-8 end ConductionNL/openregister#23080 three gate-122 slices up for review (#23368, #23375, #23376); six reviews approved (openregister#23352, #23351, shillinq#5426, learniq#4576, #4577, #4578)
 - 2027-01-01T00:15:19Z bb-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#23080
+2026-12-31T23:51:47Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T00:04:52Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T00:08:30Z bb-7 note ConductionNL/openregister#23374 hotfix: Frontend Coverage red on main since 1 Jan (working calendar golden records the current year); #23365 and #23370 merged
