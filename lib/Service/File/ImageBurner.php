@@ -58,10 +58,8 @@ class ImageBurner implements ImageBurnerInterface {
 	/**
 	 * Burn the regions and answer the re-encoded image.
 	 *
-	 * @param string            $bytes    The image.
-	 * @param string            $mimeType Its MIME type.
-	 * @param list<ImageRegion> $regions  The decided regions.
-	 * @param string            $fileName The file, for messages.
+	 * @param TypedImage  $image   The image and its MIME type.
+	 * @param FileRegions $regions The decided regions, and the file name for messages.
 	 *
 	 * @return string The burned image.
 	 *
@@ -70,13 +68,16 @@ class ImageBurner implements ImageBurnerInterface {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	#[\Override]
-	public function burn(string $bytes, string $mimeType, array $regions, string $fileName): string {
-		$format = (self::SUPPORTED[$mimeType] ?? null);
+	public function burn(TypedImage $image, FileRegions $regions): string {
+		$format = (self::SUPPORTED[$image->mimeType] ?? null);
 		if ($format === null) {
-			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: sprintf('%s images cannot be burned on this instance.', $mimeType));
+			throw new ImageRegionNotBurnableException(
+				fileName: $regions->fileName,
+				reason: sprintf('%s images cannot be burned on this instance.', $image->mimeType)
+			);
 		}
 
-		$source = ['bytes' => $bytes, 'regions' => $regions, 'fileName' => $fileName];
+		$source = ['bytes' => $image->bytes, 'regions' => $regions->regions, 'fileName' => $regions->fileName];
 		if ($format === 'tiff') {
 			return $this->burnTiff(source: $source);
 		}
@@ -130,9 +131,8 @@ class ImageBurner implements ImageBurnerInterface {
 	 * A region's `page` is the 1-based PDF page, and its box is relative to that
 	 * page's one image, which {@see PdfImageBurner} replaces by the burned raster.
 	 *
-	 * @param string            $bytes    The PDF.
-	 * @param list<ImageRegion> $regions  The decided regions.
-	 * @param string            $fileName The file, for messages.
+	 * @param string      $bytes   The PDF.
+	 * @param FileRegions $regions The decided regions, and the file name for messages.
 	 *
 	 * @return string The PDF with the affected page images replaced.
 	 *
@@ -141,8 +141,8 @@ class ImageBurner implements ImageBurnerInterface {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	#[\Override]
-	public function burnPdfPages(string $bytes, array $regions, string $fileName): string {
-		return (new PdfImageBurner(burner: $this))->burn(bytes: $bytes, regions: $regions, fileName: $fileName);
+	public function burnPdfPages(string $bytes, FileRegions $regions): string {
+		return (new PdfImageBurner(burner: $this))->burn(bytes: $bytes, regions: $regions);
 	}//end burnPdfPages()
 
 	/**

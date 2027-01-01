@@ -21,8 +21,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Files;
 
-use OCA\OpenRegister\Service\File\ImageRegion;
+use OCA\OpenRegister\Service\File\FileRegions;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
+use OCA\OpenRegister\Service\File\TypedImage;
 
 /**
  * Burns regions into an image's pixel data, or into the page images of a PDF.
@@ -41,27 +42,28 @@ interface ImageBurnerInterface {
 	/**
 	 * Burn the regions and answer the re-encoded image.
 	 *
-	 * @param string            $bytes    The image.
-	 * @param string            $mimeType Its MIME type.
-	 * @param list<ImageRegion> $regions  The decided regions.
-	 * @param string            $fileName The file, for messages.
+	 * @param TypedImage  $image   The image and its MIME type.
+	 * @param FileRegions $regions The decided regions, and the file name for messages.
 	 *
 	 * @return string The burned image.
 	 *
 	 * @throws ImageRegionNotBurnableException When the type is not supported, the image does not decode or a region does not fit.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
-	public function burn(string $bytes, string $mimeType, array $regions, string $fileName): string;
+	public function burn(TypedImage $image, FileRegions $regions): string;
 
 	/**
 	 * Burn the regions into the page images of a PDF.
 	 *
-	 * @param string            $bytes    The PDF.
-	 * @param list<ImageRegion> $regions  The decided regions.
-	 * @param string            $fileName The file, for messages.
+	 * @param string      $bytes   The PDF.
+	 * @param FileRegions $regions The decided regions, and the file name for messages.
 	 *
 	 * @return string The PDF with the affected page images replaced.
 	 *
 	 * @throws ImageRegionNotBurnableException When the PDF does not load, or a region addresses no single burnable image.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
-	public function burnPdfPages(string $bytes, array $regions, string $fileName): string;
+	public function burnPdfPages(string $bytes, FileRegions $regions): string;
 }//end interface
