@@ -45,7 +45,7 @@ namespace OCA\OpenRegister\Service\Calculation;
  *   would require a rule registry that is out of scope for this single-responsibility class.
  *
  * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-2
- * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-3
+ * @spec openspec/specs/computed-fields/spec.md
  */
 final class CalculationAnnotationValidator implements CalculationAnnotationValidatorInterface {
 	use PropNameReading;

@@ -70,8 +70,8 @@ final class WebhookServiceUrlEdgesTest extends TestCase {
 		$webhook->setUrl('/relative/path');
 
 		$breaker = new WebhookReceiverBreaker(
-			logs: $this->createMock(originalClassName: WebhookLogMapperInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logs: $this->createMock(type: WebhookLogMapperInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			breakers: $breakers
 		);
 		$key     = $breaker->key(webhook: $webhook);

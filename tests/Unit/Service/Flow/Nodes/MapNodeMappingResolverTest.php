@@ -43,7 +43,7 @@ final class MapNodeMappingResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testDigitsResolveByIntegerId(): void {
-		$mapper = $this->createMock(originalClassName: MappingLookupInterface::class);
+		$mapper = $this->createMock(type: MappingLookupInterface::class);
 		$mapper->expects($this->once())->method('find')->with(42)->willReturn(self::mapping(name: 'by-id'));
 		$mapper->expects($this->never())->method('findByRef');
 
@@ -58,7 +58,7 @@ final class MapNodeMappingResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnknownIdThrowsWithCause(): void {
-		$mapper = $this->createMock(originalClassName: MappingLookupInterface::class);
+		$mapper = $this->createMock(type: MappingLookupInterface::class);
 		$mapper->method('find')->willThrowException(new DoesNotExistException('gone'));
 		$mapper->expects($this->never())->method('findByRef');
 
@@ -77,7 +77,7 @@ final class MapNodeMappingResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testSlugResolvesThroughFind(): void {
-		$mapper = $this->createMock(originalClassName: MappingLookupInterface::class);
+		$mapper = $this->createMock(type: MappingLookupInterface::class);
 		$mapper->expects($this->once())->method('find')->with('my-mapping')->willReturn(self::mapping(name: 'by-slug'));
 		$mapper->expects($this->never())->method('findByRef');
 
@@ -92,7 +92,7 @@ final class MapNodeMappingResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testFallsBackToFirstReferenceMatch(): void {
-		$mapper = $this->createMock(originalClassName: MappingLookupInterface::class);
+		$mapper = $this->createMock(type: MappingLookupInterface::class);
 		$mapper->method('find')->willThrowException(new Exception('no such uuid or slug'));
 		$mapper->expects($this->once())->method('findByRef')->with('ref-1')
 			->willReturn([self::mapping(name: 'first'), self::mapping(name: 'second')]);
@@ -108,7 +108,7 @@ final class MapNodeMappingResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoMatchThrows(): void {
-		$mapper = $this->createMock(originalClassName: MappingLookupInterface::class);
+		$mapper = $this->createMock(type: MappingLookupInterface::class);
 		$mapper->method('find')->willThrowException(new Exception('no such uuid or slug'));
 		$mapper->method('findByRef')->willThrowException(new Exception('lookup failed'));
 
@@ -124,7 +124,7 @@ final class MapNodeMappingResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyReferenceMatchThrows(): void {
-		$mapper = $this->createMock(originalClassName: MappingLookupInterface::class);
+		$mapper = $this->createMock(type: MappingLookupInterface::class);
 		$mapper->method('find')->willThrowException(new Exception('no such uuid or slug'));
 		$mapper->method('findByRef')->willReturn([]);
 

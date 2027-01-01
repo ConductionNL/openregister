@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\IdentifierMatch;
 
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\DeepLinkResolverInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
 
 /**

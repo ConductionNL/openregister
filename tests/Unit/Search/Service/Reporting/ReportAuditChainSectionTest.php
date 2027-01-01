@@ -73,42 +73,42 @@ final class ReportAuditChainSectionTest extends TestCase {
 	 * @return ReportAuditChainSection
 	 */
 	private function section(array $rows, ?array $range, ?array $verdict, string $role = 'admin', array &$seen = []): ReportAuditChainSection {
-		$reader = $this->createMock(ReportRowReader::class);
+		$reader = $this->createMock(type: ReportRowReader::class);
 		$reader->method('pair')->willReturn([new Register(), new Schema()]);
 		$reader->method('rows')->willReturnCallback(function ($register, $schema, array $filter, array $fields) use ($rows): \Generator {
 			$this->filters[] = $filter;
 			yield from $rows;
 		});
 
-		$idRange = $this->createMock(AuditTrailIdRange::class);
+		$idRange = $this->createMock(type: AuditTrailIdRange::class);
 		$idRange->method('of')->willReturnCallback(static function (array $objectUuids) use ($range, &$seen): ?array {
 			$seen = $objectUuids;
 			return $range;
 		});
 
-		$chain = $this->createMock(AuditHashServiceInterface::class);
+		$chain = $this->createMock(type: AuditHashServiceInterface::class);
 		if ($verdict === null) {
 			$chain->expects($this->never())->method('verifyChain');
 		} else {
 			$chain->expects($this->once())->method('verifyChain')->with($range['from'], $range['to'])->willReturn($verdict);
 		}
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($role !== 'anonymous') {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($role);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'admin');
-		$auditors = $this->createMock(AuditorGroupInterface::class);
+		$auditors = $this->createMock(type: AuditorGroupInterface::class);
 		$auditors->method('admits')->willReturnCallback(static fn (string $uid): bool => $uid === 'auditor');
 
 		return new ReportAuditChainSection(
-			new ReportAuditChainObjects($reader, new ReportAuditUser($session, new AuditTrailReaders($groups, $auditors))),
-			new ObjectAuditChain($idRange, $chain)
+			objects: new ReportAuditChainObjects(rows: $reader, reader: new ReportAuditUser(userSession: $session, readers: new AuditTrailReaders(groups: $groups, auditors: $auditors))),
+			check: new ObjectAuditChain(range: $idRange, chain: $chain)
 		);
 	}//end section()
 
@@ -119,8 +119,8 @@ final class ReportAuditChainSectionTest extends TestCase {
 	 */
 	private static function source(): ReportSectionSource {
 		return new ReportSectionSource(
-			['dataSource' => ['register' => 'payroll', 'schema' => 'payslip']],
-			['type' => 'audit-chain', 'filters' => ['run' => 'run-7']]
+			template: ['dataSource' => ['register' => 'payroll', 'schema' => 'payslip']],
+			section: ['type' => 'audit-chain', 'filters' => ['run' => 'run-7']]
 		);
 	}//end source()
 
@@ -130,82 +130,82 @@ final class ReportAuditChainSectionTest extends TestCase {
 	 * @return ReportPeriod
 	 */
 	private static function period(): ReportPeriod {
-		return new ReportPeriod('2026-12-01', '2026-12-31');
+		return new ReportPeriod(from: '2026-12-01', to: '2026-12-31');
 	}//end period()
 
 	public function testTheChainOfTheObjectsInScopeIsVerifiedOverTheirIdRange(): void {
 		$seen = [];
 		$rows = [['@self' => ['id' => 'a-1']], ['id' => 'b-2'], ['@self' => []]];
 		$verdict = ['valid' => true, 'entriesVerified' => 31, 'brokenAt' => null, 'skippedNullHashes' => 0];
-		$data = $this->section($rows, ['from' => 10, 'to' => 40], $verdict, 'admin', $seen)->data(self::source(), self::period());
+		$data = $this->section(rows: $rows, range: ['from' => 10, 'to' => 40], verdict: $verdict, role: 'admin', seen: $seen)->data(self::source(), self::period());
 
-		$this->assertSame(['a-1', 'b-2'], $seen);
-		$this->assertSame(['valid' => true, 'entriesVerified' => 31, 'brokenAt' => null, 'range' => ['from' => 10, 'to' => 40]], $data['auditChain']);
-		$this->assertSame(['Check', 'Result'], $data['table']['columns']);
+		$this->assertSame(expected: ['a-1', 'b-2'], actual: $seen);
+		$this->assertSame(expected: ['valid' => true, 'entriesVerified' => 31, 'brokenAt' => null, 'range' => ['from' => 10, 'to' => 40]], actual: $data['auditChain']);
+		$this->assertSame(expected: ['Check', 'Result'], actual: $data['table']['columns']);
 		$this->assertSame(
-			[['Chain intact', 'yes'], ['Entries verified', '31'], ['Broken at entry', 'none'], ['Entries', '10 to 40']],
-			$data['table']['rows']
+			expected: [['Chain intact', 'yes'], ['Entries verified', '31'], ['Broken at entry', 'none'], ['Entries', '10 to 40']],
+			actual: $data['table']['rows']
 		);
-		$this->assertSame('run-7', $this->filters[0]['run']);
+		$this->assertSame(expected: 'run-7', actual: $this->filters[0]['run']);
 	}//end testTheChainOfTheObjectsInScopeIsVerifiedOverTheirIdRange()
 
 	public function testABrokenChainIsReportedWithTheRowItBreaksAt(): void {
 		$verdict = ['valid' => false, 'entriesVerified' => 12, 'brokenAt' => 22];
-		$data = $this->section([['id' => 'a-1']], ['from' => 10, 'to' => 40], $verdict)->data(self::source(), self::period());
+		$data = $this->section(rows: [['id' => 'a-1']], range: ['from' => 10, 'to' => 40], verdict: $verdict)->data(self::source(), self::period());
 
-		$this->assertFalse($data['auditChain']['valid']);
-		$this->assertSame(22, $data['auditChain']['brokenAt']);
-		$this->assertContains(['Chain intact', 'no'], $data['table']['rows']);
-		$this->assertContains(['Broken at entry', '22'], $data['table']['rows']);
+		$this->assertFalse(condition: $data['auditChain']['valid']);
+		$this->assertSame(expected: 22, actual: $data['auditChain']['brokenAt']);
+		$this->assertContains(needle: ['Chain intact', 'no'], haystack: $data['table']['rows']);
+		$this->assertContains(needle: ['Broken at entry', '22'], haystack: $data['table']['rows']);
 	}//end testABrokenChainIsReportedWithTheRowItBreaksAt()
 
 	public function testNoObjectsVerifiesNothingInsteadOfTheWholeChain(): void {
-		$data = $this->section([], null, null)->data(self::source(), self::period());
+		$data = $this->section(rows: [], range: null, verdict: null)->data(self::source(), self::period());
 
-		$this->assertNull($data['auditChain']['valid']);
-		$this->assertSame(0, $data['auditChain']['entriesVerified']);
-		$this->assertNull($data['auditChain']['range']);
-		$this->assertSame(ReportAuditChainSection::NOTHING_VERIFIED, $data['auditChain']['note']);
-		$this->assertSame([['Entries verified', '0'], ['Result', ReportAuditChainSection::NOTHING_VERIFIED]], $data['table']['rows']);
+		$this->assertNull(actual: $data['auditChain']['valid']);
+		$this->assertSame(expected: 0, actual: $data['auditChain']['entriesVerified']);
+		$this->assertNull(actual: $data['auditChain']['range']);
+		$this->assertSame(expected: ReportAuditChainSection::NOTHING_VERIFIED, actual: $data['auditChain']['note']);
+		$this->assertSame(expected: [['Entries verified', '0'], ['Result', ReportAuditChainSection::NOTHING_VERIFIED]], actual: $data['table']['rows']);
 	}//end testNoObjectsVerifiesNothingInsteadOfTheWholeChain()
 
 	public function testObjectsWithoutAuditTrailRowsVerifyNothing(): void {
-		$data = $this->section([['id' => 'a-1']], null, null)->data(self::source(), self::period());
+		$data = $this->section(rows: [['id' => 'a-1']], range: null, verdict: null)->data(self::source(), self::period());
 
-		$this->assertSame(0, $data['auditChain']['entriesVerified']);
-		$this->assertNull($data['auditChain']['range']);
+		$this->assertSame(expected: 0, actual: $data['auditChain']['entriesVerified']);
+		$this->assertNull(actual: $data['auditChain']['range']);
 	}//end testObjectsWithoutAuditTrailRowsVerifyNothing()
 
 	public function testAnAuditorMayRenderTheSection(): void {
-		$data = $this->section([['id' => 'a-1']], ['from' => 5, 'to' => 5], ['valid' => true, 'entriesVerified' => 1, 'brokenAt' => null], 'auditor')
+		$data = $this->section(rows: [['id' => 'a-1']], range: ['from' => 5, 'to' => 5], verdict: ['valid' => true, 'entriesVerified' => 1, 'brokenAt' => null], role: 'auditor')
 			->data(self::source(), self::period());
 
-		$this->assertTrue($data['auditChain']['valid']);
+		$this->assertTrue(condition: $data['auditChain']['valid']);
 	}//end testAnAuditorMayRenderTheSection()
 
 	public function testAUserWhoMayNotReadTheAuditTrailIsRefused(): void {
-		$this->expectException(NotAuthorizedException::class);
-		$this->section([['id' => 'a-1']], ['from' => 5, 'to' => 5], null, 'user')->data(self::source(), self::period());
+		$this->expectException(exception: NotAuthorizedException::class);
+		$this->section(rows: [['id' => 'a-1']], range: ['from' => 5, 'to' => 5], verdict: null, role: 'user')->data(self::source(), self::period());
 	}//end testAUserWhoMayNotReadTheAuditTrailIsRefused()
 
 	public function testAnAnonymousCallerIsRefused(): void {
-		$this->expectException(NotAuthorizedException::class);
-		$this->section([['id' => 'a-1']], ['from' => 5, 'to' => 5], null, 'anonymous')->data(self::source(), self::period());
+		$this->expectException(exception: NotAuthorizedException::class);
+		$this->section(rows: [['id' => 'a-1']], range: ['from' => 5, 'to' => 5], verdict: null, role: 'anonymous')->data(self::source(), self::period());
 	}//end testAnAnonymousCallerIsRefused()
 
 	public function testWithoutAnAuditorGroupOnlyAnAdministratorReadsTheTrail(): void {
-		$reader = $this->createMock(ReportRowReader::class);
+		$reader = $this->createMock(type: ReportRowReader::class);
 		$reader->expects($this->never())->method('rows');
-		$session = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$session = $this->createMock(type: IUserSession::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('auditor');
 		$session->method('getUser')->willReturn($user);
 		$section = new ReportAuditChainSection(
-			new ReportAuditChainObjects($reader, new ReportAuditUser($session, new AuditTrailReaders($this->createMock(IGroupManager::class)))),
-			new ObjectAuditChain($this->createMock(AuditTrailIdRange::class), $this->createMock(AuditHashServiceInterface::class))
+			objects: new ReportAuditChainObjects(rows: $reader, reader: new ReportAuditUser(userSession: $session, readers: new AuditTrailReaders(groups: $this->createMock(type: IGroupManager::class)))),
+			check: new ObjectAuditChain(range: $this->createMock(type: AuditTrailIdRange::class), chain: $this->createMock(type: AuditHashServiceInterface::class))
 		);
 
-		$this->expectException(NotAuthorizedException::class);
+		$this->expectException(exception: NotAuthorizedException::class);
 		$section->data(self::source(), self::period());
 	}//end testWithoutAnAuditorGroupOnlyAnAdministratorReadsTheTrail()
 }//end class

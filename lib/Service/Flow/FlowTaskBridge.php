@@ -605,7 +605,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface, FlowTaskNodeBridgeInter
 	 * @return FlowRun|null The run.
 	 *
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-user-task-step-creates-exactly-one-task-and-suspends-the-run
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/tasks.md#task-4.2
+	 * @spec openspec/specs/flow-progress-report/spec.md
 	 */
 	private function runOf(string $runUuid): ?FlowRun {
 		try {

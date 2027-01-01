@@ -53,17 +53,12 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectListRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ReadScope::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\StreamingSave::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectFindRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\RegisterSchemaSlugs::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\RenderSelection::class)]
 class ObjectServiceScopeContextGoldenTest extends TestCase
 {
@@ -128,7 +123,7 @@ class ObjectServiceScopeContextGoldenTest extends TestCase
         $service = $this->serviceWith(['read' => new ObjectReadServices(
         	getHandler: $handler,
         	renderHandler: $this->renderer(),
-        	relationHandler: $this->createMock(originalClassName: RelationHandler::class)
+        	relationHandler: $this->createMock(type: RelationHandler::class)
         )]);
         $config  = [
             'limit'   => 5,
@@ -173,9 +168,9 @@ class ObjectServiceScopeContextGoldenTest extends TestCase
         $service = $this->serviceWith(
             [
                 'read'           => new ObjectReadServices(
-                	getHandler: $this->createMock(originalClassName: GetObject::class),
+                	getHandler: $this->createMock(type: GetObject::class),
                 	renderHandler: $this->renderer(),
-                	relationHandler: $this->createMock(originalClassName: RelationHandler::class)
+                	relationHandler: $this->createMock(type: RelationHandler::class)
                 ),
                 'registerMapper' => $registers,
                 'schemaMapper'   => $schemas,
@@ -246,8 +241,8 @@ class ObjectServiceScopeContextGoldenTest extends TestCase
             [
                 'read'                 => new ObjectReadServices(
                 	getHandler: $handler,
-                	renderHandler: $this->createMock(originalClassName: RenderObject::class),
-                	relationHandler: $this->createMock(originalClassName: RelationHandler::class)
+                	renderHandler: $this->createMock(type: RenderObject::class),
+                	relationHandler: $this->createMock(type: RelationHandler::class)
                 ),
                 'registerMapper'       => $registers,
                 'scopedSchemaResolver' => $resolver,

@@ -95,6 +95,7 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectPermissionsControllerFa
 #[UsesClass(\OCA\OpenRegister\Service\Audit\ObjectTrailReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\WrittenRuleAdmission::class)]
 class ObjectPermissionsControllerTest extends TestCase {
 
 	/**

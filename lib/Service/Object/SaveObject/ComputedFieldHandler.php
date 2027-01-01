@@ -78,6 +78,8 @@ class ComputedFieldHandler {
 		'zgw_enum',
 		'zgw_enum_reverse',
 		'zgw_extract_uuid',
+		'map',
+		'reduce',
 	];
 
 	/**
@@ -103,6 +105,13 @@ class ComputedFieldHandler {
 	 * @var ArrayLoader|null
 	 */
 	private ?ArrayLoader $loader = null;
+
+	/**
+	 * Tells which schema properties are references.
+	 *
+	 * @var ReferenceShape
+	 */
+	private ReferenceShape $shape;
 
 	/**
 	 * The fields in a dependency cycle, memoised per schema definition.
@@ -137,6 +146,7 @@ class ComputedFieldHandler {
 		// container resolves the real instance by type in production.
 		private readonly ?CodedValueGuard $codedValues = null,
 	) {
+		$this->shape = new ReferenceShape();
 	}//end __construct()
 
 	/**
@@ -441,7 +451,7 @@ class ComputedFieldHandler {
 	private function evaluateExpression(ComputedExpression $computed, array $data): mixed {
 		try {
 			// Build the Twig context: object data + resolved cross-references.
-			$context = $this->buildTwigContext(data: $data, schema: $computed->schema);
+			$context = $this->buildTwigContext(data: $data, computed: $computed);
 			$result = $this->render(computed: $computed, context: $context);
 
 			// Attempt to cast numeric results to their appropriate types.
@@ -493,21 +503,27 @@ class ComputedFieldHandler {
 	 *
 	 * References are resolved one level deep: a referenced object's own references are not followed.
 	 *
-	 * @param array $data The object data.
-	 * @param Schema $schema The schema for identifying reference properties.
+	 * Arrays of references are resolved into `_ref_list` only for an expression that reads
+	 * `_ref_list`: each item is one lookup, so an expression that does not aggregate never pays
+	 * for the related objects (a read-time field is evaluated for every object of a listing).
+	 *
+	 * @param array              $data     The object data.
+	 * @param ComputedExpression $computed The expression and the schema for identifying reference properties.
 	 *
 	 * @return array The Twig context with data and resolved references.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function buildTwigContext(array $data, Schema $schema): array {
-		$context = $data;
-		$refs = $this->resolveReferences(data: $data, schema: $schema);
-		if (empty($refs) === false) {
-			$context['_ref'] = $refs;
+	private function buildTwigContext(array $data, ComputedExpression $computed): array {
+		$schema = $computed->schema;
+		$lists  = [];
+		if (str_contains($computed->expression, '_ref_list') === true) {
+			$shape = new ReferenceShape(lookup: $this->referencedData(...));
+			$lists = $shape->referenceLists(data: $data, properties: $schema->getProperties());
 		}
 
-		return $context;
+		// An empty `_ref` or `_ref_list` is left out of the context.
+		return array_merge($data, array_filter(['_ref' => $this->resolveReferences(data: $data, schema: $schema), '_ref_list' => $lists]));
 	}//end buildTwigContext()
 
 	/**
@@ -526,25 +542,13 @@ class ComputedFieldHandler {
 	private function resolveReferences(array $data, Schema $schema): array {
 		$refs = [];
 		foreach ($schema->getProperties() as $propertyName => $property) {
-			if ($this->isReferenceProperty(property: $property) === true) {
+			if ($this->shape->isReference(property: $property) === true) {
 				$refs[$propertyName] = $this->referencedData(propertyName: $propertyName, refValue: $data[$propertyName] ?? null);
 			}
 		}
 
 		return $refs;
 	}//end resolveReferences()
-
-	/**
-	 * Whether a property is a reference: it has a `$ref`, or is a string with format 'uuid'.
-	 *
-	 * @param mixed $property The property definition.
-	 *
-	 * @return bool
-	 */
-	private function isReferenceProperty(mixed $property): bool {
-		return isset($property['$ref']) === true
-			|| (($property['type'] ?? '') === 'string' && ($property['format'] ?? '') === 'uuid');
-	}//end isReferenceProperty()
 
 	/**
 	 * The data of the object a reference value names; [] for a value that is no non-blank string or names

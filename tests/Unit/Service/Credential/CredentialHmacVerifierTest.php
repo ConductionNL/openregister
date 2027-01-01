@@ -18,18 +18,17 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacScheme;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialHmacVerifier;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialHmacVerifier
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialHmacVerifier::class)]
 class CredentialHmacVerifierTest extends TestCase {
 	private const SECRET  = 'unit-secret';
 	private const MESSAGE = 'payload';
 
 	public function testTheMatcherTheBrokerCallsComparesTheSignatureWithTheStoredSecret(): void {
-		$broker = $this->createMock(originalClassName: CredentialBrokerService::class);
+		$broker = $this->createMock(type: CredentialBrokerService::class);
 		$broker->expects($this->once())
 			->method('matchInjectOnlySecret')
 			->with('cred-1', 'openregister', 'alice', $this->callback(callback: 'is_callable'))
@@ -42,7 +41,7 @@ class CredentialHmacVerifierTest extends TestCase {
 			);
 
 		$lines  = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('info')
 			->willReturnCallback(
@@ -62,11 +61,11 @@ class CredentialHmacVerifierTest extends TestCase {
 	}//end testTheMatcherTheBrokerCallsComparesTheSignatureWithTheStoredSecret()
 
 	public function testARefusalIsFalseAndAudited(): void {
-		$broker = $this->createMock(originalClassName: CredentialBrokerService::class);
+		$broker = $this->createMock(type: CredentialBrokerService::class);
 		$broker->method('matchInjectOnlySecret')->willReturn('refused: not an inject-only credential');
 
 		$context = [];
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger  = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('info')
 			->willReturnCallback(
