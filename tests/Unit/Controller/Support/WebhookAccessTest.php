@@ -41,6 +41,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -48,6 +49,11 @@ use Psr\Log\LoggerInterface;
  * Who may manage webhooks: an administrator any, a holder of the owner right only their own.
  */
 #[CoversClass(WebhookAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhookOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 final class WebhookAccessTest extends TestCase {
 
 	/**

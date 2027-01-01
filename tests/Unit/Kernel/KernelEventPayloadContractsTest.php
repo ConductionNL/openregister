@@ -37,7 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\OrganisationInterface;
 use OCA\OpenRegister\Listener\ListenerClassesInterface;
 use OCA\OpenRegister\Listener\ObjectEventProxyListener;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkRegistryServiceInterface;
 use PHPUnit\Framework\TestCase;
 
 /**

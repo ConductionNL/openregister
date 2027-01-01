@@ -43,7 +43,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\Interaction\UnreadCountCalculator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Interaction\SubResourceWindow::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Interaction\SeenMoments::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\SeenMoments::class)]
 class UnreadCountCalculatorGoldenTest extends TestCase {
 
 	/**

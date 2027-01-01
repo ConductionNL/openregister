@@ -19,7 +19,7 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
 
-#[CoversMethod(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class, 'verifyHmac')]
+#[CoversMethod(\OCA\OpenRegister\Service\Credential\CredentialHmacVerifier::class, 'verifyHmac')]
 class CredentialBrokerVerifyHmacTest extends TestCase {
 	private const MESSAGE = '{"action":"opened","id":42}';
 

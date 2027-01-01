@@ -72,13 +72,7 @@ final class NlGovConformanceReport {
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public function build(OasValidationReport $report, ?array $probe): array {
-		$found  = $this->findingsByRule(report: $report);
-		$probed = self::probedRules(probe: $probe);
-		$rules  = [];
-		foreach ((new NlGovRuleCatalogue())->all() as $rule) {
-			$evidence = ['findings' => ($found[$rule['id']] ?? []), 'probed' => ($probed[$rule['id']] ?? null)];
-			$rules[]  = $this->ruleResult(rule: $rule, evidence: $evidence);
-		}
+		$rules = $this->ruleResults(report: $report, probe: $probe);
 
 		return [
 			'ruleset' => NlGovRuleCatalogue::RULESET_VERSION,
@@ -88,6 +82,26 @@ final class NlGovConformanceReport {
 			'counts' => self::countsOf(rules: $rules),
 		];
 	}//end build()
+
+	/**
+	 * Every catalogue rule's result, in catalogue order.
+	 *
+	 * @param OasValidationReport       $report The validation report of the generated document.
+	 * @param array<string, mixed>|null $probe  The last response probe, or null when none ran.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function ruleResults(OasValidationReport $report, ?array $probe): array {
+		$found  = $this->findingsByRule(report: $report);
+		$probed = self::probedRules(probe: $probe);
+		$rules  = [];
+		foreach ((new NlGovRuleCatalogue())->all() as $rule) {
+			$evidence = ['findings' => ($found[$rule['id']] ?? []), 'probed' => ($probed[$rule['id']] ?? null)];
+			$rules[]  = $this->ruleResult(rule: $rule, evidence: $evidence);
+		}
+
+		return $rules;
+	}//end ruleResults()
 
 	/**
 	 * The kept probe's verdicts by rule id, or none.
@@ -147,22 +161,19 @@ final class NlGovConformanceReport {
 	 */
 	private function ruleResult(array $rule, array $evidence): array {
 		$findings = $evidence['findings'];
-		$probed   = $evidence['probed'];
 		$result   = $this->documentResult(rule: $rule, findings: $findings);
-		if (is_array($probed) === true) {
-			$result   = $this->withProbe(documentResult: $result, probed: $probed);
-			$findings = array_merge($findings, self::probeFindings(probed: $probed));
+		if (is_array($evidence['probed']) === true) {
+			$result   = $this->withProbe(documentResult: $result, probed: $evidence['probed']);
+			$findings = array_merge($findings, self::probeFindings(probed: $evidence['probed']));
 		}
 
-		$entry = [
+		return [
 			'id' => $rule['id'],
 			'title' => $rule['title'],
 			'kind' => $rule['kind'],
 			'result' => $result,
 			'findings' => self::publicFindings(findings: $findings),
-		];
-
-		return $entry + self::deviationField(rule: $rule);
+		] + self::deviationField(rule: $rule);
 	}//end ruleResult()
 
 	/**

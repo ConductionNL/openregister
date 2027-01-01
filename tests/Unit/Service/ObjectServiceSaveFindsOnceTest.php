@@ -237,13 +237,13 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$sameSchema = new ObjectEntity();
 		$sameSchema->setUuid($this->stored->getUuid());
 		$sameSchema->setSchema('7');
-		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, $sameSchema]);
+		$this->call(method: 'guardWriteTarget', arguments: [new WriteTarget(uuid: $this->stored->getUuid(), stored: $sameSchema), false]);
 		$this->assertSame(expected: 0, actual: $this->finds);
 
 		$otherSchema = new ObjectEntity();
 		$otherSchema->setUuid($this->stored->getUuid());
 		$otherSchema->setSchema('9');
-		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, $otherSchema]);
+		$this->call(method: 'guardWriteTarget', arguments: [new WriteTarget(uuid: $this->stored->getUuid(), stored: $otherSchema), false]);
 		$this->assertSame(expected: 1, actual: $this->finds);
 
 	}//end testARowOfAnotherSchemaIsNotReused()
@@ -257,7 +257,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$this->stored->setRetention(['archiefstatus' => 'overgebracht']);
 
 		try {
-			$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, null]);
+			$this->call(method: 'guardWriteTarget', arguments: [new WriteTarget(uuid: $this->stored->getUuid()), false]);
 			$this->fail(message: 'A transferred object must be refused.');
 		} catch (DoesNotExistException $exception) {
 			$this->assertStringStartsWith(prefix: 'OBJECT_TRANSFERRED:', string: $exception->getMessage());
@@ -275,7 +275,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 	public function testANewIdentifierPassesTheTransferCheck(): void {
 		$this->missing = true;
 
-		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, null]);
+		$this->call(method: 'guardWriteTarget', arguments: [new WriteTarget(uuid: $this->stored->getUuid()), false]);
 
 		$this->assertSame(expected: 1, actual: $this->finds);
 

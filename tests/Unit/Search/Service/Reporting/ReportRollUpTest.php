@@ -150,12 +150,12 @@ final class ReportRollUpTest extends TestCase {
 			['key' => 'b', 'parent' => 'c'],
 			['key' => 'c', 'parent' => 'b'],
 		];
-		$rows  = self::byKey(ReportRollUp::rows(['nodes' => $nodes, 'amounts' => ['a' => 1, 'b' => 2, 'c' => 4]]));
+		$rows  = self::byKey(rows: ReportRollUp::rows(['nodes' => $nodes, 'amounts' => ['a' => 1, 'b' => 2, 'c' => 4]]));
 
-		$this->assertSame([1, 3.0], $rows['b'], 'a cycle member becomes a root and carries the node below it');
-		$this->assertSame([1, 4.0], $rows['c']);
-		$this->assertSame([2, 1.0], $rows['a'], 'a node below the cycle stays under its parent');
-		$this->assertSame([0, 7.0], $rows['Total']);
+		$this->assertSame(expected: [1, 3.0], actual: $rows['b'], message: 'a cycle member becomes a root and carries the node below it');
+		$this->assertSame(expected: [1, 4.0], actual: $rows['c']);
+		$this->assertSame(expected: [2, 1.0], actual: $rows['a'], message: 'a node below the cycle stays under its parent');
+		$this->assertSame(expected: [0, 7.0], actual: $rows['Total']);
 	}//end testANodeHangingBelowACycleKeepsItsParent()
 
 	public function testAnAmountWithoutAGroupValueIsARootAndNotItsOwnChild(): void {

@@ -108,7 +108,7 @@ final class ExplicitRevealRulesTest extends TestCase {
 	}
 
 	#[DataProvider('masks')]
-	public function testMask(mixed $value, string $expected): void {
+	public function testAValueIsMaskedForItsType(mixed $value, string $expected): void {
 		$this->assertSame($expected, ExplicitRevealRules::mask(value: $value));
 	}
 

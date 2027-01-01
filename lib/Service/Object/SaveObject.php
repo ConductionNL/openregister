@@ -433,14 +433,14 @@ class SaveObject implements SaveObjectInterface {
 	/**
 	 * Take the UUID and the `@self` metadata out of the incoming data, honouring the schema's own identifier property.
 	 *
-	 * @param array       $data   The incoming object data.
-	 * @param mixed       $schema The schema the object is saved under.
-	 * @param string|null $uuid   The UUID the caller named, if any.
+	 * @param array             $data    The incoming object data.
+	 * @param ObjectSaveOptions $options The save's options: the schema it is saved under and the UUID the caller named, if any.
 	 *
 	 * @return array{0: mixed, 1: array, 2: array} The UUID, the `@self` metadata and the remaining data.
 	 */
-	private function splitOwnIdentity(array $data, mixed $schema, ?string $uuid): array {
-		$split = $this->writing->ownId->splitFor(schema: $schema);
+	private function splitOwnIdentity(array $data, ObjectSaveOptions $options): array {
+		$split = $this->writing->ownId->splitFor(schema: self::schemaToSaveAgainst(options: $options));
+		$uuid  = $options->uuid;
 
 		return $split($data, fn (array $fields): array => self::splitSelfData(data: $fields, uuid: $uuid));
 	}//end splitOwnIdentity()
@@ -2131,10 +2131,8 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	#[\Override]
 	public function saveObject(array $data, ObjectSaveOptions $options, ObjectSaveGuards $guards = new ObjectSaveGuards()): ObjectEntity {
-		$schema = self::schemaToSaveAgainst(options: $options);
-
-		// Extract UUID and @self metadata from data, then put the uploaded files in.
-		[$uuid, $selfData, $data] = $this->splitOwnIdentity(data: $data, schema: $schema, uuid: $options->uuid);
+		// Extract UUID and @self metadata from data (refusing a save without a schema), then put the uploaded files in.
+		[$uuid, $selfData, $data] = $this->splitOwnIdentity(data: $data, options: $options);
 
 		$call = $this->newSaveCall(options: $options, guards: $guards);
 		$call->data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
@@ -4349,8 +4347,6 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RouteUrlTemplate is a stateless helper over its arguments; there is nothing to inject.
-	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
 	 */
 	private function stampNewIdentity(ObjectEntity $objectEntity): void {
@@ -4359,24 +4355,35 @@ class SaveObject implements SaveObjectInterface {
 			$objectEntity->setUuid(Uuid::v4()->toRfc4122());
 		}
 
-		// A new uuid misses the router's URL cache, which would load the whole
-		// route table for it on every create: build it from a cached template.
-		$objectEntity->setUri(
-			$this->urlGenerator->getAbsoluteURL(
-				RouteUrlTemplate::link(
-					urls: $this->urlGenerator,
-					route: self::URL_PATH_IDENTIFIER,
-					params: [
-						'register' => $objectEntity->getRegister(),
-						'schema' => $objectEntity->getSchema(),
-						'id' => $objectEntity->getUuid(),
-					],
-					templates: $this->routeTemplates,
-					scope: ($this->routeTemplateSource?->scope() ?? '')
-				)
-			)
-		);
+		$objectEntity->setUri($this->newObjectUri(objectEntity: $objectEntity));
 	}//end stampNewIdentity()
+
+	/**
+	 * The absolute URI of a new object, built from a cached route template.
+	 *
+	 * A new uuid misses the router's URL cache, which would load the whole route table for it on
+	 * every create, so the link is built from a cached template instead.
+	 *
+	 * @param ObjectEntity $objectEntity The new object, with its uuid set.
+	 *
+	 * @return string The object's absolute URI.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 */
+	private function newObjectUri(ObjectEntity $objectEntity): string {
+		$routes = new RouteUrlTemplate(
+			urls: $this->urlGenerator,
+			templates: $this->routeTemplates,
+			scope: ($this->routeTemplateSource?->scope() ?? '')
+		);
+		$params = [
+			'register' => $objectEntity->getRegister(),
+			'schema'   => $objectEntity->getSchema(),
+			'id'       => $objectEntity->getUuid(),
+		];
+
+		return $this->urlGenerator->getAbsoluteURL($routes->link(route: self::URL_PATH_IDENTIFIER, params: $params));
+	}//end newObjectUri()
 
 	/**
 	 * Hydrate a new object's name and description from the schema, a failure raised as a mismatch.

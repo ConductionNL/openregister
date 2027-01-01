@@ -168,6 +168,13 @@ jest.mock('./sections/ReadEventVisibilityConfiguration.vue', () => ({
 		render: () => null,
 	},
 }))
+jest.mock('./sections/DomainRetentionFloorConfiguration.vue', () => ({
+	__esModule: true,
+	default: {
+		name: 'DomainRetentionFloorConfiguration',
+		render: () => null,
+	},
+}))
 jest.mock('./sections/ActionRights.vue', () => ({
 	__esModule: true,
 	default: { name: 'ActionRights', render: () => null },
@@ -424,6 +431,7 @@ describe('Settings', () => {
 				'MachineCredentials',
 				'ActionRights',
 				'ReadEventVisibilityConfiguration',
+				'DomainRetentionFloorConfiguration',
 			])
 			expect(sectionsIn(wrapper, 'tab-flows')).toEqual([
 				'FlowConfiguration',

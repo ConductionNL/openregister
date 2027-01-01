@@ -457,8 +457,8 @@ class MagicSearchHandlerTest extends TestCase {
 	 */
 	public function testBuildSearchConditionSqlWithFuzzyOnPostgresAddsASimilarityOnTheName(): void {
 		$probe = new \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe(
-			$this->createMock(originalClassName: IDBConnection::class),
-			$this->createMock(originalClassName: LoggerInterface::class)
+			$this->createMock(type: IDBConnection::class),
+			$this->createMock(type: LoggerInterface::class)
 		);
 		(new \ReflectionProperty($probe, 'available'))->setValue($probe, true);
 		(new \ReflectionProperty(MagicSearchHandler::class, 'trgmProbe'))->setValue($this->handler, $probe);
@@ -482,8 +482,8 @@ class MagicSearchHandlerTest extends TestCase {
 	 */
 	public function testBuildSearchConditionSqlWithoutFuzzyOnPostgresEmitsNoSimilarity(): void {
 		$probe = new \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe(
-			$this->createMock(originalClassName: IDBConnection::class),
-			$this->createMock(originalClassName: LoggerInterface::class)
+			$this->createMock(type: IDBConnection::class),
+			$this->createMock(type: LoggerInterface::class)
 		);
 		(new \ReflectionProperty($probe, 'available'))->setValue($probe, true);
 		(new \ReflectionProperty(MagicSearchHandler::class, 'trgmProbe'))->setValue($this->handler, $probe);
