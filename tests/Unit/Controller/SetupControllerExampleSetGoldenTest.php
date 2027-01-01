@@ -26,18 +26,20 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SetupController;
 use OCA\OpenRegister\Controller\Support\SetupControllerServices;
-use OCA\OpenRegister\Service\DemoDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins the status codes, bodies, adopt lists and the decided-key write of the example-set actions.
- *
- * @covers \OCA\OpenRegister\Controller\SetupController
  */
+#[CoversClass(\OCA\OpenRegister\Controller\SetupController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SetupControllerServices::class)]
 class SetupControllerExampleSetGoldenTest extends TestCase {
 
 	/**

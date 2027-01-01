@@ -34,6 +34,7 @@ use OCA\OpenRegister\Files\Service\File\Office\ConversionManagerConverter;
 use OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor;
 use OCP\Files\File;
 use OCP\Files\NotPermittedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -41,9 +42,7 @@ use ReflectionMethod;
 use RuntimeException;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor::class)]
 class WordExtractorGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/word-extractor-golden.json';

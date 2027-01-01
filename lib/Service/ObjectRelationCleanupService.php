@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTimelineLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notes\NoteCleanupInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRelationCleanupServiceInterface;
 
 /**
  * Cleans up every Nextcloud-entity relation belonging to a deleted object.

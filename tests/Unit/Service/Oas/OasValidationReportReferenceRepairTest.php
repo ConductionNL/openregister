@@ -23,14 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
 use OCA\OpenRegister\Service\Oas\OasReferenceRepair;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Oas\OasValidationReport::referenceRepair
- * @uses \OCA\OpenRegister\Service\Oas\OasReferenceRepair
- * @uses \OCA\OpenRegister\Service\Oas\OasValidationReport
- * @uses \OCA\OpenRegister\Service\Oas\OasIssue
- */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasReferenceRepair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasIssue::class)]
 final class OasValidationReportReferenceRepairTest extends TestCase {
 
 	/**

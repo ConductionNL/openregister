@@ -12,7 +12,7 @@ import {
  * The workflow progress page: its load, a rendered step row whose counts link
  * to the filtered task inbox, and the helpers behind the cells.
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
+ * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

@@ -27,15 +27,15 @@ use OCA\OpenRegister\Service\Authorization\GrantedRight;
 use OCA\OpenRegister\Service\Authorization\TokenGrantCeiling;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Authorization\TokenGrantCeiling
- * @uses   \OCA\OpenRegister\Exception\GrantExceedsGranterException
- * @uses   \OCA\OpenRegister\Service\Authorization\GrantedRight
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\TokenGrantCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\GrantExceedsGranterException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\GrantedRight::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TokenGrantCeilingTest extends TestCase {
 
 	/**

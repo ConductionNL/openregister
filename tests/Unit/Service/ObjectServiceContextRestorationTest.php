@@ -224,7 +224,7 @@ class ObjectServiceContextRestorationTest extends TestCase {
 		);
 
 		$renderHandler = $this->createMock(RenderObject::class);
-		$renderHandler->method('renderEntity')->willReturnArgument(0);
+		$renderHandler->method('render')->willReturnArgument(0);
 		$renderHandler->method('renderRows')->willReturnArgument(0);
 
 		// Record the scope the service resolves for a LIST read. This is the

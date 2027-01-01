@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Version1Date20261114100009: nullable capacity columns on entity relations.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114100009
  */
 class Version1Date20261114100009Test extends TestCase {
 	use SchemaTableMockTrait;

@@ -1,0 +1,119 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_custody": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "original_file_id",
+                        "bigint",
+                        {
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "copy_file_id",
+                        "bigint",
+                        {
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "object_uuid",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 255,
+                            "default": ""
+                        }
+                    ],
+                    [
+                        "retention",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "published_at",
+                        "datetime",
+                        {
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "delete_after",
+                        "datetime",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "status",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 16,
+                            "default": "scheduled"
+                        }
+                    ],
+                    [
+                        "outcome_at",
+                        "datetime",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "outcome_reason",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 64
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "idx_or_custody_original": [
+                        [
+                            "original_file_id"
+                        ],
+                        false
+                    ],
+                    "idx_or_custody_copy": [
+                        [
+                            "copy_file_id"
+                        ],
+                        false
+                    ],
+                    "idx_or_custody_due": [
+                        [
+                            "status",
+                            "delete_after"
+                        ],
+                        false
+                    ]
+                }
+            }
+        },
+        "output": [
+            "info: Created openregister_custody table"
+        ]
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

@@ -24,100 +24,99 @@ use OCA\OpenRegister\Service\NotificationsServiceRegistrar;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
 use OCA\OpenRegister\Service\ComplianceServiceRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Application::register reaches every component registrar, so a component's interfaces resolve.
- *
- * @covers \OCA\OpenRegister\AppInfo\Application
- * @uses \OCA\OpenRegister\AppHost\AppHostRegistrar
- * @uses \OCA\OpenRegister\AppHost\AppHostWiring
- * @uses \OCA\OpenRegister\AppHost\FeatureToggleRegistrar
- * @uses \OCA\OpenRegister\AppHost\FeatureToggleWiring
- * @uses \OCA\OpenRegister\AppHost\ObservabilityRegistrar
- * @uses \OCA\OpenRegister\AppHost\ObservabilityWiring
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\BulkAction\BulkActionRegistrar
- * @uses \OCA\OpenRegister\BulkAction\BulkActionWiring
- * @uses \OCA\OpenRegister\Capabilities\CapabilityRegistrar
- * @uses \OCA\OpenRegister\ContextChat\ContextChatRegistrar
- * @uses \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
- * @uses \OCA\OpenRegister\Controller\IntegrationControllersWiring
- * @uses \OCA\OpenRegister\Db\DbRegistrar
- * @uses \OCA\OpenRegister\Db\MapperRegistrar
- * @uses \OCA\OpenRegister\Db\MapperWiring
- * @uses \OCA\OpenRegister\Db\PlatformMapperBindings
- * @uses \OCA\OpenRegister\Db\PlatformMapperRegistrar
- * @uses \OCA\OpenRegister\Db\ConfigurationMapperBindings
- * @uses \OCA\OpenRegister\Db\ConfigurationMapperRegistrar
- * @uses \OCA\OpenRegister\Db\ComplianceMapperBindings
- * @uses \OCA\OpenRegister\Db\ComplianceMapperRegistrar
- * @uses \OCA\OpenRegister\Db\FilesMapperBindings
- * @uses \OCA\OpenRegister\Db\FilesMapperRegistrar
- * @uses \OCA\OpenRegister\Db\IntegrationsMapperBindings
- * @uses \OCA\OpenRegister\Db\IntegrationsMapperRegistrar
- * @uses \OCA\OpenRegister\Db\ProcessesMapperBindings
- * @uses \OCA\OpenRegister\Db\ProcessesMapperRegistrar
- * @uses \OCA\OpenRegister\Files\FilesRegistrar
- * @uses \OCA\OpenRegister\Listener\ListenerBootstrap
- * @uses \OCA\OpenRegister\Listener\ListenerRegistrar
- * @uses \OCA\OpenRegister\Listener\Registrar\AccessListenerRegistrar
- * @uses \OCA\OpenRegister\Listener\Registrar\ConfigurationListenerRegistrar
- * @uses \OCA\OpenRegister\Listener\Registrar\FlowsListenerRegistrar
- * @uses \OCA\OpenRegister\Listener\Registrar\WorkListenerRegistrar
- * @uses \OCA\OpenRegister\Mcp\Listener\Registrar\McpListenerRegistrar
- * @uses \OCA\OpenRegister\Mcp\McpProviderDiscovery
- * @uses \OCA\OpenRegister\Mcp\McpRegistrar
- * @uses \OCA\OpenRegister\Mcp\McpWiring
- * @uses \OCA\OpenRegister\Middleware\MiddlewareRegistrar
- * @uses \OCA\OpenRegister\Middleware\MiddlewareWiring
- * @uses \OCA\OpenRegister\Notification\NotifierRegistrar
- * @uses \OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar
- * @uses \OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerWiring
- * @uses \OCA\OpenRegister\Notifications\NotificationsRegistrar
- * @uses \OCA\OpenRegister\Notifications\NotificationsWiring
- * @uses \OCA\OpenRegister\Search\SearchProviderRegistrar
- * @uses \OCA\OpenRegister\Search\SearchRegistrar
- * @uses \OCA\OpenRegister\Search\SearchWiring
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationServiceRegistrar
- * @uses \OCA\OpenRegister\Service\ContractBindings
- * @uses \OCA\OpenRegister\Service\ContractBindingsRegistrar
- * @uses \OCA\OpenRegister\Service\Flow\FlowRegistrar
- * @uses \OCA\OpenRegister\Service\Flow\FlowWiring
- * @uses \OCA\OpenRegister\Service\Gdpr\GdprRegistrar
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationRegistrar
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationWiring
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationListenerWiring
- * @uses \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar
- * @uses \OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring
- * @uses \OCA\OpenRegister\Service\NotificationsServiceBindings
- * @uses \OCA\OpenRegister\Service\NotificationsServiceRegistrar
- * @uses \OCA\OpenRegister\Service\PlatformServiceBindings
- * @uses \OCA\OpenRegister\Service\PlatformServiceRegistrar
- * @uses \OCA\OpenRegister\Service\ComplianceServiceRegistrar
- * @uses \OCA\OpenRegister\Service\ComplianceServiceBindings
- * @uses \OCA\OpenRegister\Service\Rbac\RbacRegistrar
- * @uses \OCA\OpenRegister\Service\Rbac\RbacWiring
- * @uses \OCA\OpenRegister\Service\Rbac\RbacHierarchyWiring
- * @uses \OCA\OpenRegister\Service\ServiceBootstrap
- * @uses \OCA\OpenRegister\Service\ServiceRegistrar
- * @uses \OCA\OpenRegister\Service\WritePhase
- * @uses \OCA\OpenRegister\Service\WritePhaseProbe
- * @uses \OCA\OpenRegister\AppHost\Bootstrap
- * @uses \OCA\OpenRegister\AppHost\LeafAdoption
- * @uses \OCA\OpenRegister\AppHost\LeafRegistration
- * @uses \OCA\OpenRegister\Listener\CoreListenerRegistrar
- * @uses \OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar
- * @uses \OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar
- * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
- * @uses \OCA\OpenRegister\Service\ProcessesServiceRegistrar
- * @uses \OCA\OpenRegister\AppInfo\RegisteredRelease
- * @uses \OCA\OpenRegister\Service\FilesServiceBindings
- * @uses \OCA\OpenRegister\Service\Object\DeferredFileAccessRegistrar
- * @uses \OCA\OpenRegister\Db\ServiceAliases
  */
+#[UsesClass(\OCA\OpenRegister\AppHost\AppHostRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\AppHostWiring::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\FeatureToggleRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\FeatureToggleWiring::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\ObservabilityRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\ObservabilityWiring::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\BulkAction\BulkActionRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\BulkAction\BulkActionWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Capabilities\CapabilityRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\ContextChat\ContextChatRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\IntegrationControllersRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\IntegrationControllersWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DbRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MapperRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MapperWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PlatformMapperBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PlatformMapperRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationMapperBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationMapperRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ComplianceMapperBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ComplianceMapperRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FilesMapperBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FilesMapperRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IntegrationsMapperBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IntegrationsMapperRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessesMapperBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessesMapperRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Files\FilesRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\ListenerBootstrap::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\ListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Registrar\AccessListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Registrar\ConfigurationListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Registrar\FlowsListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Registrar\WorkListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Listener\Registrar\McpListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\McpProviderDiscovery::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\McpRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\McpWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\MiddlewareRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\MiddlewareWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\NotifierRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\NotificationsRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\NotificationsWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchProviderRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationServiceRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ContractBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ContractBindingsRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\GdprRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationListenerWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\NotificationsServiceBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\NotificationsServiceRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PlatformServiceBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PlatformServiceRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ComplianceServiceRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ComplianceServiceBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacHierarchyWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ServiceBootstrap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ServiceRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Bootstrap::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\LeafAdoption::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\LeafRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\CoreListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ProcessesServiceRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\RegisteredRelease::class)]
+#[UsesClass(\OCA\OpenRegister\Service\FilesServiceBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeferredFileAccessRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ServiceAliases::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 class ComponentRegistrarWiringTest extends TestCase
 {

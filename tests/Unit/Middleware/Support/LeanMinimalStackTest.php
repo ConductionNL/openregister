@@ -22,10 +22,11 @@ use OCA\OpenRegister\Middleware\Support\LeanRoute;
 use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Support\LeanMinimalStack
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\LeanMinimalStack::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\LeanRoute::class)]
 class LeanMinimalStackTest extends LeanStackTestCase {
 
 	/**

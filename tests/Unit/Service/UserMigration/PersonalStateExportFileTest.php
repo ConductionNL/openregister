@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\UserMigration;
 
 use OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -20,9 +21,8 @@ use ReflectionMethod;
  * The texts and files PersonalStateMigrator reads from personal-state-export.json:
  * each kind's file is the migrator's own path constant, in write order, and the
  * notice and manifest notes say what the export holds and leaves out.
- *
- * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator
  */
+#[CoversClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator::class)]
 class PersonalStateExportFileTest extends TestCase {
 
 	/**

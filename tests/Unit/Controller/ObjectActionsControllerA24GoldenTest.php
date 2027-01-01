@@ -45,47 +45,52 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectActionsControllerFactory;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ObjectActionsController
- * @uses \OCA\OpenRegister\Controller\Support\ConversationPlatform
- * @uses \OCA\OpenRegister\Controller\Support\ObjectActionsCatalogue
- * @uses \OCA\OpenRegister\Controller\Support\ObjectActionsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectActionsExecution
- * @uses \OCA\OpenRegister\Controller\Support\ObjectActionsSelection
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionBody
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarationReader
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinitions
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevation
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionEntry
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionExecution
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionIdentity
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionInputSchema
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionOffer
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionPresentation
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionRequest
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionRunPolicy
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionShape
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionTarget
- * @uses \OCA\OpenRegister\Service\ObjectAction\SchemaRules
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Exception\BulkJobRefusedException
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectActionsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectActionsCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectActionsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectActionsExecution::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectActionsSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionBody::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarationReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinitions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionExecution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionInputSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionOffer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionPresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionRunPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\SchemaRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BulkJobRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LifecycleProviderException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ObjectActionSelectionAnswers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionStepsShape::class)]
 class ObjectActionsControllerA24GoldenTest extends TestCase {
 
 	/**

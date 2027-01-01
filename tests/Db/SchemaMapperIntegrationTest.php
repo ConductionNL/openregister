@@ -15,11 +15,10 @@ namespace OCA\OpenRegister\Tests\Db;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class SchemaMapperIntegrationTest extends TestCase {
 	private SchemaMapper $mapper;
 

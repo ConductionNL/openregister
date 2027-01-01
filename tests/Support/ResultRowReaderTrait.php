@@ -17,7 +17,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Support;
 
 use OCP\DB\IResult;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 
 /**
  * Stubs both spellings of the IResult row readers, where they exist.
@@ -48,7 +48,7 @@ trait ResultRowReaderTrait {
 	/**
 	 * Stub the single-row readers this server actually declares.
 	 *
-	 * @param MockObject $result The IResult double.
+	 * @param Stub $result The IResult double.
 	 * @param callable   $next   Returns the next row, or false when drained.
 	 *                           Bound to BOTH names so one cursor is shared —
 	 *                           binding separately gives each name its own
@@ -57,7 +57,7 @@ trait ResultRowReaderTrait {
 	 *
 	 * @return void
 	 */
-	private function stubRowReader(MockObject $result, callable $next): void {
+	private function stubRowReader(Stub $result, callable $next): void {
 		$result->method('fetch')->willReturnCallback($next);
 
 		if (method_exists(IResult::class, 'fetchAssociative') === true) {
@@ -68,12 +68,12 @@ trait ResultRowReaderTrait {
 	/**
 	 * Stub the all-rows readers this server actually declares.
 	 *
-	 * @param MockObject         $result The IResult double.
+	 * @param Stub               $result The IResult double.
 	 * @param array<int, mixed>  $rows   Every row the result holds.
 	 *
 	 * @return void
 	 */
-	private function stubAllRowsReader(MockObject $result, array $rows): void {
+	private function stubAllRowsReader(Stub $result, array $rows): void {
 		$result->method('fetchAll')->willReturn($rows);
 
 		if (method_exists(IResult::class, 'fetchAllAssociative') === true) {

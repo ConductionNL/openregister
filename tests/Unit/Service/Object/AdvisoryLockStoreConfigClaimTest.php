@@ -26,15 +26,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Service\Object\AdvisoryLockStore;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\AdvisoryLockStore
- * @uses   \OCA\OpenRegister\Contract\LockRequest
- * @uses   \OCA\OpenRegister\Contract\LockRunStep
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\AdvisoryLockStore::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\LockRequest::class)]
 class AdvisoryLockStoreConfigClaimTest extends TestCase {
 
 	/**

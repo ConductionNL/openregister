@@ -13,11 +13,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\TenantLogRedactor;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\TenantLogRedactor
- */
+#[CoversClass(\OCA\OpenRegister\Service\TenantLogRedactor::class)]
 final class TenantLogRedactorPatternFailureTest extends TestCase {
 
 	/**
@@ -28,7 +27,7 @@ final class TenantLogRedactorPatternFailureTest extends TestCase {
 	public function testAPatternThatCannotRunDropsTheLine(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturn(4);
-		$appConfig->expects($this->once())->method('setValueInt')->with('openregister', $this->isType('string'), 5);
+		$appConfig->expects($this->once())->method('setValueInt')->with('openregister', $this->isString(), 5);
 
 		$jit       = ini_get('pcre.jit');
 		$backtrack = ini_get('pcre.backtrack_limit');

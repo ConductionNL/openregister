@@ -31,13 +31,12 @@ use OCA\OpenRegister\Controller\TablesController;
 use OCA\OpenRegister\Search\Controller\GraphQLController;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class AdminOnlyMaintenanceRoutesTest extends TestCase {
 
 	/**

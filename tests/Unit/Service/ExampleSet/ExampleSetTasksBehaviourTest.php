@@ -26,32 +26,32 @@ use OCA\OpenRegister\Service\Task\TaskCalendarProjector;
 use OCA\OpenRegister\Service\Task\TaskImport;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetExternalTask
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskChecklist
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- * @uses   \OCA\OpenRegister\Service\Task\TaskState
- * @uses   \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot
- * @uses \OCA\OpenRegister\Service\Task\TaskImport
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunSeeds
- * @uses \OCA\OpenRegister\Service\Task\TaskSeeds
- * @uses \OCA\OpenRegister\Service\Task\TaskSeedRows
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetExternalTask::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskChecklist::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSeedRows::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetTasksBehaviourTest extends TestCase {
 
 	/**

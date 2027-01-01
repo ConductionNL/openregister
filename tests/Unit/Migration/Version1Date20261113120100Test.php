@@ -20,8 +20,6 @@ use PHPUnit\Framework\TestCase;
  * Called outside Nextcloud's migration service, so the targeted step runs its schema change
  * directly on the schema handed in.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261113120100
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20261113120100Test extends TestCase {

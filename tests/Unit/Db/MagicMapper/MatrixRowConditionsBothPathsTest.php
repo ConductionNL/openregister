@@ -248,17 +248,17 @@ class MatrixRowConditionsBothPathsTest extends TestCase {
 	public static function listed(MagicRbacHandler $rbac, Schema $schema, array $cases = self::CASES): array {
 		$test = new class('listed') extends TestCase {
 		};
-		$connection = $test->getMockBuilder(IDBConnection::class)->getMock();
+		$connection = (new \PHPUnit\Framework\MockObject\MockBuilder($test, IDBConnection::class))->getMock();
 		$connection->method('quote')->willReturnCallback(
 			static fn ($value): string => "'" . str_replace("'", "''", (string)$value) . "'"
 		);
-		$queryBuilder = $test->getMockBuilder(\OCP\DB\QueryBuilder\IQueryBuilder::class)->getMock();
+		$queryBuilder = (new \PHPUnit\Framework\MockObject\MockBuilder($test, \OCP\DB\QueryBuilder\IQueryBuilder::class))->getMock();
 		$queryBuilder->method('getConnection')->willReturn($connection);
-		$db = $test->getMockBuilder(IDBConnection::class)->getMock();
+		$db = (new \PHPUnit\Framework\MockObject\MockBuilder($test, IDBConnection::class))->getMock();
 		$db->method('getQueryBuilder')->willReturn($queryBuilder);
 		$db->method('getDatabasePlatform')->willReturn(new SqlitePlatform());
 
-		$organisation = $test->getMockBuilder(MagicOrganizationHandler::class)->disableOriginalConstructor()->getMock();
+		$organisation = (new \PHPUnit\Framework\MockObject\MockBuilder($test, MagicOrganizationHandler::class))->disableOriginalConstructor()->getMock();
 		$organisation->method('resolveOrganizationScope')->willReturn(['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-home']]);
 		$organisation->method('isAdminOverrideEnabled')->willReturn(false);
 
@@ -266,13 +266,13 @@ class MatrixRowConditionsBothPathsTest extends TestCase {
 			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
 				db: $db,
 				logger: new NullLogger(),
-				schemaTypeConverter: $test->getMockBuilder(SchemaTypeConverter::class)->disableOriginalConstructor()->getMock(),
-				dateTimeNormalizer: $test->getMockBuilder(DateTimeNormalizer::class)->disableOriginalConstructor()->getMock()
+				schemaTypeConverter: (new \PHPUnit\Framework\MockObject\MockBuilder($test, SchemaTypeConverter::class))->disableOriginalConstructor()->getMock(),
+				dateTimeNormalizer: (new \PHPUnit\Framework\MockObject\MockBuilder($test, DateTimeNormalizer::class))->disableOriginalConstructor()->getMock()
 			),
 			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
 				rbacHandler: $rbac,
 				organizationHandler: $organisation,
-				relatedRows: $test->getMockBuilder(RelatedRowQueryApplier::class)->disableOriginalConstructor()->getMock()
+				relatedRows: (new \PHPUnit\Framework\MockObject\MockBuilder($test, RelatedRowQueryApplier::class))->disableOriginalConstructor()->getMock()
 			)
 		);
 		$conditions = $search->buildWhereClause(request: new WhereClauseRequest(query: [], table: new MagicReadTable(schema: $schema)));

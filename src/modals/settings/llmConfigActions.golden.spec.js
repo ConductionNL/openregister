@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the LLM configuration modal's connection tests and save:
  * the request each sends for every provider, and the state, toasts and
  * events that follow a success or a failure.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import LLMConfigModal from './LLMConfigModal.vue'
 
 const mockLog = []

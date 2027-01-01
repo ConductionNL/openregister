@@ -18,6 +18,12 @@ export const WIZARD_STEPS = ['provider', 'find', 'preview', 'target', 'result']
 export const UPLOAD_SOURCE = 'upload'
 
 /**
+ * Whether the backend reads an own file (`POST /api/schema-import/upload/preview`). It does not exist yet
+ * (ConductionNL/openregister#17260), so the wizard does not offer the card; set it to true when it lands.
+ */
+export const UPLOAD_AVAILABLE = false
+
+/**
  * Whether the "Find" step has something to preview: pasted or uploaded
  * content for an own file, else a picked reference.
  *
@@ -280,6 +286,26 @@ export function resultRows(result) {
 			id: entry.id,
 		})),
 	)
+}
+
+/**
+ * The codes of the entries in a preview's `warnings` that are notes, not problems.
+ * The wizard shows them in their own translated line and leaves them out of the warning count.
+ */
+export const NOTICE_CODES = ['served_from_repository']
+
+/**
+ * Whether a preview warning is a note that the import worked as intended.
+ *
+ * @param {object|string} warning A warning `{ code, path, message }` or a plain string.
+ * @return {boolean} True for a note.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+export function isNotice(warning) {
+	return typeof warning === 'object'
+		&& warning !== null
+		&& NOTICE_CODES.includes(String(warning.code || ''))
 }
 
 /**

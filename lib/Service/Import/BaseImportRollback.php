@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Service\Import;
 
 use DateInterval;
 use DateTimeImmutable;
-use DateTimeInterface;
 use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -87,11 +86,10 @@ class BaseImportRollback {
 	}//end until()
 
 	/**
-	 * Delete the objects a base import created.
+	 * Delete the objects a base import created, now.
 	 *
-	 * @param int                    $jobId The job.
-	 * @param string                 $uid   Who rolls it back.
-	 * @param DateTimeImmutable|null $now   The moment, for tests; now when null.
+	 * @param int    $jobId The job.
+	 * @param string $uid   Who rolls it back.
 	 *
 	 * @return array<string, mixed> The job with `report.rolledBack` set.
 	 *
@@ -99,21 +97,31 @@ class BaseImportRollback {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
-	public function rollBack(int $jobId, string $uid, ?DateTimeImmutable $now=null): array {
-		$now    = ($now ?? new DateTimeImmutable());
-		$job    = $this->rollableJob(jobId: $jobId, now: $now);
+	public function rollBack(int $jobId, string $uid): array {
+		return $this->rollBackAs(jobId: $jobId, stamp: new BaseImportRollbackStamp(uid: $uid, at: new DateTimeImmutable()));
+	}//end rollBack()
+
+	/**
+	 * Delete the objects a base import created, as the given user at the given moment.
+	 *
+	 * @param int                     $jobId The job.
+	 * @param BaseImportRollbackStamp $stamp Who rolls it back, and when.
+	 *
+	 * @return array<string, mixed> The job with `report.rolledBack` set.
+	 *
+	 * @throws InvalidArgumentException When the job is no base import that can still be rolled back at that moment.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
+	 */
+	public function rollBackAs(int $jobId, BaseImportRollbackStamp $stamp): array {
+		$job    = $this->rollableJob(jobId: $jobId, now: $stamp->at);
 		$result = $this->deleteCreated(uuids: self::createdUuids(job: $job));
 
 		$report = (array) $job['report'];
-		$report['rolledBack'] = [
-			'at'      => $now->format(DateTimeInterface::ATOM),
-			'by'      => $uid,
-			'deleted' => count((array) ($result['deleted_uuids'] ?? [])),
-			'skipped' => count((array) ($result['skipped_uuids'] ?? [])),
-		];
+		$report['rolledBack'] = $stamp->record(result: $result);
 
 		return $this->records->save($jobId, ['report' => $report]);
-	}//end rollBack()
+	}//end rollBackAs()
 
 	/**
 	 * Whether a job is a completed base import with a readable end that was not rolled back yet.

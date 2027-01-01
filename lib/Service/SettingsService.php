@@ -39,6 +39,7 @@ use OCP\IDBConnection;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 
 /**
  * Service for handling settings-related operations.

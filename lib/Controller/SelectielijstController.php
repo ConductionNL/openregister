@@ -36,16 +36,17 @@ namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
-use OCA\OpenRegister\Service\Archival\SelectielijstImportServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
-use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http\Attribute\NoAdminRequired;
-use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\Http;
-use OCP\IRequest;
-use Throwable;
 use OCA\OpenRegister\Controller\Support\SelectielijstControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
+use OCA\OpenRegister\Service\Archival\SelectielijstImportServiceInterface;
+use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IRequest;
+use Throwable;
 
 /**
  * Import, list and compare selectielijst versions.
@@ -53,11 +54,6 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
  * @psalm-suppress UnusedClass
  */
 class SelectielijstController extends Controller {
-
-	/**
-	 * The group that may administer the archival rules.
-	 */
-	private const ARCHIVIST_GROUP = 'archivaris';
 
 	/**
 	 * The refusal of a diff that cannot tell which two versions to compare.
@@ -360,9 +356,6 @@ class SelectielijstController extends Controller {
 	 * @return bool True when the user may administer the archival rules.
 	 */
 	private function administersArchive(string $uid): bool {
-		$isArchivist = $this->session->groupManager->isInGroup($uid, self::ARCHIVIST_GROUP);
-		$isAdmin = $this->session->groupManager->isAdmin($uid);
-
-		return $isArchivist === true || $isAdmin === true;
+		return (new ArchivistRole(groupManager: $this->session->groupManager))->isArchivistOrAdmin(uid: $uid);
 	}//end administersArchive()
 }//end class

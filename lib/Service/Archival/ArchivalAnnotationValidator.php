@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-2-1
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-archivalannotationvalidator-rejects-malformed-retention-declarations
  * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-non-iso-8601-retention-default-is-rejected
  */
 
@@ -43,7 +43,7 @@ namespace OCA\OpenRegister\Service\Archival;
  * schema-save failures via a single aggregated `\Exception` whose message
  * starts `x-openregister-archival: `.
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-2
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-archivalannotationvalidator-rejects-malformed-retention-declarations
  */
 final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorInterface {
 
@@ -130,7 +130,7 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 	 *         (empty = valid). A finding carrying `severity: warning` does NOT refuse the schema;
 	 *         see {@see partition()} and {@see SEVERITY_WARNING}.
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-2
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-archivalannotationvalidator-rejects-malformed-retention-declarations
 	 */
 	#[\Override]
 	public function validate(array $schema): array {

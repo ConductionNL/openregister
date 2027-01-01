@@ -96,7 +96,7 @@ class ToolRegistrationListenerTest extends TestCase {
 	 * accepted two segments and would have silently dropped every derived
 	 * tool from the facade surface).
 	 *
-	 * @spec openspec/changes/or-mcp-derived-tool-provider/specs/ai-mcp/spec.md
+	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
 	public function testBridgesThreeSegmentSchemaDerivedIds(): void {
 		$provider = $this->createMock(\OCA\OpenRegister\Mcp\IMcpToolProvider::class);

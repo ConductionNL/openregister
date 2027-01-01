@@ -40,14 +40,13 @@ use OCA\OpenRegister\Service\Flow\Principal\GroupPrincipalResolver;
 use OCA\OpenRegister\Service\Flow\Principal\GroupPrincipalResolverInterface;
 use OCA\OpenRegister\Service\Flow\Principal\UserPrincipalResolver;
 use OCA\OpenRegister\Service\Flow\Principal\UserPrincipalResolverInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C08InterfaceBindingsTest extends TestCase {
 
 	/**

@@ -25,11 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use DateTime;
 use OCA\OpenRegister\Service\Rbac\GrantTerms;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\GrantTerms
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\GrantTerms::class)]
 class GrantTermsTest extends TestCase {
 
 	public function testTheDefaultsGrantReadOnlyAndAreUndated(): void {

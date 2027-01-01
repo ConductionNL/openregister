@@ -26,14 +26,14 @@ use OCA\OpenRegister\Middleware\Exception\CallerRefusedException;
 use OCA\OpenRegister\Middleware\Exception\CeilingBreach;
 use OCA\OpenRegister\Middleware\Exception\CeilingClock;
 use OCA\OpenRegister\Middleware\Exception\CeilingRate;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Exception\CallerRefusedException
- * @uses \OCA\OpenRegister\Middleware\Exception\CeilingBreach
- * @uses \OCA\OpenRegister\Middleware\Exception\CeilingClock
- * @uses \OCA\OpenRegister\Middleware\Exception\CeilingRate
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Exception\CallerRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Exception\CeilingBreach::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Exception\CeilingClock::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Exception\CeilingRate::class)]
 class CallerRefusedExceptionTest extends TestCase {
 
 	public function testOverLimitAnswersWithTheCeilingInBodyAndHeaders(): void {

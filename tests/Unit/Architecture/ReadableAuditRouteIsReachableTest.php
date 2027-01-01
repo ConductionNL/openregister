@@ -35,14 +35,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Controller\AuditTrailController;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Structural: the scoped audit route, its order and its target.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ReadableAuditRouteIsReachableTest extends TestCase {
 
 	/**

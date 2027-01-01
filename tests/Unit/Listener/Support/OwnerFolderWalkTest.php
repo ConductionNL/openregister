@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
  */
 
 declare(strict_types=1);
@@ -23,12 +23,12 @@ use OCA\OpenRegister\Listener\Support\OwnerFolderWalk;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\Support\OwnerFolderWalk
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- */
+#[CoversClass(\OCA\OpenRegister\Listener\Support\OwnerFolderWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
 class OwnerFolderWalkTest extends TestCase {
 
 	private const UUID = '0b6f1c2e-6f3a-4c55-9d1e-3a2b1c0d9e8f';

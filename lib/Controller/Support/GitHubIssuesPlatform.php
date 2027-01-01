@@ -27,7 +27,7 @@ use OCP\ICacheFactory;
 /**
  * The platform services of the git hub issues API.
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 final class GitHubIssuesPlatform {
 	/**
@@ -36,7 +36,7 @@ final class GitHubIssuesPlatform {
 	 * @param ControllerSession $session      Resolves the submitting NC user; structured logger
 	 * @param ICacheFactory     $cacheFactory Builds the distributed cache for GitHub reads
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function __construct(
 		public readonly ControllerSession $session,

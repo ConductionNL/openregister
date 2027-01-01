@@ -173,7 +173,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 *
 	 * @return array<string, mixed> The run summary: the import counters plus tombstoned, complete and errorList.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function runBatch(HarvestRun $harvest, IBatchSourceFetcher $fetcher): array {
 		$batch   = $this->gatherBatch(harvest: $harvest, fetcher: $fetcher);
@@ -436,7 +436,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 *
 	 * @return string The summary counter: created, updated, unchanged, conflicts, shadowed or rejected
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-collisions-are-detected-by-edit-time-and-carry-a-reason-req-haf-006
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-collisions-are-detected-by-edit-time-and-carry-a-reason-req-haf-006
 	 */
 	private function importRecord(SourceMapping $target, SyncRecord $record): string {
 		$item = $this->harvested(target: $target, record: $record);
@@ -450,7 +450,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 
 		[$reason, $localUuid] = $this->collisions->collisionOf(source: $target->source, item: $item);
 		if ($reason === null) {
-			return $this->writer->writeAndSettle(source: $target->source, item: $item, objectUuid: $localUuid);
+			return $this->writer->writeAndSettle(item: $item, target: new HarvestWriteTarget(source: $target->source, objectUuid: $localUuid));
 		}
 
 		$item->record->setConflictReason($reason);
@@ -469,9 +469,11 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 		$resolver = $this->importServices->conflictResolver;
 		$strategy = $resolver->strategyFor(
 			source: $source,
-			reason: (string)$item->record->getConflictReason(),
-			externalId: (string)$item->record->getExternalId(),
-			mapped: $item->mapped
+			collision: [
+				'reason'     => (string)$item->record->getConflictReason(),
+				'externalId' => (string)$item->record->getExternalId(),
+				'mapped'     => $item->mapped,
+			]
 		);
 
 		return $resolver->resolve(strategy: $strategy, conflict: new SyncConflict(localChanged: true));
@@ -489,12 +491,12 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 *
 	 * @return string The summary counter.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-a-collision-follows-the-sources-strategy-or-a-decision-table-req-haf-007
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-a-collision-follows-the-sources-strategy-or-a-decision-table-req-haf-007
 	 */
 	private function settleCollision(HarvestedRecord $item, HarvestCollision $collision): string {
 		$decision = $this->collisionDecision(source: $collision->source, item: $item);
 		if ($decision === SyncConflictResolver::APPLY_SOURCE) {
-			return $this->writer->writeAndSettle(source: $collision->source, item: $item, objectUuid: $collision->objectUuid);
+			return $this->writer->writeAndSettle(item: $item, target: new HarvestWriteTarget(source: $collision->source, objectUuid: $collision->objectUuid));
 		}
 
 		$item->record->setObjectUuid($collision->objectUuid);
@@ -513,7 +515,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 *
 	 * @return string The summary counter.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-a-collision-follows-the-sources-strategy-or-a-decision-table-req-haf-007
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-a-collision-follows-the-sources-strategy-or-a-decision-table-req-haf-007
 	 */
 	private function settleByDecision(HarvestedRecord $item, string $decision): string {
 		if ($decision === SyncConflictResolver::REJECT_SOURCE) {
@@ -578,7 +580,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
 	 */
 	public function writablePayload(SourceMapping $target, SyncRecord $record): array {
 		$mapped = $this->applyMapping(mapping: $target->mapping, raw: ($record->getRawData() ?? []));

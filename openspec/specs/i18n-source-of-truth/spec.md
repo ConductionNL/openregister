@@ -51,6 +51,7 @@ The migration MUST add `source_language VARCHAR(16) NOT NULL DEFAULT ''` to `ope
 - WHEN the migration runs
 - THEN all 100 rows MUST have `source_language = "nl"` after the back-fill
 - AND `php occ openregister:translations:backfill-source-language` re-run MUST be a no-op (returns "0 rows updated")
+- @e2e exclude a migration back-fill with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\TranslationMapperGoldenTest::testMatchesGolden (the 'backfill per register' cases set each register's default language on its empty rows; seen red with the register defaults dropped; the occ re-run being a no-op is not asserted here)
 
 ### Requirement: `TranslationProjectionService` MUST populate `source_language` on every projected row
 
@@ -155,4 +156,4 @@ For any endpoint returning object content, OR MUST set the `X-Source-Language` r
 - GIVEN an object with 2 translatable properties: `title.sourceLanguage = "nl"`, `description.sourceLanguage = "nl"`, `notes.sourceLanguage = "en"`
 - WHEN any endpoint returning that object is called
 - THEN the response MUST include header `X-Source-Language: nl` (2 of 3)
-
+- @e2e exclude a response header with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\TranslationMapperGoldenTest::testMatchesGolden (the dominant-source-language cases take the most-counted language; seen red with the count ordered ascending) and LanguageMiddlewareBehaviourTest::testResponseCarriesLanguageFallbackAndSourceHeaders (the header)

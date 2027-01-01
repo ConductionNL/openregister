@@ -24,12 +24,11 @@ use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Closure;
 use OCP\IContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 final class DirectServiceAliasesTest extends TestCase {
 
 	/**
@@ -48,10 +47,10 @@ final class DirectServiceAliasesTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnboundAliasGoesToTheContext(): void {
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->expects($this->once())->method('registerServiceAlias')->with('Old\\Name', 'New\\Name');
 
-		(new DirectServiceAliases())->alias(context: $context, alias: 'Old\\Name', target: 'New\\Name');
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: ['Old\\Name' => 'New\\Name']);
 	}//end testUnboundAliasGoesToTheContext()
 
 	/**
@@ -61,7 +60,7 @@ final class DirectServiceAliasesTest extends TestCase {
 	 */
 	public function testBoundAliasGoesToTheContainer(): void {
 		$registered = null;
-		$container  = $this->createMock(originalClassName: IContainer::class);
+		$container  = $this->createMock(type: IContainer::class);
 		$container->expects($this->never())->method('registerAlias');
 		$container->expects($this->once())->method('registerService')->with(
 			'Some\\Contract',
@@ -71,15 +70,15 @@ final class DirectServiceAliasesTest extends TestCase {
 			}),
 			true
 		);
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->expects($this->never())->method('registerServiceAlias');
 
 		(new DirectServiceAliases())->bind(container: $container);
-		(new DirectServiceAliases())->alias(context: $context, alias: 'Some\\Contract', target: 'Some\\Service');
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: ['Some\\Contract' => 'Some\\Service']);
 
 		// The shared alias answers whatever the container holds under the target.
 		$service = new \stdClass();
-		$lookup  = $this->createMock(originalClassName: ContainerInterface::class);
+		$lookup  = $this->createMock(type: ContainerInterface::class);
 		$lookup->expects($this->once())->method('get')->with('Some\\Service')->willReturn($service);
 		$this->assertInstanceOf(expected: Closure::class, actual: $registered);
 		$this->assertSame(expected: $service, actual: $registered($lookup));
@@ -91,13 +90,32 @@ final class DirectServiceAliasesTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnbindRestoresTheContext(): void {
-		$container = $this->createMock(IContainer::class);
+		$container = $this->createMock(type: IContainer::class);
 		$container->expects($this->never())->method('registerService');
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->expects($this->once())->method('registerServiceAlias');
 
 		(new DirectServiceAliases())->bind(container: $container);
 		(new DirectServiceAliases())->bind(container: null);
-		(new DirectServiceAliases())->alias(context: $context, alias: 'A', target: 'B');
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: ['A' => 'B']);
 	}//end testUnbindRestoresTheContext()
+
+	/**
+	 * Every entry of the map is registered, in map order.
+	 *
+	 * @return void
+	 */
+	public function testEveryEntryIsRegisteredInMapOrder(): void {
+		$seen    = [];
+		$context = $this->createMock(type: IRegistrationContext::class);
+		$context->expects($this->exactly(count: 2))->method('registerServiceAlias')->willReturnCallback(
+			static function (string $alias, string $target) use (&$seen): void {
+				$seen[] = $alias . '=' . $target;
+			}
+		);
+
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: ['B' => 'Two', 'A' => 'One']);
+
+		$this->assertSame(expected: ['B=Two', 'A=One'], actual: $seen);
+	}//end testEveryEntryIsRegisteredInMapOrder()
 }//end class

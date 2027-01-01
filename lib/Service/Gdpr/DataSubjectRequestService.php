@@ -58,6 +58,7 @@ use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureTraces;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectEntityIndex;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectWriter;
+use OCA\OpenRegister\Service\Gdpr\Subject\SubjectReadScope;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectWriteLabel;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectRetentionGate;
 
@@ -172,7 +173,6 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
-	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
 	 */
 	#[\Override]
 	public function findSubjectObjects(SubjectQuery $query, bool $rbac = true, bool $multitenancy = true): array {
@@ -183,8 +183,9 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 
 		$hits = [];
 		$trimmed = new SubjectQuery(subjectId: $subjectId, type: $query->type, mode: $query->mode);
-		foreach ($this->discover(query: $trimmed, rbac: $rbac, multitenancy: $multitenancy) as $entry) {
-			$object = $this->records->loader->loadEntry(entry: $entry, rbac: $rbac, multitenancy: $multitenancy);
+		$scope   = new SubjectReadScope(rbac: $rbac, multitenancy: $multitenancy);
+		foreach ($this->discover(query: $trimmed, scope: $scope) as $entry) {
+			$object = $this->records->loader->loadEntry(entry: $entry, scope: $scope);
 			if ($object !== null) {
 				$hits[] = ['object' => $object, 'gdprEntities' => $entry['gdprEntities'], 'subjectFields' => $entry['subjectFields']];
 			}
@@ -203,23 +204,20 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 * are still loaded scoped afterwards, so no source widens what the caller
 	 * may read.
 	 *
-	 * @param SubjectQuery $query        The trimmed subject, optional type and match mode.
-	 * @param bool         $rbac         Apply RBAC to the declared-field and draft searches.
-	 * @param bool         $multitenancy Apply tenant scoping to the declared-field and draft searches.
+	 * @param SubjectQuery     $query The trimmed subject, optional type and match mode.
+	 * @param SubjectReadScope $scope The scoping of the declared-field and draft searches.
 	 *
 	 * @return array<string, array{object_id: int, object_uuid: string, gdprEntities: array, subjectFields: array}>
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
-	 *
-	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
-	private function discover(SubjectQuery $query, bool $rbac, bool $multitenancy): array {
+	private function discover(SubjectQuery $query, SubjectReadScope $scope): array {
 		$merged = [];
 		foreach ($this->records->index->discover(query: $query) as $key => $entry) {
 			$merged[$key] = $entry + ['subjectFields' => []];
 		}
 
-		$declared = $this->records->declaredFields?->discover(query: $query, rbac: $rbac, multitenancy: $multitenancy) ?? [];
+		$declared = $this->records->declaredFields?->discover(query: $query, rbac: $scope->rbac, multitenancy: $scope->multitenancy) ?? [];
 		foreach ($declared as $key => $entry) {
 			if (isset($merged[$key]) === true) {
 				$merged[$key]['subjectFields'] = $entry['subjectFields'];
@@ -230,7 +228,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 		}
 
 		// Drafts: the detector never saw their text (openregister#4708).
-		$drafts = $this->records->draftText?->discover(query: $query, rbac: $rbac, multitenancy: $multitenancy) ?? [];
+		$drafts = $this->records->draftText?->discover(query: $query, scope: $scope) ?? [];
 		foreach ($drafts as $key => $entry) {
 			$merged[$key] ??= ['object_id' => $entry['object_id'], 'object_uuid' => $entry['object_uuid'], 'gdprEntities' => [], 'subjectFields' => []];
 			$merged[$key]['gdprEntities'] = array_merge($merged[$key]['gdprEntities'], $entry['gdprEntities']);
@@ -360,7 +358,8 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 * @return array<string, mixed> The summary.
 	 */
 	private function eraseFor(ErasureRequest $request): array {
-		$grouped = $this->discover(query: new SubjectQuery(subjectId: $request->subjectId, type: $request->type), rbac: true, multitenancy: true);
+		$query   = new SubjectQuery(subjectId: $request->subjectId, type: $request->type);
+		$grouped = $this->discover(query: $query, scope: new SubjectReadScope(rbac: true, multitenancy: true));
 		$run = new ErasureRun(request: $request, matchedCount: count($grouped));
 
 		foreach ($grouped as $entry) {
@@ -469,7 +468,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 * @return void
 	 */
 	private function eraseEntry(array $entry, ErasureRun $run): void {
-		$object = $this->records->loader->loadEntry(entry: $entry, rbac: true, multitenancy: true);
+		$object = $this->records->loader->loadEntry(entry: $entry, scope: new SubjectReadScope(rbac: true, multitenancy: true));
 		if ($object === null) {
 			$this->eraseDeletedTrail(entry: $entry, run: $run);
 			return;

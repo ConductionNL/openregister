@@ -33,28 +33,21 @@ use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantTerms;
 use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
 use OCA\OpenRegister\Service\Rbac\TokenGrantTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator
- * @covers \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
- * @covers \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
- * @uses \OCA\OpenRegister\Service\Rbac\DenyCollision
- * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrant
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantTarget
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantUse
- * @uses \OCA\OpenRegister\Service\Rbac\TokenNarrowing
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyCollision
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrant
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantTarget
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantUse
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenNarrowing
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyCollision::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantUse::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenNarrowing::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class DenyGrammarUnitsGoldenTest extends TestCase {
 
 	/**

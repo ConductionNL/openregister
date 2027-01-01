@@ -18,15 +18,15 @@ use OCA\OpenRegister\Controller\Support\ScopesControllerServices;
 use OCA\OpenRegister\Controller\Support\ScopesLookups;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ScopesAccess
- * @covers \OCA\OpenRegister\Controller\Support\ScopesControllerParts
- * @covers \OCA\OpenRegister\Controller\Support\ScopesLookups
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ScopesAccess::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ScopesControllerParts::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ScopesLookups::class)]
 class ScopesControllerPartsTest extends TestCase {
 
 	/**

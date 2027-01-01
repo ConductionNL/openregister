@@ -34,25 +34,27 @@ use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowStreamAdvance;
 use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowRun
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunAdvancer
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\Flow\FlowExecution
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunOrigin
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunPass
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStreamAdvance
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess
- * @uses   \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses   \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses   \OCA\OpenRegister\Service\Flow\FlowItems
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunAdvancer::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExecution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamAdvance::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAdvanceRecording::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunPassResolver::class)]
 final class FlowRunAdvancerResolutionGoldenTest extends TestCase {
 	/**
 	 * The flow locator.

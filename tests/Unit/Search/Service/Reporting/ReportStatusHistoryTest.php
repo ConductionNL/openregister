@@ -28,7 +28,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSpan;
 use OCA\OpenRegister\Search\Service\Reporting\ReportStatusHistory;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\PropertyReadRules;
 use OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -198,6 +198,21 @@ final class ReportStatusHistoryTest extends TestCase {
 			->with($this->callback(static fn (array $params): bool => ($params['zaaktype'] ?? null) === 'melding' && ($params['@self']['created'] ?? null) === ['gte' => '2026-01-01', 'lt' => '2027-01-01']));
 
 		$service->groups(span: self::span(filters: ['zaaktype' => 'melding']), section: ['groupBy' => 'status']);
+	}
+
+	public function testAGroupedSectionIsOrderedAndCutAsItAsks(): void {
+		$groups = $this->service()->groups(
+			span: self::span(),
+			section: ['type' => 'grouped', 'groupBy' => 'transition', 'limit' => 1, 'other' => 'Rest']
+		);
+
+		self::assertSame(
+			[
+				['key' => 'nieuw → in_behandeling', 'value' => 3],
+				['key' => 'Rest', 'value' => 2, 'other' => true],
+			],
+			$groups
+		);
 	}
 
 	/**

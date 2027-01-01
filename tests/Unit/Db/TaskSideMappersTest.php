@@ -32,24 +32,25 @@ use OCA\OpenRegister\Db\TaskRelationMapper;
 use OCA\OpenRegister\Event\FlowRunTerminalEvent;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Side mappers and the terminal-run announcement.
- *
- * @covers \OCA\OpenRegister\Db\TaskCandidateMapper
- * @covers \OCA\OpenRegister\Db\TaskRelationMapper
- * @covers \OCA\OpenRegister\Db\TaskAuditMapper
- * @covers \OCA\OpenRegister\Db\TaskCandidate
- * @covers \OCA\OpenRegister\Db\TaskRelation
- * @covers \OCA\OpenRegister\Db\TaskAudit
- * @covers \OCA\OpenRegister\Db\FlowRunMapper
- * @covers \OCA\OpenRegister\Event\FlowRunTerminalEvent
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses   \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Service\Registers\EntityEventPublisher
  */
+#[CoversClass(\OCA\OpenRegister\Db\TaskCandidateMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskRelationMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskAuditMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskCandidate::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskRelation::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowRunMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FlowRunTerminalEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
 class TaskSideMappersTest extends TestCase {
 	use FluentQueryBuilderTrait;
 
@@ -182,7 +183,7 @@ class TaskSideMappersTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-flow-run-failed-writes/specs/flow-runs/spec.md#requirement-a-run-end-names-its-failed-writes
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-run-end-names-its-failed-writes-req-frfw-001
 	 */
 	public function testFlowRunMapperAnnouncesTheFailedWritesOfACompletedRun(): void {
 		$announced = [];

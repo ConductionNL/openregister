@@ -27,7 +27,7 @@ use OCP\IRequest;
 /**
  * The draft and preview actions behind VersionsController, built from its services.
  *
- * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+ * @spec openspec/specs/content-versioning/spec.md
  */
 final class VersionsActions {
 	/**

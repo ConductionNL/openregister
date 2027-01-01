@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Export\Odt;
 
 use OCA\OpenRegister\Service\Export\Odt\WoffUnwrapper;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Export\Odt\WoffUnwrapper
- *
  * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
  */
+#[CoversClass(WoffUnwrapper::class)]
 class WoffUnwrapperTest extends TestCase {
 
 	/**

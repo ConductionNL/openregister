@@ -20,14 +20,13 @@ use OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode;
 use OCP\App\IAppManager;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeConfigCheck
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodePreflight
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeConfigCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodePreflight::class)]
 final class ExplodeNodeConfigAdviceTest extends TestCase {
 	use FiltersFlowLevelFindings;
 

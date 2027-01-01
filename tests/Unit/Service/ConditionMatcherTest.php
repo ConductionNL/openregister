@@ -310,6 +310,26 @@ class ConditionMatcherTest extends TestCase {
 		$this->assertFalse($this->matcher->objectMatchesConditions($object, $match));
 	}
 
+	/**
+	 * A nested path reads the stored JSON: a JSON object under `$contains` reads as missing, a relation is not unwrapped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	public function testANestedPathComparesTheStoredJson(): void {
+		$object = ['meta' => ['flags' => ['a' => 'on'], 'owner' => ['id' => 'uuid-1']]];
+
+		$this->operatorEvaluator
+			->expects($this->once())
+			->method('valueMatchesOperator')
+			->with(null, ['$contains' => 'on'])
+			->willReturn(false);
+
+		$this->assertFalse($this->matcher->objectMatchesConditions($object, ['meta.flags' => ['$contains' => 'on']]));
+		$this->assertFalse($this->matcher->objectMatchesConditions($object, ['meta.owner' => 'uuid-1']));
+	}//end testANestedPathComparesTheStoredJson()
+
 	public function testObjectMatchesPlainArrayValueWithoutIdKeyStaysArray(): void {
 		// Arrays without an 'id' key are NOT resolved relations — they stay as-is.
 		// The comparison falls into the "null/array" branch below and returns true

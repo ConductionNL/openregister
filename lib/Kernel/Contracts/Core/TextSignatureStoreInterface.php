@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
  * Stores and forgets the text signature of a file, as text extraction does after it writes or drops a
  * file's chunks.
  *
- * Core owns the signatures (TextSignatureStore); file storage asks through this contract.
+ * Search owns the signatures (TextSignatureStore, bound in SearchWiring); file storage asks through this contract.
  *
  * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
  */

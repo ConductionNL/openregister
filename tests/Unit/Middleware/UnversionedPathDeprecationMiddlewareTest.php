@@ -22,13 +22,13 @@ use OCA\OpenRegister\Middleware\UnversionedPathDeprecationMiddleware;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\UnversionedPathDeprecationMiddleware
- * @uses \OCA\OpenRegister\Middleware\Support\ApiPathAliases
- * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\UnversionedPathDeprecationMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths::class)]
 class UnversionedPathDeprecationMiddlewareTest extends TestCase {
 
 	/**
@@ -132,12 +132,12 @@ class UnversionedPathDeprecationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUriWithoutThePathLinksTheBareSuccessor(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getPathInfo')->willReturn('/apps/openregister/api/registers/1');
 		$request->method('getRequestUri')->willReturn('/rewritten/elsewhere');
 
 		$headers = (new UnversionedPathDeprecationMiddleware(request: $request))->afterController(
-			controller: $this->createMock(originalClassName: Controller::class),
+			controller: $this->createMock(type: Controller::class),
 			methodName: 'show',
 			response: new JSONResponse(data: ['ok' => true])
 		)->getHeaders();

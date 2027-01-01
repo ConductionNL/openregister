@@ -33,19 +33,23 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\InboundMessage\InboundMessageView
- * @uses   \OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceHold
- * @uses   \OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\AddressListSplitter
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\InboundMessage\InboundMessageView::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceHold::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AddressListSplitter::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader::class)]
 class InboundMessageViewTest extends TestCase {
 
 	/**

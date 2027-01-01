@@ -103,12 +103,12 @@ class SharerRightsAndViewMountTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyTheFoldersMountThatIsNotSetUpYetIsAdded(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$user = $this->createMock(type: IUser::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturn($user);
 
 		$point = function (int $root, string $at): IMountPoint {
-			$mount = $this->createMock(originalClassName: IMountPoint::class);
+			$mount = $this->createMock(type: IMountPoint::class);
 			$mount->method('getStorageRootId')->willReturn($root);
 			$mount->method('getMountPoint')->willReturn($at);
 			return $mount;
@@ -117,9 +117,9 @@ class SharerRightsAndViewMountTest extends TestCase {
 		$set   = $point(42, '/alice/files/Shared/set/');
 		$other = $point(7, '/alice/files/Shared/other/');
 
-		$providers = $this->createMock(originalClassName: IMountProviderCollection::class);
+		$providers = $this->createMock(type: IMountProviderCollection::class);
 		$providers->method('getMountsForUser')->willReturn([$new, $set, $other]);
-		$manager = $this->createMock(originalClassName: IMountManager::class);
+		$manager = $this->createMock(type: IMountManager::class);
 		$manager->method('find')->willReturnCallback(
 			static fn (string $path): ?IMountPoint => match ($path) {
 				'/alice/files/Shared/set/' => $set,
@@ -133,12 +133,12 @@ class SharerRightsAndViewMountTest extends TestCase {
 				$added[] = $mount->getMountPoint();
 			}
 		);
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('getId')->willReturn(42);
 
 		(new SharerViewMount(
 			userManager: $users,
-			mounts: new MountRefresh(providers: $providers, cache: $this->createMock(originalClassName: IUserMountCache::class), manager: $manager)
+			mounts: new MountRefresh(providers: $providers, cache: $this->createMock(type: IUserMountCache::class), manager: $manager)
 		))->mountFor(uid: 'alice', folder: $folder);
 
 		$this->assertSame(['/alice/files/Shared/new/'], $added);
@@ -147,7 +147,7 @@ class SharerRightsAndViewMountTest extends TestCase {
 	private function rights(ObjectFileRightsInterface $files, IUserManager $users): SharerRights {
 		return new SharerRights(
 			fileAccess: $files,
-			grantManage: $this->createMock(originalClassName: GrantManageGuard::class),
+			grantManage: $this->createMock(type: GrantManageGuard::class),
 			userManager: $users,
 			groupManager: $this->createMock(IGroupManager::class)
 		);

@@ -16,8 +16,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The scheduled reports table.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260713000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260713000000Test extends TestCase {

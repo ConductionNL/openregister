@@ -30,20 +30,21 @@ use OCA\OpenRegister\Service\Flow\FlowVersionGraphs;
 use OCA\OpenRegister\Service\Flow\FlowVersionRows;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for {@see FlowVersionService::versionsOf()}, {@see FlowVersionService::versionOf()} and {@see FlowVersionService::graphOfVersion()}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowVersionService
- * @uses   \OCA\OpenRegister\Service\Flow\FlowVersionGraphs
- * @uses   \OCA\OpenRegister\Service\Flow\FlowVersionRows
- * @uses   \OCA\OpenRegister\Service\Flow\FlowSemanticVersion
- * @uses   \OCA\OpenRegister\Db\FlowVersion
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraphDiff
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowVersionService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowVersionGraphs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowVersionRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSemanticVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraphDiff::class)]
 final class FlowVersionReadsDirectTest extends TestCase {
 
 	/**
@@ -66,8 +67,8 @@ final class FlowVersionReadsDirectTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->versions = $this->createMock(originalClassName: FlowVersionMapper::class);
-		$this->pin      = $this->createMock(originalClassName: FlowDefinitionPin::class);
+		$this->versions = $this->createMock(type: FlowVersionMapper::class);
+		$this->pin      = $this->createMock(type: FlowDefinitionPin::class);
 	}//end setUp()
 
 	/**
@@ -78,14 +79,14 @@ final class FlowVersionReadsDirectTest extends TestCase {
 	private function service(): FlowVersionService {
 		$rows = new FlowVersionRows(
 			versions: $this->versions,
-			flows: $this->createMock(originalClassName: FlowMapper::class),
-			db: $this->createMock(originalClassName: IDBConnection::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			flows: $this->createMock(type: FlowMapper::class),
+			db: $this->createMock(type: IDBConnection::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$graphs = new FlowVersionGraphs(
 			pin: $this->pin,
-			guard: $this->createMock(originalClassName: FlowLifecycleGuard::class),
-			triggers: $this->createMock(originalClassName: FlowTriggerIndex::class)
+			guard: $this->createMock(type: FlowLifecycleGuard::class),
+			triggers: $this->createMock(type: FlowTriggerIndex::class)
 		);
 
 		return new FlowVersionService(rows: $rows, graphs: $graphs);

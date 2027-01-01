@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of how the migration modal loads the source and target
  * schema properties: what it fetches, what it keeps, and when it stops.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import MigrationObject from './MigrationObject.vue'
 import { schemaStore } from '../../store/store.js'
 

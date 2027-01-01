@@ -18,15 +18,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
  * Scans lib/ for local-path access to file bytes.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class DocumentBytePathTest extends TestCase {
 
 	/**
@@ -41,7 +41,7 @@ class DocumentBytePathTest extends TestCase {
 	 */
 	private const ALLOWED = [
 		'Service/Configuration/ConfigurationServiceFactories.php' => 'builds the appdata_openregister configuration cache path, which holds no documents',
-		'Middleware/Support/LeanBoot.php' => 'caches a stripped copy of lib/base.php under the data directory for the lean entry (ADR-015), which holds no documents',
+		'Middleware/Support/LeanBaseCopy.php' => 'caches a stripped copy of lib/base.php under the data directory for the lean entry (ADR-015), which holds no documents',
 		'Middleware/Support/LeanServerRoot.php' => 'caches a config file with OC::$SERVERROOT written out beside that copy for the lean entry (ADR-015), which holds no documents',
 	];
 

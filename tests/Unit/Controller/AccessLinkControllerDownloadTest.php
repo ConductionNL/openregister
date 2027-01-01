@@ -42,6 +42,8 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -50,20 +52,19 @@ use Psr\Log\LoggerInterface;
  * `download()` is admitted exactly as `open()` is, serves only the file a file
  * link names, and records the use; `open()` points the file's download address
  * at that route, because the stored one needs a session the holder lacks.
- *
- * @covers \OCA\OpenRegister\Controller\AccessLinkController
- * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkDomain
- * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkPlatform
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle
- * @uses   \OCA\OpenRegister\Db\AccessLink
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\StoredEntity
- * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkUse
- * @uses   \OCA\OpenRegister\Service\Sharing\LinkAct
- * @uses \OCA\OpenRegister\Controller\Support\TrimmedRequestParam
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\AccessLinkController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkUse::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkAct::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AccessLinkControllerDownloadTest extends TestCase {
 
 	/** @var AccessLinkService&MockObject */

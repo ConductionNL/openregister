@@ -45,6 +45,7 @@ contribute those that operate on its own data (`extend_input`, `locking`,
 #### Scenario: A missing contributor degrades honestly
 - **WHEN** a flow uses a node type whose contributing app is not installed
 - **THEN** the step fails naming the unresolved node type, rather than being skipped as a no-op.
+- @e2e exclude a missing contributing app cannot be staged on a screen; asserted by phpunit:Service\Flow\FlowMissingContributorTest::testAStepWhoseContributorIsNotInstalledFailsNamingTheType
 
 ### Requirement: A node that cannot run says so
 
@@ -58,3 +59,4 @@ remove, and every node added under this change inherits the obligation.
 #### Scenario: An unperformable step fails rather than passes
 - **WHEN** any node added by this change cannot complete its work — a missing file, an unreachable source, an unresolvable reference
 - **THEN** the run records that step as failed with a reason, and does not record it as completed.
+- @e2e exclude a node failure has no screen of its own; asserted by phpunit:Service\Flow\Nodes\ExtendInputNodeTest::testAReferenceThatDoesNotResolveFailsTheStep, phpunit:Service\Flow\Nodes\WriteFileNodeTest::testAnItemWithoutAnObjectFailsTheStep, phpunit:Service\Flow\Nodes\AuditTrailNodeTest::testAMissingEntryFailsTheStepInsteadOfCompletingEmpty and phpunit:Service\Flow\FlowEngineTest::testOnErrorStopHaltsTheRunAndRecordsTheFailure

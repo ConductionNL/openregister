@@ -23,14 +23,14 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkStore;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkStore
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom::class)]
 class ExampleSetTalkStoreRoomTest extends TestCase {
 
 	/**

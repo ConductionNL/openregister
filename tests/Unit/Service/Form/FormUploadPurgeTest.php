@@ -17,14 +17,14 @@ use OCA\OpenRegister\Service\Form\FormUploadPurge;
 use OCA\OpenRegister\Service\Form\FormUploadStore;
 use OCA\OpenRegister\Tests\Unit\Service\Form\Fakes\MemoryFolder;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Form\FormUploadPurge
- * @uses \OCA\OpenRegister\Service\Form\FormUploadPurgeRun
- * @uses \OCA\OpenRegister\Service\Form\FormUploadTokenFiles
- * @uses \OCA\OpenRegister\Service\Form\FormUploadClaims
- */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormUploadPurge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadPurgeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadTokenFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadClaims::class)]
 class FormUploadPurgeTest extends TestCase {
 
 	private const NOW = 1_760_000_000;

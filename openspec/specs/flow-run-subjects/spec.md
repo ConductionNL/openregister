@@ -32,6 +32,7 @@ it is working on.
 - **WHEN** it runs from an object trigger
 - **THEN** the run's subjects MUST hold exactly one entry, with role `trigger`
 - **AND** it MUST name the triggering object
+- @e2e exclude a run's stored subjects with no screen of its own; asserted by phpunit:Service\Flow\FlowRunSubjectsTest::testTheTriggerSubjectComesFromTheRunsSubjectColumns (recording the trigger leaves exactly one subject, role `trigger`, naming the run's subject object)
 
 #### Scenario: Re-pointing a role replaces and is recorded
 
