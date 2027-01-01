@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-01T05:53:48Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-01T06:25:55Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
 ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
-ConductionNL/decidiq#3707	348f61d9fd0198be5f787d25da81da218e292c6e	-	2027-01-01	main<-feature/3703/agenda-builder-emits	fix(agenda): the live meeting refreshes after every change in the builder	review
-ConductionNL/openregister#23524	3f72619a82df41bcc8a0e45cecfa46ad092da5c4	-	2027-01-01	main<-feature/21505/untranslatable-exception-home	refactor(calculation): UntranslatableCalculationException lives in the kernel co	review
+ConductionNL/openregister#23529	7f441ea24c2dd9a48c106e5a0cc5e5fd10ee5e52	-	2027-01-01	main<-hotfix/modularity-baseline-text-signature	fix(modularity): record the text signature port in the modularity baseline	review
+ConductionNL/shillinq#5458	3824fe610102eedff55145fc54694cbf966c4933	-	2027-01-01	feature/test-coverage<-feature/5115/cov-unit-meter-reading-import	test(usage): MeterReadingImportService has unit tests for row validation, plan l	review
