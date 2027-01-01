@@ -307,3 +307,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T22:10:51Z cc-3 end ConductionNL/dossiq#11022 three coverage slices in dossiq#11176, #11177, #11178; reviewed portaliq#6077 (APPROVE); opened dossiq#11179 and #11180
 - 2026-12-31T22:10:51Z cc-3 run-end 22m reason:other: ladder worked through, queue empty for this account; clock-limited, stopped after three slices stories:ConductionNL/dossiq#11022,ConductionNL/dossiq#10354
 2027-01-01T00:54:57Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T01:02:03Z cc-3 end ConductionNL/openregister#20581 approved; #20562 review post refused by auto mode, unclaimed
+- 2027-01-01T01:02:03Z cc-3 run-end 14m reason:error: auto mode refused the review post on openregister#20562 (I had only grepped its test file); unclaimed, not retried stories:ConductionNL/openregister#20581
