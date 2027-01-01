@@ -1961,3 +1961,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T22:42:04Z ag-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/opencatalogi#4226,ConductionNL/keepiq#3272 reviews:pipelinq#7089 APPROVE,filinq#3575 FIXED,filinq#3571 APPROVE,openregister#21211 superseded-comment
 - 2027-01-01T22:39:45Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T22:44:07Z ag-4 start pat-check ag as=algorithm-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T22:54:18Z ag-4 run-end 20m reason:other: story PR opened, remaining time not used (no further step possible in this session) stories:ConductionNL/thematiq#4330
