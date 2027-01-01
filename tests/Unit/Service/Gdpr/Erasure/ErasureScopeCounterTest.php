@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureSchemaResolver;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureScopeCounter;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;

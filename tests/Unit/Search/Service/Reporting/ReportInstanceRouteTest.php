@@ -25,6 +25,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceRoute;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;

@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Deletion\CascadeRestoreService;
 use OCA\OpenRegister\Service\Deletion\CascadeVerdict;
 use OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;

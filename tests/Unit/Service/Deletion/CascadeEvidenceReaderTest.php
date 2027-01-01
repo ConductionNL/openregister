@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Deletion\CascadeRestoreService;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreStore;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;

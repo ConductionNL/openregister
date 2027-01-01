@@ -26,6 +26,7 @@ use Error;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Project;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 

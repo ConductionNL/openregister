@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionRequest;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSave;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;

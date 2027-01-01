@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Lifecycle\StateConditionSite;
 use OCA\OpenRegister\Service\Lifecycle\StateConditionValidator;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldsValidator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 

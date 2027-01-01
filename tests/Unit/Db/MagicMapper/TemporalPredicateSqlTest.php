@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\Calculation\Query\TemporalOrder;
 use OCA\OpenRegister\Service\Calculation\Query\TemporalPredicate;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 

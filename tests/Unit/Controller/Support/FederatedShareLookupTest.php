@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\FederationShareServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;

@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;

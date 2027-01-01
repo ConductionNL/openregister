@@ -15,6 +15,7 @@ use OCA\OpenRegister\Controller\Support\FormerSlugSignal;
 use OCA\OpenRegister\Db\Schema;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 

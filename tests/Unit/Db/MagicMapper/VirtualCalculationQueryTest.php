@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\MagicMapper\VirtualCalculationQuery;
 use OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 

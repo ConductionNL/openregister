@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Object\DeletionRecording;
 use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\UsesClass;

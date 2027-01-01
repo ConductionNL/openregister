@@ -47,6 +47,7 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;

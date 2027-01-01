@@ -21,6 +21,7 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\Minus;
 use OCA\OpenRegister\Db\MagicMapper\Plan\PairedPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\PlanNode;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
