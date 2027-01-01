@@ -42,9 +42,20 @@ describe('the tables page bulk actions', () => {
 			page.config.bulkActions.map((action) => [action.id, action.handler]),
 		)
 
-		expect(handlers).toEqual({
+		expect(handlers).toMatchObject({
 			migrate: 'openBulkMigrate',
 			validate: 'openBulkValidate',
 		})
+	})
+
+	it('opens the bulk job modal for Change status and Calculate', () => {
+		const jobs = page.config.bulkActions
+			.filter((action) => action.type === 'open-modal')
+			.map((action) => [action.id, action.target, action.props.job])
+
+		expect(jobs).toEqual([
+			['transition', 'TablesBulkJobModal', 'transition'],
+			['recompute', 'TablesBulkJobModal', 'recompute'],
+		])
 	})
 })

@@ -15,4 +15,8 @@ export default {
 		kind: 'modal',
 		component: defineAsyncComponent(() => import('./modals/file/FileAccessLinksModal.vue')),
 	},
+	TablesBulkJobModal: {
+		kind: 'modal',
+		component: defineAsyncComponent(() => import('./modals/object/TablesBulkJobModal.vue')),
+	},
 }

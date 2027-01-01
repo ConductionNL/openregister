@@ -210,6 +210,26 @@
             "label": "Validate",
             "icon": "CheckCircle",
             "handler": "openBulkValidate"
+          },
+          {
+            "id": "transition",
+            "label": "Change status",
+            "icon": "SwapHorizontal",
+            "type": "open-modal",
+            "target": "TablesBulkJobModal",
+            "props": {
+              "job": "transition"
+            }
+          },
+          {
+            "id": "recompute",
+            "label": "Calculate",
+            "icon": "Calculator",
+            "type": "open-modal",
+            "target": "TablesBulkJobModal",
+            "props": {
+              "job": "recompute"
+            }
           }
         ]
       }
