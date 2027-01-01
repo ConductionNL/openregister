@@ -231,14 +231,25 @@ class GrantChangeAuditor implements GrantChangeAuditorInterface {
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: '[GrantChangeAuditor] Could not record a change of who may reach a record; the change itself was stored',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'action' => $entry->action,
-					'uuid' => $object->getUuid(),
-					'exception' => $e->getMessage(),
-				]
+				context: $this->failureContext(object: $object, entry: $entry) + ['exception' => $e->getMessage()]
 			);
 		}
 	}//end write()
+
+	/**
+	 * What the log line of a failed write names.
+	 *
+	 * @param ObjectEntity    $object The record.
+	 * @param GrantAuditEntry $entry  The entry that was not recorded.
+	 *
+	 * @return array<string, mixed> The context of the log line, without the exception.
+	 */
+	private function failureContext(ObjectEntity $object, GrantAuditEntry $entry): array {
+		return [
+			'file' => __FILE__,
+			'line' => __LINE__,
+			'action' => $entry->action,
+			'uuid' => $object->getUuid(),
+		];
+	}//end failureContext()
 }//end class

@@ -187,6 +187,7 @@ each register SHALL be counted on its own. The answer SHALL be the same as befor
 #### Scenario: a non-admin lists the registers with stats
 - **WHEN** a signed-in non-admin lists the registers with stats
 - **THEN** no audit trail SHALL be read and each register's audit totals SHALL be zero
+- @e2e exclude covered by tests/Unit/Controller/RegistersControllerTest.php::testIndexWithSelfStatsReadsNoAuditTrailForANonAdmin (phpunit)
 
 ### Requirement: The registers boot read carries schema ids with their object totals
 

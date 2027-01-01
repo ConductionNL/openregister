@@ -116,9 +116,8 @@ final class TripleApplier {
 			patch: $visit->patch,
 			triple: $triple,
 			path: $visit->pointer . '/' . $property,
-			shape: $shape,
-			child: ($visit->node->nested[$property] ?? null)
-		);
+			shape: $shape
+		)->withChild(child: ($visit->node->nested[$property] ?? null));
 	}//end slotOf()
 
 	/**

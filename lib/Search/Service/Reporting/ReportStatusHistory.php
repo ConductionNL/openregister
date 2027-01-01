@@ -47,8 +47,14 @@ class ReportStatusHistory {
 	/**
 	 * The metrics a status history section may take; all but count read `duration`.
 	 * `median` and `p90` interpolate as the spreadsheet PERCENTILE.INC rule does (ReportDistribution).
+	 * `bottleneck` is the median in hours times the number of visits, whatever the `durationUnit`.
 	 */
-	public const METRICS = ['count', 'avg', 'sum', 'min', 'max', 'median', 'p90'];
+	public const METRICS = ['count', 'avg', 'sum', 'min', 'max', 'median', 'p90', 'bottleneck'];
+
+	/**
+	 * The seconds in the hour the `bottleneck` score counts in.
+	 */
+	private const BOTTLENECK_UNIT = 3600.0;
 
 	/**
 	 * The percentile rank of each percentile metric.
@@ -98,6 +104,11 @@ class ReportStatusHistory {
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => self::measure(durations: ($buckets[''] ?? []), plan: $plan)]];
 		}
 
+		if ($plan['metric'] === 'bottleneck' && isset($section['orderBy']) === false) {
+			// A bottleneck ranking starts with the status where cases wait longest.
+			$section['orderBy'] = 'value';
+		}
+
 		return (new ReportSectionRows())->shaped(groups: self::measured(buckets: $buckets, plan: $plan), section: $section);
 	}//end groups()
 
@@ -114,7 +125,7 @@ class ReportStatusHistory {
 
 		$transitions = [];
 		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $span->narrowedFilter(), fields: [$field]) as $row) {
-			array_push($transitions, ...$this->transitionsOf(row: $row, field: $field));
+			array_push($transitions, ...$this->transitionsOf(row: $row, span: $span));
 		}
 
 		return $transitions;
@@ -157,18 +168,21 @@ class ReportStatusHistory {
 	/**
 	 * The transitions of one object's field, oldest first.
 	 *
-	 * @param array<string, mixed> $row   The rendered object.
-	 * @param string               $field The status field.
+	 * @param array<string, mixed> $row  The rendered object.
+	 * @param ReportSectionSpan    $span Where the section counts; its source names the status field and the working clock.
 	 *
 	 * @return list<array{from: string, to: string, duration: int, rework: bool}>
 	 */
-	private function transitionsOf(array $row, string $field): array {
+	private function transitionsOf(array $row, ReportSectionSpan $span): array {
 		$uuid = self::uuidOf(row: $row);
 		if ($uuid === '') {
 			return [];
 		}
 
-		return self::transitions(changes: self::changesOf(entries: $this->trail->findChangesForObject(objectUuid: $uuid), field: $field));
+		$field   = (string)$span->source->statusField;
+		$entries = $this->trail->findChangesForObject(objectUuid: $uuid);
+
+		return self::transitions(changes: self::changesOf(entries: $entries, field: $field), clock: $span->source->workingClock);
 	}//end transitionsOf()
 
 	/**
@@ -222,12 +236,13 @@ class ReportStatusHistory {
 	 * Consecutive changes as transitions: each change to another value ends the previous one.
 	 *
 	 * @param list<array{value: string, at: int}> $changes The changes, oldest first.
+	 * @param ReportWorkingClock|null             $clock   The working clock durations are measured on, null for calendar time.
 	 *
 	 * @return list<array{from: string, to: string, duration: int, rework: bool}>
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public static function transitions(array $changes): array {
+	public static function transitions(array $changes, ?ReportWorkingClock $clock=null): array {
 		[$transitions, $current, $visited] = [[], null, []];
 		foreach ($changes as $change) {
 			if ($current !== null && $change['value'] === $current['value']) {
@@ -236,7 +251,7 @@ class ReportStatusHistory {
 
 			if ($current !== null) {
 				// Rework: the object moves into a status it was in before.
-				$transitions[] = self::transitionOf(from: $current, to: $change) + ['rework' => isset($visited[$change['value']])];
+				$transitions[] = self::transitionOf(move: ['from' => $current, 'to' => $change], clock: $clock) + ['rework' => isset($visited[$change['value']])];
 			}
 
 			$visited[$change['value']] = true;
@@ -247,15 +262,20 @@ class ReportStatusHistory {
 	}//end transitions()
 
 	/**
-	 * One move between two consecutive status values.
+	 * One move between two consecutive status values, its duration in calendar time or on a working clock.
 	 *
-	 * @param array{value: string, at: int} $from The value that was left.
-	 * @param array{value: string, at: int} $to   The value that was taken.
+	 * @param array{from: array{value: string, at: int}, to: array{value: string, at: int}} $move  The value that was left and the one taken.
+	 * @param ReportWorkingClock|null                                                        $clock The working clock, null for calendar time.
 	 *
 	 * @return array{from: string, to: string, duration: int}
 	 */
-	private static function transitionOf(array $from, array $to): array {
-		return ['from' => $from['value'], 'to' => $to['value'], 'duration' => max(0, $to['at'] - $from['at'])];
+	private static function transitionOf(array $move, ?ReportWorkingClock $clock): array {
+		$duration = max(0, ($move['to']['at'] - $move['from']['at']));
+		if ($clock !== null) {
+			$duration = $clock->secondsBetween(start: $move['from']['at'], end: $move['to']['at']);
+		}
+
+		return ['from' => $move['from']['value'], 'to' => $move['to']['value'], 'duration' => $duration];
 	}//end transitionOf()
 
 	/**
@@ -361,7 +381,7 @@ class ReportStatusHistory {
 	 *
 	 * @return int|float|null Null when a duration metric has no durations.
 	 *
-	 * @spec openspec/changes/report-status-history-percentiles/specs/rapportage-bi-export/spec.md#requirement-a-status-history-section-may-take-the-median-and-p90-of-the-time-per-status
+	 * @spec openspec/changes/report-status-history-bottleneck/specs/rapportage-bi-export/spec.md#requirement-a-status-history-section-may-score-the-bottleneck-per-status
 	 */
 	private static function measure(array $durations, array $plan): int|float|null {
 		if ($plan['metric'] === 'count') {
@@ -370,6 +390,12 @@ class ReportStatusHistory {
 
 		if ($durations === []) {
 			return null;
+		}
+
+		if ($plan['metric'] === 'bottleneck') {
+			$hours = self::secondsOf(durations: $durations, metric: 'median') / self::BOTTLENECK_UNIT;
+
+			return round($hours * (float)count($durations), 4);
 		}
 
 		return round(self::secondsOf(durations: $durations, metric: $plan['metric']) / (float)$plan['unit'], 4);

@@ -1,4 +1,5 @@
 {
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RouteUrlsInterface": "OCA\\OpenRegister\\Service\\Object\\RouteUrls",
     "OCA\\OpenRegister\\Service\\AppConfigurationImporterInterface": "OCA\\OpenRegister\\Service\\ConfigurationService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AppConfigurationImportInterface": "OCA\\OpenRegister\\Service\\AppConfigurationImporterInterface",
     "OCA\\OpenRegister\\Service\\ApplicationServiceInterface": "OCA\\OpenRegister\\Service\\ApplicationService",
