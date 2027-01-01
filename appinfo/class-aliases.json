@@ -2001,6 +2001,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\SharedMasterDataServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SharedMasterDataServiceInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\Integration\\Providers\\MessageDispatcherInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\MessageDispatcherInterface",
 			"eager": false,
